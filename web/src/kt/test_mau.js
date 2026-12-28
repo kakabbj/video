@@ -87,13 +87,13 @@ function dich(g,x,y,s,t){g.save();g.translate(x,y);g.scale(s,s);const rung=Math.
  E(g,4,-318,72,80,DA,8);E(g,-30,-330,11,14,'#fff',5);E(g,38,-330,11,14,'#fff',5);E(g,-28,-326,5,7,DENM);E(g,40,-326,5,7,DENM);
  P(g,'M-52 -366L-14 -350',0,8);P(g,'M58 -366L22 -350',0,8);
  E(g,4,-268,24,30,'#6e1f14',7);E(g,4,-252,14,12,'#c85a4a');
- P(g,'M-84 -372Q4 -440 92 -368Q96 -344 62 -342L-58 -342Q-90 -348 -84 -372Z','#5c5838',8); // mu sat
+ P(g,'M-88 -366Q-80 -428 4 -434Q84 -430 90 -364Q92 -340 58 -340L-56 -340Q-90 -344 -88 -366Z','#5c5838',8);P(g,'M-88 -362Q4 -338 90 -360L88 -342Q4 -320 -86 -344Z','#4a4630',5); // mu sat
  for(let i=0;i<4;i++){const k=(t*1.6+i/4+x/900)%1;E(g,86+k*36,-392+k*120,8,12,'#bfe3f5',3)} // mo hoi
  g.restore()}
 function canhKeo(g,t,u){troi(g,'#7d9db0','#d8cfa4');nui(g,520,380,'#6d8aa0',1);nui(g,600,330,'#527a5c',2);nui(g,680,240,'#3c5c38',7);
  for(let i=0;i<9;i++)cay(g,90+i*230,640-(i%3)*36,.9+(i%3)*.25,'#2e4d26');
  datDoc(g);const tien=mem(u)*130;
- E(g,330+tien,1010-tien*.28,330,44,'rgba(40,26,12,.45)');phao(g,330+tien,790-tien*.28,1.08,t);
+ E(g,330+tien,1010-tien*.28,330,44,'rgba(40,26,12,.45)');phao(g,430+tien,800-tien*.28,.86,t);
  day(g,620+tien,760-tien*.28,1500,620);day(g,600+tien,850-tien*.28,1460,760);
  boDoi(g,1180,960,1.18,t,1,'gong');boDoi(g,1520,900,1.02,t+.55,1,'gong');trung(g,880,980,1.05,t);
  boDoi(g,240+tien,1040,.9,t+1.1,1,'gong');
@@ -120,7 +120,7 @@ function canhCo(g,t,u){troi(g,'#8fb6c9','#f0d9a8');nui(g,600,380,'#5d7d5a',5);nu
  P(g,'M-40 1080L-40 980Q620 520 1180 500Q1680 540 1960 900L1960 1080Z','#6d7f42',0);
  P(g,'M-40 1080L-40 1020Q700 640 1250 620L1960 980L1960 1080Z','#7a5c36',0);
  baoCat(g,990);
- coDo(g,1180,640,1.05,t);
+ coDo(g,1120,700,.92,t);
  boDoi(g,700,960,1.12,t,1,'ho');boDoi(g,1480,940,1.05,t+1,-1,'ho');trung(g,960,990,1.0,t,0);
  for(let i=0;i<6;i++)boDoi(g,240+i*150,1010,.62,t+i*.7,1,'ho');
  for(let i=0;i<5;i++){const k=(t*.25+i/5)%1;g.globalAlpha=.3*(1-k);E(g,420+i*260,760-k*300,46+k*80,34+k*56,'#6a6a66')}g.globalAlpha=1}
@@ -135,7 +135,7 @@ function veMau(t,ng){NG=ng;VU=0;W=ng?1920:1080;H=ng?1080:1920;const g=G;g.resetT
  const k=TL.T?kep(t/TL.T):0;let canh,u;
  if(k<.22){canh=canhKeo;u=k/.22}else if(k<.44){canh=canhDao;u=(k-.22)/.22}else if(k<.63){canh=canhDich;u=(k-.44)/.19}else if(k<.82){canh=canhCo;u=(k-.63)/.19}else{canh=canhKet;u=(k-.82)/.18}
  g.save();
- if(ng){const z=(canh===canhKet?1.08:1.42)+.06*mem(u);g.translate(960,600);g.scale(z,z);g.translate(-960+Math.sin(u*Math.PI)*-24,-640)}
+ if(ng){const z=(canh===canhKet?1.02:1.14)+.04*mem(u);g.translate(960,600);g.scale(z,z);g.translate(-960+Math.sin(u*Math.PI)*-24,-640)}
  else{g.translate(0,420);g.scale(1080/1920,1080/1920)}
  canh(g,t,u);g.restore();
  if(!ng){vien(g,'TEST MẪU ĐIỆN BIÊN',540,210,64,'#ffd93b',18);vien(g,'xem bản ngang cho giống mẫu',540,1730,44,'#fff',12)}
