@@ -23,8 +23,31 @@ const DO = {
   'trống': (g, c, t) => { const k = 1 + .03 * Math.sin(t * 14); g.save(); g.scale(k, k); elip(g, 0, 0, 190, 150, '#a83226', 11); elip(g, 0, 0, 150, 112, '#f3e2c2', 8); elip(g, 0, 0, 52, 40, '#c8202c', 6); g.restore(); if (c) chuVua(g, c, 0, 185, 320, 46, '#ffd93b'); },
   'nón lá': (g, c) => { duong(g, 'M0 -150L240 90Q0 150 -240 90Z', '#e6cf9a', 10); duong(g, 'M0 -150L120 108M0 -150L-120 108M0 -150v255', 0, 5); elip(g, 0, -150, 22, 16, '#c9a86a', 7); if (c) chuVua(g, c, 0, 185, 320, 44, DEN); },
 
-  'pháo': (g, c, t) => { g.save(); g.rotate(-.06); duong(g, 'M-40 60L-300 190L-272 224L-10 110Z', '#3d4a33', 9); duong(g, 'M60 70L300 200L272 232L30 120Z', '#46543a', 9); duong(g, 'M-170 -120L150 -60L150 130L-170 90Z', '#4a5a3d', 10); g.save(); g.translate(30, -70); g.rotate(-.62); duong(g, 'M-46 -330L46 -330L34 60L-34 60Z', '#39462f', 9); duong(g, 'M-58 -356L58 -356L50 -312L-50 -312Z', '#2e3826', 8); elip(g, 0, -348, 30, 13, '#17130f', 5); g.restore(); for (const x of [-120, 120]) { elip(g, x, 150, 78, 78, '#2e3826', 10); elip(g, x, 150, 30, 30, '#5a6b4a', 7); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; co(g, x, 150, x + Math.cos(a) * 40, 150 + Math.sin(a) * 40, x + Math.cos(a) * 66, 150 + Math.sin(a) * 66, 9, '#5a6b4a'); } } if (c) chuVua(g, c, -10, 10, 260, 44, '#ffd93b'); g.restore(); },
-  'cờ đỏ': (g, c, t) => { const k = Math.sin(t * 4.5) * 16; duong(g, 'M-170 -250v500', 0, 17); elip(g, -170, -262, 17, 17, '#ffd93b', 6); duong(g, `M-170 -248Q20 ${-292 + k} 250 ${-228 + k}L250 -58Q20 ${-122 + k} -170 -74Z`, '#c8202c', 9); g.save(); g.translate(42, -168 + k * .5); g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 34 : 84, a = i / 10 * TAU - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fillStyle = '#ffd93b'; g.fill(); g.lineWidth = 6; g.strokeStyle = DEN; g.stroke(); g.restore(); },
+  'pháo': (g, c, t) => { g.save(); g.rotate(-.04);
+    duong(g, 'M-30 40L-330 196L-304 226L10 96Z', '#3d4a33', 9); duong(g, 'M-24 76L-262 210L-244 234L16 122Z', '#46543a', 8);
+    for (let i = 0; i < 3; i++) { g.lineWidth = 15; g.strokeStyle = i % 2 ? '#6b543a' : '#7d6547'; g.beginPath(); g.ellipse(-188 + i * 10, 108 + i * 15, 56 - i * 10, 33 - i * 6, -.42, 0, TAU); g.stroke(); }
+    duong(g, 'M-104 -58L152 -18L140 96L-80 78Z', '#4a5a3d', 10);
+    duong(g, 'M104 -118L178 -100L158 96L100 84Z', '#55684a', 9); duong(g, 'M122 -100L132 60', 0, 6, '#39462f');
+    g.save(); g.translate(34, -62); g.rotate(-.58);
+    duong(g, 'M-36 -27L336 -18L336 18L-36 27Z', '#39462f', 9); duong(g, 'M-36 -27L336 -18L336 -4L-36 -8Z', '#55684a');
+    [34, 156, 268].forEach(a => duong(g, `M${a} -25L${a + 23} -24L${a + 23} 24L${a} 25Z`, '#2c3626', 5));
+    duong(g, 'M324 -31L382 -25L382 25L324 31Z', '#2c3626', 7); elip(g, 382, 0, 9, 21, '#17130f', 5);
+    duong(g, 'M-100 -35L-32 -29L-32 29L-100 35Q-117 0 -100 -35Z', '#46543a', 7); g.restore();
+    for (const [x, y, r, ph] of [[-64, 92, 96, .5], [30, 108, 124, 0]]) {
+      elip(g, x, y, r, r, '#2c3626', 10); elip(g, x, y, r * .86, r * .86, '#4a5a3d');
+      for (let i = 0; i < 10; i++) { const a = t * 1.6 + ph + i / 10 * TAU; co(g, x, y, x + Math.cos(a) * r * .45, y + Math.sin(a) * r * .45, x + Math.cos(a) * r * .84, y + Math.sin(a) * r * .84, r * .11, '#2c3626'); }
+      elip(g, x, y, r * .24, r * .24, '#5a6b4a', 6); elip(g, x, y, r * .1, r * .1, '#c9a227', 4);
+    }
+    if (c) chuVua(g, c, -6, -168, 280, 46, '#ffd93b'); g.restore(); },
+  'cờ đỏ': (g, c, t) => { duong(g, 'M-178 -252L-170 252L-156 252L-164 -252Z', '#4a3a26', 6); elip(g, -171, -266, 17, 17, '#ffd93b', 6);
+    const seg = 7, fw = 428, fh = 262, top = -248;
+    for (let i = 0; i < seg; i++) { const x0 = -164 + fw * i / seg, x1 = -164 + fw * (i + 1) / seg;
+      const y0 = top + Math.sin(t * 4.6 - i * .85) * 14 * (i / seg + .25), y1 = top + Math.sin(t * 4.6 - (i + 1) * .85) * 14 * ((i + 1) / seg + .25);
+      const h0 = fh * (1 - i / seg * .16), h1 = fh * (1 - (i + 1) / seg * .16);
+      duong(g, `M${x0} ${y0}L${x1} ${y1}L${x1} ${y1 + h1}L${x0} ${y0 + h0}Z`, i % 2 ? '#b3162a' : '#c8202c', 1.6); }
+    g.save(); g.translate(-164 + fw * .46, top + fh * .46 + Math.sin(t * 4.6 - 3.2) * 13); g.rotate(Math.sin(t * 4.6 - 3.2) * .07); g.beginPath();
+    for (let i = 0; i < 10; i++) { const r = i % 2 ? 35 : 86, a = i / 10 * TAU - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    g.closePath(); g.fillStyle = '#ffd93b'; g.fill(); g.lineWidth = 6; g.strokeStyle = DEN; g.stroke(); g.restore(); },
   'súng': (g, c, t) => { g.save(); g.rotate(-.35); duong(g, 'M-260 30L120 -6L120 22L-200 66Z', '#6b4a2a', 8); duong(g, 'M60 -14L300 -30L300 -12L60 8Z', '#33363d', 7); duong(g, 'M-60 34L-30 96L6 88L-16 26Z', '#4a3421', 7); duong(g, 'M150 2L196 44L226 30L186 -8Z', '#33363d', 6); g.restore(); },
   'xe tăng': (g, c, t) => { duong(g, 'M-280 60L-240 -30L240 -30L290 60L270 120L-260 120Z', '#4a5540', 10); duong(g, 'M-120 -30L-90 -120L110 -120L150 -30Z', '#55634a', 9); duong(g, 'M140 -104L330 -122L330 -96L150 -82Z', '#39462f', 8); duong(g, 'M-300 108h600v84h-600z', '#2e3826', 9); for (let i = 0; i < 6; i++) elip(g, -240 + i * 96, 150, 36, 36, '#5a6b4a', 7); if (c) chuVua(g, c, 0, 34, 320, 46, '#ffd93b'); },
   'máy bay': (g, c, t) => { elip(g, 0, 0, 270, 62, '#7d8a94', 9); duong(g, 'M-40 -30L60 -190L150 -190L110 -24Z', '#66727c', 8); duong(g, 'M-230 -20L-310 -130L-240 -138L-170 -40Z', '#66727c', 8); duong(g, 'M-210 30L-290 110L-220 116L-150 44Z', '#5a656f', 8); for (let i = 0; i < 4; i++) elip(g, -60 + i * 78, -8, 24, 20, '#bfe3f5', 5); g.save(); g.translate(272, 0); g.rotate(t * 28); elip(g, 0, -95, 17, 95, 'rgba(60,60,66,.75)', 5); elip(g, 0, 95, 17, 95, 'rgba(60,60,66,.75)', 5); g.restore(); elip(g, 258, 0, 26, 30, '#c8202c', 6); },
