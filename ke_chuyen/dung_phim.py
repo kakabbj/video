@@ -209,6 +209,19 @@ def _chuong_chua():
         for f, v in [(196, .8), (294, .45), (392, .3), (523, .16)]:
             parts.append((a, np.sin(2 * np.pi * f * t_(2.2)) * np.exp(-1.7 * t_(2.2)), v))
     return ghep(*parts)
+def _phao_no():
+    t = t_(1.8)
+    return ghep((0, np.sin(2 * np.pi * (52 * t + 30 * np.exp(-8 * t))) * np.exp(-3.2 * t), .95),
+                (0, hinh(on(.5, 60, 900), 1.6), .7), (.02, hinh(on(1.4, 50, 500), 2.2), .35))
+def _sung_no():
+    hits = []
+    for a in (0, .16, .34, .55, .8, 1.1):
+        hits.append((a, hinh(on(.12, 700, 9000), .5) * .8 + np.sin(2 * np.pi * 160 * t_(.12)) * np.exp(-26 * t_(.12)) * .4, .8))
+    return ghep(*hits)
+def _may_bay_qua():
+    d = 2.6; t = t_(d); f = 60 + 90 * np.sin(np.pi * np.linspace(0, 1, len(t)))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return (np.sin(ph) * .5 + loc(rg.normal(size=len(t)), 80, 1200) / 3) * np.sin(np.pi * np.linspace(0, 1, len(t))) ** 1.4
 def tieng(ten):
     t = t_(.35)
     return {
@@ -228,6 +241,7 @@ def tieng(ten):
         'xe_chay': lambda: _xe_chay() * .5, 'mua_roi': lambda: (on(2.6, 900, 9000) * .16 + on(2.6, 200, 900) * .07) * np.sin(np.pi * np.linspace(0, 1, int(2.6 * SR))) ** .7,
         'khoc_nac': lambda: _khoc_nac() * .55, 'vut_rac': lambda: ghep((0, hinh(on(.28, 900, 5200), 1.3), .3), (.3, np.sin(2 * np.pi * 105 * t_(.3)) * np.exp(-15 * t_(.3)), .55), (.34, hinh(on(.2, 300, 1600), 1.4), .25)),
         'trong_tran': lambda: _trong_tran() * .8, 'ngua_hi': lambda: _ngua_hi() * .5, 'chuong_chua': lambda: _chuong_chua() * .55,
+        'phao_no': lambda: _phao_no() * .9, 'sung_no': lambda: _sung_no() * .8, 'reo_ho': lambda: _dam_dong(2.2, 'o') * 1.1, 'may_bay_qua': lambda: _may_bay_qua() * .55,
         'thuy_tinh_vo': lambda: ghep((0, hinh(on(.07, 2000, 10000), .4), .5), *[(.03 + .05 * k, np.sin(2 * np.pi * (2600 + (k * 811) % 3400) * t_(.35)) * np.exp(-(15 + k) * t_(.35)), .12) for k in range(8)]),
     }.get(ten, lambda: np.zeros(10))()
 def nen_tieng(loai, d):

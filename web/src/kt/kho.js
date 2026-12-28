@@ -61,6 +61,15 @@ const KHO = [
     ['linh', 'Lính', { ao: '#5c6e4e', vay: '#54664a', vien: '#8a2f2a', toc: 'mu_tru', do: 'giap', to: 1.04 }, 'nghiem'],
     ['bo_doi', 'Bộ đội', { da: '#f3d3ac', ao: '#4a6a3a', quan: '#425f34', toc: 'mu_coi', do: 'linh', giay: '#2e2a22', to: 1.03 }, 'kien_quyet'],
   ]],
+  ['LỊCH SỬ HOẠT HÌNH', [
+    ['bo_doi', 'Bộ đội', { ao: '#4a6b3a', quan: '#3d5a30', toc: 'mu_coi', do: 'linh', giay: '#2e2a24' }, 'gian'],
+    ['phao_binh', 'Pháo binh', { ao: '#55703f', quan: '#425c33', toc: 'mu_coi', do: 'linh', giay: '#2e2a24', to: 1.06 }, 'gian'],
+    ['chi_huy', 'Chỉ huy', { ao: '#3d5a30', quan: '#33492a', toc: 'mu_coi', do: 'linh', giay: '#17130f', to: 1.08 }, 'lanh'],
+    ['bo_doi_nu', 'Nữ bộ đội', { nu: 1, ao: '#4a6b3a', quan: '#3d5a30', toc: 'mu_coi', do: 'linh', giay: '#2e2a24' }, 'cuoi'],
+    ['dan_cong', 'Dân công', { ao: '#8a6f4d', quan: '#5c4a33', toc: 'non', do: 'nut', giay: '#caa56a' }, 'cuoi'],
+    ['dich', 'Địch', { ao: '#9a8a68', quan: '#7d7057', toc: 'mu_sat', do: 'linh', giay: '#3a332a' }, 'soc'],
+    ['tuong_dich', 'Tướng địch', { ao: '#7d7057', quan: '#655a45', toc: 'mu_sat', do: 'linh', giay: '#17130f', bung: 1.18, ria: '#3a332a' }, 'soc'],
+  ]],
 ];
 KHO.forEach(([, L]) => L.forEach(([ma, ten, c, e]) => { AI[ma] = { da: '#fdf3e6', giay: '#17171c', ...c, ten, e }; if (AI[ma].tay === undefined) AI[ma].tay = c.tay0 ? 0 : c.do === 'tapde' ? c.ao : c.ao; }));
 
@@ -99,6 +108,8 @@ tocTruoc = function (g, k, c = {}) {
   if (k === 'mu_tru') { duong(g, 'M-138 20C-156 -120 -70 -160 0 -160C70 -160 156 -120 138 20L108 6C112 -50 96 -76 60 -80L0 -62L-60 -80C-96 -76 -112 -50 -108 6Z', '#aab4c0', 8); duong(g, 'M-12 -158L0 -200L12 -158Z', '#e8b42e', 6); duong(g, 'M0 -196C40 -250 90 -230 96 -190C70 -206 40 -196 0 -186Z', '#d3222f', 6); elip(g, 0, -106, 14, 18, '#e8b42e', 5); }
   if (k === 'trum') duong(g, 'M-134 60C-160 -96 -80 -158 0 -162C80 -158 160 -96 134 60C120 -40 90 -78 0 -84C-90 -78 -120 -40 -134 60Z', '#2a2a32', 8);
   if (k === 'mu') { duong(g, 'M-124 -20C-124 -60 -112 -78 -100 -84L100 -84C112 -78 124 -60 124 -20L108 -70L-108 -70Z', '#2a2320', 5); duong(g, 'M-122 -74Q-128 -160 0 -166Q128 -160 122 -74Z', '#26365a', 7); duong(g, 'M-116 -78Q20 -104 150 -62Q90 -50 -116 -62Z', '#17203a', 6); elip(g, 8, -124, 17, 17, '#ffcf33', 5); }
+  if (k === 'mu_coi') { duong(g, 'M-132 -52Q-138 -150 0 -158Q138 -150 132 -52Q66 -78 0 -78Q-66 -78 -132 -52Z', '#4a6b3a', 7); duong(g, 'M-150 -52Q0 -86 150 -52Q150 -34 128 -36Q0 -62 -128 -36Q-150 -34 -150 -52Z', '#3d5a30', 6); g.save(); g.translate(0, -112); g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 11 : 26, a = i / 10 * TAU - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fillStyle = '#ffd93b'; g.fill(); g.lineWidth = 4; g.strokeStyle = DEN; g.stroke(); g.restore(); }
+  if (k === 'mu_sat') { duong(g, 'M-134 -46Q-140 -148 0 -156Q140 -148 134 -46Q70 -72 0 -72Q-70 -72 -134 -46Z', '#6b6f66', 7); duong(g, 'M-152 -46Q0 -78 152 -46Q152 -28 130 -30Q0 -56 -130 -30Q-152 -28 -152 -46Z', '#565a51', 6); co(g, -70, -120, 0, -140, 70, -120, 6, '#8a8f84'); }
   if (c.muyta) { duong(g, 'M-66 -116L-54 -170Q0 -184 54 -170L66 -116Q0 -134 -66 -116Z', '#fff', 6); g.fillStyle = '#d3222f'; g.fillRect(-6, -164, 12, 34); g.fillRect(-17, -153, 34, 12); }
   if (c.voan) { duong(g, 'M-72 -120Q0 -158 72 -120L58 -150L34 -138L0 -168L-34 -138L-58 -150Z', '#eef3f8', 5); [-34, 0, 34].forEach(x => elip(g, x, -138, 5, 5, '#8fd0f5', 2)); }
 };

@@ -48,11 +48,13 @@ h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{heig
 <nav id=buoc aria-label="Các bước"><button data-b=1><b>1</b>Câu lệnh</button><button data-b=2><b>2</b>Kịch bản</button><button data-b=3><b>3</b>Xem thử</button><button data-b=4><b>4</b>Phim</button></nav></header>
 <main><div class=cot>
 <section data-b=1><h2>Lấy câu lệnh viết kịch bản</h2><p>Chép câu lệnh rồi dán vào Gemini, ChatGPT hoặc Claude.</p>
-<label style="margin-bottom:0">Kiểu phim</label><div class=chon id=chonkieu role=group aria-label="Kiểu phim"><button data-k=thoai aria-pressed=true>Nhiều vai đối thoại</button><button data-k=ke aria-pressed=false>Một người kể</button><button data-k=lichsu aria-pressed=false>Phim lịch sử</button><button data-k=langque aria-pressed=false>Truyện làng quê AI</button></div>
+<label style="margin-bottom:0">Kiểu phim</label><div class=chon id=chonkieu role=group aria-label="Kiểu phim"><button data-k=thoai aria-pressed=true>Nhiều vai đối thoại</button><button data-k=ke aria-pressed=false>Một người kể</button><button data-k=lichsu aria-pressed=false>Phim lịch sử</button><button data-k=lichsuhoathinh aria-pressed=false>Lịch sử hoạt hình · không cần AI</button><button data-k=langque aria-pressed=false>Truyện làng quê AI</button></div>
 <div id=lichsuinfo hidden style="background:#f7ecd2;border:1px solid #e3cf9e;border-radius:13px;padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.55"><b>Phim lịch sử Việt Nam</b> — gõ tên nhân vật/sự kiện vào ô Ý tưởng (vd: Lý Thái Tổ dời đô năm 1010), AI viết theo sự kiện thật. Có sẵn: cảnh đại điện, sân hoàng cung, ngự hoa viên, phố cổ, lễ đường, đạo quán, nhà lao, làng quê, ruộng lúa, chợ; đạo cụ chiếu chỉ, ấn vàng, kiếm, cờ, trống, nón lá; tiếng trống trận, ngựa hí, chuông chùa, đám đông reo. Chưa có khoá AI thì bấm kịch bản mẫu xem trước.
 <div class=hang style="margin-top:10px"><button id=maulichsu type=button>Kịch bản mẫu lịch sử</button></div></div>
 <div id=langqueinfo hidden style="background:#f7ecd2;border:1px solid #e3cf9e;border-radius:13px;padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.55"><b>Truyện làng quê AI</b> — tranh vẽ AI phong cách anime, làng quê Việt xưa, ấm áp hoài niệm. Mỗi cảnh AI vẽ một tranh bằng khoá Gemini hoặc ChatGPT của bạn (Claude/Muse không vẽ ảnh được); máy vẽ tranh nhân vật mẫu trước rồi dùng làm tham chiếu để nhân vật giống nhau giữa các cảnh, nhưng AI vẫn có thể lệch mặt/áo đôi chút. Không có khoá vẽ ảnh thì phim dùng nền tranh vẽ sẵn. Giọng kể Ngọc Huyền, phụ đề, nhạc nền, khung dọc + ngang.
 <div class=hang style="margin-top:10px"><button id=maulangque type=button>Kịch bản mẫu làng quê</button></div></div>
+<div id=lshhinfo hidden style="background:#e6f0dc;border:1px solid #b5cf9a;border-radius:13px;padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.55"><b>Lịch sử hoạt hình — không tốn token AI</b>: nhân vật, pháo, cờ, hầm hào, nền núi rừng đều vẽ bằng mã, giọng đọc VieNeu trong máy. Chọn kịch bản mẫu rồi bấm Dựng phim ngay, không cần khoá API. Muốn sửa lời thì sửa thẳng trong ô kịch bản bước 2. Có khoá AI thì vẫn bấm AI viết kịch bản được như thường.
+<div class=hang style="margin-top:10px;flex-wrap:wrap"><button id=maudb type=button>Mẫu: Điện Biên Phủ kéo pháo</button><button id=mauts type=button>Mẫu: Đường Trường Sơn</button><button id=maubd type=button>Mẫu: Bạch Đằng 1288</button></div></div>
 <label>Dòng phim<select id=dong></select></label>
 <label>Ý tưởng của bạn (có thể để trống)<textarea id=ytuong rows=3 placeholder="Ví dụ: cô dâu bị hại, tỉnh lại đúng ngày cưới, đổi sang lấy chú của chú rể"></textarea></label>
 <label>Mỗi tập dài<select id=dai><option value=1>1 phút</option><option value=2>2 phút</option><option value=3 selected>3 phút</option><option value=5>5 phút</option><option value=6>6 phút</option><option value=8>8 phút</option><option value=10>10 phút</option><option value=15>15 phút</option></select></label><label>Số tập cả bộ (1–100)<input id=sotap type=number min=1 max=100 value=10></label><p style="margin:4px 0 10px;font-size:13px;opacity:.75">Phim càng dài dựng càng lâu, AI viết cũng lâu hơn.</p>
@@ -391,6 +393,100 @@ TIẾNG: đám đông reo
 Lý Công Uẩn (vui, bước tới): Thấy rồng vàng hiện lên trên thuyền, trẫm đặt tên đất này là Thăng Long!
 TIẾNG: ngựa hí
 KẾT: Kinh đô Thăng Long sẽ ra sao trong những năm đầu? | Xem tiếp tập sau`
+const MAU_DB=`TÊN: Kéo Pháo Lên Đồi - Điện Biên Phủ 1954
+VAI: Anh Hùng = pháo binh; Chỉ huy = chỉ huy; Chị Lan = nữ bộ đội; Tướng địch = tướng địch; Lính địch = địch
+NGƯỜI KỂ: Hải Đăng
+
+CẢNH: núi rừng
+CÓ: Anh Hùng, Chỉ huy, Chị Lan
+CHỮ: ĐIỆN BIÊN PHỦ, NĂM 1954
+TIẾNG: trống trận
+KỂ (Chỉ huy): Giữa núi rừng Tây Bắc, quân địch đóng đồn kiên cố, tự tin không ai phá nổi.
+Chỉ huy (nghiêm, chỉ tay): Muốn thắng trận này, pháo của ta phải lên được đỉnh đồi kia!
+Anh Hùng (nghiêm, hô vang): Dốc cao đến mấy, chúng em cũng kéo pháo lên bằng được!
+
+CẢNH: đồi pháo
+CÓ: Anh Hùng, Chị Lan, Chỉ huy
+TIẾNG: pháo nổ
+ĐẠO CỤ: pháo
+KỂ (Anh Hùng): Đêm nối đêm, những khẩu pháo nặng hàng tấn được kéo lên dốc bằng sức người.
+Anh Hùng (giận, kéo pháo): Một, hai, ba! Kéo! Dốc này không thắng nổi chúng ta đâu!
+Chị Lan (vui, vác đạn): Đạn đã tới rồi! Các anh cứ yên tâm, hậu phương lo đủ!
+TIẾNG: súng nổ
+Chỉ huy (nghiêm, bắn súng): Pháo vào vị trí! Chuẩn bị bắn!
+
+CẢNH: hầm hào
+CÓ: Anh Hùng, Chị Lan, Chỉ huy
+TIẾNG: pháo nổ
+ĐẠO CỤ: bao cát
+KỂ (Chị Lan): Hào giao thông đào xuyên qua đồi, từng mét đất đều thấm mồ hôi chiến sĩ.
+Anh Hùng (nghiêm, đào hầm): Đào thêm một mét nữa là gần đồn địch thêm một mét!
+Chỉ huy (hô vang): Giờ nổ súng đã điểm! Tất cả xung phong!
+TIẾNG: trống trận
+
+CẢNH: đỉnh đồi
+CÓ: Anh Hùng, Chị Lan, Tướng địch, Lính địch
+TIẾNG: reo hò
+ĐẠO CỤ: cờ đỏ
+Anh Hùng (vui, cắm cờ): Cờ đã cắm trên nóc hầm rồi! Chúng ta thắng rồi!
+Lính địch (sốc): Không thể nào! Pháo của họ ở đâu ra mà bắn dữ vậy?
+Tướng địch (hoảng): Thôi rồi, đồn này giữ không nổi nữa rồi!
+Chị Lan (cười, hô vang): Điện Biên Phủ đã thuộc về chúng ta!
+TIẾNG: reo hò
+KỂ (Chị Lan): Ngày 7 tháng 5 năm 1954, lá cờ đỏ tung bay trên nóc hầm, khép lại 56 ngày đêm khoét núi, ngủ hầm, mưa dầm, cơm vắt.
+KẾT: Chiến thắng nào tiếp theo bạn muốn xem? | Bình luận cho mình biết nhé`
+const MAU_TS=`TÊN: Đường Trường Sơn Huyền Thoại
+VAI: Anh Ba = bộ đội; Chị Tư = dân công; Chỉ huy = chỉ huy
+NGƯỜI KỂ: Hải Đăng
+
+CẢNH: núi rừng
+CÓ: Anh Ba, Chị Tư, Chỉ huy
+CHỮ: ĐƯỜNG TRƯỜNG SƠN
+TIẾNG: máy bay qua
+KỂ (Anh Ba): Giữa đại ngàn Trường Sơn, những đoàn xe và người lặng lẽ nối hai miền đất nước.
+Chị Tư (vui, vác đạn): Gùi này nặng thật, nhưng trong này là niềm tin của cả hậu phương!
+Anh Ba (nghiêm, bước tới): Máy bay địch lượn trên đầu, mình vẫn đi, đường này không bao giờ tắc!
+
+CẢNH: làng chiến
+CÓ: Anh Ba, Chị Tư
+TIẾNG: reo hò
+ĐẠO CỤ: cờ đỏ
+Chị Tư (cười, hô vang): Bà con ơi, bộ đội về làng rồi!
+Anh Ba (vui, hô vang): Đường Trường Sơn còn dài, nhưng ngày thống nhất đang gần lại!
+KỂ (Chị Tư): Từng chuyến hàng qua núi đã góp phần làm nên ngày đất nước trọn vẹn niềm vui.
+KẾT: Bạn muốn xem trận đánh nào tiếp theo? | Bình luận nhé`
+const MAU_BD=`TÊN: Bạch Đằng Giang - Năm 1288
+VAI: Trần Hưng Đạo = tướng quân; Quân sĩ = bộ đội; Tướng địch = tướng địch
+NGƯỜI KỂ: Hải Đăng
+
+CẢNH: núi rừng
+CÓ: Trần Hưng Đạo, Quân sĩ
+CHỮ: SÔNG BẠCH ĐẰNG, NĂM 1288
+TIẾNG: trống trận
+ĐẠO CỤ: thuyền
+KỂ (Trần Hưng Đạo): Trên sông Bạch Đằng, những bãi cọc ngầm đã được đóng sẵn, chờ thủy triều rút.
+Trần Hưng Đạo (nghiêm, chỉ tay): Chờ nước rút, thuyền địch sẽ tự mắc vào bãi cọc của ta!
+Quân sĩ (nghiêm, hô vang): Quyết thắng! Quyết thắng!
+
+CẢNH: chiến trường
+CÓ: Trần Hưng Đạo, Quân sĩ, Tướng địch
+TIẾNG: trống trận
+ĐẠO CỤ: cờ đỏ
+Tướng địch (sốc): Thuyền của ta mắc cạn hết rồi! Trúng kế rồi!
+Quân sĩ (vui, xung phong): Xung phong! Đánh cho địch không còn đường về!
+TIẾNG: reo hò
+KỂ (Quân sĩ): Chiến thắng Bạch Đằng năm 1288 đã đập tan mộng xâm lăng, giữ yên bờ cõi nước nhà.
+KẾT: Trận đánh lịch sử nào bạn muốn xem tiếp? | Bình luận nhé`
+const lenhLSHH=()=>lenhB()+`
+
+=== LỊCH SỬ HOẠT HÌNH VẼ BẰNG MÃ (quan trọng hơn mọi dòng phim ở trên) ===
+- Phim hoạt hình lịch sử Việt Nam, đúng sự kiện, nhân vật, năm tháng có thật. Không xuyên không, không tổng tài.
+- VAI chỉ dùng: bộ đội, pháo binh, chỉ huy, nữ bộ đội, dân công, địch, tướng địch, tướng quân.
+- CẢNH chỉ dùng: đồi pháo, hầm hào, đỉnh đồi, núi rừng, chiến trường, làng chiến.
+- Cử chỉ: kéo pháo, đào hầm, cắm cờ, xung phong, bắn súng, hô vang, vác đạn, chạy tới, bước tới.
+- ĐẠO CỤ: pháo, cờ đỏ, súng, xe tăng, máy bay, bao cát, xẻng, thuyền.
+- TIẾNG: pháo nổ, súng nổ, reo hò, trống trận, máy bay qua, đám đông reo. Không kể tiếng bằng lời.
+- Mở đầu CHỮ: tên sự kiện + năm. Có NGƯỜI KỂ: Hải Đăng, lời kể ngắn xen thoại nhân vật. Kết bằng KẾT hỏi khán giả muốn xem trận nào tiếp.`
 const lenhC=()=>`Từ kịch bản tập vừa viết ở trên, hãy làm 3 ĐOẠN NGẮN để đăng TikTok và Facebook, mỗi đoạn khoảng 60 đến 80 giây (khoảng 230 chữ).
 
 - Mỗi đoạn là một kịch bản riêng, đúng định dạng cũ, có đủ dòng TÊN, VAI và CẢNH để dựng được ngay.
@@ -545,9 +641,9 @@ BƯỚC 2. Chỉ ra câu thừa, câu sáo, chỗ khó hiểu, chỗ "tôi" kể
 
 BƯỚC 3. Viết lại TOÀN BỘ kịch bản cho mục nào cũng từ 8 điểm. Giữ đúng định dạng, giữ độ dài, mỗi câu KỂ tối đa 18 chữ, chỉ dùng nhân vật, nơi và đồ vật trong danh sách cũ, có đủ BÀI ĐĂNG. Kịch bản đặt trong một khối mã.`
 const soPhan=()=>{if(DH)return 1;const p=+$('dai').value;return p<5?1:kieu==='ke'?Math.ceil(Math.round(p*285)/700):Math.ceil(p/3.2)}
-let kieu='thoai';const nhanTap=()=>{const n=soTap(),o=$('tap'),c=o.value;if(o.length!==n){o.replaceChildren();for(let i=1;i<=n;i++)o.add(new Option('Tập '+i+(i===n&&n>1?' (tập cuối)':''),i));o.value=+c&&+c<=n?c:1}const dat=(i,s)=>{const e=$(i);if(e)e.textContent=s};$('nhantap').hidden=n===1;dat('sbo',n);$('l1').hidden=n===1;dat('stap',o.value);const f=soPhan();dat('sphan',f>1?` AI viết làm ${f} phần: xong mỗi phần thì nhắn "tiếp", rồi dán đủ ${f} phần vào bước 2.`:'')},datKieu=k=>{kieu=k;$('lichsuinfo').hidden=k!=='lichsu';$('langqueinfo').hidden=k!=='langque';for(const x of $('chonkieu').children)x.setAttribute('aria-pressed',String(x.dataset.k===k));$('l3').hidden=k==='ke'&&!DH;nhanTap()}
+let kieu='thoai';const nhanTap=()=>{const n=soTap(),o=$('tap'),c=o.value;if(o.length!==n){o.replaceChildren();for(let i=1;i<=n;i++)o.add(new Option('Tập '+i+(i===n&&n>1?' (tập cuối)':''),i));o.value=+c&&+c<=n?c:1}const dat=(i,s)=>{const e=$(i);if(e)e.textContent=s};$('nhantap').hidden=n===1;dat('sbo',n);$('l1').hidden=n===1;dat('stap',o.value);const f=soPhan();dat('sphan',f>1?` AI viết làm ${f} phần: xong mỗi phần thì nhắn "tiếp", rồi dán đủ ${f} phần vào bước 2.`:'')},datKieu=k=>{kieu=k;$('lichsuinfo').hidden=k!=='lichsu';$('lshhinfo').hidden=k!=='lichsuhoathinh';$('langqueinfo').hidden=k!=='langque';for(const x of $('chonkieu').children)x.setAttribute('aria-pressed',String(x.dataset.k===k));$('l3').hidden=k==='ke'&&!DH;nhanTap()}
 async function chep(t,b){let ok=1;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}const n=b.dataset.n||(b.dataset.n=b.innerHTML);b.textContent=ok?'Đã chép':'Máy không cho chép, hãy thử lại';if(ok)noi('Đã chép. Mở AI rồi dán vào');setTimeout(()=>{b.innerHTML=n;nhanTap()},2600)}
-$('maulichsu').onclick=()=>{if($('kb').value.trim()&&!confirm('Thay kịch bản đang có bằng kịch bản mẫu lịch sử?'))return;$('kb').value=MAU_LICHSU;doclai();noi('Đã điền kịch bản mẫu Lý Thái Tổ dời đô')};$('maulangque').onclick=()=>{if($('kb').value.trim()&&!confirm('Thay kịch bản đang có bằng kịch bản mẫu làng quê?'))return;$('kb').value=MAU_LANGQUE;doclai();noi('Đã điền kịch bản mẫu làng quê')};$('l1').onclick=()=>chep(lenhA(),$('l1'));$('l2').onclick=()=>chep(DH?lenhDH():kieu==='lichsu'?lenhLS():kieu==='langque'?lenhLQ():kieu==='ke'?lenhK(0):lenhB(),$('l2'));$('l4').onclick=()=>chep(lenhK(1),$('l4'));$('l5').onclick=()=>chep(DH?lenhSuaDH():lenhCham(),$('l5'));$('l6').onclick=()=>{if(!$('hotloi').value.trim()&&!$('hotlink').value.trim())return noi('Dán link hoặc lời phim trước');chep(DH?lenhHoc().replace('NGHĨ 5 TRUYỆN MỚI cho người Việt Nam','NGHĨ 5 TRUYỆN MỚI về du học sinh Việt Nam ở Đài Loan, đời thường, buồn cười, không có kẻ ác, không sướt mướt,').replace(/tiền nhà, họ hàng[^.]*\./,'đi làm thêm, bạn cùng phòng, lớp học, gọi điện về nhà.').replace('độ hả dạ','độ đời thường'):lenhHoc(),$('l6'))}
+const mauLSHH=(s,ten)=>()=>{if($('kb').value.trim()&&!confirm('Thay kịch bản đang có bằng kịch bản mẫu '+ten+'?'))return;$('kb').value=s;doclai();noi('Đã điền mẫu '+ten+'. Bấm Xem thử rồi Dựng phim, không cần khoá AI')};$('maudb').onclick=mauLSHH(MAU_DB,'Điện Biên Phủ');$('mauts').onclick=mauLSHH(MAU_TS,'Đường Trường Sơn');$('maubd').onclick=mauLSHH(MAU_BD,'Bạch Đằng 1288');$('maulichsu').onclick=()=>{if($('kb').value.trim()&&!confirm('Thay kịch bản đang có bằng kịch bản mẫu lịch sử?'))return;$('kb').value=MAU_LICHSU;doclai();noi('Đã điền kịch bản mẫu Lý Thái Tổ dời đô')};$('maulangque').onclick=()=>{if($('kb').value.trim()&&!confirm('Thay kịch bản đang có bằng kịch bản mẫu làng quê?'))return;$('kb').value=MAU_LANGQUE;doclai();noi('Đã điền kịch bản mẫu làng quê')};$('l1').onclick=()=>chep(lenhA(),$('l1'));$('l2').onclick=()=>chep(DH?lenhDH():kieu==='lichsu'?lenhLS():kieu==='lichsuhoathinh'?lenhLSHH():kieu==='langque'?lenhLQ():kieu==='ke'?lenhK(0):lenhB(),$('l2'));$('l4').onclick=()=>chep(lenhK(1),$('l4'));$('l5').onclick=()=>chep(DH?lenhSuaDH():lenhCham(),$('l5'));$('l6').onclick=()=>{if(!$('hotloi').value.trim()&&!$('hotlink').value.trim())return noi('Dán link hoặc lời phim trước');chep(DH?lenhHoc().replace('NGHĨ 5 TRUYỆN MỚI cho người Việt Nam','NGHĨ 5 TRUYỆN MỚI về du học sinh Việt Nam ở Đài Loan, đời thường, buồn cười, không có kẻ ác, không sướt mướt,').replace(/tiền nhà, họ hàng[^.]*\./,'đi làm thêm, bạn cùng phòng, lớp học, gọi điện về nhà.').replace('độ hả dạ','độ đời thường'):lenhHoc(),$('l6'))}
 $('layloi').onclick=async()=>{const u=$('hotlink').value.trim(),b=$('layloi');if(!/^https?:/.test(u))return noi('Dán link phim trước');const o=$('loibao'),ghi=s=>{o.hidden=!s;o.textContent=s};b.disabled=true;b.textContent='Đang lấy…';ghi('Đang lấy lời. Phim dài có thể mất vài phút, hãy giữ trang này mở.');try{const x=await window.layLoiVideo(u,s=>{b.textContent='Đang chép '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')});$('hotloi').value=x;ghi('Đã lấy '+x.split(/\s+/).length+' chữ. Bấm Chép lệnh học phim.')}catch(e){ghi(e.message+' Có thể tự dán lời vào ô trên, hoặc dùng link YouTube với Gemini.')}b.disabled=false;b.textContent='Lấy lời'};$('l3').onclick=()=>chep(DH?lenhYDH():lenhC(),$('l3'));for(const x of $('chonkieu').children)x.onclick=()=>{datKieu(x.dataset.k);luu()};$('sotap').onchange=()=>{nhanTap();luu()};window.LENH={lenhA,lenhB,lenhC,lenhK,lenhHoc,lenhCham}
 setTimeout(()=>{const d=$('aidong');if(d)d.innerHTML=window.aiCoKhoa&&window.aiCoKhoa()?'Đã có khoá AI, bấm nút dưới là viết. Muốn thêm/đổi khoá: <a href="/cai-dat">Cài đặt</a>.':'Chưa có khoá AI nào. Vào <a href="/cai-dat"><b>Cài đặt</b></a> ở cột trái để thêm khoá trước.'},300);
 $('aiviet').onclick=async()=>{const b=$('aiviet'),bao=$('aibao');
