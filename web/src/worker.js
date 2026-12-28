@@ -1002,6 +1002,30 @@ export default {
         if (!r.ok) return err('Không lưu được giọng: ' + r.status, 500);
         return json({ ok: true, file: `${safe}.${e}` });
       }
+      if (p === '/api/ai/kiem-tra' && req.method === 'POST') {
+        const { provider, key, model } = await req.json().catch(() => ({}));
+        const k = String(key || '').trim(), prov = String(provider || '');
+        if (!k) return json({ ok: false, error: 'Chưa có khoá.' });
+        try {
+          let r;
+          if (prov === 'gemini') r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': k } });
+          else if (prov === 'openai') r = await fetch('https://api.openai.com/v1/models', { headers: { authorization: 'Bearer ' + k } });
+          else if (prov === 'claude') r = await fetch('https://api.anthropic.com/v1/models?limit=1', { headers: { 'x-api-key': k, 'anthropic-version': '2023-06-01' } });
+          else if (prov === 'muse') r = await fetch('https://tom.thb.id.vn/v1/models', { headers: { authorization: 'Bearer ' + k } });
+          else return json({ ok: false, error: 'AI không rõ.' });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) {
+            const m = (d.error && (d.error.message || d.error)) || d.message || ('Lỗi ' + r.status);
+            return json({ ok: false, status: r.status, error: typeof m === 'string' ? m : JSON.stringify(m) });
+          }
+          if (prov === 'muse' && model) {
+            const ids = (d.data || []).map(x => x.id);
+            if (ids.length && !ids.includes(String(model).trim()))
+              return json({ ok: false, status: 404, error: 'Cổng Muse không có tài khoản/model ' + String(model).trim() });
+          }
+          return json({ ok: true, status: r.status });
+        } catch (e) { return json({ ok: false, status: 0, error: e.message || 'Không gọi được nhà cung cấp.' }); }
+      }
       if (p === '/api/ai/kich-ban' && req.method === 'POST') {
         const { provider, key, model, prompt } = await req.json();
         if (!prompt || String(prompt).length < 20) return err('Thiếu nội dung yêu cầu viết kịch bản.');
