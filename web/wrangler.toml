@@ -24,4 +24,8 @@ class_name = "AiProxy"
 
 [[migrations]]
 tag = "v1"
+
 new_sqlite_classes = ["AiProxy"]
+[assets]
+directory = "./src"
+binding = "ASSETS"
