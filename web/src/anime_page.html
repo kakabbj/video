@@ -122,12 +122,12 @@ const CT=`CHUYỆN PHẢI NHƯ THẾ NÀO
 - Lời dẫn KỂ và lời thoại xen kẽ, không để quá ba câu KỂ liền nhau.`
 const de=()=>{const y=$('ytuong').value.trim();return (y?`CHUYỆN TÔI MUỐN KỂ: ${y}`:'CHỦ ĐỀ: bạn tự chọn một chuyện nhỏ, ít người kể.')+(DS.length?`\nĐÃ LÀM RỒI, đừng lặp lại: ${[...new Set(DS)].slice(0,20).join('; ')}.`:'')}
 const MAUK={ke:'mot_nguoi_ke',duhoc:'nhieu_vai',cotich:'co_tich'},MAUT={};const layMau=async k=>MAUT[k]||(MAUT[k]=(await(await fetch('/am/mau/'+MAUK[k]+'.txt')).text()).trim())
-const lenh=async()=>`Bạn viết kịch bản phim hoạt hình ngắn khung dọc cho TikTok và Facebook. ${che==='ke'?'Phim do MỘT NGƯỜI kể, xưng "tôi", người khác nói gì thì "tôi" thuật lại.':che==='duhoc'?'Phim về du học sinh Việt Nam ở Đài Loan, nhân vật tự nói với nhau, xen vài câu lời dẫn xưng "tôi".':'Phim truyện cổ tích cho cả nhà, có người dẫn chuyện và nhân vật tự nói.'}
+const lenh=async()=>`Bạn viết kịch bản phim hoạt hình ngắn khung dọc cho TikTok và Facebook. ${che==='ke'?'Phim do MỘT NGƯỜI kể, xưng "tôi", người khác nói gì thì "tôi" thuật lại.':che==='duhoc'?'Phim về du học sinh Việt Nam ở Đài Loan, nhân vật tự nói với nhau từ đầu đến cuối, KHÔNG có người kể, KHÔNG lời dẫn.':'Phim truyện cổ tích cho cả nhà, có người dẫn chuyện và nhân vật tự nói.'}
 
 NẾU Ở TRÊN tôi đã chọn một chuyện bạn gợi ý thì viết đúng chuyện đó.
 ${de()}
 
-${che==='cotich'?CT:HOC}
+${che==='cotich'?CT:HOC}${che==='duhoc'?'\n- TUYỆT ĐỐI KHÔNG viết dòng KỂ, không NGƯỜI KỂ, không lời dẫn: mọi thông tin phải qua lời thoại nhân vật nói với nhau hoặc hành động trên hình.':''}
 
 CÁCH VIẾT
 - Hai câu đầu phải làm người ta dừng lại: một việc lạ đang xảy ra. Không chào, không giới thiệu.
@@ -147,7 +147,7 @@ TRẢ VỀ: chỉ kịch bản trong MỘT khối mã, không giải thích. Sau
 BÀI ĐĂNG:
 FACEBOOK: 3 đến 5 câu kể như tâm sự, không lộ cú lật, câu cuối hỏi người đọc${che==='cotich'?'':', ghi "(Câu chuyện hư cấu)"'}.
 TIKTOK: 1 câu ngắn gợi tò mò, kèm 5 hashtag.`
-const lenhY=()=>`Bạn viết phim hoạt hình ngắn cho kênh ${che==='cotich'?'truyện cổ tích Việt Nam':'"Chuyện du học", đời thường của du học sinh Việt Nam ở Đài Loan'}, mỗi phim khoảng ${$('dai').value.replace('.',',')} phút.\n${de()}\n\n${che==='cotich'?CT:HOC}\n\nHãy gợi ý 10 chuyện khác hẳn nhau, mỗi chuyện 3 dòng: tên phim; chuyện gì xảy ra; câu chốt. CHƯA viết kịch bản. Tôi sẽ nhắn số chuyện tôi chọn, rồi gửi câu lệnh viết phim.`
+const lenhY=()=>`Bạn viết phim hoạt hình ngắn cho kênh ${che==='cotich'?'truyện cổ tích Việt Nam':'"Chuyện du học", đời thường của du học sinh Việt Nam ở Đài Loan'}, mỗi phim khoảng ${$('dai').value.replace('.',',')} phút.\n${de()}\n\n${che==='cotich'?CT:HOC}${che==='duhoc'?'\n- TUYỆT ĐỐI KHÔNG viết dòng KỂ, không NGƯỜI KỂ, không lời dẫn: mọi thông tin phải qua lời thoại nhân vật nói với nhau hoặc hành động trên hình.':''}\n\nHãy gợi ý 10 chuyện khác hẳn nhau, mỗi chuyện 3 dòng: tên phim; chuyện gì xảy ra; câu chốt. CHƯA viết kịch bản. Tôi sẽ nhắn số chuyện tôi chọn, rồi gửi câu lệnh viết phim.`
 const lenhSua=()=>`Hãy đóng vai người đang lướt TikTok, chưa biết gì về câu chuyện. Đọc lại kịch bản vừa viết ở trên.\n1. Chấm từng mục theo thang 10, trích một câu làm bằng chứng: hai câu đầu có làm dừng tay không, nghe một lần có hiểu không, có cảm xúc thật không, có chỗ nào dàn dựng hoặc giảng đạo lý không, câu chốt có hay không.\n2. Chỉ ra câu thừa, câu sáo, chỗ khó hiểu.\n3. Viết lại TOÀN BỘ kịch bản cho mục nào cũng từ 8 điểm. Giữ đúng định dạng và độ dài, chỉ dùng nơi, nhân vật, cử chỉ trong danh sách cũ, có đủ BÀI ĐĂNG. Kịch bản đặt trong một khối mã.`
 async function chep(t,b){let ok=1;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}const n=b.dataset.n||(b.dataset.n=b.innerHTML);b.textContent=ok?'Đã chép':'Máy không cho chép, hãy thử lại';if(ok)noi('Đã chép. Mở AI rồi dán vào');setTimeout(()=>b.innerHTML=n,2600)}
 $('l2').onclick=async()=>chep(await lenh(),$('l2'));$('l3').onclick=()=>chep(lenhY(),$('l3'));$('l5').onclick=()=>chep(lenhSua(),$('l5'))
