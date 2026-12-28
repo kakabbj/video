@@ -49,7 +49,9 @@ h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{heig
 <nav id=buoc aria-label="Các bước"><button data-b=1><b>1</b>Câu lệnh</button><button data-b=2><b>2</b>Kịch bản</button><button data-b=3><b>3</b>Xem thử</button><button data-b=4><b>4</b>Phim</button></nav></header>
 <main><div class=cot>
 <section data-b=1><h2>Lấy câu lệnh viết kịch bản</h2><p>Chép câu lệnh rồi dán vào Gemini, ChatGPT hoặc Claude.</p>
-<label style="margin-bottom:0">Kiểu phim</label><div class=chon id=chonkieu role=group aria-label="Kiểu phim"><button data-k=thoai aria-pressed=true>Nhiều vai đối thoại</button><button data-k=ke aria-pressed=false>Một người kể</button></div>
+<label style="margin-bottom:0">Kiểu phim</label><div class=chon id=chonkieu role=group aria-label="Kiểu phim"><button data-k=thoai aria-pressed=true>Nhiều vai đối thoại</button><button data-k=ke aria-pressed=false>Một người kể</button><button data-k=lichsu aria-pressed=false>Phim lịch sử</button></div>
+<div id=lichsuinfo hidden style="background:#f7ecd2;border:1px solid #e3cf9e;border-radius:13px;padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.55"><b>Phim lịch sử Việt Nam</b> — gõ tên nhân vật/sự kiện vào ô Ý tưởng (vd: Lý Thái Tổ dời đô năm 1010), AI viết theo sự kiện thật. Có sẵn: cảnh đại điện, sân hoàng cung, ngự hoa viên, phố cổ, lễ đường, đạo quán, nhà lao, làng quê, ruộng lúa, chợ; đạo cụ chiếu chỉ, ấn vàng, kiếm, cờ, trống, nón lá; tiếng trống trận, ngựa hí, chuông chùa, đám đông reo. Chưa có khoá AI thì bấm kịch bản mẫu xem trước.
+<div class=hang style="margin-top:10px"><button id=maulichsu type=button>Kịch bản mẫu lịch sử</button></div></div>
 <label>Dòng phim<select id=dong></select></label>
 <label>Ý tưởng của bạn (có thể để trống)<textarea id=ytuong rows=3 placeholder="Ví dụ: cô dâu bị hại, tỉnh lại đúng ngày cưới, đổi sang lấy chú của chú rể"></textarea></label>
 <label>Cả bộ dài 60 phút<select id=dai><option value=6 selected>10 tập, mỗi tập 6 phút</option><option value=10>6 tập, mỗi tập 10 phút</option><option value=1>Chỉ thử 1 phút</option></select></label>
@@ -335,6 +337,44 @@ TRẢ VỀ
 ${ph>1?`- Chia làm ${ph} phần, mỗi phần khoảng ${Math.round(chu/ph)} chữ, để không bị cắt giữa chừng. Viết xong một phần thì dừng, cuối phần đó ghi dòng "# HẾT PHẦN 1/${ph}, NHẮN TIẾP" (đổi số theo phần), tôi nhắn "tiếp" thì viết phần sau. Dòng TÊN chỉ ghi ở phần 1. Dòng KẾT chỉ ghi ở phần cuối.
 `:''}- Chỉ trả về kịch bản trong một khối mã để tôi dễ chép. Không giải thích, không đánh số, không in đậm, không tả góc máy.
 - ${ph>1?'Ở phần cuối, sau':'Sau'} dòng KẾT, thêm dòng BÀI ĐĂNG: rồi viết một bài đăng ngắn 3 đến 4 câu gợi tò mò, kèm 5 hashtag.`}
+
+const lenhLS=()=>lenhB()+`
+
+=== PHIM LỊCH SỬ VIỆT NAM (quan trọng hơn mọi dòng phim ở trên) ===
+- Đây là phim lịch sử: viết đúng sự kiện, nhân vật, địa danh, năm tháng có thật trong lịch sử Việt Nam. Không bịa sự kiện lớn, không xuyên không, không trọng sinh, không tổng tài. Ý tưởng của tôi ghi nhân vật/sự kiện nào thì bám đúng nhân vật/sự kiện đó; nếu ý tưởng trống, chọn một sự kiện nổi tiếng (Lý Thái Tổ dời đô 1010, Trần Hưng Đạo chống Nguyên Mông, Hai Bà Trưng khởi nghĩa, Quang Trung đại phá quân Thanh...).
+- Mở đầu bằng CHỮ: tên sự kiện + năm (vd CHỮ: NĂM 1010), rồi vào cảnh ngay. Thoại là chính, nhân vật có mặt mọi cảnh, tranh luận/quyết định bằng thoại; KỂ rất ít, giọng kể Hải Đăng, chỉ nối mốc thời gian.
+- Bối cảnh chỉ dùng cảnh cổ có sẵn: đại điện, sân hoàng cung, ngự hoa viên, phố cổ, lễ đường, đạo quán, nhà lao, làng quê, ruộng lúa, chợ, nhà quê, khuê phòng. Không dùng bối cảnh hiện đại (văn phòng, khách sạn, quán cà phê...).
+- Đạo cụ lịch sử mỗi cảnh ít nhất một món: chiếu chỉ (CHIẾU DỜI ĐÔ), ấn vàng, kiếm, cờ, trống, nón lá, giấy tờ (SỚ), tiền, thuyền... ghi dòng ĐẠO CỤ như luật trên.
+- Tiếng lịch sử ghi dòng TIẾNG: trống trận, ngựa hí, chuông chùa, đám đông reo, cả sảnh ồ lên, xôn xao. Không kể tiếng bằng lời.
+- Trang phục ghi trong dòng VAI theo kiểu nhân vật gần nhất có sẵn, và nhắc màu áo trong thoại/kể khi cần phân biệt: vua áo bào vàng, quan áo xanh/đỏ, tướng áo giáp, dân thường áo nâu, nón lá.
+- Hành động di chuyển thật: bước tới, quỳ xin (quỳ tâu), đứng dậy, chạy tới, bỏ đi, đưa thẻ (đưa chiếu chỉ/ấn). Kết tập dừng ở quyết định hoặc biến cố lớn, KẾT hỏi câu kéo tập sau.`
+const MAU_LICHSU=`TÊN: Lý Thái Tổ Dời Đô - Tập 1
+VAI: Lý Công Uẩn = tổng tài; Đào Cam Mộc = quan; Quan = quan; Dân = dân thường
+NGƯỜI KỂ: Hải Đăng
+
+CẢNH: đại điện
+CÓ: Lý Công Uẩn, Đào Cam Mộc, Quan
+CHỮ: NĂM 1010
+TIẾNG: chuông chùa
+ĐẠO CỤ: chiếu chỉ (CHIẾU DỜI ĐÔ)
+Lý Công Uẩn (nghiêm, đứng dậy): Hoa Lư chật hẹp, núi non hiểm trở. Kinh đô ở đó, muôn dân khó bề làm ăn.
+Quan (sốc, bước tới): Muôn tâu bệ hạ! Hoa Lư là đất tổ, dời đi e trái ý trời!
+Đào Cam Mộc (bình tĩnh): Bệ hạ nhìn xa. Đất Đại La ở giữa trời đất, rồng cuộn hổ ngồi, mới xứng kinh đô muôn đời.
+Lý Công Uẩn (kiên quyết, đưa thẻ): Trẫm đã quyết. Ban chiếu dời đô về thành Đại La!
+TIẾNG: cả sảnh ồ lên
+Quan (ngạc nhiên)
+KỂ: Một quyết định làm thay đổi vận mệnh cả dân tộc.
+
+CẢNH: sân hoàng cung
+CÓ: Lý Công Uẩn, Đào Cam Mộc, Dân
+TIẾNG: trống trận
+ĐẠO CỤ: cờ (ĐẠI CỜ)
+Dân (vui, chạy tới): Thuyền rồng tới rồi! Vua về Đại La rồi bà con ơi!
+TIẾNG: đám đông reo
+Đào Cam Mộc (cười): Bệ hạ xem, dân chúng nô nức đón mừng.
+Lý Công Uẩn (vui, bước tới): Thấy rồng vàng hiện lên trên thuyền, trẫm đặt tên đất này là Thăng Long!
+TIẾNG: ngựa hí
+KẾT: Kinh đô Thăng Long sẽ ra sao trong những năm đầu? | Xem tiếp tập sau`
 const lenhC=()=>`Từ kịch bản tập vừa viết ở trên, hãy làm 3 ĐOẠN NGẮN để đăng TikTok và Facebook, mỗi đoạn khoảng 60 đến 80 giây (khoảng 230 chữ).
 
 - Mỗi đoạn là một kịch bản riêng, đúng định dạng cũ, có đủ dòng TÊN, VAI và CẢNH để dựng được ngay.
@@ -489,9 +529,9 @@ BƯỚC 2. Chỉ ra câu thừa, câu sáo, chỗ khó hiểu, chỗ "tôi" kể
 
 BƯỚC 3. Viết lại TOÀN BỘ kịch bản cho mục nào cũng từ 8 điểm. Giữ đúng định dạng, giữ độ dài, mỗi câu KỂ tối đa 18 chữ, chỉ dùng nhân vật, nơi và đồ vật trong danh sách cũ, có đủ BÀI ĐĂNG. Kịch bản đặt trong một khối mã.`
 const soPhan=()=>{if(DH)return 1;const p=+$('dai').value;return p<5?1:kieu==='ke'?Math.ceil(Math.round(p*285)/700):Math.ceil(p/3.2)}
-let kieu='thoai';const nhanTap=()=>{const n=soTap(),o=$('tap'),c=o.value;if(o.length!==n){o.replaceChildren();for(let i=1;i<=n;i++)o.add(new Option('Tập '+i+(i===n&&n>1?' (tập cuối)':''),i));o.value=+c&&+c<=n?c:1}const dat=(i,s)=>{const e=$(i);if(e)e.textContent=s};$('nhantap').hidden=n===1;dat('sbo',n);$('l1').hidden=n===1;dat('stap',o.value);const f=soPhan();dat('sphan',f>1?` AI viết làm ${f} phần: xong mỗi phần thì nhắn "tiếp", rồi dán đủ ${f} phần vào bước 2.`:'')},datKieu=k=>{kieu=k;for(const x of $('chonkieu').children)x.setAttribute('aria-pressed',String(x.dataset.k===k));$('l3').hidden=k==='ke'&&!DH;nhanTap()}
+let kieu='thoai';const nhanTap=()=>{const n=soTap(),o=$('tap'),c=o.value;if(o.length!==n){o.replaceChildren();for(let i=1;i<=n;i++)o.add(new Option('Tập '+i+(i===n&&n>1?' (tập cuối)':''),i));o.value=+c&&+c<=n?c:1}const dat=(i,s)=>{const e=$(i);if(e)e.textContent=s};$('nhantap').hidden=n===1;dat('sbo',n);$('l1').hidden=n===1;dat('stap',o.value);const f=soPhan();dat('sphan',f>1?` AI viết làm ${f} phần: xong mỗi phần thì nhắn "tiếp", rồi dán đủ ${f} phần vào bước 2.`:'')},datKieu=k=>{kieu=k;$('lichsuinfo').hidden=k!=='lichsu';for(const x of $('chonkieu').children)x.setAttribute('aria-pressed',String(x.dataset.k===k));$('l3').hidden=k==='ke'&&!DH;nhanTap()}
 async function chep(t,b){let ok=1;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}const n=b.dataset.n||(b.dataset.n=b.innerHTML);b.textContent=ok?'Đã chép':'Máy không cho chép, hãy thử lại';if(ok)noi('Đã chép. Mở AI rồi dán vào');setTimeout(()=>{b.innerHTML=n;nhanTap()},2600)}
-$('l1').onclick=()=>chep(lenhA(),$('l1'));$('l2').onclick=()=>chep(DH?lenhDH():kieu==='ke'?lenhK(0):lenhB(),$('l2'));$('l4').onclick=()=>chep(lenhK(1),$('l4'));$('l5').onclick=()=>chep(DH?lenhSuaDH():lenhCham(),$('l5'));$('l6').onclick=()=>{if(!$('hotloi').value.trim()&&!$('hotlink').value.trim())return noi('Dán link hoặc lời phim trước');chep(DH?lenhHoc().replace('NGHĨ 5 TRUYỆN MỚI cho người Việt Nam','NGHĨ 5 TRUYỆN MỚI về du học sinh Việt Nam ở Đài Loan, đời thường, buồn cười, không có kẻ ác, không sướt mướt,').replace(/tiền nhà, họ hàng[^.]*\./,'đi làm thêm, bạn cùng phòng, lớp học, gọi điện về nhà.').replace('độ hả dạ','độ đời thường'):lenhHoc(),$('l6'))}
+$('maulichsu').onclick=()=>{if($('kb').value.trim()&&!confirm('Thay kịch bản đang có bằng kịch bản mẫu lịch sử?'))return;$('kb').value=MAU_LICHSU;doclai();noi('Đã điền kịch bản mẫu Lý Thái Tổ dời đô')};$('l1').onclick=()=>chep(lenhA(),$('l1'));$('l2').onclick=()=>chep(DH?lenhDH():kieu==='lichsu'?lenhLS():kieu==='ke'?lenhK(0):lenhB(),$('l2'));$('l4').onclick=()=>chep(lenhK(1),$('l4'));$('l5').onclick=()=>chep(DH?lenhSuaDH():lenhCham(),$('l5'));$('l6').onclick=()=>{if(!$('hotloi').value.trim()&&!$('hotlink').value.trim())return noi('Dán link hoặc lời phim trước');chep(DH?lenhHoc().replace('NGHĨ 5 TRUYỆN MỚI cho người Việt Nam','NGHĨ 5 TRUYỆN MỚI về du học sinh Việt Nam ở Đài Loan, đời thường, buồn cười, không có kẻ ác, không sướt mướt,').replace(/tiền nhà, họ hàng[^.]*\./,'đi làm thêm, bạn cùng phòng, lớp học, gọi điện về nhà.').replace('độ hả dạ','độ đời thường'):lenhHoc(),$('l6'))}
 $('layloi').onclick=async()=>{const u=$('hotlink').value.trim(),b=$('layloi');if(!/^https?:/.test(u))return noi('Dán link phim trước');const o=$('loibao'),ghi=s=>{o.hidden=!s;o.textContent=s};b.disabled=true;b.textContent='Đang lấy…';ghi('Đang lấy lời. Phim dài có thể mất vài phút, hãy giữ trang này mở.');try{const x=await window.layLoiVideo(u,s=>{b.textContent='Đang chép '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')});$('hotloi').value=x;ghi('Đã lấy '+x.split(/\s+/).length+' chữ. Bấm Chép lệnh học phim.')}catch(e){ghi(e.message+' Có thể tự dán lời vào ô trên, hoặc dùng link YouTube với Gemini.')}b.disabled=false;b.textContent='Lấy lời'};$('l3').onclick=()=>chep(DH?lenhYDH():lenhC(),$('l3'));for(const x of $('chonkieu').children)x.onclick=()=>{datKieu(x.dataset.k);luu()};window.LENH={lenhA,lenhB,lenhC,lenhK,lenhHoc,lenhCham}
 // ---- AI trong app: nhiều khoá, tự xoay khoá/model/AI (Gemini / ChatGPT / Claude / Muse) ----
 // Khoá chỉ nằm ở localStorage của trình duyệt này, gửi kèm từng lần gọi qua /api/ai/kich-ban.
@@ -595,7 +635,7 @@ $('aikeyds').onclick=e=>{const p=$('aiprovider').value,ds=aiKeys(p);
 $('aimodel').oninput=()=>{try{localStorage.setItem('ai_model_'+$('aiprovider').value,$('aimodel').value.trim())}catch{}};
 $('aiviet').onclick=async()=>{const b=$('aiviet'),bao=$('aibao');
  const ghi=s=>{bao.hidden=!s;bao.textContent=s};
- const lenh=(DH?lenhDH():kieu==='ke'?lenhK(0):lenhB())+'\n\nVIẾT NGAY kịch bản hoàn chỉnh theo đúng yêu cầu trên, dựa vào dòng phim và ý tưởng đã ghi. Không hỏi lại, không dàn ý, không giải thích. Chỉ trả về kịch bản trong một khối mã.';
+ const lenh=(DH?lenhDH():kieu==='lichsu'?lenhLS():kieu==='ke'?lenhK(0):lenhB())+'\n\nVIẾT NGAY kịch bản hoàn chỉnh theo đúng yêu cầu trên, dựa vào dòng phim và ý tưởng đã ghi. Không hỏi lại, không dàn ý, không giải thích. Chỉ trả về kịch bản trong một khối mã.';
  b.disabled=true;b.textContent='AI đang viết…';ghi('Đang chờ AI viết, thường mất 30 giây đến vài phút. Giữ trang này mở.');
  try{const d=await aiCall(lenh);
   let t=String(d.text||'').trim();const m=t.match(/```[a-z]*\n([\s\S]*?)```/);if(m)t=m[1].trim();

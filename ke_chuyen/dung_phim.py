@@ -177,6 +177,22 @@ def _khoc_nac():
 def _xe_chay():
     d = 2.4; t = t_(d); env = np.sin(np.pi * np.linspace(0, 1, len(t))) ** 1.6
     return (loc(rg.normal(size=len(t)), 70, 900) / 3 + np.sin(2 * np.pi * (55 + 45 * np.linspace(0, 1, len(t))) * t) * .35) * env
+def _trong_tran():
+    hits = []
+    for i, a in enumerate([0, .42, .84, 1.12, 1.4, 1.82]):
+        t = t_(.4); x = np.sin(2 * np.pi * (72 - i * 3) * t) * np.exp(-9 * t); x[:3969] += hinh(on(.09, 300, 2600), .5) * .5; hits.append((a, x, .95))
+    return ghep(*hits)
+def _ngua_hi():
+    t = t_(1.2); f = 900 + 700 * np.sin(np.pi * np.linspace(0, 1, len(t))) + 90 * np.sin(2 * np.pi * 23 * t)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = np.sin(ph) + .6 * np.sin(2 * ph) + .3 * np.sin(3 * ph)
+    x = loc(x, 500, 4200); return x / (np.abs(x).max() + 1e-9) * np.sin(np.pi * np.linspace(0, 1, len(t))) ** 1.2
+def _chuong_chua():
+    parts = []
+    for a in (0, 1.15):
+        for f, v in [(196, .8), (294, .45), (392, .3), (523, .16)]:
+            parts.append((a, np.sin(2 * np.pi * f * t_(2.2)) * np.exp(-1.7 * t_(2.2)), v))
+    return ghep(*parts)
 def tieng(ten):
     t = t_(.35)
     return {
@@ -195,6 +211,7 @@ def tieng(ten):
         'tat': lambda: _tat() * .85, 'chuong_cua': lambda: ghep((0, not_(659, 1.1, 3), .4), (.45, not_(523, 1.4, 2.6), .4)),
         'xe_chay': lambda: _xe_chay() * .5, 'mua_roi': lambda: (on(2.6, 900, 9000) * .16 + on(2.6, 200, 900) * .07) * np.sin(np.pi * np.linspace(0, 1, int(2.6 * SR))) ** .7,
         'khoc_nac': lambda: _khoc_nac() * .55, 'vut_rac': lambda: ghep((0, hinh(on(.28, 900, 5200), 1.3), .3), (.3, np.sin(2 * np.pi * 105 * t_(.3)) * np.exp(-15 * t_(.3)), .55), (.34, hinh(on(.2, 300, 1600), 1.4), .25)),
+        'trong_tran': lambda: _trong_tran() * .8, 'ngua_hi': lambda: _ngua_hi() * .5, 'chuong_chua': lambda: _chuong_chua() * .55,
         'thuy_tinh_vo': lambda: ghep((0, hinh(on(.07, 2000, 10000), .4), .5), *[(.03 + .05 * k, np.sin(2 * np.pi * (2600 + (k * 811) % 3400) * t_(.35)) * np.exp(-(15 + k) * t_(.35)), .12) for k in range(8)]),
     }.get(ten, lambda: np.zeros(10))()
 def nen_tieng(loai, d):
