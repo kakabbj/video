@@ -318,6 +318,7 @@ async function status(env, id, loai = 'job', wf = WF) {
 }
 
 async function videoProxy(req, env, id, dl, loai = 'job') {
+  if (dl === 'xem') dl = ''; if (dl === 'ngang_xem') dl = 'ngang';
   const rel = await ghJson(env, `/releases/tags/${loai}-${id}`);
   const ngang = String(dl).startsWith('ngang'), la169 = a => a.name.endsWith('_ngang_16x9.mp4');
   const asset = rel && (rel.assets || []).find(a => dl === 'bia_ngang' ? a.name === 'bia_ngang.jpg' : dl === 'bia' ? a.name.endsWith('.jpg') : a.name.endsWith('.mp4') && la169(a) === ngang);
@@ -329,6 +330,7 @@ async function videoProxy(req, env, id, dl, loai = 'job') {
   const h = new Headers({ 'content-type': String(dl).startsWith('bia') ? 'image/jpeg' : 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=86400' });
   for (const k of ['content-length', 'content-range', 'etag', 'last-modified']) { const v = src.headers.get(k); if (v) h.set(k, v); }
   if (dl === '1' || dl === 'ngang_tai') h.set('content-disposition', `attachment; filename="${asset.name.replace(/[^A-Za-z0-9_.-]/g, '_')}"`);
+  else if (!String(dl).startsWith('bia')) h.set('content-disposition', 'inline');
   return new Response(src.body, { status: src.status === 206 ? 206 : 200, headers: h });
 }
 
@@ -376,8 +378,8 @@ export default {
     // Link phim (id ngẫu nhiên là khoá chia sẻ, như link unlisted): mở/tải không cần đăng nhập,
     // để gửi sang máy khác xem được. Trang app và API vẫn cần mật khẩu.
     const linkPhim = (req.method === 'GET' || req.method === 'HEAD') &&
-      /^\/(kt|kc|ph|am)\/v\/[a-z0-9]+(\/(tai|bia|bia_ngang|ngang|ngang_tai))?$/.test(p) ||
-      (req.method === 'GET' || req.method === 'HEAD') && /^\/v\/[a-z0-9]+(\/(tai|bia))?$/.test(p);
+      /^\/(kt|kc|ph|am)\/v\/[a-z0-9]+(\/(tai|bia|bia_ngang|ngang|ngang_tai|xem|ngang_xem))?$/.test(p) ||
+      (req.method === 'GET' || req.method === 'HEAD') && /^\/v\/[a-z0-9]+(\/(tai|bia|xem))?$/.test(p);
     if (!linkPhim && !await authed(req, env)) {
       if (p.startsWith('/api/') || p.startsWith('/img/')) return err('Cần đăng nhập', 401);
       return new Response('Không tìm thấy', { status: 404 });
@@ -432,7 +434,7 @@ export default {
       }
       ph = p.match(/^\/api\/ph\/trangthai\/([a-z0-9]+)$/);
       if (ph) return json(await status(env, ph[1], 'ph', PH_WF));
-      ph = p.match(/^\/ph\/v\/([a-z0-9]+)(?:\/(tai|ngang|ngang_tai))?$/);
+      ph = p.match(/^\/ph\/v\/([a-z0-9]+)(?:\/(tai|ngang|ngang_tai|xem|ngang_xem))?$/);
       if (ph) return videoProxy(req, env, ph[1], ph[2] === 'tai' ? '1' : ph[2] || '', 'ph');
       if (p === '/api/ph/ds') return json(await dsPhim(env, new URL(req.url), 'ph-', i => ({ ngang: !!i.file_ngang, khung: i.khung })));
       if (p === '/api/ph/xoa' && req.method === 'POST') {
@@ -513,7 +515,7 @@ export default {
       }
       am = p.match(/^\/api\/am\/trangthai\/([a-z0-9]+)$/);
       if (am) return json(await status(env, am[1], 'am', AM_WF));
-      am = p.match(/^\/am\/v\/([a-z0-9]+)(?:\/(tai|bia))?$/);
+      am = p.match(/^\/am\/v\/([a-z0-9]+)(?:\/(tai|bia|xem))?$/);
       if (am) return videoProxy(req, env, am[1], am[2] === 'tai' ? '1' : am[2] || '', 'am');
       if (p === '/api/am/ds') return json(await dsPhim(env, new URL(req.url), 'am-', i => ({ che: i.che, bai: i.bai || '', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong })));
       if (p === '/api/am/xoa' && req.method === 'POST') {
@@ -551,7 +553,7 @@ export default {
       }
       kt = p.match(/^\/api\/kt\/trangthai\/([a-z0-9]+)$/);
       if (kt) return json(await status(env, kt[1], 'kt', KT_WF));
-      kt = p.match(/^\/kt\/v\/([a-z0-9]+)(?:\/(tai|bia|bia_ngang|ngang|ngang_tai))?$/);
+      kt = p.match(/^\/kt\/v\/([a-z0-9]+)(?:\/(tai|bia|bia_ngang|ngang|ngang_tai|xem|ngang_xem))?$/);
       if (kt) return videoProxy(req, env, kt[1], kt[2] === 'tai' ? '1' : kt[2] || '', 'kt');
       if (p === '/api/kt/ds') return json(await dsPhim(env, new URL(req.url), 'kt-', i => ({ file_ngang: i.file_ngang, co_doc: i.co_doc, bai: i.bai || '', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong })));
       if (p === '/api/kt/xoa' && req.method === 'POST') {
@@ -615,7 +617,7 @@ export default {
       }
       k = p.match(/^\/api\/kc\/trangthai\/([a-z0-9]+)$/);
       if (k) return json(await status(env, k[1], 'kc', KC_WF));
-      k = p.match(/^\/kc\/v\/([a-z0-9]+)(?:\/(tai|bia|ngang|ngang_tai))?$/);
+      k = p.match(/^\/kc\/v\/([a-z0-9]+)(?:\/(tai|bia|ngang|ngang_tai|xem|ngang_xem))?$/);
       if (k) return videoProxy(req, env, k[1], k[2] === 'tai' ? '1' : k[2] || '', 'kc');
       if (p === '/api/kc/ds') return json(await dsPhim(env, new URL(req.url), 'kc-', i => ({ ngang: !!i.file_ngang, khung: i.khung || (i.file_ngang ? 'ca_hai' : 'doc'), che: i.che || 'duhoc', chuong: i.chuong || [] })));
       if (p === '/api/kc/xoa' && req.method === 'POST') {
@@ -852,7 +854,7 @@ export default {
       }
       m = p.match(/^\/api\/trangthai\/([a-z0-9]+)$/);
       if (m) return json(await status(env, m[1]));
-      m = p.match(/^\/v\/([a-z0-9]+)(?:\/(tai|bia))?$/);
+      m = p.match(/^\/v\/([a-z0-9]+)(?:\/(tai|bia|xem))?$/);
       if (m) return videoProxy(req, env, m[1], m[2] === 'tai' ? '1' : (m[2] === 'bia' ? 'bia' : ''));
       if (p === '/api/ds') return json(await dsPhim(env, new URL(req.url), 'job-', i => ({})));
       if (p === '/api/xoa' && req.method === 'POST') {
