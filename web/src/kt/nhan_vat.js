@@ -16,7 +16,7 @@ const _rgb=h=>{const n=parseInt(String(h).slice(1),16);return[n>>16&255,n>>8&255
 const _hex=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
 const mauDam=(h,k=.72)=>/^#[0-9a-f]{6}$/i.test(h||'')?_hex(_rgb(h).map(v=>v*k)):h;
 const mauSang=(h,k=.28)=>/^#[0-9a-f]{6}$/i.test(h||'')?_hex(_rgb(h).map(v=>v+(255-v)*k)):h;
-function gradDoc(g,x0,y0,x1,y1,mau){const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,mauSang(mau,.22));q.addColorStop(.55,mau);q.addColorStop(1,mauDam(mau,.68));return q}
+function gradDoc(g,x0,y0,x1,y1,mau){mau=/^#[0-9a-f]{6}$/i.test(mau||'')?mau:'#4a4a55';const q=g.createLinearGradient(x0,y0,x1,y1);q.addColorStop(0,mauSang(mau,.22));q.addColorStop(.55,mau);q.addColorStop(1,mauDam(mau,.68));return q}
 function chiCong(g,pts,w0,w1,fill,outline=7){ // đường cong qua các khớp, thon dần w0->w1, viền mềm
   const P=[];for(let i=0;i<pts.length-1;i++){const[a,b]=[pts[i],pts[i+1]],c=pts[Math.min(i+2,pts.length-1)];
     for(let j=0;j<10;j++){const t=j/10,u=1-t;P.push([u*u*a[0]+2*u*t*b[0]+t*t*((b[0]+c[0])/2),u*u*a[1]+2*u*t*b[1]+t*t*((b[1]+c[1])/2)])}}
