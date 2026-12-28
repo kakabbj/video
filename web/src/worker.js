@@ -370,7 +370,12 @@ export default {
       const v = await sha256(env.APP_PASSWORD + '|hdvetay');
       return json({ ok: true }, 200, { 'set-cookie': `hdvt=${v}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax` });
     }
-    if (!await authed(req, env)) {
+    // Link phim (id ngẫu nhiên là khoá chia sẻ, như link unlisted): mở/tải không cần đăng nhập,
+    // để gửi sang máy khác xem được. Trang app và API vẫn cần mật khẩu.
+    const linkPhim = (req.method === 'GET' || req.method === 'HEAD') &&
+      /^\/(kt|kc|ph|am)\/v\/[a-z0-9]+(\/(tai|bia|bia_ngang|ngang|ngang_tai))?$/.test(p) ||
+      (req.method === 'GET' || req.method === 'HEAD') && /^\/v\/[a-z0-9]+(\/(tai|bia))?$/.test(p);
+    if (!linkPhim && !await authed(req, env)) {
       if (p.startsWith('/api/') || p.startsWith('/img/')) return err('Cần đăng nhập', 401);
       return new Response('Không tìm thấy', { status: 404 });
     }
