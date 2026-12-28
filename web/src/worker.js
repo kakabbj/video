@@ -11,7 +11,7 @@ import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu
 
 const WF = 'render.yml';
 const KC_WF = 'ke-chuyen.yml';        // phim người que (kênh Chuyện du học)
-const PH_WF = 'phim-hay.yml';         // phim hoạt hình 2D, máy dựng ở kho kenhgt247/Phim-hay
+const PH_WF = 'phim-hay.yml';         // phim hoạt hình 2D, máy dựng ở kho kakabbj/Phim-hay
 const AM_WF = 'anime.yml';            // phim anime vẽ bằng code, máy dựng ở anime/
 const KT_WF = 'kich-tinh.yml';        // phim kịch tính (tổng tài, thần y, xuyên không), máy dựng ở tong_tai/
 const enc = new TextEncoder();
@@ -335,7 +335,7 @@ async function phatAm(env) {
 
 
 // ---------- PHIM HAY (phim hoạt hình 2D) ----------
-// Máy dựng, ảnh nhân vật có sẵn và bối cảnh nằm ở kho công khai kenhgt247/Phim-hay (thư mục phim3).
+// Máy dựng, ảnh nhân vật có sẵn và bối cảnh nằm ở kho công khai kakabbj/Phim-hay (thư mục phim3).
 // Nhân vật anh tự thêm trên trang web lưu ở phim_hay/nhan_vat trong kho này.
 const PH_POSES = ['bình thường', 'vẫy tay', 'chỉ tay', 'tức giận', 'lo lắng', 'ngạc nhiên', 'cười', 'điện thoại', 'suy nghĩ'];
 const PH_MOTIONS = ['nhẹ nhàng', 'gật đầu', 'lắc đầu', 'nghiêng đầu', 'giật mình', 'nhún vai', 'cúi đầu', 'nhấn mạnh'];
@@ -345,7 +345,7 @@ const PH_SCENES = ['Sân bay B7', 'Sân nhà', 'Phòng khách', 'Bếp nhà', 'P
 const PH_BRAND = 'BÙI VĂN BẮC / CHUYỆN DU HỌC';
 const PH_USER = 'phim_hay/nhan_vat';
 function phRaw(env, path) {
-  return fetch(`https://raw.githubusercontent.com/kenhgt247/Phim-hay/${env.PH_REF || 'main'}/phim3/${path}`, { cf: { cacheTtl: 300 } });
+  return fetch(`https://raw.githubusercontent.com/kakabbj/Phim-hay/${env.PH_REF || 'main'}/phim3/${path}`, { cf: { cacheTtl: 300 } });
 }
 function phSlug(name) {
   return String(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
