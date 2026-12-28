@@ -29,19 +29,28 @@ canvas{width:100%;border-radius:12px;background:repeating-conic-gradient(#eee 0 
 @media(max-width:760px){select,input.w,textarea,#topic{font-size:16px!important}main{display:block;padding:12px 10px 150px}article,details{padding:14px}header{font-size:18px}textarea{height:220px}#go{min-width:0;font-size:14px;padding:13px}footer{font-size:12px}#still.v{height:300px}button{min-height:40px}}
 @media(max-width:760px){footer{bottom:calc(62px + env(safe-area-inset-bottom));padding-bottom:13px}main{padding-bottom:180px}header{padding-top:calc(env(safe-area-inset-top) + 14px)}body.dango footer{bottom:0}}
 @media(min-width:761px){footer{left:216px}header{padding:14px max(20px,(100% - 1400px)/2)}main{max-width:1440px;padding:20px 20px 120px}}@media(min-width:761px) and (max-width:1100px){footer{left:76px}}
+/* Đồng bộ bố trí/nền với các trang phim khác + menu thb */
+body{background:#f7f3e9;color:#241d16}
+header{background:#f7f3e9;color:#241d16;border-bottom:1px solid #e3d9c6;padding-top:66px}
+header em{color:#b45309}header small{color:#62584e!important}
+article,details{background:#fffdf8;border-color:#e3d9c6}
+small,p,label,li{color:#4c4237}
+footer{background:#fffdf8;color:#241d16;border-top:1px solid #e3d9c6;box-shadow:0 -4px 18px rgba(60,45,20,.08)}
+#login{background:#f7f3e9}
+@media(max-width:760px){header{padding-top:calc(env(safe-area-inset-top) + 60px)}}
 </style>
 <header><div>▶　Phim Hay <em>web</em></div><small style="color:#bbd9cf">Dựng trên máy chủ GitHub · giọng VieNeu</small></header>
 <main><section>
-<details id=gptBox><summary>✍ Viết kịch bản bằng ChatGPT</summary>
+<details id=gptBox><summary>✍ AI viết kịch bản ngay trong app</summary>
 <label>Chủ đề hoặc cốt truyện<textarea id=topic style="height:110px;font-size:15px" placeholder="Ví dụ: Nam sang Đài Loan được một tháng, lần đầu gọi video về nhà đúng bữa cơm. Mẹ vẫn lấy ba cái bát..."></textarea></label>
-<nav><label>Độ dài<select id=len><option value=1>Khoảng 1 phút</option><option value=3 selected>Khoảng 3 phút</option><option value=6>Khoảng 6 phút</option></select></label><label>Giọng văn<select id=tone><option>ấm áp, cảm động</option><option>hài hước, đời thường</option><option>căng thẳng, kịch tính</option><option>bí ẩn</option></select></label></nav>
-<button class=green id=copyGpt style="width:100%">Chép câu lệnh cho ChatGPT</button>
-<p>Dán vào ChatGPT hoặc Gemini, rồi chép kịch bản trả về vào ô Kịch bản bên dưới. Câu lệnh tự cập nhật theo nhân vật, bối cảnh có trong phần mềm.</p></details>
+<nav><label>Độ dài<select id=len><option value=1>Khoảng 1 phút</option><option value=3 selected>Khoảng 3 phút</option><option value=2>Khoảng 2 phút</option><option value=5>Khoảng 5 phút</option><option value=6>Khoảng 6 phút</option><option value=8>Khoảng 8 phút</option><option value=10>Khoảng 10 phút</option><option value=15>Khoảng 15 phút</option></select></label><label>Giọng văn<select id=tone><option>ấm áp, cảm động</option><option>hài hước, đời thường</option><option>căng thẳng, kịch tính</option><option>bí ẩn</option></select></label></nav>
+<button class=green id=aiWrite style="width:100%;margin-bottom:8px">AI viết kịch bản</button><button id=copyGpt style="width:100%">Chép câu lệnh dán sang ChatGPT/Gemini</button><p id=aiNote></p>
+<p>AI dùng khoá trong <a href="/cai-dat">Cài đặt</a> (tự xoay khoá/model/AI như các dạng phim khác), viết xong tự điền vào ô Kịch bản, tự chọn bối cảnh, vai và giọng. Đối thoại thuần, không lời dẫn.</p></details>
 <article><div class=row><h2>Kịch bản</h2><div><button class=soft id=sample>Nạp mẫu</button><button id=clear>Xóa</button></div></div>
 <textarea id=script placeholder="Dán kịch bản từ ChatGPT vào đây…" spellcheck=false></textarea>
-<div class=row><small id=count></small><small>Tự lưu trên thiết bị</small></div>
+<div class=row><button class=soft id=autoFix>✨ Tự động hoàn thiện cảnh/vai/giọng</button><small id=count></small><small>Tự lưu trên thiết bị</small></div>
 <nav><label>Khung phim<select id=khung><option value=doc>Dọc · 9:16</option><option value=ngang>Ngang · 16:9</option><option value=ca_hai>Cả hai</option></select></label><label>Độ phân giải<select id=quality><option>1080p</option><option>720p</option></select></label></nav>
-<p>Mỗi câu thoại một dòng, ví dụ “Mẹ (cười): Con ăn cơm chưa?”. “CẢNH: Sân bay” để chuyển cảnh. Nam đọc phần “KỂ:”. Phần mềm tự chọn góc máy; muốn ép thì viết “Mẹ (cận cảnh, lo lắng): …”.</p><div id=choCanh></div></article>
+<p>Mỗi câu thoại một dòng, ví dụ “Mẹ (cười): Con ăn cơm chưa?”. “CẢNH: Sân bay” để chuyển cảnh. Đối thoại thuần, không lời dẫn (dòng KỂ/TIẾNG sẽ tự bỏ khi dựng). Phần mềm tự chọn góc máy; muốn ép thì viết “Mẹ (cận cảnh, lo lắng): …”.</p><div id=choCanh></div></article>
 <article><div class=row><h2>Nhân vật</h2><small>Chọn ảnh để soạn lời</small></div><div class=cast id=cast></div>
 <nav><label>Biểu cảm<select id=pose></select></label><label>Chuyển động<select id=motion></select></label><label>Góc máy<select id=shot><option value="">Tự động</option><option value="toàn cảnh">Toàn cảnh</option><option value="trung cảnh">Trung cảnh</option><option value="cận cảnh">Cận cảnh</option></select></label></nav>
 <div class=row><button id=add class=green>Chèn lời thoại</button><button id=walk>Kéo vali</button></div></article>
@@ -91,8 +100,8 @@ function refresh(){
 const soCanh=c=>{const m=(c.match(/^\s*CẢNH\s*:\s*(.+)$/im)||[])[1];return m&&catalog?catalog.scene.findIndex(s=>s.toLowerCase()===m.trim().toLowerCase()):-1}
 window.CANH={o:'script',cho:'#choCanh',doi:()=>refresh(),anh:c=>{const n=soCanh(c);return n<0?'':'/ph/canh/'+n+'.jpg'},loi:(i,p)=>catalog&&soCanh(p.canh[i])<0?['Chưa có bối cảnh này. Bấm Đổi hình để chọn.']:[],
  kho:()=>catalog.scene.map((s,i)=>({ten:s,v:s,src:'/ph/canh/'+i+'.jpg'})),datHinh:(c,v)=>c.replace(/^(\s*CẢNH\s*:\s*).*$/im,(_,a)=>a+v),ghiHinh:()=>'Phim hay chỉ dùng bối cảnh có sẵn, chưa tải hình riêng lên được.',
- moi:c=>(c.match(/^\s*CẢNH\s*:.*$/im)||['CẢNH: Phòng khách'])[0].trim()+'\nKỂ: Viết lời kể mới ở đây.',
- luat:()=>`- Dạng dòng: "CẢNH: bối cảnh", "Tên (biểu cảm, chuyển động): lời thoại", "KỂ: lời kể". Mỗi câu một dòng, tối đa 20 chữ.
+ moi:c=>(c.match(/^\s*CẢNH\s*:.*$/im)||['CẢNH: Phòng khách'])[0].trim()+'\n'+(catalog?catalog.actor[catalog.teller]:'Nam')+' (cười): Viết lời thoại mới ở đây.',
+ luat:()=>`- Dạng dòng: "CẢNH: bối cảnh", "Tên (biểu cảm, chuyển động): lời thoại", "đối thoại thuần, không KỂ/TIẾNG". Mỗi câu một dòng, tối đa 20 chữ.
 - NHÂN VẬT có sẵn: ${catalog.actor.join(', ')}.
 - BỐI CẢNH có sẵn: ${catalog.scene.join(', ')}.
 - BIỂU CẢM có sẵn: ${catalog.pose.join(', ')}.
@@ -145,6 +154,7 @@ async function poll(id){
  timer=setTimeout(()=>poll(id),8000)
 }
 async function render(){
+ const n=tuDongHoanThien();if(n)say('Đã tự hoàn thiện: '+n+'. Đang gửi dựng…')
  $('go').disabled=true
  try{
   const d=await api('/api/ph/tao',{script:scriptBox.value,voice:$('voice').value,khung:$('khung').value,hd:$('quality').value==='1080p',
@@ -169,7 +179,7 @@ async function films(){
 // ---------- câu lệnh ChatGPT ----------
 function gptPrompt(){
  const min=+$('len').value,words=min*150,teller=catalog.actor[catalog.teller]
- const roles=catalog.actor.map((a,i)=>'- '+a+(i===catalog.teller?' (nhân vật chính, đọc luôn lời kể KỂ:)':'')).join('\n')
+ const roles=catalog.actor.map(a=>'- '+a).join('\n')
  return `Bạn là biên kịch và đạo diễn phim hoạt hình 2D ngắn tiếng Việt (giọng miền Bắc). Viết MỘT kịch bản theo đúng định dạng máy đọc dưới đây. Phần mềm tự dựng hình, giọng đọc, nhấp miệng, góc máy, nhạc và phụ đề từ kịch bản này.
 
 CHỦ ĐỀ / CỐT TRUYỆN:
@@ -180,6 +190,7 @@ YÊU CẦU NỘI DUNG
 - Giọng văn: ${$('tone').value}. Công thức: 30% hài, 30% kiến thức thực tế, 40% tình người.
 - 3 giây đầu phải có câu móc người xem. Có một chi tiết nhỏ đắt giá làm điểm nhấn (đồ vật, thói quen). Kết bằng một câu đọng lại, không giảng đạo lý.
 - Lời thoại tự nhiên như người miền Bắc nói chuyện, câu ngắn, mỗi dòng một câu hoặc hai câu ngắn (dưới 22 chữ).
+- TUYỆT ĐỐI không lời dẫn, không dòng KỂ:, không dòng TIẾNG: — 100% nhân vật đối thoại với nhau, thông tin nền đưa vào lời thoại.
 - Không viết lời bình về góc máy, không mô tả hành động dài dòng: hình ảnh do phần mềm lo.
 
 CHỈ ĐƯỢC DÙNG CÁC VAI SAU (viết đúng tên):
@@ -193,7 +204,6 @@ ${catalog.scene.join(', ')}
 TÊN: <tên phim ngắn gọn>
 CẢNH: <tên bối cảnh>
 <Tên vai> (<chỉ dẫn>): <lời thoại>
-KỂ: <lời kể của ${teller}, dùng ít>
 ${teller} [kéo vali]   ← dòng riêng, cho ${teller} kéo vali đi qua màn hình (chỉ dùng khi đến nơi mới)
 
 Chỉ dẫn trong ngoặc gồm tối đa 3 thứ, cách nhau dấu phẩy, đều có thể bỏ trống:
@@ -212,6 +222,58 @@ QUY TẮC ĐẠO DIỄN
 
 Trả về DUY NHẤT kịch bản trong một khối \`\`\` để dễ chép.`
 }
+
+// ---------- tự động như các dạng phim khác ----------
+const NU=/mẹ|bà|chị|cô|dì|thím|mợ|gái|nữ|hoài|uyên|lan|mai|huyền|anh thư/i,NAM=/bố|ba|ông|anh|chú|cậu|dượng|trai|nam|hiệp|diện/i
+const giongNu=v=>/huyền|mai|lan|ngọc|thảo|linh|hương|anh|vy|nhi|trang|hà|phương|thu|yến|quỳnh/i.test(v)
+function vaiGan(ten){ // vai lạ -> vai có sẵn gần nhất theo giới tính đoán từ tên
+ const ds=catalog.actor;if(ds.includes(ten))return ten
+ const nu=NU.test(ten),nam=NAM.test(ten)
+ return ds.find(a=>nu?NU.test(a):nam?NAM.test(a):false)||ds[catalog.teller]}
+function canhGan(ten){ // bối cảnh lạ -> bối cảnh có sẵn gần nhất theo từ khoá
+ const ds=catalog.scene,t=ten.toLowerCase()
+ let best=ds[0],diem=-1
+ for(const c of ds){let d=0;for(const w of c.toLowerCase().split(/\s+/))if(w.length>2&&t.includes(w))d++
+  if(/bếp|cơm|nấu/.test(t)&&/bếp/i.test(c))d+=3;if(/ngủ|phòng riêng/.test(t)&&/ngủ/i.test(c))d+=3
+  if(/sân bay|máy bay|bay/.test(t)&&/sân bay|máy bay/i.test(c))d+=3;if(/học|trường|lớp/.test(t)&&/học|lớp/i.test(c))d+=3
+  if(/sân|vườn|ngoài|đường|quê/.test(t)&&/sân nhà/i.test(c))d+=2;if(d>diem){diem=d;best=c}}
+ return best}
+function tuDongHoanThien(){
+ if(!catalog)return ''
+ let bo=0,doiCanh=0,doiVai=0;const lines=[]
+ for(let line of scriptBox.value.split('\n')){
+  const t=line.trim();if(!t){lines.push(line);continue}
+  if(/^(KỂ|TIẾNG|NGƯỜI KỂ)\s*:/i.test(t)){bo++;continue}
+  let m=t.match(/^CẢNH\s*:\s*(.+)$/i)
+  if(m){const g=canhGan(m[1]);if(g.toLowerCase()!==m[1].trim().toLowerCase())doiCanh++;lines.push('CẢNH: '+g);continue}
+  m=t.match(/^([^\s:(][^:(]{0,24}?)\s*(\([^)]*\))?\s*:\s*(.+)$/)
+  if(m&&!/^(TÊN|CẢNH)$/i.test(m[1].trim())){const g=vaiGan(m[1].trim());if(g!==m[1].trim())doiVai++;
+   lines.push(g+(m[2]?' '+m[2]:'')+': '+m[3]);continue}
+  lines.push(line)}
+ let out=lines.join('\n').trim()
+ if(!/^TÊN\s*:/im.test(out))out='TÊN: Phim của bạn\n'+out
+ if(!/^CẢNH\s*:/im.test(out))out=out.replace(/^(TÊN:.*)$/im,'$1\nCẢNH: '+canhGan(out))
+ scriptBox.value=out
+ // tự gán giọng theo giới tính đoán từ tên vai, xoay giọng cùng giới
+ const dung=new Set([...out.matchAll(/^([^\s:(][^:(]{0,24}?)\s*(?:\([^)]*\))?\s*:/gm)].map(m=>m[1].trim()))
+ let iNu=0,iNam=0
+ catalog.actor.forEach((a,i)=>{if(!dung.has(a))return
+  const nu=NU.test(a)&&!NAM.test(a),ds=catalog.voices.map((v,j)=>[v,j]).filter(([v])=>giongNu(v)===nu)
+  if(ds.length)cast[i]=ds[(nu?iNu++:iNam++)%ds.length][1]})
+ refresh()
+ return [bo&&('bỏ '+bo+' dòng lời dẫn/tiếng'),doiCanh&&('đổi '+doiCanh+' bối cảnh về kho có sẵn'),doiVai&&('gán '+doiVai+' vai lạ về vai có sẵn')].filter(Boolean).join(', ')
+}
+$('autoFix').onclick=()=>{const n=tuDongHoanThien();say('Đã tự động hoàn thiện'+(n?': '+n:'')+'.')}
+$('aiWrite').onclick=async()=>{
+ if(!window.aiCoKhoa||!aiCoKhoa()){$('aiNote').innerHTML='Chưa có khoá AI. Vào <a href="/cai-dat">Cài đặt</a> dán khoá Gemini/ChatGPT/Claude/Muse trước.';return}
+ $('aiWrite').disabled=true;$('aiNote').textContent='AI đang viết kịch bản…'
+ try{const r=await aiCall(gptPrompt())
+  scriptBox.value=r.text.replace(/```[a-z]*\n?/gi,'').trim()
+  const n=tuDongHoanThien();refresh()
+  $('aiNote').textContent=(r.note||'AI đã viết xong.')+(n?' Đã tự hoàn thiện: '+n+'.':'')
+  say('AI viết kịch bản xong, kiểm tra rồi bấm Dựng phim.')
+ }catch(e){$('aiNote').textContent='AI lỗi: '+e.message}
+ $('aiWrite').disabled=false}
 $('copyGpt').onclick=async()=>{
  const t=gptPrompt()
  try{await navigator.clipboard.writeText(t);$('copyGpt').textContent='Đã chép · dán vào ChatGPT'}
