@@ -22,7 +22,7 @@ button{border:1.5px solid var(--den);background:#fff;border-radius:13px;padding:
 <option value=muse>Muse (cổng tom.thb.id.vn)</option>
 </select></label>
 <label>Khoá API của <span id=aikeyten>Gemini</span> (dán nhiều khoá một lúc được)</label><span class=hang style="margin-top:5px;align-items:stretch"><textarea id=aikey rows=4 autocomplete=off spellcheck=false placeholder="Dán nhiều khoá, mỗi dòng một khoá (hoặc cách nhau dấu phẩy) rồi bấm Thêm khoá" style="margin-top:0;flex:3"></textarea><button id=aikeythem type=button style="flex:1">Thêm khoá</button></span>
-<div id=aikeyds style="margin:-4px 0 8px"></div>
+<div style="margin:0 0 8px"><button id=aikiemtatca type=button class=nho>Kiểm tra tất cả khoá</button></div><div id=aikeyds style="margin:-4px 0 8px"></div>
 <p id=aikeytomtat style="margin:0 0 10px;font-size:13px"></p>
 <label id=aimodelnhan>Model ưu tiên<textarea id=aimodel rows=2 autocomplete=off spellcheck=false placeholder="Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gemini-2.5-flash"></textarea></label>
 <p id=aimodelgoi style="margin:-6px 0 10px;font-size:13px"></p>
@@ -49,7 +49,7 @@ function aiRender(){const p=$('aiprovider').value,ds=window.aiKeys(p),hop=$('aik
  const dangDung=ds.find(window.aiDungDuoc);
  hop.innerHTML=ds.length?ds.map((x,i)=>{
   const tt=x.bad?'<b style="color:var(--do)">Khoá hỏng</b>':x.cool>Date.now()?'<b>Đang nghỉ đến '+new Date(x.cool).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+'</b>':x===dangDung?'<b style="color:#2f7d4f">Đang dùng</b>':'Chờ xoay';
-  return '<div style="display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--vien);border-radius:12px;padding:7px 10px;margin-top:6px;font-size:14px"><span style="font-weight:800">'+aiEsc(window.aiMask(x.k))+'</span><span style="flex:1">'+tt+'</span><button type=button class=nho data-ai-dung="'+i+'">Dùng ngay</button><button type=button class=nho data-ai-xoa="'+i+'">Xoá</button></div>'}).join('')
+  return '<div style="display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--vien);border-radius:12px;padding:7px 10px;margin-top:6px;font-size:14px"><span style="font-weight:800">'+aiEsc(window.aiMask(x.k))+'</span><span style="flex:1">'+tt+'</span><span data-ai-kq="'+i+'" style="font-size:13px"></span><button type=button class=nho data-ai-kiem="'+i+'">Kiểm tra</button><button type=button class=nho data-ai-dung="'+i+'">Dùng ngay</button><button type=button class=nho data-ai-xoa="'+i+'">Xoá</button></div>'}).join('')
   :'<p style="margin:0;font-size:13px">Chưa có khoá '+window.AI_TEN[p]+' nào.</p>';
  $('aikeytomtat').textContent='Khoá đã thêm: '+Object.keys(window.AI_TEN).map(q=>window.AI_TEN[q]+' '+window.aiKeys(q).filter(window.aiDungDuoc).length+'/'+window.aiKeys(q).length).join(' · ')+' (đang dùng được/tổng)';
  $('aimodelgoi').textContent=p==='muse'?'Điền tên tài khoản Muse, nhiều tên cách nhau dấu phẩy (vd: tom, kaka901). Tài khoản nào hết hạn mức app tự sang tên kế.'
@@ -64,14 +64,36 @@ const aiDoc=()=>{const p=$('aiprovider').value;
  $('aimodelnhan').firstChild.textContent=p==='muse'?'Tên tài khoản Muse (model)':'Model ưu tiên';
  $('aimodel').placeholder={gemini:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gemini-2.5-flash',openai:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gpt-4o-mini',claude:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd claude-sonnet-4-5',muse:'Muse: dán nhiều tên tài khoản, mỗi dòng một tên hoặc cách nhau dấu phẩy'}[p]||'';
  aiRender()};
+
+const aiLyDo=(st,msg)=>{const m=String(msg||'').toLowerCase();
+ if(st===429||/quota|resource_exhausted|rate.?limit|insufficient|credit|billing|hạn mức/.test(m))return 'hết hạn mức';
+ if(st===401||st===403||/api key|invalid|unauthorized|authentication|permission/.test(m))return 'sai khoá';
+ if(st===404||/model|not found/.test(m))return 'model không có';
+ return msg||('lỗi '+st)};
+async function aiKiemTra(i){const p=$('aiprovider').value,ds=window.aiKeys(p),x=ds[i];if(!x)return;
+ const o=document.querySelector('[data-ai-kq="'+i+'"]');if(o)o.textContent='Đang kiểm tra…';
+ const model=p==='muse'?(($('aimodel').value||'').split(/[,;\n]+/)[0]||'').trim():'';
+ try{const r=await fetch('/api/ai/kiem-tra',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({provider:p,key:x.k,model})});
+  const d=await r.json().catch(()=>({}));
+  if(d.ok){x.bad=0;x.cool=0;x.ok=Date.now();window.aiSaveKeys(p,ds);aiRender();
+   const o2=document.querySelector('[data-ai-kq="'+i+'"]');if(o2)o2.innerHTML='<b style="color:#2f7d4f">✓ dùng được</b>';
+   noi('Khoá '+window.aiMask(x.k)+' dùng được ✓');return}
+  const ly=aiLyDo(d.status,d.error);
+  if(ly==='sai khoá')x.bad=1;else if(ly==='hết hạn mức')x.cool=Date.now()+3600e3;
+  window.aiSaveKeys(p,ds);aiRender();
+  const o2=document.querySelector('[data-ai-kq="'+i+'"]');if(o2)o2.innerHTML='<b style="color:var(--do)">✗ '+aiEsc(ly)+'</b>';
+  noi('Khoá '+window.aiMask(x.k)+': ✗ '+ly);
+ }catch(e){if(o)o.innerHTML='<b style="color:var(--do)">✗ không gọi được máy chủ</b>'}}
 const aiKhoiDong=()=>{if(!window.AI_TEN||!window.aiKeys){setTimeout(aiKhoiDong,50);return}
  try{const p0=localStorage.getItem('ai_provider');if(p0&&window.AI_MAC[p0]!==undefined)$('aiprovider').value=p0}catch{}
  aiDoc();
  $('aiprovider').onchange=()=>{aiAddPending();try{localStorage.setItem('ai_provider',$('aiprovider').value)}catch{};aiDoc()};
  $('aikeythem').onclick=()=>{const n=aiAddPending();noi(n?'Đã thêm '+n+' khoá '+window.AI_TEN[$('aiprovider').value]+(aiThemTrung?' (bỏ '+aiThemTrung+' khoá trùng)':''):aiThemTrung?'Các khoá dán vào đều đã có rồi':'Dán khoá vào ô trước đã')};
+ $('aikiemtatca').onclick=async()=>{const p=$('aiprovider').value,n=window.aiKeys(p).length;if(!n){noi('Chưa có khoá nào để kiểm tra');return}for(let i=0;i<n;i++)await aiKiemTra(i);noi('Đã kiểm tra xong '+n+' khoá '+window.AI_TEN[p])};
  $('aikey').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('aikeythem').click()}};
  $('aikeyds').onclick=e=>{const p=$('aiprovider').value,ds=window.aiKeys(p);
-  const xoa=e.target.closest('[data-ai-xoa]'),dung=e.target.closest('[data-ai-dung]');
+  const xoa=e.target.closest('[data-ai-xoa]'),dung=e.target.closest('[data-ai-dung]'),kiem=e.target.closest('[data-ai-kiem]');
+  if(kiem){aiKiemTra(+kiem.dataset.aiKiem);return}
   if(xoa){ds.splice(+xoa.dataset.aiXoa,1);window.aiSaveKeys(p,ds);aiRender();noi('Đã xoá khoá')}
   if(dung){const[x]=ds.splice(+dung.dataset.aiDung,1);x.bad=0;x.cool=0;ds.unshift(x);window.aiSaveKeys(p,ds);aiRender();noi('Sẽ dùng khoá '+window.aiMask(x.k)+' trước')}};
  $('aimodel').oninput=()=>{try{localStorage.setItem('ai_model_'+$('aiprovider').value,$('aimodel').value.trim())}catch{}};
