@@ -428,8 +428,8 @@ const trang = (h, nd) => {
   localStorage.getItem=k=>g(khoa(k));localStorage.setItem=(k,v)=>st(khoa(k),v);localStorage.removeItem=k=>rm(khoa(k));}</script>`;
   const thanh = `<div id=thanhTK style="position:fixed;top:10px;right:12px;z-index:60;background:#17130f;color:#f1e8d8;border-radius:999px;padding:7px 8px 7px 14px;font:600 13px system-ui;display:flex;gap:8px;align-items:center">
   <span>${nd && nd.admin ? 'Chủ app' : u}${nd && nd.trang_thai !== 'duyet' ? ' · Đang chờ chủ cấp quyền' : ''}</span>
-  ${nd && nd.admin ? '<button id=nutQuanLy style="border:0;border-radius:999px;padding:6px 12px;background:#ffd93b;font-weight:700;cursor:pointer">Quản lý người dùng</button>' : ''}
-  <button id=nutThoat style="border:0;border-radius:999px;padding:6px 12px;background:#f1e8d8;font-weight:700;cursor:pointer">Đăng xuất</button></div>
+  ${nd && nd.admin ? '<button id=nutQuanLy style="border:0;border-radius:999px;padding:6px 12px;background:#ffd93b;color:#17130f;font-weight:700;cursor:pointer">Quản lý người dùng</button>' : ''}
+  <button id=nutThoat style="border:0;border-radius:999px;padding:6px 12px;background:#f1e8d8;color:#17130f;font-weight:700;cursor:pointer">Đăng xuất</button></div>
   <script>document.getElementById('nutThoat').onclick=async()=>{${nd && nd.thb ? "const f=document.createElement('form');f.method='post';f.action='/dang-xuat';document.body.append(f);f.submit();return;" : "await fetch('/api/dang-xuat',{method:'POST'});location.reload()"}};
   const nq=document.getElementById('nutQuanLy');if(nq)nq.onclick=async()=>{
     const d=await(await fetch('/api/quan-ly/nguoi-dung')).json();const o=document.createElement('div');
@@ -443,7 +443,7 @@ const trang = (h, nd) => {
       +'<button data-gh-luu="'+x.u+'">Lưu giới hạn</button></div></div>';
     o.innerHTML='<div style="background:#fff;border-radius:18px;padding:22px;max-width:640px;width:92%;max-height:85vh;overflow:auto"><h3 style="margin:0 0 8px">Quản lý người dùng</h3>'
       +(d.users.length?d.users.map(dong).join(''):'<p>Chưa có người dùng nào đăng ký.</p>')
-      +'<button id=dongQL style="margin-top:14px;padding:10px 18px;border:0;border-radius:10px;background:#f1e8d8;font-weight:700;cursor:pointer">Đóng</button></div>';
+      +'<button id=dongQL style="margin-top:14px;padding:10px 18px;border:0;border-radius:10px;background:#f1e8d8;color:#17130f;font-weight:700;cursor:pointer">Đóng</button></div>';
     document.body.append(o);o.querySelector('#dongQL').onclick=()=>o.remove();
     o.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{await fetch('/api/quan-ly/nguoi-dung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:b.dataset.u,act:b.dataset.a})});o.remove();nq.onclick();});
     o.querySelectorAll('button[data-gh-luu]').forEach(b=>b.onclick=async()=>{const u=b.dataset.ghLuu;
