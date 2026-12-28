@@ -104,7 +104,7 @@ function chi(g, x, y, a, b, side, l1, l2, wd, mau, da, tayao) { // tay hai khúc
 }
 // p: {x,y,s,lat,e,m,t,tayT:[a,b],tayP:[a,b],di,nghieng,dau,cam(g,x,y,goc)}
 function nguoi(g, ten, p) {
-  const c = AI[ten], t = p.t || 0, s = p.s || 1, bung = c.bung ? (c.bung === 1 ? 1.32 : c.bung) : 1, m = p.m || 0; g.save(); g.translate(p.x, p.y); if (!p.bay) { g.globalAlpha = .28; elip(g, 0, 4, 92 * s * bung, 15 * s, '#000'); g.globalAlpha = 1; } const _sq = di ? Math.sin(t * di * 2) * .022 : Math.sin(t * 1.8) * .006; g.scale(s * (p.lat ? -1 : 1) * (1 - _sq), s * (1 + _sq)); // squash-stretch nhẹ theo bước/thở
+  const c = AI[ten], t = p.t || 0, s = p.s || 1, bung = c.bung ? (c.bung === 1 ? 1.32 : c.bung) : 1, m = p.m || 0; g.save(); g.translate(p.x, p.y); if (!p.bay) { g.globalAlpha = .28; elip(g, 0, 4, 92 * s * bung, 15 * s, '#000'); g.globalAlpha = 1; } const _sq = p.di ? Math.sin(t * p.di * 2) * .022 : Math.sin(t * 1.8) * .006; g.scale(s * (p.lat ? -1 : 1) * (1 - _sq), s * (1 + _sq)); // squash-stretch nhẹ theo bước/thở
   if (p.xoay) { g.translate(0, -230); g.rotate(p.xoay); g.translate(0, 230); }
   const tho = Math.sin(t * 1.8) * 1.2, di = p.di || 0, w = di ? Math.sin(t * di) : 0; g.translate(0, di ? -Math.abs(Math.cos(t * di)) * 5 : 0);
   const daiToc = c.voan || ['dai', 'xoan', 'co_nu', 'dai_nam'].includes(c.toc); if (daiToc) { g.save(); g.translate(0, -90); g.rotate(p.nghieng || 0); g.translate(0, 90 - 214 + tho); g.rotate(p.dau || 0); g.translate(0, -112); tocSau(g, c.toc, c); g.restore(); }
