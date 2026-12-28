@@ -45,7 +45,6 @@ main>section:nth-of-type(1){grid-column:1;grid-row:3}main>section:nth-of-type(2)
 </style>
 </head>
 <body>
-<div id="vao" class="an"><h2>Chuyện du học</h2><label for="mk">Mật khẩu</label><input type="password" id="mk" autocomplete="current-password"><p><button class="chinh" onclick="vao()">Vào</button> <span id="mkLoi" class="mo"></span></p></div>
 <div id="app" class="an">
 <header><b id="tieuDe">Chuyện du học</b></header>
 <main>
@@ -228,9 +227,7 @@ function napChe() {
   const dn = LM('dai'); $('dai').innerHTML = m.dai.map(([v, t, c]) => `<option value="${v}"${dn ? (+dn === v ? ' selected' : '') : c ? ' selected' : ''}>${t}</option>`).join(''); $('loai').classList.toggle('an', CHE !== 'yt'); $('loai').value = L('loai_yt') === 'cho' ? 'cho' : 'ke'; $('khungBao').innerHTML = m.khung; $('haiBanChu').textContent = m.hai; $('haiBan').checked = LM('hai') === '1';
   xemNgang = CHE === 'yt' ? 1 : 0; $('huongXem').textContent = xemNgang ? 'Xem khung dọc' : 'Xem khung ngang'; KC.dat({ che: CHE }); }
 function doiChe(c) { if (c === CHE) return; dung(); CHE = c; L('che', c); gio = 0; BO = null; napChe(); doc(); if (window.DS) veDs(); }
-async function api(p, b) { const r = await fetch(p, b ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) } : {}); const d = await r.json().catch(() => ({})); if (r.status === 401 && p !== '/api/login') { $('app').classList.add('an'); $('vao').classList.remove('an'); } if (!r.ok) throw new Error(d.error || 'Lỗi ' + r.status); return d; }
-async function vao() { try { await api('/api/login', { pw: $('mk').value }); $('vao').classList.add('an'); mo(); } catch (e) { $('mkLoi').textContent = e.message; } }
-$('mk').addEventListener('keydown', e => e.key === 'Enter' && vao());
+async function api(p, b) { const r = await fetch(p, b ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) } : {}); const d = await r.json().catch(() => ({})); if (r.status === 401) { location.href='/dang-nhap?next='+encodeURIComponent(location.pathname); } if (!r.ok) throw new Error(d.error || 'Lỗi ' + r.status); return d; }
 const nap = s => new Promise((ok, no) => { const x = document.createElement('script'); x.src = s; x.onload = ok; x.onerror = () => no(new Error('Không tải được máy diễn')); document.body.append(x); });
 async function mo() {
   try { await danhSach(); } catch (e) { return; }

@@ -30,7 +30,6 @@ canvas{width:100%;border-radius:12px;background:repeating-conic-gradient(#eee 0 
 @media(max-width:760px){footer{bottom:calc(62px + env(safe-area-inset-bottom));padding-bottom:13px}main{padding-bottom:180px}header{padding-top:calc(env(safe-area-inset-top) + 14px)}body.dango footer{bottom:0}}
 @media(min-width:761px){footer{left:216px}header{padding:14px max(20px,(100% - 1400px)/2)}main{max-width:1440px;padding:20px 20px 120px}}@media(min-width:761px) and (max-width:1100px){footer{left:76px}}
 </style>
-<div id=login class=an><div><h2>Phim Hay</h2><p>Nhập mật khẩu của trang (giống trang Vẽ Tay).</p><input id=pw type=password autocomplete=current-password><button class=green id=enter style="width:100%">Vào</button><p class=err id=pwErr></p></div></div>
 <header><div>▶　Phim Hay <em>web</em></div><small style="color:#bbd9cf">Dựng trên máy chủ GitHub · giọng VieNeu</small></header>
 <main><section>
 <details id=gptBox><summary>✍ Viết kịch bản bằng ChatGPT</summary>
@@ -74,7 +73,7 @@ const say=s=>$('status').textContent=s
 async function api(p,b){
  const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{})
  const d=await r.json().catch(()=>({}))
- if(r.status===401&&p!=='/api/login'){$('login').classList.remove('an');throw Error('Cần đăng nhập')}
+ if(r.status===401){location.href='/dang-nhap?next='+encodeURIComponent(location.pathname);throw Error('Cần đăng nhập thb')}
  if(!r.ok)throw Error(d.error||'Lỗi '+r.status)
  return d
 }
@@ -296,7 +295,5 @@ async function init(){
  const job=localStorage.getItem('phjob')
  if(job){$('go').disabled=true;poll(job)}else{$('go').disabled=false;say('Sẵn sàng')}
 }
-$('enter').onclick=async()=>{try{await api('/api/login',{pw:$('pw').value});$('login').classList.add('an');init()}catch(e){$('pwErr').textContent=e.message}}
-$('pw').onkeydown=e=>{if(e.key==='Enter')$('enter').click()}
 init().catch(e=>say(e.message))
 </script></html>

@@ -4,6 +4,7 @@ import PAGE from './page.html';
 import KC_PAGE from './ke_chuyen.html';
 import PH_PAGE from './phim_hay.html';
 import KT_PAGE from './kich_tinh.html';
+import CD_PAGE from './cai_dat.html';
 import AM_PAGE from './anime_page.html';
 import SUA_CANH from './sua_canh.html';     // bảng sửa từng cảnh
 import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu vào Ảnh, xem phim trong trang: dùng chung cho mọi trang
@@ -431,7 +432,32 @@ const trang = (h, nd) => {
     b.textContent='Tài khoản đang chờ chủ cấp quyền — được duyệt xong mới dựng phim được.';document.body.append(b);}
   </script>`;
   let out = h.replace(/(<\/body>\s*)?<\/html>\s*$/, () => CHUNG + SUA_CANH + thanh + '</body></html>');
-  out = out.replace(/<head[^>]*>/i, m => m + dau);
+  if (/<head[^>]*>/i.test(out)) out = out.replace(/<head[^>]*>/i, m => m + dau);
+  else out = dau + out;
+  if (nd && nd.thb) {
+    // Qua thb.id.vn/lam-phim: duong dan tuyet doi trong trang phai di qua /lam-phim,
+    // khong thi script/API 404 (vd /am/*.js) roi trang tu hien cong mat khau cu.
+    out = out.replace(/(src|href)="\/(?!lam-phim\/|dang-)/g, '$1="/lam-phim/')
+             .replace(/(src|href)='\/(?!lam-phim\/|dang-)/g, "$1='/lam-phim/")
+             .replace(/([\s(=,])'\/(api|kt|kc|ph|am|img|v|anime|kich-tinh|ke-chuyen|phim-hay|cai-dat)\//g, "$1'/lam-phim/$2/")
+             .replace(/([\s(=,])`\/(api|kt|kc|ph|am|img|v)\//g, '$1`/lam-phim/$2/')
+             .replace(/location\.href='\/(anime|kich-tinh|ke-chuyen|phim-hay|cai-dat)'/g, "location.href='/lam-phim/$1'");
+    // Menu web thb tren dau trang phim, de quay ve khong phai go lai dia chi.
+    const menu = `<style>body{padding-top:52px!important}@media(min-width:761px){#dayApp{top:52px!important}}
+    #thanhTK{top:60px!important}
+    #menuThb{position:fixed;inset:0 0 auto 0;height:52px;z-index:70;background:#fff;border-bottom:1px solid #e5e0d5;display:flex;align-items:center;gap:4px;padding:0 14px;font:600 15px system-ui,sans-serif;overflow-x:auto;white-space:nowrap}
+    #menuThb a{color:#33302a;text-decoration:none;padding:8px 12px;border-radius:10px}
+    #menuThb a:hover{background:#f3ead9}#menuThb .logo{font-weight:900;font-size:18px;color:#17130f;padding-left:2px}
+    #menuThb a[aria-current]{background:#17130f;color:#ffd93b}</style>
+    <nav id=menuThb aria-label="Menu thb.id.vn">
+    <a class=logo href="https://thb.id.vn/">← thb.id.vn</a>
+    <a href="https://thb.id.vn/">Bài viết</a>
+    <a href="https://tom.thb.id.vn/">App TOM</a>
+    <a href="/lam-phim/kich-tinh" aria-current="page">🎬 Làm phim</a>
+    </nav>`;
+    out = out.replace(/<body[^>]*>/i, m => m + menu);
+    if (!out.includes('menuThb')) out = menu + out;
+  }
   return new Response(out, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 };
 
@@ -472,7 +498,7 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname;
     const nd = await nguoiDung(req, env);
-    const trangChinh = ['/', '/index.html', '/phim-hay', '/phim-hay/', '/anime', '/anime/', '/kich-tinh', '/kich-tinh/', '/ke-chuyen', '/ke-chuyen/', '/ke-chuyen/mot-nguoi', '/ke-chuyen/mot-nguoi/'].includes(p);
+    const trangChinh = ['/', '/index.html', '/phim-hay', '/phim-hay/', '/anime', '/anime/', '/kich-tinh', '/kich-tinh/', '/ke-chuyen', '/ke-chuyen/', '/ke-chuyen/mot-nguoi', '/ke-chuyen/mot-nguoi/', '/cai-dat', '/cai-dat/'].includes(p);
     if (trangChinh && !nd) return new Response(TRANG_DANG_NHAP, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     if (p === '/' || p === '/index.html') {
       return trang(PAGE, nd);
@@ -488,6 +514,9 @@ export default {
     }
     if (p === '/ke-chuyen/mot-nguoi' || p === '/ke-chuyen/mot-nguoi/') {   // chuyện du học, một người kể: dùng máy của Kịch tính, câu lệnh riêng
       return trang(KT_PAGE.replace('<style>', '<script>window.DH=1</script><style>'), nd);
+    }
+    if (p === '/cai-dat' || p === '/cai-dat/') {
+      return trang(CD_PAGE, nd);
     }
     if (p === '/ke-chuyen' || p === '/ke-chuyen/') {
       return trang(KC_PAGE, nd);

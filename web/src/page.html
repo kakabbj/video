@@ -100,13 +100,6 @@
 </style>
 </head>
 <body>
-<div id="login" class="card hide">
-  <h2>HD Vẽ Tay – Du Học Hải Dương</h2>
-  <label>Mật khẩu</label>
-  <input type="password" id="pw" autocomplete="current-password">
-  <p><button class="btn" onclick="login()">Vào</button> <span id="loginMsg" class="muted"></span></p>
-</div>
-
 <div id="app" class="hide">
 <header>
   <b>HD Vẽ Tay</b>
@@ -179,7 +172,7 @@
       <label>Thông tin chính thức anh có (dán nguyên văn + link nguồn)</label>
       <textarea id="facts" placeholder="Dán nội dung thông báo, trang web trường, kèm đường link..."></textarea>
       <p class="row">
-        <button class="btn" id="aiBtn" onclick="aiWrite()">Claude viết kịch bản <small style="opacity:.75;font-weight:400">(cần khoá API)</small></button>
+        <button class="btn" id="aiBtn" onclick="aiWrite()">AI viết kịch bản <small style="opacity:.75;font-weight:400">(cần khoá API)</small></button>
         <button class="btn or" onclick="copyPrompt()">Chép câu lệnh</button>
         <button class="btn ghost hide" id="suaTruong" onclick="copySuaTruong()">Chép lệnh sửa bài cho hay hơn</button>
         <a class="btn ghost" href="https://chatgpt.com/" target="_blank" rel="noopener">Mở ChatGPT</a>
@@ -352,17 +345,12 @@ let LEN = 60, KHO = null, PA = {}, PA_RX = null;
 
 async function api(path, opt = {}) {
   const r = await fetch(path, { ...opt, headers: { 'content-type': 'application/json', ...(opt.headers || {}) } });
-  if (r.status === 401) { show('login'); throw new Error('Cần đăng nhập'); }
+  if (r.status === 401) { location.href='/dang-nhap?next='+encodeURIComponent(location.pathname); throw new Error('Cần đăng nhập thb'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || ('Lỗi ' + r.status));
   return j;
 }
-function show(which) { $('login').classList.toggle('hide', which !== 'login'); $('app').classList.toggle('hide', which !== 'app'); }
-async function login() {
-  try { await api('/api/login', { method: 'POST', body: JSON.stringify({ pw: $('pw').value }) }); start(); }
-  catch (e) { $('loginMsg').textContent = e.message; }
-}
-$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+function show(which) { $('app').classList.toggle('hide', which !== 'app'); }
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
@@ -602,9 +590,9 @@ ${facts || '(chưa có — hãy dùng nguồn chính thức và ghi link)'}${sch
 }
 async function aiWrite() {
   if (!$('topic').value.trim()) return alert('Gõ chủ đề video trước.');
-  if (KHO && !KHO.ai) {
-    alert('Nút này cần khoá Claude API (tốn phí theo lượt) nên chưa dùng được.\n\nTạm thời: nhắn chủ đề + độ dài cho Claude trong khung chat, hoặc bấm "Chép câu lệnh" để dùng ChatGPT/Gemini.');
-    return;
+  if (!(window.aiCoKhoa && window.aiCoKhoa()) && !(KHO && KHO.ai)) {
+    alert('Chưa có khoá AI nào. Vào mục Cài đặt ở cột trái để thêm khoá (dùng chung mọi chức năng AI), hoặc bấm "Chép câu lệnh" để dùng ChatGPT/Gemini.');
+    location.href='/cai-dat'; return;
   }
   const sec = lenSeconds();
   const cells = Math.max(3, Math.round((sec - 4) / 5.6));
@@ -612,10 +600,18 @@ async function aiWrite() {
   const system = `Bạn là biên tập viên kịch bản video vẽ tay (dọc 9:16, TikTok/Reels) của trung tâm Du Học Hải Dương (du học Đài Loan và Hàn Quốc).\n\n${RULES}`;
   const user = `Chủ đề: ${$('topic').value.trim()}\nĐộ dài: khoảng ${sec} giây = ${cells} Ô (gồm Ô kết), tổng lời đọc khoảng ${words} tiếng.\nThông tin/nguồn tôi có:\n${$('facts').value.trim() || '(không có — hãy tự tìm nguồn chính thức)'}${schoolPart()}`;
   $('aiBtn').disabled = true;
-  $('copyMsg').innerHTML = '<span class="spin"></span>Claude đang tìm nguồn chính thức và viết (khoảng 1–2 phút)...';
+  $('copyMsg').innerHTML = '<span class="spin"></span>AI đang tìm nguồn chính thức và viết (khoảng 1–2 phút)...';
   try {
-    const j = await api('/api/viet', { method: 'POST', body: JSON.stringify({ system, user }) });
-    $('script').value = j.script; preview();
+    let script;
+    if (window.aiCoKhoa && window.aiCoKhoa()) {
+      const list = ((KHO && KHO.names) || []).map(n => n + ': ' + (((KHO.meta || {})[n] || {}).ten || n.replace(/_/g, ' '))).join('\n');
+      const d = await window.aiCall(system + '\n\nKHO HÌNH (chọn hình hợp nhất cho mỗi Ô, ghi "@tên_hình" ở cuối dòng chữ to | chữ nhỏ; không lặp hình; Ô cuối dùng @logo):\n' + list + '\n\nTrả kịch bản (kể cả phần KIỂM TRA) trong MỘT khối ``` duy nhất.\n\n' + user);
+      const m = d.text.match(/```[a-z]*\n([\s\S]*?)```/); script = (m ? m[1] : d.text).trim();
+    } else {
+      const j = await api('/api/viet', { method: 'POST', body: JSON.stringify({ system, user }) });
+      script = j.script;
+    }
+    $('script').value = script; preview();
     $('copyMsg').innerHTML = '<div class="ok">Đã viết xong và dán vào bước 2. Hãy liếc phần KIỂM TRA ở cuối kịch bản trước khi tạo video.</div>';
     $('script').scrollIntoView({ behavior: 'smooth' });
   } catch (e) { $('copyMsg').innerHTML = `<div class="warn">${escH(e.message)}</div>`; }
@@ -1325,7 +1321,7 @@ async function start() {
   preview();
   const j = localStorage.getItem('hdvt_job'); if (j) watch(j);
 }
-fetch('/api/kho').then(r => r.status === 401 ? show('login') : start()).catch(() => show('login'));
+fetch('/api/kho').then(r => r.status === 401 ? (location.href='/dang-nhap?next='+encodeURIComponent(location.pathname)) : start()).catch(() => start());
 
 // ---------- iPhone: lưu và xem video ngay trong trang (mở file trực tiếp sẽ kẹt app ở màn hình trắng, không có nút quay lại) ----------
 const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1, TEP_DA_LAY = new Map();
