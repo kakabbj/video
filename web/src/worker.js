@@ -78,6 +78,54 @@ function claudeFetch(env, body) {
     headers: { 'content-type': 'application/json', 'x-api-key': env.CLAUDE_KEY, 'anthropic-version': '2023-06-01' },
   });
 }
+
+// ---------- AI viết kịch bản bằng khoá của người dùng (Gemini / ChatGPT / Claude / Muse) ----------
+// Khoá do trình duyệt gửi kèm từng lần gọi, máy chủ không lưu, không ghi log.
+async function aiWrite(env, provider, key, model, prompt) {
+  const loi = async r => {
+    const d = await r.json().catch(() => ({}));
+    const m = (d.error && (d.error.message || d.error)) || d.message || ('AI lỗi ' + r.status);
+    throw new Error(typeof m === 'string' ? m : JSON.stringify(m));
+  };
+  if (provider === 'gemini') {
+    if (!key) throw new Error('Chưa có khoá Gemini.');
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model || 'gemini-2.5-flash')}:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 16384 } }),
+    });
+    if (!r.ok) return loi(r);
+    const d = await r.json();
+    const t = (((d.candidates || [])[0] || {}).content || {}).parts || [];
+    return t.map(x => x.text || '').join('');
+  }
+  if (provider === 'claude') {
+    const k = key || env.CLAUDE_KEY;
+    if (!k) throw new Error('Chưa có khoá Claude.');
+    const body = { model: model || 'claude-sonnet-4-5', max_tokens: 16384, messages: [{ role: 'user', content: prompt }] };
+    const r = key
+      ? await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': k, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(body) })
+      : await claudeFetch(env, body);
+    if (!r.ok) return loi(r);
+    const d = await r.json();
+    return (d.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+  }
+  if (provider === 'openai' || provider === 'muse') {
+    if (!key) throw new Error(provider === 'muse' ? 'Chưa có khoá cổng Muse.' : 'Chưa có khoá ChatGPT (OpenAI).');
+    if (provider === 'muse' && !model) throw new Error('Điền tên tài khoản Muse vào ô Model.');
+    const url = provider === 'muse' ? 'https://tom.thb.id.vn/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
+      body: JSON.stringify({ model: model || 'gpt-4o-mini', messages: [{ role: 'user', content: prompt }] }),
+    });
+    if (!r.ok) return loi(r);
+    const d = await r.json();
+    return (((d.choices || [])[0] || {}).message || {}).content || '';
+  }
+  throw new Error('Chưa chọn đúng AI.');
+}
+
 const OFFICIAL = ['roc-taiwan.org', 'studyintaiwan.org', 'edu.tw', 'gov.tw', 'go.kr', 'ac.kr', 'gov.vn', 'mofa.go.kr', 'studyinkorea.go.kr', 'hikorea.go.kr'];
 async function claudeWrite(env, system, user) {
   const tool = { type: 'web_search_20250305', name: 'web_search', max_uses: 6 };
@@ -695,6 +743,12 @@ export default {
         const r = await gh(env, `/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: 'Giọng mẫu: ' + safe, content: b64, sha: old && old.sha }) });
         if (!r.ok) return err('Không lưu được giọng: ' + r.status, 500);
         return json({ ok: true, file: `${safe}.${e}` });
+      }
+      if (p === '/api/ai/kich-ban' && req.method === 'POST') {
+        const { provider, key, model, prompt } = await req.json();
+        if (!prompt || String(prompt).length < 20) return err('Thiếu nội dung yêu cầu viết kịch bản.');
+        try { return json({ text: await aiWrite(env, String(provider || ''), String(key || '').trim(), String(model || '').trim(), String(prompt)) }); }
+        catch (e) { return err(e.message || 'AI lỗi', 502); }
       }
       if (p === '/api/viet' && req.method === 'POST') {
         if (!env.CLAUDE_KEY) return err('Chưa có khoá Claude API (CLAUDE_KEY). Tạm thời anh nhắn chủ đề cho Claude trong khung chat, hoặc dùng nút "Chép câu lệnh" với ChatGPT/Gemini.', 400);

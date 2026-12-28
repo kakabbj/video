@@ -63,6 +63,20 @@ h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{heig
 <button id=l5>Chép lệnh sửa cho cuốn<small>Dán ngay sau khi AI viết xong một tập. Nó tự chấm điểm, tìm chỗ nhạt rồi viết lại.</small></button>
 <button id=l4>Chép lệnh C: tóm tắt 1 phút cho TikTok<small>Một người kể, dừng lúc gay cấn để kéo người xem sang bản trọn bộ.</small></button>
 <button id=l3>Chép lệnh D: cắt 3 đoạn hay của tập<small>Giữ lời thoại các vai, mỗi đoạn khoảng 1 phút.</small></button></div>
+<details id=aihop style="margin-top:14px"><summary>AI viết kịch bản ngay trong app</summary>
+<p>Chọn AI, dán khoá API của bạn, bấm nút là kịch bản tự điền vào bước 2. Khoá chỉ lưu trong trình duyệt này, gửi kèm mỗi lần gọi, không lưu trên máy chủ.</p>
+<label>AI viết kịch bản<select id=aiprovider>
+<option value=gemini>Gemini (Google)</option>
+<option value=openai>ChatGPT (OpenAI)</option>
+<option value=claude>Claude (Anthropic)</option>
+<option value=muse>Muse (cổng tom.thb.id.vn)</option>
+</select></label>
+<label>Khoá API<input id=aikey type=password autocomplete=off placeholder="Dán khoá API của bạn vào đây"></label>
+<label id=aimodelnhan>Model<input id=aimodel type=text autocomplete=off></label>
+<button id=aiviet class="chinh rong to">AI viết kịch bản</button>
+<p id=aibao role=status hidden style="margin:10px 0 0;font-weight:600"></p>
+<p style="margin-top:10px">Lấy khoá: Gemini tại aistudio.google.com/apikey · ChatGPT tại platform.openai.com/api-keys · Claude tại console.anthropic.com · Muse: khoá cổng trong trang Quản trị người dùng của tom.thb.id.vn, ô Model điền tên tài khoản Muse.</p>
+</details>
 <div class="hang mo3"><a class="nut nho" href="https://gemini.google.com/app" target=_blank rel=noopener>Mở Gemini</a><a class="nut nho" href="https://chatgpt.com/" target=_blank rel=noopener>ChatGPT</a><a class="nut nho" href="https://claude.ai/new" target=_blank rel=noopener>Claude</a></div></section>
 <section data-b=2 id=sec2><h2>Dán kịch bản</h2><p>AI viết làm nhiều phần thì bấm Dán thêm cho từng phần.</p>
 <div class=hang style="margin-bottom:8px"><button id=dan class=chinh>Dán thêm</button><button id=xoa>Xóa hết</button><button id=mau>Kịch bản mẫu</button></div>
@@ -279,7 +293,8 @@ CÁCH VIẾT
 - 3 giây đầu phải có chuyện ngay, không chào hỏi, không giới thiệu.
 - Cứ khoảng 40 giây có một bất ngờ: lộ bí mật, người mới bước vào, cú tát, bằng chứng.
 - Mỗi cảnh 2 đến 4 người. Đổi nét mặt liên tục. Sau câu gây sốc, thêm một dòng quay cận mặt người nghe.
-- KỂ dùng ít, chỉ khi nhân vật nghĩ điều không nói ra. Số viết bằng chữ khi đọc lên.
+- MỖI CẢNH phải có nhân vật xuất hiện trên hình và hành động: ngay sau dòng CẢNH ghi dòng CÓ: liệt kê đủ các nhân vật có mặt trong cảnh, rồi để họ thoại qua lại, tranh cãi, hành động với nhau. Tuyệt đối không có cảnh nào chỉ có lời kể mà không có nhân vật trên hình.
+- Kịch bản dẫn bằng THOẠI nhân vật: ít nhất 85% số dòng là thoại. KỂ tối đa khoảng 15% số dòng, chỉ khi nhân vật nghĩ điều không nói ra, và dòng KỂ luôn nằm trong cảnh đang có nhân vật đó xuất hiện. Chuyện gì kể được bằng thoại và hành động thì không dùng KỂ. Số viết bằng chữ khi đọc lên.
 - Kết tập dừng đúng lúc gay cấn nhất.
 
 VÍ DỤ ĐÚNG DẠNG:
@@ -454,6 +469,27 @@ let kieu='thoai';const nhanTap=()=>{const n=soTap(),o=$('tap'),c=o.value;if(o.le
 async function chep(t,b){let ok=1;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}const n=b.dataset.n||(b.dataset.n=b.innerHTML);b.textContent=ok?'Đã chép':'Máy không cho chép, hãy thử lại';if(ok)noi('Đã chép. Mở AI rồi dán vào');setTimeout(()=>{b.innerHTML=n;nhanTap()},2600)}
 $('l1').onclick=()=>chep(lenhA(),$('l1'));$('l2').onclick=()=>chep(DH?lenhDH():kieu==='ke'?lenhK(0):lenhB(),$('l2'));$('l4').onclick=()=>chep(lenhK(1),$('l4'));$('l5').onclick=()=>chep(DH?lenhSuaDH():lenhCham(),$('l5'));$('l6').onclick=()=>{if(!$('hotloi').value.trim()&&!$('hotlink').value.trim())return noi('Dán link hoặc lời phim trước');chep(DH?lenhHoc().replace('NGHĨ 5 TRUYỆN MỚI cho người Việt Nam','NGHĨ 5 TRUYỆN MỚI về du học sinh Việt Nam ở Đài Loan, đời thường, buồn cười, không có kẻ ác, không sướt mướt,').replace(/tiền nhà, họ hàng[^.]*\./,'đi làm thêm, bạn cùng phòng, lớp học, gọi điện về nhà.').replace('độ hả dạ','độ đời thường'):lenhHoc(),$('l6'))}
 $('layloi').onclick=async()=>{const u=$('hotlink').value.trim(),b=$('layloi');if(!/^https?:/.test(u))return noi('Dán link phim trước');const o=$('loibao'),ghi=s=>{o.hidden=!s;o.textContent=s};b.disabled=true;b.textContent='Đang lấy…';ghi('Đang lấy lời. Phim dài có thể mất vài phút, hãy giữ trang này mở.');try{const x=await window.layLoiVideo(u,s=>{b.textContent='Đang chép '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')});$('hotloi').value=x;ghi('Đã lấy '+x.split(/\s+/).length+' chữ. Bấm Chép lệnh học phim.')}catch(e){ghi(e.message+' Có thể tự dán lời vào ô trên, hoặc dùng link YouTube với Gemini.')}b.disabled=false;b.textContent='Lấy lời'};$('l3').onclick=()=>chep(DH?lenhYDH():lenhC(),$('l3'));for(const x of $('chonkieu').children)x.onclick=()=>{datKieu(x.dataset.k);luu()};window.LENH={lenhA,lenhB,lenhC,lenhK,lenhHoc,lenhCham}
+// ---- AI viết kịch bản ngay trong app (Gemini / ChatGPT / Claude / Muse) ----
+const AI_MAC={gemini:'gemini-2.5-flash',openai:'gpt-4o-mini',claude:'claude-sonnet-4-5',muse:''};
+const aiDoc=()=>{const p=$('aiprovider').value;try{$('aikey').value=localStorage.getItem('ai_key_'+p)||'';$('aimodel').value=localStorage.getItem('ai_model_'+p)||AI_MAC[p]}catch{$('aimodel').value=AI_MAC[p]}$('aimodelnhan').firstChild.textContent=p==='muse'?'Tên tài khoản Muse (model)':'Model'};
+try{const p0=localStorage.getItem('ai_provider');if(p0&&AI_MAC[p0]!==undefined)$('aiprovider').value=p0}catch{}
+aiDoc();
+$('aiprovider').onchange=()=>{try{localStorage.setItem('ai_provider',$('aiprovider').value)}catch{};aiDoc()};
+$('aikey').oninput=()=>{try{localStorage.setItem('ai_key_'+$('aiprovider').value,$('aikey').value.trim())}catch{}};
+$('aimodel').oninput=()=>{try{localStorage.setItem('ai_model_'+$('aiprovider').value,$('aimodel').value.trim())}catch{}};
+$('aiviet').onclick=async()=>{const b=$('aiviet'),bao=$('aibao'),p=$('aiprovider').value,key=$('aikey').value.trim(),model=$('aimodel').value.trim();
+ const ghi=s=>{bao.hidden=!s;bao.textContent=s};
+ if(!key)return ghi('Dán khoá API của bạn vào ô trên trước.');
+ if(p==='muse'&&!model)return ghi('Điền tên tài khoản Muse vào ô Model.');
+ const lenh=(DH?lenhDH():kieu==='ke'?lenhK(0):lenhB())+'\n\nVIẾT NGAY kịch bản hoàn chỉnh theo đúng yêu cầu trên, dựa vào dòng phim và ý tưởng đã ghi. Không hỏi lại, không dàn ý, không giải thích. Chỉ trả về kịch bản trong một khối mã.';
+ b.disabled=true;b.textContent='AI đang viết…';ghi('Đang chờ AI viết, thường mất 30 giây đến vài phút. Giữ trang này mở.');
+ try{const d=await api('/api/ai/kich-ban',{provider:p,key,model,prompt:lenh});
+  let t=String(d.text||'').trim();const m=t.match(/```[a-z]*\n([\s\S]*?)```/);if(m)t=m[1].trim();
+  if(t.length<100)throw Error('AI trả về quá ngắn, thử lại hoặc đổi model.');
+  $('kb').value=t;ghi('Xong. Kịch bản đã điền vào bước 2.');sang(2);doclai();
+ }catch(e){ghi(e.message)}
+ b.disabled=false;b.textContent='AI viết kịch bản'};
+
 // ---- kịch bản + xem trước
 DUONG=n=>'/kt/nen/'+n+'.jpg'
 let kbo=null,t=0,chayid=0,ng=0,hen=0
