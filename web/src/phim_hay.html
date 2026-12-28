@@ -43,10 +43,10 @@ footer{background:#fffdf8;color:#241d16;border-top:1px solid #e3d9c6;box-shadow:
 <main><section>
 <details id=gptBox><summary>✍ AI viết kịch bản ngay trong app</summary>
 <label>Chủ đề hoặc cốt truyện<textarea id=topic style="height:110px;font-size:15px" placeholder="Ví dụ: Nam sang Đài Loan được một tháng, lần đầu gọi video về nhà đúng bữa cơm. Mẹ vẫn lấy ba cái bát..."></textarea></label>
-<nav><label>Kiểu phim<select id=cheDo><option value=thoai>Nhiều vai đối thoại</option><option value=ke>Một người kể (Ngọc Huyền)</option></select></label></nav>
 <nav><label>Độ dài<select id=len><option value=1>Khoảng 1 phút</option><option value=3 selected>Khoảng 3 phút</option><option value=2>Khoảng 2 phút</option><option value=5>Khoảng 5 phút</option><option value=6>Khoảng 6 phút</option><option value=8>Khoảng 8 phút</option><option value=10>Khoảng 10 phút</option><option value=15>Khoảng 15 phút</option></select></label><label>Giọng văn<select id=tone><option>ấm áp, cảm động</option><option>hài hước, đời thường</option><option>căng thẳng, kịch tính</option><option>bí ẩn</option></select></label></nav>
 <button class=green id=aiWrite style="width:100%;margin-bottom:8px">AI viết kịch bản</button><button id=copyGpt style="width:100%">Chép câu lệnh dán sang ChatGPT/Gemini</button><p id=aiNote></p>
 <p>AI dùng khoá trong <a href="/cai-dat">Cài đặt</a> (tự xoay khoá/model/AI như các dạng phim khác), viết xong tự điền vào ô Kịch bản, tự chọn bối cảnh, vai và giọng. Chọn Nhiều vai đối thoại hoặc Một người kể ở trên.</p></details>
+<nav><label>Kiểu phim<select id=cheDo><option value=thoai>Nhiều vai đối thoại</option><option value=ke>Một người kể (Ngọc Huyền)</option></select></label></nav>
 <article><div class=row><h2>Kịch bản</h2><div><button class=soft id=sample>Nạp mẫu</button><button id=clear>Xóa</button></div></div>
 <textarea id=script placeholder="Dán kịch bản từ ChatGPT vào đây…" spellcheck=false></textarea>
 <div class=row><button class=soft id=autoFix>✨ Tự động hoàn thiện cảnh/vai/giọng</button><small id=count></small><small>Tự lưu trên thiết bị</small></div>
