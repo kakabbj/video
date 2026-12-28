@@ -64,18 +64,22 @@ h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{heig
 <button id=l4>Chép lệnh C: tóm tắt 1 phút cho TikTok<small>Một người kể, dừng lúc gay cấn để kéo người xem sang bản trọn bộ.</small></button>
 <button id=l3>Chép lệnh D: cắt 3 đoạn hay của tập<small>Giữ lời thoại các vai, mỗi đoạn khoảng 1 phút.</small></button></div>
 <details id=aihop style="margin-top:14px"><summary>AI viết kịch bản ngay trong app</summary>
-<p>Chọn AI, dán khoá API của bạn, bấm nút là kịch bản tự điền vào bước 2. Khoá chỉ lưu trong trình duyệt này, gửi kèm mỗi lần gọi, không lưu trên máy chủ.</p>
-<label>AI viết kịch bản<select id=aiprovider>
+<p>Chọn AI ưu tiên, thêm một hoặc nhiều khoá API của bạn, bấm nút là kịch bản tự điền vào bước 2. Khoá chỉ lưu trong trình duyệt này, gửi kèm mỗi lần gọi, không lưu trên máy chủ. Khoá nào hết hạn mức hoặc hỏng, app tự chuyển khoá khác, model khác, rồi sang AI khác nếu bạn đã thêm khoá cho AI đó.</p>
+<label>AI ưu tiên<select id=aiprovider>
 <option value=gemini>Gemini (Google)</option>
 <option value=openai>ChatGPT (OpenAI)</option>
 <option value=claude>Claude (Anthropic)</option>
 <option value=muse>Muse (cổng tom.thb.id.vn)</option>
 </select></label>
-<label>Khoá API<input id=aikey type=password autocomplete=off placeholder="Dán khoá API của bạn vào đây"></label>
-<label id=aimodelnhan>Model<input id=aimodel type=text autocomplete=off></label>
+<label>Khoá API của <span id=aikeyten>Gemini</span> (thêm được nhiều khoá)<span class=hang style="margin-top:5px"><input id=aikey type=password autocomplete=off placeholder="Dán khoá rồi bấm Thêm khoá" style="margin-top:0;flex:3"><button id=aikeythem type=button style="flex:1">Thêm khoá</button></span></label>
+<div id=aikeyds style="margin:-4px 0 8px"></div>
+<p id=aikeytomtat style="margin:0 0 10px;font-size:13px"></p>
+<label id=aimodelnhan>Model ưu tiên<input id=aimodel type=text autocomplete=off></label>
+<p id=aimodelgoi style="margin:-6px 0 10px;font-size:13px"></p>
 <button id=aiviet class="chinh rong to">AI viết kịch bản</button>
 <p id=aibao role=status hidden style="margin:10px 0 0;font-weight:600"></p>
-<p style="margin-top:10px">Lấy khoá: Gemini tại aistudio.google.com/apikey · ChatGPT tại platform.openai.com/api-keys · Claude tại console.anthropic.com · Muse: khoá cổng trong trang Quản trị người dùng của tom.thb.id.vn, ô Model điền tên tài khoản Muse.</p>
+<p id=aithongbao role=status hidden style="margin:8px 0 0;font-size:13px;font-weight:600"></p>
+<p style="margin-top:10px">Lấy khoá: Gemini tại aistudio.google.com/apikey · ChatGPT tại platform.openai.com/api-keys · Claude tại console.anthropic.com · Muse: khoá cổng trong trang Quản trị người dùng của tom.thb.id.vn, ô Model điền tên tài khoản Muse (nhiều tài khoản cách nhau dấu phẩy, app tự xoay). Dán nhiều khoá một lúc cũng được, cách nhau dấu phẩy hoặc xuống dòng.</p>
 </details>
 <details id=dvhop style="margin-top:14px"><summary>AI vẽ đạo cụ</summary>
 <p>Gõ tên đạo cụ và mô tả ngắn, AI (dùng đúng AI + khoá đã chọn ở mục trên) vẽ thành hình dùng trong phim. Xem thử rồi bấm Lưu vào kho; từ đó kịch bản nhắc đúng tên đạo cụ là máy chen vào cảnh. Lưu ý: đây là code do AI viết, chạy trong app của bạn; app đã chặn các lệnh gọi mạng/lấy dữ liệu.</p>
@@ -489,24 +493,114 @@ let kieu='thoai';const nhanTap=()=>{const n=soTap(),o=$('tap'),c=o.value;if(o.le
 async function chep(t,b){let ok=1;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}const n=b.dataset.n||(b.dataset.n=b.innerHTML);b.textContent=ok?'Đã chép':'Máy không cho chép, hãy thử lại';if(ok)noi('Đã chép. Mở AI rồi dán vào');setTimeout(()=>{b.innerHTML=n;nhanTap()},2600)}
 $('l1').onclick=()=>chep(lenhA(),$('l1'));$('l2').onclick=()=>chep(DH?lenhDH():kieu==='ke'?lenhK(0):lenhB(),$('l2'));$('l4').onclick=()=>chep(lenhK(1),$('l4'));$('l5').onclick=()=>chep(DH?lenhSuaDH():lenhCham(),$('l5'));$('l6').onclick=()=>{if(!$('hotloi').value.trim()&&!$('hotlink').value.trim())return noi('Dán link hoặc lời phim trước');chep(DH?lenhHoc().replace('NGHĨ 5 TRUYỆN MỚI cho người Việt Nam','NGHĨ 5 TRUYỆN MỚI về du học sinh Việt Nam ở Đài Loan, đời thường, buồn cười, không có kẻ ác, không sướt mướt,').replace(/tiền nhà, họ hàng[^.]*\./,'đi làm thêm, bạn cùng phòng, lớp học, gọi điện về nhà.').replace('độ hả dạ','độ đời thường'):lenhHoc(),$('l6'))}
 $('layloi').onclick=async()=>{const u=$('hotlink').value.trim(),b=$('layloi');if(!/^https?:/.test(u))return noi('Dán link phim trước');const o=$('loibao'),ghi=s=>{o.hidden=!s;o.textContent=s};b.disabled=true;b.textContent='Đang lấy…';ghi('Đang lấy lời. Phim dài có thể mất vài phút, hãy giữ trang này mở.');try{const x=await window.layLoiVideo(u,s=>{b.textContent='Đang chép '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')});$('hotloi').value=x;ghi('Đã lấy '+x.split(/\s+/).length+' chữ. Bấm Chép lệnh học phim.')}catch(e){ghi(e.message+' Có thể tự dán lời vào ô trên, hoặc dùng link YouTube với Gemini.')}b.disabled=false;b.textContent='Lấy lời'};$('l3').onclick=()=>chep(DH?lenhYDH():lenhC(),$('l3'));for(const x of $('chonkieu').children)x.onclick=()=>{datKieu(x.dataset.k);luu()};window.LENH={lenhA,lenhB,lenhC,lenhK,lenhHoc,lenhCham}
-// ---- AI viết kịch bản ngay trong app (Gemini / ChatGPT / Claude / Muse) ----
+// ---- AI trong app: nhiều khoá, tự xoay khoá/model/AI (Gemini / ChatGPT / Claude / Muse) ----
+// Khoá chỉ nằm ở localStorage của trình duyệt này, gửi kèm từng lần gọi qua /api/ai/kich-ban.
+// AI-ROTATION-BEGIN
+const AI_TEN={gemini:'Gemini',openai:'ChatGPT',claude:'Claude',muse:'Muse'};
 const AI_MAC={gemini:'gemini-2.5-flash',openai:'gpt-4o-mini',claude:'claude-sonnet-4-5',muse:''};
-const aiDoc=()=>{const p=$('aiprovider').value;try{$('aikey').value=localStorage.getItem('ai_key_'+p)||'';$('aimodel').value=localStorage.getItem('ai_model_'+p)||AI_MAC[p]}catch{$('aimodel').value=AI_MAC[p]}$('aimodelnhan').firstChild.textContent=p==='muse'?'Tên tài khoản Muse (model)':'Model'};
+const AI_MODELS={gemini:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash'],openai:['gpt-4o-mini','gpt-4.1-mini'],claude:['claude-sonnet-4-5','claude-haiku-4-5'],muse:[]};
+const AI_NGHI=3600e3; // khoá hết hạn mức: nghỉ 1 giờ rồi tự dùng lại
+const aiMask=k=>'••••'+String(k).slice(-4);
+const aiKeys=p=>{let ds=null;try{ds=JSON.parse(localStorage.getItem('ai_keys_'+p)||'null')}catch{}
+ if(!Array.isArray(ds)){ds=[];try{const cu=(localStorage.getItem('ai_key_'+p)||'').trim();if(cu)ds=[{k:cu}]}catch{} // chuyển khoá đơn cũ vào danh sách
+  if(ds.length)aiSaveKeys(p,ds);return ds}
+ return ds.map(x=>typeof x==='string'?{k:x}:x).filter(x=>x&&x.k)};
+const aiSaveKeys=(p,ds)=>{try{localStorage.setItem('ai_keys_'+p,JSON.stringify(ds));
+ if(ds.length)localStorage.setItem('ai_key_'+p,ds[0].k);else localStorage.removeItem('ai_key_'+p)}catch{}};
+const aiDungDuoc=x=>!x.bad&&!(x.cool>Date.now());
+const aiModels=p=>{let pref='';try{pref=(p===$('aiprovider').value?$('aimodel').value:localStorage.getItem('ai_model_'+p)||'').trim()}catch{}
+ if(p==='muse')return[...new Set(pref.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))]; // Muse: model = danh sách tên tài khoản
+ return[...new Set([pref,...AI_MODELS[p]].filter(Boolean))]}; // model người dùng gõ đứng đầu, sau đó model dự phòng
+const aiClassify=(status,msg)=>{const m=String(msg||'').toLowerCase();
+ if(/api_key_invalid|api key not valid|invalid api key|incorrect api key|invalid x-api-key|authentication_error|invalid authentication|unauthorized/.test(m)||status===401)return'auth';
+ if(status===403&&/api key|invalid|permission|forbidden|unauth/.test(m))return'auth';
+ if(status===429||/resource_exhausted|quota|rate.?limit|too many requests|insufficient_quota|credit balance|billing/.test(m))return'quota';
+ if(status===404||/model[^.]{0,60}(not found|not supported|does not exist|invalid|unknown)|(not found|unknown)[^.]{0,30}model/.test(m))return'model';
+ if(!status||status>=500||/overloaded|service unavailable|internal error|failed to fetch|network/.test(m))return'retry';
+ return'fatal'};
+async function aiOnce(provider,key,model,prompt){
+ const r=await fetch('/api/ai/kich-ban',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({provider,key,model,prompt})});
+ const d=await r.json().catch(()=>({}));
+ if(r.status===401&&!d.provider_status){const e=Error('Cần đăng nhập lại.');e.status=0;e.login=1;throw e}
+ if(!r.ok){const e=Error(d.error||('Lỗi '+r.status));e.status=d.provider_status||r.status;throw e}
+ return String(d.text||'')}
+let aiLastNote='';
+async function aiCall(prompt){ // dùng chung: viết kịch bản, vẽ đạo cụ tay, tự bổ sung đạo cụ
+ aiAddPending();
+ const chon=$('aiprovider').value,thuTu=[chon,...Object.keys(AI_TEN).filter(p=>p!==chon)],vet=[];
+ let coKhoa=false;
+ for(const p of thuTu){
+  const ds=aiKeys(p),models=aiModels(p);
+  if(!ds.length)continue;coKhoa=true;
+  if(!models.length){vet.push(AI_TEN[p]+': chưa điền tên tài khoản Muse');continue}
+  const dung=ds.filter(aiDungDuoc);
+  if(!dung.length){vet.push(AI_TEN[p]+': mọi khoá đang nghỉ/hỏng');continue}
+  let sangAI=false;
+  for(const x of dung){
+   let hetHan=0,modelHong=0,tamLoi=0;
+   for(const model of models){
+    try{const text=await aiOnce(p,x.k,model,prompt);
+     x.bad=0;x.cool=0;x.ok=Date.now();aiSaveKeys(p,ds);
+     aiLastNote='Đã dùng '+AI_TEN[p]+' · '+model+' · khoá '+aiMask(x.k);
+     const tb=$('aithongbao');if(tb){tb.hidden=false;tb.textContent=aiLastNote}aiRender();
+     return{text,provider:p,model,mask:aiMask(x.k),note:aiLastNote};
+    }catch(e){
+     if(e.login){const lg=$('login');if(lg)lg.hidden=false;throw e}
+     const loai=aiClassify(e.status,e.message);
+     vet.push(AI_TEN[p]+' '+model+' khoá '+aiMask(x.k)+': '+String(e.message).slice(0,120));
+     if(loai==='auth'){x.bad=1;aiSaveKeys(p,ds);break} // khoá hỏng: đánh dấu, sang khoá kế
+     if(loai==='quota'){hetHan++;continue} // hết hạn mức: thử model kế cùng khoá trước
+     if(loai==='model'){modelHong++;continue} // model không có: model kế, không phạt khoá
+     if(loai==='retry'){tamLoi++;continue} // máy chủ AI chập chờn: model/khoá kế
+     sangAI=true;break}} // lỗi nội dung: không đốt khoá khác của cùng AI, sang AI kế
+   if(hetHan&&hetHan+modelHong>=models.length){x.cool=Date.now()+AI_NGHI;aiSaveKeys(p,ds)} // mọi model đều hết hạn mức: khoá nghỉ 1 giờ
+   else if(tamLoi&&tamLoi+modelHong>=models.length){x.cool=Date.now()+120e3;aiSaveKeys(p,ds)}
+   if(sangAI)break}
+  aiRender()}
+ if(!coKhoa)throw Error('Chưa có khoá API nào. Dán khoá ở mục "AI viết kịch bản ngay trong app" rồi bấm Thêm khoá.');
+ throw Error('Tất cả khoá AI đều không dùng được lúc này. '+vet.join(' · '))}
+const aiCoKhoa=()=>Object.keys(AI_TEN).some(p=>aiKeys(p).length&&aiModels(p).length);
+// AI-ROTATION-END
+const aiEsc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function aiRender(){const p=$('aiprovider').value,ds=aiKeys(p),hop=$('aikeyds');if(!hop)return;
+ $('aikeyten').textContent=AI_TEN[p];
+ const dangDung=ds.find(aiDungDuoc);
+ hop.innerHTML=ds.length?ds.map((x,i)=>{
+  const tt=x.bad?'<b style="color:var(--do)">Khoá hỏng</b>':x.cool>Date.now()?'<b>Đang nghỉ đến '+new Date(x.cool).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+'</b>':x===dangDung?'<b style="color:#2f7d4f">Đang dùng</b>':'Chờ xoay';
+  return '<div style="display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid var(--vien);border-radius:12px;padding:7px 10px;margin-top:6px;font-size:14px"><span style="font-weight:800">'+aiEsc(aiMask(x.k))+'</span><span style="flex:1">'+tt+'</span><button type=button class=nho data-ai-dung="'+i+'" style="min-height:40px">Dùng ngay</button><button type=button class=nho data-ai-xoa="'+i+'" style="min-height:40px">Xoá</button></div>'}).join('')
+  :'<p style="margin:0;font-size:13px">Chưa có khoá '+AI_TEN[p]+' nào.</p>';
+ $('aikeytomtat').textContent='Khoá đã thêm: '+Object.keys(AI_TEN).map(q=>AI_TEN[q]+' '+aiKeys(q).filter(aiDungDuoc).length+'/'+aiKeys(q).length).join(' · ')+' (đang dùng được/tổng)';
+ $('aimodelgoi').textContent=p==='muse'?'Điền tên tài khoản Muse, nhiều tên cách nhau dấu phẩy (vd: tom, kaka901). Tài khoản nào hết hạn mức app tự sang tên kế.'
+  :'Để trống hoặc giữ nguyên cũng được. Model này lỗi/hết hạn mức thì app tự thử: '+AI_MODELS[p].join(' → ')}
+const aiAddPending=()=>{const o=$('aikey');if(!o||!o.value.trim())return 0;
+ const p=$('aiprovider').value,ds=aiKeys(p);let them=0;
+ for(const k of o.value.split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean))
+  if(!ds.some(x=>x.k===k)){ds.push({k});them++}
+ if(them)aiSaveKeys(p,ds);o.value='';aiRender();return them};
+const aiDoc=()=>{const p=$('aiprovider').value;
+ try{$('aimodel').value=localStorage.getItem('ai_model_'+p)||AI_MAC[p]}catch{$('aimodel').value=AI_MAC[p]}
+ $('aimodelnhan').firstChild.textContent=p==='muse'?'Tên tài khoản Muse (model)':'Model ưu tiên';
+ $('aimodel').placeholder=p==='muse'?'vd: tom, kaka901':'';
+ aiRender()};
+for(const p of Object.keys(AI_TEN))aiKeys(p); // chuyển khoá đơn cũ của mọi AI vào danh sách ngay khi mở trang
 try{const p0=localStorage.getItem('ai_provider');if(p0&&AI_MAC[p0]!==undefined)$('aiprovider').value=p0}catch{}
 aiDoc();
-$('aiprovider').onchange=()=>{try{localStorage.setItem('ai_provider',$('aiprovider').value)}catch{};aiDoc()};
-$('aikey').oninput=()=>{try{localStorage.setItem('ai_key_'+$('aiprovider').value,$('aikey').value.trim())}catch{}};
+$('aiprovider').onchange=()=>{aiAddPending();try{localStorage.setItem('ai_provider',$('aiprovider').value)}catch{};aiDoc()};
+$('aikeythem').onclick=()=>{const n=aiAddPending();noi(n?'Đã thêm '+n+' khoá '+AI_TEN[$('aiprovider').value]:'Dán khoá vào ô trước, hoặc khoá này đã có rồi')};
+$('aikey').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('aikeythem').click()}};
+$('aikeyds').onclick=e=>{const p=$('aiprovider').value,ds=aiKeys(p);
+ const xoa=e.target.closest('[data-ai-xoa]'),dung=e.target.closest('[data-ai-dung]');
+ if(xoa){ds.splice(+xoa.dataset.aiXoa,1);aiSaveKeys(p,ds);aiRender();noi('Đã xoá khoá')}
+ if(dung){const[x]=ds.splice(+dung.dataset.aiDung,1);x.bad=0;x.cool=0;ds.unshift(x);aiSaveKeys(p,ds);aiRender();noi('Sẽ dùng khoá '+aiMask(x.k)+' trước')}};
 $('aimodel').oninput=()=>{try{localStorage.setItem('ai_model_'+$('aiprovider').value,$('aimodel').value.trim())}catch{}};
-$('aiviet').onclick=async()=>{const b=$('aiviet'),bao=$('aibao'),p=$('aiprovider').value,key=$('aikey').value.trim(),model=$('aimodel').value.trim();
+$('aiviet').onclick=async()=>{const b=$('aiviet'),bao=$('aibao');
  const ghi=s=>{bao.hidden=!s;bao.textContent=s};
- if(!key)return ghi('Dán khoá API của bạn vào ô trên trước.');
- if(p==='muse'&&!model)return ghi('Điền tên tài khoản Muse vào ô Model.');
  const lenh=(DH?lenhDH():kieu==='ke'?lenhK(0):lenhB())+'\n\nVIẾT NGAY kịch bản hoàn chỉnh theo đúng yêu cầu trên, dựa vào dòng phim và ý tưởng đã ghi. Không hỏi lại, không dàn ý, không giải thích. Chỉ trả về kịch bản trong một khối mã.';
  b.disabled=true;b.textContent='AI đang viết…';ghi('Đang chờ AI viết, thường mất 30 giây đến vài phút. Giữ trang này mở.');
- try{const d=await api('/api/ai/kich-ban',{provider:p,key,model,prompt:lenh});
+ try{const d=await aiCall(lenh);
   let t=String(d.text||'').trim();const m=t.match(/```[a-z]*\n([\s\S]*?)```/);if(m)t=m[1].trim();
   if(t.length<100)throw Error('AI trả về quá ngắn, thử lại hoặc đổi model.');
-  $('kb').value=t;ghi('Xong. Kịch bản đã điền vào bước 2.');sang(2);doclai();
+  $('kb').value=t;ghi('Xong. Kịch bản đã điền vào bước 2. '+d.note);sang(2);doclai();
  }catch(e){ghi(e.message)}
  b.disabled=false;b.textContent='AI viết kịch bản'};
 
@@ -521,17 +615,14 @@ let dvCho=null;
 async function dvVe(){const b=$('dvve'),bao=$('dvbao'),ten=$('dvten').value.trim().toLowerCase(),mota=$('dvmota').value.trim();
  const ghi=s=>{bao.hidden=!s;bao.textContent=s};
  if(!ten)return ghi('Gõ tên đạo cụ trước.');
- const p=$('aiprovider').value,key=$('aikey').value.trim(),model=$('aimodel').value.trim();
- if(!key)return ghi('Dán khoá API ở mục "AI viết kịch bản ngay trong app" trước.');
- if(p==='muse'&&!model)return ghi('Điền tên tài khoản Muse vào ô Model.');
  b.disabled=true;b.textContent='AI đang vẽ…';ghi('Đang chờ AI vẽ đạo cụ…');
  try{const code=await dvSinh(ten,mota);
   const f=eval('('+code+')');
   const cv=$('dvxem'),g=cv.getContext('2d');g.clearRect(0,0,440,440);g.save();g.translate(220,220);f(g,'',1);g.restore();
-  dvCho={ten,code};$('dvxemhop').hidden=false;ghi('Xem thử bên dưới. Ưng thì bấm Lưu vào kho.');
+  dvCho={ten,code};$('dvxemhop').hidden=false;ghi('Xem thử bên dưới. Ưng thì bấm Lưu vào kho. '+aiLastNote);
  }catch(e){ghi(e.message)}
  b.disabled=false;b.textContent='AI vẽ đạo cụ'}
-async function dvSinh(ten,mota){const p=$('aiprovider').value,key=$('aikey').value.trim(),model=$('aimodel').value.trim();
+async function dvSinh(ten,mota){
  const vd1=DO['thẻ đen'].toString(),vd2=DO['hộp quà'].toString();
  const lenh=`Viết một hàm JavaScript vẽ đạo cụ "${ten}"${mota?' ('+mota+')':''} cho phim hoạt hình 2D nét mực đen, màu phẳng.
 Chỉ trả về đúng một hàm mũi tên dạng (g,c,t)=>{...} trong một khối mã, không giải thích.
@@ -540,7 +631,7 @@ Chỉ dùng các hàm có sẵn: duong(g,đườngSVG,màuTô,độDàyViền), 
 Cấm tuyệt đối: fetch, XMLHttpRequest, eval, Function, import, document, window, localStorage.
 Ví dụ mẫu 1 (thẻ đen): ${vd1}
 Ví dụ mẫu 2 (hộp quà): ${vd2}`;
- const d=await api('/api/ai/kich-ban',{provider:p,key,model,prompt:lenh});
+ const d=await aiCall(lenh);
  let t=String(d.text||'').trim();const m=t.match(/```[a-z]*\n([\s\S]*?)```/);if(m)t=m[1].trim();
  const i=t.indexOf('('),j=t.lastIndexOf('}');if(i<0||j<i)throw Error('AI trả về không đúng dạng hàm vẽ.');
  t=t.slice(i,j+1);
@@ -551,8 +642,7 @@ Ví dụ mẫu 2 (hộp quà): ${vd2}`;
 async function dvTuBoSung(){const s=$('kb').value,ten=new Set();
  for(const l of s.split('\n')){let m=l.match(/^\s*(?:ĐẠO CỤ|HÌNH)\s*:\s*([^(|]+?)\s*(?:\(|$)/i)||l.match(/\|\s*HÌNH\s*:\s*([^(]+?)\s*(?:\(|$)/i);if(m)ten.add(m[1].trim().toLowerCase())}
  const thieu=[...ten].filter(n=>n&&!maDo(n)).slice(0,8);if(!thieu.length)return;
- const key=$('aikey').value.trim();
- if(!key){noi('Thiếu đạo cụ: '+thieu.join(', ')+'. Dán khoá API ở bước 1 để app tự vẽ, phim vẫn dựng không có chúng.');return}
+ if(!aiCoKhoa()){noi('Thiếu đạo cụ: '+thieu.join(', ')+'. Thêm khoá API ở bước 1 để app tự vẽ, phim vẫn dựng không có chúng.');return}
  const xong=[],loi=[];
  for(const n of thieu){noi('Đang tự vẽ đạo cụ thiếu: '+n+'…');
   try{const code=await dvSinh(n,'');const kho=dvDoc();kho[n]=code;try{localStorage.setItem('do_vat_them',JSON.stringify(kho))}catch{}dvDangKy(n,code);xong.push(n)}catch(e){loi.push(n)}}

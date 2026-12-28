@@ -84,8 +84,12 @@ function claudeFetch(env, body) {
 async function aiWrite(env, provider, key, model, prompt) {
   const loi = async r => {
     const d = await r.json().catch(() => ({}));
-    const m = (d.error && (d.error.message || d.error)) || d.message || ('AI lỗi ' + r.status);
-    throw new Error(typeof m === 'string' ? m : JSON.stringify(m));
+    let m = (d.error && (d.error.message || d.error)) || d.message || ('AI lỗi ' + r.status);
+    const code = d.error && (d.error.status || d.error.code || d.error.type);
+    if (code && typeof m === 'string' && !m.includes(String(code))) m += ' (' + code + ')';
+    const e = new Error(typeof m === 'string' ? m : JSON.stringify(m));
+    e.status = r.status; // giữ mã lỗi nhà cung cấp để trình duyệt tự xoay khoá/model; khoá không lưu, không log
+    throw e;
   };
   if (provider === 'gemini') {
     if (!key) throw new Error('Chưa có khoá Gemini.');
@@ -754,7 +758,7 @@ export default {
         const { provider, key, model, prompt } = await req.json();
         if (!prompt || String(prompt).length < 20) return err('Thiếu nội dung yêu cầu viết kịch bản.');
         try { return json({ text: await aiWrite(env, String(provider || ''), String(key || '').trim(), String(model || '').trim(), String(prompt)) }); }
-        catch (e) { return err(e.message || 'AI lỗi', 502); }
+        catch (e) { return json({ error: e.message || 'AI lỗi', provider_status: e.status || 0 }, 502); }
       }
       if (p === '/api/viet' && req.method === 'POST') {
         if (!env.CLAUDE_KEY) return err('Chưa có khoá Claude API (CLAUDE_KEY). Tạm thời anh nhắn chủ đề cho Claude trong khung chat, hoặc dùng nút "Chép câu lệnh" với ChatGPT/Gemini.', 400);
