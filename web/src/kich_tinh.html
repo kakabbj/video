@@ -78,7 +78,7 @@ h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{heig
 <label>Khoá API của <span id=aikeyten>Gemini</span> (dán nhiều khoá một lúc được)<span class=hang style="margin-top:5px;align-items:stretch"><textarea id=aikey rows=4 autocomplete=off spellcheck=false placeholder="Dán nhiều khoá, mỗi dòng một khoá (hoặc cách nhau dấu phẩy) rồi bấm Thêm khoá" style="margin-top:0;flex:3;resize:vertical"></textarea><button id=aikeythem type=button style="flex:1">Thêm khoá</button></span></label>
 <div id=aikeyds style="margin:-4px 0 8px"></div>
 <p id=aikeytomtat style="margin:0 0 10px;font-size:13px"></p>
-<label id=aimodelnhan>Model ưu tiên<textarea id=aimodel rows=2 autocomplete=off spellcheck=false placeholder="Muse: dán nhiều tên tài khoản, mỗi dòng một tên hoặc cách nhau dấu phẩy" style="resize:vertical"></textarea></label>
+<label id=aimodelnhan>Model ưu tiên<textarea id=aimodel rows=2 autocomplete=off spellcheck=false placeholder="Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gemini-2.5-flash" style="resize:vertical"></textarea></label>
 <p id=aimodelgoi style="margin:-6px 0 10px;font-size:13px"></p>
 <button id=aiviet class="chinh rong to">AI viết kịch bản</button>
 <p id=aibao role=status hidden style="margin:10px 0 0;font-weight:600"></p>
@@ -579,8 +579,9 @@ const aiSaveKeys=(p,ds)=>{try{localStorage.setItem('ai_keys_'+p,JSON.stringify(d
  if(ds.length)localStorage.setItem('ai_key_'+p,ds[0].k);else localStorage.removeItem('ai_key_'+p)}catch{}};
 const aiDungDuoc=x=>!x.bad&&!(x.cool>Date.now());
 const aiModels=p=>{let pref='';try{pref=(p===$('aiprovider').value?$('aimodel').value:localStorage.getItem('ai_model_'+p)||'').trim()}catch{}
- if(p==='muse')return[...new Set(pref.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))]; // Muse: model = danh sách tên tài khoản
- return[...new Set([pref,...AI_MODELS[p]].filter(Boolean))]}; // model người dùng gõ đứng đầu, sau đó model dự phòng
+ const tuGhi=[...new Set(pref.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))];
+ if(p==='muse')return tuGhi; // Muse: model = danh sách tên tài khoản
+ return[...new Set([...tuGhi,...AI_MODELS[p]])]}; // model người dùng gõ (mỗi dòng một model) đứng đầu, sau đó model dự phòng
 const aiClassify=(status,msg)=>{const m=String(msg||'').toLowerCase();
  if(/api_key_invalid|api key not valid|invalid api key|incorrect api key|invalid x-api-key|authentication_error|invalid authentication|unauthorized/.test(m)||status===401)return'auth';
  if(status===403&&/api key|invalid|permission|forbidden|unauth/.test(m))return'auth';
@@ -650,9 +651,9 @@ const aiAddPending=()=>{const o=$('aikey');aiThemTrung=0;if(!o||!o.value.trim())
   if(ds.some(x=>x.k===k))aiThemTrung++;else{ds.push({k});them++}
  if(them)aiSaveKeys(p,ds);o.value='';aiRender();return them};
 const aiDoc=()=>{const p=$('aiprovider').value;
- try{$('aimodel').value=localStorage.getItem('ai_model_'+p)||AI_MAC[p]}catch{$('aimodel').value=AI_MAC[p]}
+ try{$('aimodel').value=localStorage.getItem('ai_model_'+p)||''}catch{$('aimodel').value=''}
  $('aimodelnhan').firstChild.textContent=p==='muse'?'Tên tài khoản Muse (model)':'Model ưu tiên';
- $('aimodel').placeholder=p==='muse'?'vd: tom, kaka901':'';
+ $('aimodel').placeholder={gemini:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gemini-2.5-flash',openai:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gpt-4o-mini',claude:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd claude-sonnet-4-5',muse:'Muse: dán nhiều tên tài khoản, mỗi dòng một tên hoặc cách nhau dấu phẩy'}[p]||'';
  aiRender()};
 for(const p of Object.keys(AI_TEN))aiKeys(p); // chuyển khoá đơn cũ của mọi AI vào danh sách ngay khi mở trang
 try{const p0=localStorage.getItem('ai_provider');if(p0&&AI_MAC[p0]!==undefined)$('aiprovider').value=p0}catch{}
