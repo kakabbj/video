@@ -1,0 +1,22 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kho dữ liệu test</title><style>
+body{margin:0;background:#f7f3e9;color:#17130f;font:16px/1.5 system-ui,sans-serif}main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+.card{background:#fffdf6;border:1.5px solid #e3d7bd;border-radius:14px;padding:14px 16px;margin:10px 0;display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+button{min-height:42px;padding:8px 16px;border:0;border-radius:10px;cursor:pointer;font:700 14px system-ui}.ok{background:#1d7a3a;color:#fff}.no{background:#c8202c;color:#fff}.st{font-weight:700}
+</style></head><body><main>
+<h1>🧪 Kho dữ liệu test</h1>
+<p>Mục vẽ/thêm mới nằm ở đây, chưa vào kho thật và phim thật. Kho thật chỉ giữ nguyên bản gốc của tác giả. Bấm <b>Duyệt</b> mới đưa mục vào kho thật; <b>Loại bỏ</b> thì xoá khỏi danh sách test.</p>
+<div id="ds"></div>
+</main><script>
+const MUC=[
+['Cảnh','đồi pháo'],['Cảnh','hầm hào'],['Cảnh','đỉnh đồi'],['Cảnh','núi rừng'],['Cảnh','chiến trường'],['Cảnh','làng chiến'],
+['Nhân vật','bộ đội'],['Nhân vật','pháo binh'],['Nhân vật','dân công'],['Nhân vật','quan'],['Nhân vật','dân thường'],['Nhân vật','lính'],
+['Cử chỉ','kéo pháo'],['Cử chỉ','đào hầm'],['Cử chỉ','cắm cờ'],['Cử chỉ','xung phong'],['Cử chỉ','giặt áo'],['Cử chỉ','nấu cơm'],['Cử chỉ','quét nhà'],
+['Đạo cụ','pháo'],['Đạo cụ','cờ đỏ sao vàng'],['Đạo cụ','xẻng'],['Đạo cụ','chiếu chỉ'],['Đạo cụ','ấn vàng']];
+const K='kho-test-trang-thai';let tt={};try{tt=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+function ve(){document.getElementById('ds').innerHTML=MUC.map(([loai,ten])=>{const id=loai+':'+ten;const s=tt[id];
+return `<div class="card"><div><b>${ten}</b> <small>(${loai} · mục thêm mới)</small>${s?` <span class="st">${s==='duyet'?'✓ Đã duyệt vào kho thật':'✗ Đã loại bỏ'}</span>`:''}</div>
+<div><button class="ok" onclick="dat('${id}','duyet')">Duyệt vào kho thật</button> <button class="no" onclick="dat('${id}','bo')">Loại bỏ</button></div></div>`}).join('')}
+function dat(id,v){tt[id]=v;localStorage.setItem(K,JSON.stringify(tt));ve()}
+ve();
+</script></body></html>
