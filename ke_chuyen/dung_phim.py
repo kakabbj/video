@@ -143,6 +143,19 @@ def _chirp(f0, f1, d, formant=900):
     x = loc(x, max(120, formant * .45), formant * 2.2)
     return x / (np.abs(x).max() + 1e-9) * np.sin(np.pi * np.linspace(0, 1, len(t))) ** 1.4
 def _dam_dong(d=1.5, kieu='o'):
+    # Tiếng thật trước: giọng VieNeu nhiều người chồng nhau (tieng_that.py).
+    # Bản tổng hợp formant cũ nghe như tiếng gió, chỉ còn làm dự phòng.
+    try:
+        import tieng_that
+        x = tieng_that.lay({'o': 'o_len', 'xao': 'xon_xao', 'cuoi': 'cuoi_o'}[kieu], SR)
+    except Exception:
+        x = None
+    if x is not None:
+        x = x[:int((d + .5) * SR)].astype(np.float64).copy()
+        k = min(int(.3 * SR), len(x) // 3); x[-k:] *= np.linspace(1, 0, k)
+        return x
+    return _dam_dong_tong_hop(d, kieu)
+def _dam_dong_tong_hop(d=1.5, kieu='o'):
     """Cả sảnh ồ lên / cười ồ / xôn xao: nhiều giọng trầm chồng nhau, mềm, nhỏ hơn thoại.
 
     'ồ' thật là cao độ thấp trầm xuống, không vuốt lên 520-860Hz như còi (bản cũ đau tai).
