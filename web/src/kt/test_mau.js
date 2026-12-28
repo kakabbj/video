@@ -86,7 +86,7 @@ function dich(g,x,y,s,t){g.save();g.translate(x,y);g.scale(s,s);const rung=Math.
  P(g,'M-84 -372Q4 -440 92 -368Q96 -344 62 -342L-58 -342Q-90 -348 -84 -372Z','#5c5838',8); // mu sat
  for(let i=0;i<4;i++){const k=(t*1.6+i/4+x/900)%1;E(g,86+k*36,-392+k*120,8,12,'#bfe3f5',3)} // mo hoi
  g.restore()}
-function canhKeo(g,t,u){troi(g,'#9db8a4','#e6ddba');nui(g,560,330,'#5d7d5a',2);nui(g,660,250,'#44663f',7);
+function canhKeo(g,t,u){troi(g,'#5f7d63','#c9bd92');nui(g,560,330,'#5d7d5a',2);nui(g,660,250,'#44663f',7);
  for(let i=0;i<9;i++)cay(g,90+i*230,640-(i%3)*36,.9+(i%3)*.25,'#2e4d26');
  datDoc(g);const tien=mem(u)*130;
  phao(g,360+tien,800-tien*.28,.92,t);
@@ -94,7 +94,7 @@ function canhKeo(g,t,u){troi(g,'#9db8a4','#e6ddba');nui(g,560,330,'#5d7d5a',2);n
  boDoi(g,1180,960,1.18,t,1,'gong');boDoi(g,1520,900,1.02,t+.55,1,'gong');trung(g,880,980,1.05,t);
  boDoi(g,240+tien,1040,.9,t+1.1,1,'gong');
  for(let i=0;i<14;i++){const k=(t*1.3+i/14)%1;E(g,300+tien-k*260,960-k*90,20+k*26,13+k*16,'rgba(122,92,54,.55)')}}
-function canhDao(g,t,u){troi(g,'#a8bfa5','#e8dfc0');nui(g,540,300,'#5d7d5a',4);nui(g,650,220,'#3f6038',9);
+function canhDao(g,t,u){troi(g,'#67856a','#d3c69c');nui(g,540,300,'#5d7d5a',4);nui(g,650,220,'#3f6038',9);
  for(let i=0;i<8;i++)cay(g,120+i*250,620,.95,'#29471f');
  P(g,'M-40 1080L-40 760Q960 660 1960 760L1960 1080Z','#7a5c36',0);
  P(g,'M240 1080L420 820L1500 820L1720 1080Z','#4a3419',8); // hao sau
@@ -131,7 +131,7 @@ function veMau(t,ng){NG=ng;VU=0;W=ng?1920:1080;H=ng?1080:1920;const g=G;g.resetT
  const k=TL.T?kep(t/TL.T):0;let canh,u;
  if(k<.22){canh=canhKeo;u=k/.22}else if(k<.44){canh=canhDao;u=(k-.22)/.22}else if(k<.63){canh=canhDich;u=(k-.44)/.19}else if(k<.82){canh=canhCo;u=(k-.63)/.19}else{canh=canhKet;u=(k-.82)/.18}
  g.save();
- if(ng){const z=1+.05*mem(u);g.translate(960,540);g.scale(z,z);g.translate(-960+Math.sin(u*Math.PI)*-30,-540)}
+ if(ng){const z=(canh===canhKet?1.08:1.42)+.06*mem(u);g.translate(960,600);g.scale(z,z);g.translate(-960+Math.sin(u*Math.PI)*-24,-640)}
  else{g.translate(0,420);g.scale(1080/1920,1080/1920)}
  canh(g,t,u);g.restore();
  if(!ng){vien(g,'TEST MẪU ĐIỆN BIÊN',540,210,64,'#ffd93b',18);vien(g,'xem bản ngang cho giống mẫu',540,1730,44,'#fff',12)}
