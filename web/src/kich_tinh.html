@@ -73,10 +73,10 @@ h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{heig
 <option value=claude>Claude (Anthropic)</option>
 <option value=muse>Muse (cổng tom.thb.id.vn)</option>
 </select></label>
-<label>Khoá API của <span id=aikeyten>Gemini</span> (thêm được nhiều khoá)<span class=hang style="margin-top:5px"><input id=aikey type=password autocomplete=off placeholder="Dán khoá rồi bấm Thêm khoá" style="margin-top:0;flex:3"><button id=aikeythem type=button style="flex:1">Thêm khoá</button></span></label>
+<label>Khoá API của <span id=aikeyten>Gemini</span> (dán nhiều khoá một lúc được)<span class=hang style="margin-top:5px;align-items:stretch"><textarea id=aikey rows=4 autocomplete=off spellcheck=false placeholder="Dán nhiều khoá, mỗi dòng một khoá (hoặc cách nhau dấu phẩy) rồi bấm Thêm khoá" style="margin-top:0;flex:3;resize:vertical"></textarea><button id=aikeythem type=button style="flex:1">Thêm khoá</button></span></label>
 <div id=aikeyds style="margin:-4px 0 8px"></div>
 <p id=aikeytomtat style="margin:0 0 10px;font-size:13px"></p>
-<label id=aimodelnhan>Model ưu tiên<input id=aimodel type=text autocomplete=off></label>
+<label id=aimodelnhan>Model ưu tiên<textarea id=aimodel rows=2 autocomplete=off spellcheck=false placeholder="Muse: dán nhiều tên tài khoản, mỗi dòng một tên hoặc cách nhau dấu phẩy" style="resize:vertical"></textarea></label>
 <p id=aimodelgoi style="margin:-6px 0 10px;font-size:13px"></p>
 <button id=aiviet class="chinh rong to">AI viết kịch bản</button>
 <p id=aibao role=status hidden style="margin:10px 0 0;font-weight:600"></p>
@@ -612,10 +612,12 @@ function aiRender(){const p=$('aiprovider').value,ds=aiKeys(p),hop=$('aikeyds');
  $('aikeytomtat').textContent='Khoá đã thêm: '+Object.keys(AI_TEN).map(q=>AI_TEN[q]+' '+aiKeys(q).filter(aiDungDuoc).length+'/'+aiKeys(q).length).join(' · ')+' (đang dùng được/tổng)';
  $('aimodelgoi').textContent=p==='muse'?'Điền tên tài khoản Muse, nhiều tên cách nhau dấu phẩy (vd: tom, kaka901). Tài khoản nào hết hạn mức app tự sang tên kế.'
   :'Để trống hoặc giữ nguyên cũng được. Model này lỗi/hết hạn mức thì app tự thử: '+AI_MODELS[p].join(' → ')}
-const aiAddPending=()=>{const o=$('aikey');if(!o||!o.value.trim())return 0;
+let aiThemTrung=0;
+const aiParseKeys=t=>[...new Set(String(t||'').split(/[\s,;]+/).map(x=>x.trim().replace(/^[-*•"']+|["']+$/g,'')).filter(Boolean))];
+const aiAddPending=()=>{const o=$('aikey');aiThemTrung=0;if(!o||!o.value.trim())return 0;
  const p=$('aiprovider').value,ds=aiKeys(p);let them=0;
- for(const k of o.value.split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean))
-  if(!ds.some(x=>x.k===k)){ds.push({k});them++}
+ for(const k of aiParseKeys(o.value))
+  if(ds.some(x=>x.k===k))aiThemTrung++;else{ds.push({k});them++}
  if(them)aiSaveKeys(p,ds);o.value='';aiRender();return them};
 const aiDoc=()=>{const p=$('aiprovider').value;
  try{$('aimodel').value=localStorage.getItem('ai_model_'+p)||AI_MAC[p]}catch{$('aimodel').value=AI_MAC[p]}
@@ -626,8 +628,8 @@ for(const p of Object.keys(AI_TEN))aiKeys(p); // chuyển khoá đơn cũ của 
 try{const p0=localStorage.getItem('ai_provider');if(p0&&AI_MAC[p0]!==undefined)$('aiprovider').value=p0}catch{}
 aiDoc();
 $('aiprovider').onchange=()=>{aiAddPending();try{localStorage.setItem('ai_provider',$('aiprovider').value)}catch{};aiDoc()};
-$('aikeythem').onclick=()=>{const n=aiAddPending();noi(n?'Đã thêm '+n+' khoá '+AI_TEN[$('aiprovider').value]:'Dán khoá vào ô trước, hoặc khoá này đã có rồi')};
-$('aikey').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('aikeythem').click()}};
+$('aikeythem').onclick=()=>{const n=aiAddPending();noi(n?'Đã thêm '+n+' khoá '+AI_TEN[$('aiprovider').value]+(aiThemTrung?' (bỏ '+aiThemTrung+' khoá trùng)':''):aiThemTrung?'Các khoá dán vào đều đã có rồi':'Dán khoá vào ô trước đã')};
+$('aikey').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('aikeythem').click()}}; // Enter = xuống dòng dán khoá tiếp, Ctrl+Enter = Thêm khoá
 $('aikeyds').onclick=e=>{const p=$('aiprovider').value,ds=aiKeys(p);
  const xoa=e.target.closest('[data-ai-xoa]'),dung=e.target.closest('[data-ai-dung]');
  if(xoa){ds.splice(+xoa.dataset.aiXoa,1);aiSaveKeys(p,ds);aiRender();noi('Đã xoá khoá')}
