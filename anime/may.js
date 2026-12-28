@@ -20,6 +20,8 @@ const LENH=/^\s*(TÊN|KIỂU|KHUNG|NHẠC|VAI|NGƯỜI KỂ|CẢNH|KỂ|VÀO|RA|
 function docKB(s,o={}){
  s=s.normalize('NFC').replace(/`{3}\w*|`|\*\*|__/g,'').replace(/[“”]/g,'"');const V_=docVe(s),kb={thieu:[],tuVe:V_.ten,ten:'',kieu:null,khung:[],nhac:'tram_lang',nguon:'',canh:[],loi:[],bao:[],bai:'',vai:{},doan:0};
  s=V_.con;kb.bao.push(...V_.loi);const bd=s.search(/^\s*BÀI ĐĂNG\s*:/im);if(bd>=0){kb.bai=s.slice(bd).replace(/^\s*BÀI ĐĂNG\s*:\s*/i,'').trim();s=s.slice(0,bd);}
+ const doiThoai=o.kieu!=='cotich'&&!/^\s*NGƯỜI KỂ\s*:/im.test(s)&&!/^\s*KIỂU\s*:.*(một|1)\s*người/im.test(s)&&/^[^:\n]{1,30}(\([^)]*\))?\s*:\s*\S/m.test(s.replace(/^\s*(TÊN|KIỂU|KHUNG|NHẠC|VAI|CẢNH|KỂ|VÀO|RA|CHỮ|KẾT|BÀI ĐĂNG)[^\n]*$/gim,''));
+ if(doiThoai){let boKe=0;s=s.split(/\r?\n/).filter(l=>{if(/^\s*KỂ\s*(\([^)]*\))?\s*:/i.test(l)){boKe++;return false}return true}).join('\n');if(boKe)kb.bao.push(`Đối thoại nhiều vai: đã bỏ ${boKe} dòng lời dẫn KỂ, không đọc`);}
  const coCanh=/^\s*CẢNH\s*(\d+)?\s*[:.]/im.test(s);if(!coCanh)s=tuChia(s,kb);
  const vai=kb.vai,giong={};let c=null,cho=null,ke=null,gKe=o.giongKe||null,n=0;const bao=(x)=>kb.bao.push(`Dòng ${n+1}: ${x}`);
  const giongCua=t=>{if(giong[t])return giong[t];const v=VAI[vai[t]],g=v.giong,da=new Set(Object.values(giong));return giong[t]=da.has(g)?(v.nu?G_NU:G_NAM).find(x=>!da.has(x))||g:g;};
