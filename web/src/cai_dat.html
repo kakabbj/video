@@ -21,7 +21,7 @@ button{border:1.5px solid var(--den);background:#fff;border-radius:13px;padding:
 <option value=claude>Claude (Anthropic)</option>
 <option value=muse>Muse (cổng tom.thb.id.vn)</option>
 </select></label>
-<label>Khoá API của <span id=aikeyten>Gemini</span> (dán nhiều khoá một lúc được)<span class=hang style="margin-top:5px;align-items:stretch"><textarea id=aikey rows=4 autocomplete=off spellcheck=false placeholder="Dán nhiều khoá, mỗi dòng một khoá (hoặc cách nhau dấu phẩy) rồi bấm Thêm khoá" style="margin-top:0;flex:3"></textarea><button id=aikeythem type=button style="flex:1">Thêm khoá</button></span></label>
+<label>Khoá API của <span id=aikeyten>Gemini</span> (dán nhiều khoá một lúc được)</label><span class=hang style="margin-top:5px;align-items:stretch"><textarea id=aikey rows=4 autocomplete=off spellcheck=false placeholder="Dán nhiều khoá, mỗi dòng một khoá (hoặc cách nhau dấu phẩy) rồi bấm Thêm khoá" style="margin-top:0;flex:3"></textarea><button id=aikeythem type=button style="flex:1">Thêm khoá</button></span>
 <div id=aikeyds style="margin:-4px 0 8px"></div>
 <p id=aikeytomtat style="margin:0 0 10px;font-size:13px"></p>
 <label id=aimodelnhan>Model ưu tiên<textarea id=aimodel rows=2 autocomplete=off spellcheck=false placeholder="Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gemini-2.5-flash"></textarea></label>
@@ -31,7 +31,16 @@ button{border:1.5px solid var(--den);background:#fff;border-radius:13px;padding:
 <p>Gemini tại aistudio.google.com/apikey · ChatGPT tại platform.openai.com/api-keys · Claude tại console.anthropic.com · Muse: khoá cổng trong trang Quản trị người dùng của tom.thb.id.vn, ô Model điền tên tài khoản Muse (nhiều tài khoản cách nhau dấu phẩy, app tự xoay). Vẽ ảnh làng quê cần khoá Gemini hoặc ChatGPT.</p>
 </section></main>
 <script>
-const $=id=>document.getElementById(id),noi=s=>{$('bao').textContent=s};
+// Du phong: chung.html khong nap duoc thi trang Cai dat van them khoa duoc.
+if(!window.AI_TEN){window.AI_TEN={gemini:'Gemini',openai:'ChatGPT',claude:'Claude',muse:'Muse'};
+window.AI_MAC={gemini:'gemini-2.5-flash',openai:'gpt-4o-mini',claude:'claude-sonnet-4-5',muse:''};
+window.AI_MODELS={gemini:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash'],openai:['gpt-4o-mini','gpt-4.1-mini'],claude:['claude-sonnet-4-5','claude-haiku-4-5'],muse:[]};
+window.aiMask=k=>'••••'+String(k).slice(-4);
+window.aiKeys=p=>{try{const ds=JSON.parse(localStorage.getItem('ai_keys_'+p)||'[]');return Array.isArray(ds)?ds.map(x=>typeof x==='string'?{k:x}:x).filter(x=>x&&x.k):[]}catch{return[]}};
+window.aiSaveKeys=(p,ds)=>{try{localStorage.setItem('ai_keys_'+p,JSON.stringify(ds));if(ds.length)localStorage.setItem('ai_key_'+p,ds[0].k);else localStorage.removeItem('ai_key_'+p)}catch(e){document.getElementById('bao').textContent='Trình duyệt không cho lưu khoá: '+e.message}};
+window.aiDungDuoc=x=>!x.bad&&!(x.cool>Date.now());}
+</script>
+<script>const $=id=>document.getElementById(id),noi=s=>{$('bao').textContent=s};
 const aiEsc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let aiThemTrung=0;
 const aiParseKeys=t=>[...new Set(String(t||'').split(/[\s,;]+/).map(x=>x.trim().replace(/^[-*•"']+|["']+$/g,'')).filter(Boolean))];
