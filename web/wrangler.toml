@@ -1,1 +1,31 @@
-bmFtZSA9ICJoZHZldGF5IgptYWluID0gInNyYy93b3JrZXIuanMiCmNvbXBhdGliaWxpdHlfZGF0ZSA9ICIyMDI1LTAxLTAxIgp3b3JrZXJzX2RldiA9IHRydWUKClt2YXJzXQpSRVBPID0gImtha2FiYmovdmlkZW8iCiMgTmjDoW5oIGPhu6dhIGtobyBQaGltLWhheSBkw7luZyDEkeG7gyBk4buxbmcgcGhpbSBob+G6oXQgaMOsbmggMkQKUEhfUkVGID0gIm1haW4iCgojIE3DoXkgdOG7sSB24bq9IMSR4buTIHbhuq10IHbDoCBi4buRaSBj4bqjbmggY8OybiB0aGnhur91IOG7nyB0cmFuZyBQaGltIEFuaW1lIChXb3JrZXJzIEFJLCBkw7luZyBwaOG6p24gbWnhu4VuIHBow60gbeG7l2kgbmfDoHkpClthaV0KYmluZGluZyA9ICJBSSIKCltbcnVsZXNdXQp0eXBlID0gIlRleHQiCmdsb2JzID0gWyIqKi8qLmh0bWwiXQpmYWxsdGhyb3VnaCA9IHRydWUKCiMgQ2xhdWRlIGtow7RuZyBuaOG6rW4gecOqdSBj4bqndSB04burIG3hu5l0IHPhu5EgbsahaSAodmQgSOG7k25nIEvDtG5nKSAtPiBn4buNaSBxdWEgbcOheSB0cnVuZyBnaWFuIMSR4bq3dCDhu58gTeG7uQpbW2R1cmFibGVfb2JqZWN0cy5iaW5kaW5nc11dCm5hbWUgPSAiQUlQUk9YWSIKY2xhc3NfbmFtZSA9ICJBaVByb3h5IgoKW1ttaWdyYXRpb25zXV0KdGFnID0gInYxIgoKbmV3X3NxbGl0ZV9jbGFzc2VzID0gWyJBaVByb3h5Il0KW2Fzc2V0c10KZGlyZWN0b3J5ID0gIi4vc3JjIgpiaW5kaW5nID0gIkFTU0VUUyIKCiMgS2jDtG5nIGNobyBBc3NldHMgdOG7sSBraOG7m3AgL2FuaW1lIC0+IGFuaW1lLmh0bWwgKGLhu48gcXVhIHdvcmtlciwgbeG6pXQgbWVudSArIGRzVXJsKTsgdHJhbmcgZG8gd29ya2VyIHBo4bulYyB24bulCmh0bWxfaGFuZGxpbmcgPSAibm9uZSIK
+name = "hdvetay"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[vars]
+REPO = "kakabbj/video"
+# Nhánh của kho Phim-hay dùng để dựng phim hoạt hình 2D
+PH_REF = "main"
+
+# Máy tự vẽ đồ vật và bối cảnh còn thiếu ở trang Phim Anime (Workers AI, dùng phần miễn phí mỗi ngày)
+[ai]
+binding = "AI"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+# Claude không nhận yêu cầu từ một số nơi (vd Hồng Kông) -> gọi qua máy trung gian đặt ở Mỹ
+[[durable_objects.bindings]]
+name = "AIPROXY"
+class_name = "AiProxy"
+
+[[migrations]]
+tag = "v1"
+
+new_sqlite_classes = ["AiProxy"]
+[assets]
+directory = "./src"
+binding = "ASSETS"
