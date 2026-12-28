@@ -277,6 +277,7 @@ function quay(s, t) { // chọn khung: tính theo phần người chiếm trong 
   if (kieu === 'doi') L = [s.ai, s.voi || L.filter(a => a !== s.ai).sort((a, b) => Math.abs(P[a].x - P[s.ai].x) - Math.abs(P[b].x - P[s.ai].x))[0]].filter(Boolean); if (['trung', 'can'].includes(kieu)) L = [s.ai || L[0]].filter(Boolean);
   if (!L.length) L = Object.keys(P); const RG = NG || VU, x = L.map(a => XX(s, a)); if (s.binX !== undefined) x.push(s.binX); const a = Math.min(...x), b = Math.max(...x), ph = P[s.ai] || P[L[0]], cs = s.cs || .84, cao = 470 * cs, le = (NG ? 310 : 335) * cs, vua = W / (b - a + le); let cx = (a + b) / 2;
   const tl = { toan: RG ? .46 : .32, doi: RG ? .56 : .42, trung: RG ? .66 : .47, can: RG ? .86 : .58 }[kieu] || .5; let z = tl * H / cao, chan = RG ? .86 : .76; if (kieu === 'toan' || kieu === 'doi') z = Math.min(z, vua);
+  if (s.move && ['kéo pháo','đào hầm','cắm cờ','xung phong','giặt áo','nấu cơm','quét nhà'].includes(s.move)) { z = Math.min(z, min * 1.03); cx = s.giua; chan = .8; } // cảnh hành động: khung rộng thấy cả đội + đạo cụ lớn
   if (kieu === 'toan' && (b - a + le) * Math.max(z, min) > W * 1.05) cx = s.ai && !s.moi && !ph.nam ? XX(s, s.ai) :  tron(a + W / 2 / min - le / 2, b - W / 2 / min + le / 2, mem(k)); // khung dọc mà đông người: lia ngang
   z = Math.max(z, min); z *= 1 + (kieu === 'toan' ? .04 : .05) * k; if (kieu === 'trung' && NG && !s.tia) cx += (ph.lat ? -1 : 1) * 110;
   if (s.k === 'mat' || (s.k === 'noi' && ph.e === 'soc' && kieu === 'can')) z *= tron(1.12, 1, mem(u / .18));
@@ -334,7 +335,7 @@ function lsHanhDong(s, t, T) { // hành động lịch sử phải THẤY rõ: �
   const ax = s.x0 !== undefined ? tron(s.x0, s.x1, mem(u / Math.max(.45,(s.t1-s.t0)*.8))) : XX(s, s.ai), ay = s.sanY;
   T(G);
   if (s.move === 'kéo pháo') {
-    const px = ax - dir * 640 * cs, py = ay - 230 * cs + Math.sin(t * 7) * 6;
+    const px = ax - dir * 540 * cs, py = ay - 230 * cs + Math.sin(t * 7) * 6;
     // dây kéo từ pháo tới tay đội kéo
     duong(G, `M${px + dir*240*cs} ${py+40*cs}L${ax + dir*330*cs} ${ay-300*cs}`, 0, 15, '#4a3a26');
     duong(G, `M${px + dir*220*cs} ${py+110*cs}L${ax + dir*300*cs} ${ay-210*cs}`, 0, 12, '#5a4630');
@@ -350,11 +351,11 @@ function lsHanhDong(s, t, T) { // hành động lịch sử phải THẤY rõ: �
     elip(G, ax + dir*300*cs, ay-6, (180+140*v)*cs, (34+30*v)*cs, '#4a3a26', 7); // hố sâu dần
     elip(G, ax - dir*260*cs, ay-30*cs, (120+90*v)*cs, (52+40*v)*cs, '#7d6a48', 7); // đống đất cao dần
     const goc = Math.sin(t*3.4)*.75;
-    G.save(); G.translate(ax + dir*150*cs, ay-300*cs); G.rotate(dir*(0.7+goc)); G.scale(cs*.95, cs*.95); DO['xẻng'](G,'',t); G.restore();
+    G.save(); G.translate(ax + dir*150*cs, ay-300*cs); G.rotate(dir*(0.7+goc)); G.scale(cs*.58, cs*.58); DO['xẻng'](G,'',t); G.restore();
     for (let i=0;i<10;i++){ const k=(t*1.8+i/10)%1; elip(G, ax+dir*(300-k*520)*cs, ay-(40+Math.sin(k*Math.PI)*300)*cs, 15*cs,13*cs,'#6b543a'); } // đất bay
   } else if (s.move === 'cắm cờ') {
     const v = mem(u / Math.max(.8,(s.t1-s.t0)*.7)), fx = ax + dir*330*cs;
-    G.save(); G.translate(fx, ay - 250*cs*v); G.scale(cs*1.05, cs*1.05); DO['cờ đỏ'](G,'',t); G.restore();
+    G.save(); G.translate(fx, ay - 250*cs*v); G.scale(cs*.72, cs*.72); DO['cờ đỏ'](G,'',t); G.restore();
     elip(G, fx-170*cs, ay-4, 150*cs, 30*cs, '#5c7a3e', 6);
   } else if (s.move === 'xung phong') {
     G.save(); G.translate(ax + dir*190*cs, ay-300*cs); G.scale(dir*cs*.9, cs*.9); DO['súng'](G,'',t); G.restore();
