@@ -496,8 +496,8 @@ function veNenLS(g, nen, t) {
   const troi = g.createLinearGradient(0, -1500, 0, 1100);
   troi.addColorStop(0, '#5f9fd0'); troi.addColorStop(.42, '#9fd0e8'); troi.addColorStop(.72, '#d9e8c8'); troi.addColorStop(1, '#f2dfae');
   g.fillStyle = troi; g.fillRect(-900, -1500, BW + 1800, 2600);
-  const nang = g.createRadialGradient(1820, 130, 40, 1820, 130, 560); nang.addColorStop(0, 'rgba(255,236,170,.95)'); nang.addColorStop(.22, 'rgba(255,217,59,.55)'); nang.addColorStop(1, 'rgba(255,217,59,0)');
-  g.fillStyle = nang; g.fillRect(1150, -540, 1400, 1400); elip(g, 1820, 130, 88, 88, '#ffd93b', 7);
+  const nang = g.createRadialGradient(1660, 130, 40, 1820, 130, 560); nang.addColorStop(0, 'rgba(255,236,170,.95)'); nang.addColorStop(.22, 'rgba(255,217,59,.55)'); nang.addColorStop(1, 'rgba(255,217,59,0)');
+  g.fillStyle = nang; g.fillRect(1150, -540, 1400, 1400); elip(g, 1660, 130, 88, 88, '#ffd93b', 7);
   [[620, -190], [760, -140], [1500, -230]].forEach(([x, y]) => { co(g, x - 34, y, x - 10, y - 16, x + 2, y, 5, 'rgba(40,60,80,.65)'); co(g, x + 2, y, x + 16, y - 16, x + 38, y, 5, 'rgba(40,60,80,.65)'); }); // chim xa
   g.globalAlpha = .88; [[360, 170, 1.1], [1120, 96, .85], [1760, 300, .7], [-260, 330, .8], [2620, 210, .9], [700, -260, .95], [1500, -330, .8]].forEach(([x, y, s]) => { elip(g, x, y, 176 * s, 50 * s, '#ffffff'); elip(g, x - 96 * s, y + 18 * s, 112 * s, 38 * s, '#f4f8fb'); elip(g, x + 104 * s, y + 15 * s, 124 * s, 40 * s, '#ffffff'); elip(g, x + 8 * s, y - 30 * s, 96 * s, 40 * s, '#ffffff'); }); g.globalAlpha = 1;
   lsNui(g, 790, '#7fa8b0', 540, 2); lsNui(g, 925, '#5d8f6c', 410, 7); lsNui(g, 1035, '#47784a', 300, 13);
