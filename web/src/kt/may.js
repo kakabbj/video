@@ -210,7 +210,7 @@ function dung(kb, dai) { // danh sách cú máy với giờ
         if (o.tieng) am(t + .05, o.tieng, 1);
         const mv = o.move && !p.nam ? diDich(o.move, p.x, giua, ban(o.ai) ? P[ban(o.ai)].x : undefined, cs, V) : null;
         if (mv) { kieu = 'toan'; if (!p.cu.includes(o.move)) p.cu = [o.move]; [0, .24, .48, .72].forEach(z => am(t + z * Math.min(d, 1.6), 'buoc', o.move.startsWith('chạy') ? 1.5 : 1.1)); if (o.move === 'vứt rác') am(t + Math.min(d + .3, 1.5) * .82, 'vut_rac', 1.1); if (o.move === 'bỏ đi') am(t + Math.min(d, 1.8), 'sap_cua', .55); }
-        tl.noi.push({ i: o.i, t: t + .12 }); them(Math.max(d + .3, mv ? 1.5 : 0), { k: 'noi', ai: o.ai, voi: ban(o.ai), i: o.i, kieu, dem, move: o.move, ...(mv || {}) }); truoc = o.ai;
+        tl.noi.push({ i: o.i, t: t + .12 }); them(Math.max(d + .3, mv ? 1.5 : 0), { k: 'noi', ai: o.ai, voi: ban(o.ai), i: o.i, kieu: o.cu.some(q=>['giặt áo','nấu cơm','quét nhà','kéo pháo','đào hầm','cắm cờ','xung phong'].includes(q)) ? 'toan' : kieu, dem, move: o.move || o.cu.find(q=>['giặt áo','nấu cơm','quét nhà','kéo pháo','đào hầm','cắm cờ','xung phong','chạy'].includes(q)), ...(mv || {}) }); truoc = o.ai;
         if (mv) { p.x = mv.x1; if (o.move === 'bỏ đi' || o.move === 'chạy ra') p.ra = t; }
       } else if (o.k === 'ke') { const pp = o.ai && P[o.ai]; if (pp && o.cu && o.cu.length) { pp.cu = o.cu; pp.tg = t; } if (o.tieng) am(t + .05, o.tieng, 1);
         const mv = pp && o.move && !pp.nam ? diDich(o.move, pp.x, giua, ban(o.ai) ? P[ban(o.ai)].x : undefined, cs, V) : null;
