@@ -41,7 +41,10 @@ async function authed(req, env) {
 export class Accounts {
   constructor(state) { this.sql = state.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS users(u TEXT PRIMARY KEY, salt TEXT, hash TEXT, trang_thai TEXT, tao INTEGER);
-                   CREATE TABLE IF NOT EXISTS phim(id TEXT PRIMARY KEY, chu TEXT, loai TEXT, tao INTEGER)`); }
+                   CREATE TABLE IF NOT EXISTS phim(id TEXT PRIMARY KEY, chu TEXT, loai TEXT, tao INTEGER);
+                   CREATE TABLE IF NOT EXISTS gioi_han(u TEXT PRIMARY KEY, so_video INTEGER, so_phut REAL);
+                   CREATE TABLE IF NOT EXISTS da_thay(u TEXT PRIMARY KEY, trang_thai TEXT, tao INTEGER)`);
+    try { this.sql.exec('ALTER TABLE phim ADD COLUMN phut REAL'); } catch {} }
   async fetch(req) {
     const d = await req.json().catch(() => ({})); const j = o => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
     if (d.op === 'tao') { const c = [...this.sql.exec('SELECT u FROM users WHERE u=?', d.u)]; if (c.length) return j({ loi: 'Tên này đã có người dùng.' });
@@ -50,8 +53,20 @@ export class Accounts {
     if (d.op === 'ds') return j([...this.sql.exec('SELECT u,trang_thai,tao FROM users ORDER BY tao')]);
     if (d.op === 'quyen') { this.sql.exec('UPDATE users SET trang_thai=? WHERE u=?', d.trang_thai, d.u); return j({ ok: true }); }
     if (d.op === 'xoa') { this.sql.exec('DELETE FROM users WHERE u=?', d.u); return j({ ok: true }); }
-    if (d.op === 'ghi_phim') { this.sql.exec('INSERT OR REPLACE INTO phim VALUES(?,?,?,?)', d.id, d.chu, d.loai, Date.now()); return j({ ok: true }); }
+    if (d.op === 'ghi_phim') { this.sql.exec('INSERT OR REPLACE INTO phim(id,chu,loai,tao,phut) VALUES(?,?,?,?,?)', d.id, d.chu, d.loai, Date.now(), d.phut || 0); return j({ ok: true }); }
     if (d.op === 'chu_phim') return j(Object.fromEntries([...this.sql.exec('SELECT id,chu FROM phim')].map(r => [r.id, r.chu])));
+    if (d.op === 'thay') { this.sql.exec('INSERT INTO da_thay VALUES(?,?,?) ON CONFLICT(u) DO UPDATE SET trang_thai=excluded.trang_thai', d.u, d.trang_thai, Date.now()); return j({ ok: true }); }
+    if (d.op === 'gioi_han') { this.sql.exec('INSERT INTO gioi_han VALUES(?,?,?) ON CONFLICT(u) DO UPDATE SET so_video=excluded.so_video, so_phut=excluded.so_phut', d.u, d.so_video, d.so_phut); return j({ ok: true }); }
+    if (d.op === 'dung') { const r = [...this.sql.exec('SELECT COUNT(*) AS n, COALESCE(SUM(phut),0) AS phut FROM phim WHERE chu=?', d.u)][0];
+      const g = [...this.sql.exec('SELECT * FROM gioi_han WHERE u=?', d.u)][0];
+      return j({ videos: r.n, phut: Math.round(r.phut * 10) / 10, so_video: g ? g.so_video : 2, so_phut: g ? g.so_phut : 10 }); }
+    if (d.op === 'ds_day') { const users = [...this.sql.exec('SELECT u,trang_thai FROM users')];
+      const thay = [...this.sql.exec('SELECT u,trang_thai FROM da_thay')];
+      const map = new Map(); for (const x of [...thay, ...users]) map.set(x.u, x);
+      const out = []; for (const x of map.values()) { const r = [...this.sql.exec('SELECT COUNT(*) AS n, COALESCE(SUM(phut),0) AS phut FROM phim WHERE chu=?', x.u)][0];
+        const g = [...this.sql.exec('SELECT * FROM gioi_han WHERE u=?', x.u)][0];
+        out.push({ ...x, videos: r.n, phut: Math.round(r.phut * 10) / 10, so_video: g ? g.so_video : 2, so_phut: g ? g.so_phut : 10 }); }
+      return j(out); }
     return j({ loi: 'op?' });
   }
 }
@@ -419,14 +434,21 @@ const trang = (h, nd) => {
   const nq=document.getElementById('nutQuanLy');if(nq)nq.onclick=async()=>{
     const d=await(await fetch('/api/quan-ly/nguoi-dung')).json();const o=document.createElement('div');
     o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,12,10,.55);display:flex;align-items:center;justify-content:center;font-family:system-ui';
-    const dong=x=>'<div style="display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><b style="flex:1">'+x.u+'</b><span>'+(x.trang_thai==='duyet'?'Đã duyệt':'Đang chờ')+'</span>'
+    const dong=x=>'<div style="padding:12px 0;border-bottom:1px solid #eee"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1">'+x.u+'</b><span>'+(x.trang_thai==='duyet'?'Đã duyệt':'Đang chờ')+'</span>'
       +(x.trang_thai==='duyet'?'<button data-a=thu data-u="'+x.u+'">Thu hồi quyền</button>':'<button data-a=duyet data-u="'+x.u+'">Duyệt</button>')
-      +'<button data-a=xoa data-u="'+x.u+'">Xoá</button></div>';
-    o.innerHTML='<div style="background:#fff;border-radius:18px;padding:22px;max-width:520px;width:92%;max-height:85vh;overflow:auto"><h3 style="margin:0 0 8px">Quản lý người dùng</h3>'
+      +'<button data-a=xoa data-u="'+x.u+'">Xoá</button></div>'
+      +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px"><span>Đã dùng '+(x.videos||0)+' video · '+(x.phut||0)+' phút. Giới hạn:</span>'
+      +'<label>số video <input type=number min=0 value="'+(x.so_video??2)+'" data-gh-v="'+x.u+'" style="width:64px;padding:6px;border:1.5px solid #ddd;border-radius:8px"></label>'
+      +'<label>số phút <input type=number min=0 value="'+(x.so_phut??10)+'" data-gh-p="'+x.u+'" style="width:64px;padding:6px;border:1.5px solid #ddd;border-radius:8px"></label>'
+      +'<button data-gh-luu="'+x.u+'">Lưu giới hạn</button></div></div>';
+    o.innerHTML='<div style="background:#fff;border-radius:18px;padding:22px;max-width:640px;width:92%;max-height:85vh;overflow:auto"><h3 style="margin:0 0 8px">Quản lý người dùng</h3>'
       +(d.users.length?d.users.map(dong).join(''):'<p>Chưa có người dùng nào đăng ký.</p>')
       +'<button id=dongQL style="margin-top:14px;padding:10px 18px;border:0;border-radius:10px;background:#f1e8d8;font-weight:700;cursor:pointer">Đóng</button></div>';
     document.body.append(o);o.querySelector('#dongQL').onclick=()=>o.remove();
-    o.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{await fetch('/api/quan-ly/nguoi-dung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:b.dataset.u,act:b.dataset.a})});o.remove();nq.onclick();});};
+    o.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{await fetch('/api/quan-ly/nguoi-dung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:b.dataset.u,act:b.dataset.a})});o.remove();nq.onclick();});
+    o.querySelectorAll('button[data-gh-luu]').forEach(b=>b.onclick=async()=>{const u=b.dataset.ghLuu;
+      await fetch('/api/quan-ly/nguoi-dung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u,act:'gioi_han',so_video:+o.querySelector('[data-gh-v="'+u+'"]').value,so_phut:+o.querySelector('[data-gh-p="'+u+'"]').value})});
+      b.textContent='Đã lưu ✓';});};
   if(window.TK_TRANG_THAI!=='duyet'){const b=document.createElement('div');
     b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:#b45309;color:#fff;border-radius:12px;padding:12px 18px;font:700 15px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.25)';
     b.textContent='Tài khoản đang chờ chủ cấp quyền — được duyệt xong mới dựng phim được.';document.body.append(b);}
@@ -499,6 +521,7 @@ export default {
     const p = url.pathname;
     const nd = await nguoiDung(req, env);
     const trangChinh = ['/', '/index.html', '/phim-hay', '/phim-hay/', '/anime', '/anime/', '/kich-tinh', '/kich-tinh/', '/ke-chuyen', '/ke-chuyen/', '/ke-chuyen/mot-nguoi', '/ke-chuyen/mot-nguoi/', '/cai-dat', '/cai-dat/'].includes(p);
+    if (trangChinh && nd && nd.thb) acc(env, { op: 'thay', u: nd.u, trang_thai: nd.trang_thai }).catch(() => {});
     if (trangChinh && !nd) return new Response(TRANG_DANG_NHAP, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     if (p === '/' || p === '/index.html') {
       return trang(PAGE, nd);
@@ -560,11 +583,12 @@ export default {
     if (p === '/api/toi') return nd ? json({ user: nd.u, admin: nd.admin, trang_thai: nd.trang_thai }) : err('Cần đăng nhập', 401);
     if (p === '/api/quan-ly/nguoi-dung') {
       if (!nd || !nd.admin) return err('Chỉ chủ app mới vào được.', 403);
-      if (req.method === 'GET') return json({ users: await acc(env, { op: 'ds' }) });
-      const { u, act } = await req.json().catch(() => ({}));
+      if (req.method === 'GET') return json({ users: await acc(env, { op: 'ds_day' }) });
+      const { u, act, so_video, so_phut } = await req.json().catch(() => ({}));
       if (act === 'duyet') await acc(env, { op: 'quyen', u, trang_thai: 'duyet' });
       else if (act === 'thu') await acc(env, { op: 'quyen', u, trang_thai: 'cho' });
       else if (act === 'xoa') await acc(env, { op: 'xoa', u });
+      else if (act === 'gioi_han') await acc(env, { op: 'gioi_han', u, so_video: Math.max(0, +so_video || 0), so_phut: Math.max(0, +so_phut || 0) });
       else return err('Việc không đúng.');
       return json({ ok: true });
     }
@@ -581,6 +605,17 @@ export default {
       const canQuyen = req.method === 'POST' && p.startsWith('/api/'); // chờ duyệt: chỉ xem, không dựng/gọi AI/tải lên/xoá
       if (canQuyen && nd.trang_thai !== 'duyet')
         return err('Tài khoản đang chờ chủ cấp quyền. Được duyệt xong mới dựng phim được.', 403);
+      let reqPhut = 0;
+      if (req.method === 'POST' && /^\/api\/(kt|kc|ph|am|lq)\/tao$|^\/api\/tao$/.test(p)) {
+        const b = await req.clone().json().catch(() => ({}));
+        const chu = String(b.script || b.kich_ban || b.kb || '').split(/\s+/).filter(Boolean).length;
+        reqPhut = Math.max(0.5, Math.round((chu / 230) * 10) / 10);
+        if (!nd.admin) {
+          const d = await acc(env, { op: 'dung', u: nd.u });
+          if (d.videos >= d.so_video || d.phut + reqPhut > d.so_phut)
+            return err(`Bạn đã dùng ${d.videos}/${d.so_video} video, ${d.phut}/${d.so_phut} phút. Phim này khoảng ${reqPhut} phút nên vượt giới hạn chủ app đặt. Nhắn chủ app để tăng giới hạn.`, 403);
+        }
+      }
       // ---------- PHIM HAY ----------
       if (p === '/api/ph/catalog') {
         const { base, list, voices } = await phCatalog(env);
@@ -626,7 +661,7 @@ export default {
         if (job.length > 60000) return err('Kịch bản quá dài.');
         const r = await gh(env, `/actions/workflows/${PH_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job, ph_ref: env.PH_REF || 'main' } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
-        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p }); return json({ ok: true, id });
+        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });
       }
       ph = p.match(/^\/api\/ph\/trangthai\/([a-z0-9]+)$/);
       if (ph) return json(await status(env, ph[1], 'ph', PH_WF));
@@ -692,7 +727,7 @@ export default {
         const job = JSON.stringify({ id, script, che: ['ke', 'duhoc', 'cotich'].includes(d.che) ? d.che : 'ke', nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50, giong_ke: String(d.giong_ke || '').slice(0, 30) });
         const r = await gh(env, `/actions/workflows/${AM_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
-        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p }); return json({ ok: true, id });
+        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });
       }
       // máy tự vẽ thứ còn thiếu: AI chỉ trả về danh sách khối hình (dữ liệu), trang web kiểm tra rồi mới dùng
       if (p === '/api/am/ve' && req.method === 'POST') {
@@ -747,7 +782,7 @@ export default {
         const job = JSON.stringify({ id, script, do_vat: dv, khung: ['doc', 'ngang'].includes(d.khung) ? d.khung : 'ca', nhac: String(d.nhac || 'tram_lang').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50 });
         const r = await gh(env, `/actions/workflows/${KT_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
-        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p }); return json({ ok: true, id });
+        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });
       }
       kt = p.match(/^\/api\/kt\/trangthai\/([a-z0-9]+)$/);
       if (kt) return json(await status(env, kt[1], 'kt', KT_WF));
@@ -812,7 +847,7 @@ export default {
           bia: bia ? { k: Number(bia.k) || 0, d1: String(bia.d1 ?? '').slice(0, 60), d2: String(bia.d2 ?? '').slice(0, 60) } : undefined });
         const r = await gh(env, `/actions/workflows/${KC_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
-        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p }); return json({ ok: true, id });
+        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });
       }
       k = p.match(/^\/api\/kc\/trangthai\/([a-z0-9]+)$/);
       if (k) return json(await status(env, k[1], 'kc', KC_WF));
@@ -1004,7 +1039,7 @@ export default {
           { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id,
             job: JSON.stringify({ ...job, loai: 'lang_que' }) } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + ')', 502);
-        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p });
+        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut });
         return json({ ok: true, id });
       }
       if (p === '/api/viet' && req.method === 'POST') {
@@ -1096,7 +1131,7 @@ export default {
           method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }),
         });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
-        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p }); return json({ ok: true, id });
+        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });
       }
       m = p.match(/^\/api\/trangthai\/([a-z0-9]+)$/);
       if (m) return json(await status(env, m[1]));
