@@ -164,6 +164,58 @@ function claudeFetch(env, body) {
 
 // ---------- AI viết kịch bản bằng khoá của người dùng (Gemini / ChatGPT / Claude / Muse) ----------
 // Khoá do trình duyệt gửi kèm từng lần gọi, máy chủ không lưu, không ghi log.
+
+// Model mac dinh hien tai. Google da go gemini-2.5/2.0-flash cho khoá moi
+// ("no longer available to new users, use gemini-3.5 / gemini-3.8-flash").
+const AI_MAC_DINH = {
+  gemini: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.5-flash'],
+  openai: ['gpt-4o-mini', 'gpt-4.1-mini'],
+  claude: ['claude-sonnet-4-5', 'claude-haiku-4-5'],
+};
+const aiLoiModel = (status, msg) => status === 404 ||
+  /no longer available|not available to|deprecated|update your code to use|model[^.]{0,60}(not found|not supported|does not exist|invalid|unknown)|(not found|unknown)[^.]{0,30}model/i.test(String(msg || ''));
+// Liet ke model viet duoc cua chinh khoá nay (khong ton luot viet).
+async function aiListModels(provider, key) {
+  let r;
+  if (provider === 'gemini') r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': key } });
+  else if (provider === 'openai') r = await fetch('https://api.openai.com/v1/models', { headers: { authorization: 'Bearer ' + key } });
+  else if (provider === 'claude') r = await fetch('https://api.anthropic.com/v1/models?limit=100', { headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' } });
+  else if (provider === 'muse') r = await fetch('https://tom.thb.id.vn/v1/models', { headers: { authorization: 'Bearer ' + key } });
+  else throw new Error('AI không rõ.');
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const m = (d.error && (d.error.message || d.error)) || d.message || ('Lỗi ' + r.status);
+    const e = new Error(typeof m === 'string' ? m : JSON.stringify(m)); e.status = r.status; throw e;
+  }
+  if (provider === 'gemini')
+    return (d.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map(m => String(m.name || '').replace(/^models\//, ''))
+      .filter(id => id && !/image|tts|audio|embedding|live|veo|imagen/i.test(id));
+  const ids = (d.data || []).map(x => x.id).filter(Boolean);
+  if (provider === 'openai') return ids.filter(id => /^gpt-/.test(id) && !/image|audio|realtime|transcribe|tts|embedding|search/i.test(id));
+  if (provider === 'claude') return ids.filter(id => /^claude-/.test(id));
+  return ids;
+}
+// Chon model se dung: model nguoi dung ghi (neu khoá co), roi mac dinh, roi flash/gpt/claude moi nhat con song.
+function aiChonModel(provider, ids, muon) {
+  if (!ids.length) return '';
+  if (muon && ids.includes(muon)) return muon;
+  for (const m of AI_MAC_DINH[provider] || []) if (ids.includes(m)) return m;
+  const diem = id => {
+    const v = (id.match(/(\d+)\.(\d+)/) || []).slice(1).map(Number);
+    return (v[0] || 0) * 100 + (v[1] || 0)
+      + (/flash/.test(id) ? 50 : 0) + (/mini|lite|haiku/.test(id) ? 10 : 0)
+      - (/preview|exp|thinking/.test(id) ? 30 : 0);
+  };
+  return [...ids].sort((a, b) => diem(b) - diem(a))[0];
+}
+async function aiModelDungDuoc(provider, key, muon) {
+  const ids = await aiListModels(provider, key);
+  const model = aiChonModel(provider, ids, String(muon || '').trim());
+  if (!model) { const e = new Error('Khoá hợp lệ nhưng không có model viết nào dùng được.'); e.status = 404; throw e; }
+  return { model, soModel: ids.length };
+}
 async function aiWrite(env, provider, key, model, prompt) {
   const loi = async r => {
     const d = await r.json().catch(() => ({}));
@@ -176,26 +228,36 @@ async function aiWrite(env, provider, key, model, prompt) {
   };
   if (provider === 'gemini') {
     if (!key) throw new Error('Chưa có khoá Gemini.');
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model || 'gemini-2.5-flash')}:generateContent`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 16384 } }),
-    });
-    if (!r.ok) return loi(r);
-    const d = await r.json();
-    const t = (((d.candidates || [])[0] || {}).content || {}).parts || [];
-    return t.map(x => x.text || '').join('');
+    const goi = async m => {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 16384 } }),
+      });
+      if (!r.ok) return loi(r);
+      const d = await r.json();
+      const t = (((d.candidates || [])[0] || {}).content || {}).parts || [];
+      return { text: t.map(x => x.text || '').join(''), model: m };
+    };
+    try { return await goi(model || AI_MAC_DINH.gemini[0]); }
+    catch (e) {
+      if (!aiLoiModel(e.status, e.message)) throw e;
+      // Model bi go/khong co cho khoá nay: hoi thang khoá model nao con song roi thu lai.
+      const { model: m2 } = await aiModelDungDuoc('gemini', key, '');
+      if (m2 === (model || AI_MAC_DINH.gemini[0])) throw e;
+      return goi(m2);
+    }
   }
   if (provider === 'claude') {
     const k = key || env.CLAUDE_KEY;
     if (!k) throw new Error('Chưa có khoá Claude.');
-    const body = { model: model || 'claude-sonnet-4-5', max_tokens: 16384, messages: [{ role: 'user', content: prompt }] };
+    const body = { model: model || AI_MAC_DINH.claude[0], max_tokens: 16384, messages: [{ role: 'user', content: prompt }] };
     const r = key
       ? await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': k, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(body) })
       : await claudeFetch(env, body);
     if (!r.ok) return loi(r);
     const d = await r.json();
-    return (d.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
+    return { text: (d.content || []).filter(b => b.type === 'text').map(b => b.text).join(''), model: body.model };
   }
   if (provider === 'openai' || provider === 'muse') {
     if (!key) throw new Error(provider === 'muse' ? 'Chưa có khoá cổng Muse.' : 'Chưa có khoá ChatGPT (OpenAI).');
@@ -204,11 +266,11 @@ async function aiWrite(env, provider, key, model, prompt) {
     const r = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
-      body: JSON.stringify({ model: model || 'gpt-4o-mini', messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model: model || AI_MAC_DINH.openai[0], messages: [{ role: 'user', content: prompt }] }),
     });
     if (!r.ok) return loi(r);
     const d = await r.json();
-    return (((d.choices || [])[0] || {}).message || {}).content || '';
+    return { text: (((d.choices || [])[0] || {}).message || {}).content || '', model: model || AI_MAC_DINH.openai[0] };
   }
   throw new Error('Chưa chọn đúng AI.');
 }
@@ -1031,29 +1093,15 @@ export default {
         const k = String(key || '').trim(), prov = String(provider || '');
         if (!k) return json({ ok: false, error: 'Chưa có khoá.' });
         try {
-          let r;
-          if (prov === 'gemini') r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': k } });
-          else if (prov === 'openai') r = await fetch('https://api.openai.com/v1/models', { headers: { authorization: 'Bearer ' + k } });
-          else if (prov === 'claude') r = await fetch('https://api.anthropic.com/v1/models?limit=1', { headers: { 'x-api-key': k, 'anthropic-version': '2023-06-01' } });
-          else if (prov === 'muse') r = await fetch('https://tom.thb.id.vn/v1/models', { headers: { authorization: 'Bearer ' + k } });
-          else return json({ ok: false, error: 'AI không rõ.' });
-          const d = await r.json().catch(() => ({}));
-          if (!r.ok) {
-            const m = (d.error && (d.error.message || d.error)) || d.message || ('Lỗi ' + r.status);
-            return json({ ok: false, status: r.status, error: typeof m === 'string' ? m : JSON.stringify(m) });
-          }
-          if (prov === 'muse' && model) {
-            const ids = (d.data || []).map(x => x.id);
-            if (ids.length && !ids.includes(String(model).trim()))
-              return json({ ok: false, status: 404, error: 'Cổng Muse không có tài khoản/model ' + String(model).trim() });
-          }
-          return json({ ok: true, status: r.status });
-        } catch (e) { return json({ ok: false, status: 0, error: e.message || 'Không gọi được nhà cung cấp.' }); }
+          // Khong chi hoi khoá song: phai co model viet dung duoc, bao model se dung.
+          const { model: m, soModel } = await aiModelDungDuoc(prov, k, String(model || '').trim());
+          return json({ ok: true, status: 200, model: m, so_model: soModel });
+        } catch (e) { return json({ ok: false, status: e.status || 0, error: e.message || 'Không gọi được nhà cung cấp.' }); }
       }
       if (p === '/api/ai/kich-ban' && req.method === 'POST') {
         const { provider, key, model, prompt } = await req.json();
         if (!prompt || String(prompt).length < 20) return err('Thiếu nội dung yêu cầu viết kịch bản.');
-        try { return json({ text: await aiWrite(env, String(provider || ''), String(key || '').trim(), String(model || '').trim(), String(prompt)) }); }
+        try { const kq = await aiWrite(env, String(provider || ''), String(key || '').trim(), String(model || '').trim(), String(prompt)); return json({ text: kq.text, model: kq.model }); }
         catch (e) { return json({ error: e.message || 'AI lỗi', provider_status: e.status || 0 }, 502); }
       }
       // ---------- TRUYEN LANG QUE AI: ve anh tung canh + dung phim ----------

@@ -24,7 +24,7 @@ button{border:1.5px solid var(--den);background:#fff;border-radius:13px;padding:
 <label>Khoá API của <span id=aikeyten>Gemini</span> (dán nhiều khoá một lúc được)</label><span class=hang style="margin-top:5px;align-items:stretch"><textarea id=aikey rows=4 autocomplete=off spellcheck=false placeholder="Dán nhiều khoá, mỗi dòng một khoá (hoặc cách nhau dấu phẩy) rồi bấm Thêm khoá" style="margin-top:0;flex:3"></textarea><button id=aikeythem type=button style="flex:1">Thêm khoá</button></span>
 <div style="margin:0 0 8px"><button id=aikiemtatca type=button class=nho>Kiểm tra tất cả khoá</button></div><div id=aikeyds style="margin:-4px 0 8px"></div>
 <p id=aikeytomtat style="margin:0 0 10px;font-size:13px"></p>
-<label id=aimodelnhan>Model ưu tiên<textarea id=aimodel rows=2 autocomplete=off spellcheck=false placeholder="Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gemini-2.5-flash"></textarea></label>
+<label id=aimodelnhan>Model ưu tiên<textarea id=aimodel rows=2 autocomplete=off spellcheck=false placeholder="Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gemini-3.8-flash"></textarea></label>
 <p id=aimodelgoi style="margin:-6px 0 10px;font-size:13px"></p>
 <p id=bao role=status></p>
 <h2>Lấy khoá ở đâu</h2>
@@ -33,8 +33,9 @@ button{border:1.5px solid var(--den);background:#fff;border-radius:13px;padding:
 <script>
 // Du phong: chung.html khong nap duoc thi trang Cai dat van them khoa duoc.
 if(!window.AI_TEN){window.AI_TEN={gemini:'Gemini',openai:'ChatGPT',claude:'Claude',muse:'Muse'};
-window.AI_MAC={gemini:'gemini-2.5-flash',openai:'gpt-4o-mini',claude:'claude-sonnet-4-5',muse:''};
-window.AI_MODELS={gemini:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash'],openai:['gpt-4o-mini','gpt-4.1-mini'],claude:['claude-sonnet-4-5','claude-haiku-4-5'],muse:[]};
+window.AI_MAC={gemini:'gemini-3.8-flash',openai:'gpt-4o-mini',claude:'claude-sonnet-4-5',muse:''};
+window.AI_MODELS={gemini:['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.5-flash'],openai:['gpt-4o-mini','gpt-4.1-mini'],claude:['claude-sonnet-4-5','claude-haiku-4-5'],muse:[]};
+window.AI_MODEL_CU=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash']; // Google gỡ cho khoá mới
 window.aiMask=k=>'••••'+String(k).slice(-4);
 window.aiKeys=p=>{try{const ds=JSON.parse(localStorage.getItem('ai_keys_'+p)||'[]');return Array.isArray(ds)?ds.map(x=>typeof x==='string'?{k:x}:x).filter(x=>x&&x.k):[]}catch{return[]}};
 window.aiSaveKeys=(p,ds)=>{try{localStorage.setItem('ai_keys_'+p,JSON.stringify(ds));if(ds.length)localStorage.setItem('ai_key_'+p,ds[0].k);else localStorage.removeItem('ai_key_'+p)}catch(e){document.getElementById('bao').textContent='Trình duyệt không cho lưu khoá: '+e.message}};
@@ -62,7 +63,7 @@ const aiAddPending=()=>{const o=$('aikey');aiThemTrung=0;if(!o||!o.value.trim())
 const aiDoc=()=>{const p=$('aiprovider').value;
  try{$('aimodel').value=localStorage.getItem('ai_model_'+p)||''}catch{$('aimodel').value=''}
  $('aimodelnhan').firstChild.textContent=p==='muse'?'Tên tài khoản Muse (model)':'Model ưu tiên';
- $('aimodel').placeholder={gemini:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gemini-2.5-flash',openai:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gpt-4o-mini',claude:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd claude-sonnet-4-5',muse:'Muse: dán nhiều tên tài khoản, mỗi dòng một tên hoặc cách nhau dấu phẩy'}[p]||'';
+ $('aimodel').placeholder={gemini:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gemini-3.8-flash',openai:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gpt-4o-mini',claude:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd claude-sonnet-4-5',muse:'Muse: dán nhiều tên tài khoản, mỗi dòng một tên hoặc cách nhau dấu phẩy'}[p]||'';
  aiRender()};
 
 const aiLyDo=(st,msg)=>{const m=String(msg||'').toLowerCase();
@@ -72,12 +73,12 @@ const aiLyDo=(st,msg)=>{const m=String(msg||'').toLowerCase();
  return msg||('lỗi '+st)};
 async function aiKiemTra(i){const p=$('aiprovider').value,ds=window.aiKeys(p),x=ds[i];if(!x)return;
  const o=document.querySelector('[data-ai-kq="'+i+'"]');if(o)o.textContent='Đang kiểm tra…';
- const model=p==='muse'?(($('aimodel').value||'').split(/[,;\n]+/)[0]||'').trim():'';
+ const model=(($('aimodel').value||'').split(/[,;\n]+/)[0]||'').trim()||(window.AI_MODELS[p]||[])[0]||'';
  try{const r=await fetch('/api/ai/kiem-tra',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({provider:p,key:x.k,model})});
   const d=await r.json().catch(()=>({}));
   if(d.ok){x.bad=0;x.cool=0;x.ok=Date.now();window.aiSaveKeys(p,ds);aiRender();
-   const o2=document.querySelector('[data-ai-kq="'+i+'"]');if(o2)o2.innerHTML='<b style="color:#2f7d4f">✓ dùng được</b>';
-   noi('Khoá '+window.aiMask(x.k)+' dùng được ✓');return}
+   const o2=document.querySelector('[data-ai-kq="'+i+'"]');if(o2)o2.innerHTML='<b style="color:#2f7d4f">✓ dùng được'+(d.model?' · '+aiEsc(d.model):'')+'</b>';
+   noi('Khoá '+window.aiMask(x.k)+' dùng được ✓'+(d.model?' · sẽ dùng model '+d.model:''));return}
   const ly=aiLyDo(d.status,d.error);
   if(ly==='sai khoá')x.bad=1;else if(ly==='hết hạn mức')x.cool=Date.now()+3600e3;
   window.aiSaveKeys(p,ds);aiRender();

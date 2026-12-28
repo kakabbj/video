@@ -73,8 +73,9 @@ addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]
 // ---- Kho khoá AI dùng chung mọi trang/chức năng (Cài đặt nhập, mọi nơi đọc) ----
 // Khoá nằm ở localStorage trình duyệt này (worker tự tách theo tài khoản thb), gửi kèm từng lần gọi.
 window.AI_TEN={gemini:'Gemini',openai:'ChatGPT',claude:'Claude',muse:'Muse'};
-window.AI_MAC={gemini:'gemini-2.5-flash',openai:'gpt-4o-mini',claude:'claude-sonnet-4-5',muse:''};
-window.AI_MODELS={gemini:['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash'],openai:['gpt-4o-mini','gpt-4.1-mini'],claude:['claude-sonnet-4-5','claude-haiku-4-5'],muse:[]};
+window.AI_MAC={gemini:'gemini-3.8-flash',openai:'gpt-4o-mini',claude:'claude-sonnet-4-5',muse:''};
+window.AI_MODELS={gemini:['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.5-flash'],openai:['gpt-4o-mini','gpt-4.1-mini'],claude:['claude-sonnet-4-5','claude-haiku-4-5'],muse:[]};
+window.AI_MODEL_CU=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash']; // Google gỡ cho khoá mới
 window.aiLastNote='';
 (()=>{const AI_NGHI=3600e3,aiMask=k=>'••••'+String(k).slice(-4);
 window.aiMask=aiMask;
@@ -88,13 +89,13 @@ window.aiDungDuoc=x=>!x.bad&&!(x.cool>Date.now());
 window.aiModels=p=>{let pref='';try{pref=(localStorage.getItem('ai_model_'+p)||'').trim()}catch{}
  const tuGhi=[...new Set(pref.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))];
  if(p==='muse')return tuGhi; // Muse: model = danh sách tên tài khoản
- return[...new Set([...tuGhi,...window.AI_MODELS[p]])]};
+ return[...new Set([...tuGhi,...window.AI_MODELS[p]])].filter(m=>!(window.AI_MODEL_CU||[]).includes(m))};
 window.aiCoKhoa=()=>Object.keys(window.AI_TEN).some(p=>window.aiKeys(p).length&&window.aiModels(p).length);
 const aiClassify=(status,msg)=>{const m=String(msg||'').toLowerCase();
  if(/api_key_invalid|api key not valid|invalid api key|incorrect api key|invalid x-api-key|authentication_error|invalid authentication|unauthorized/.test(m)||status===401)return'auth';
  if(status===403&&/api key|invalid|permission|forbidden|unauth/.test(m))return'auth';
  if(status===429||/resource_exhausted|quota|rate.?limit|too many requests|insufficient_quota|credit balance|billing/.test(m))return'quota';
- if(status===404||/model[^.]{0,60}(not found|not supported|does not exist|invalid|unknown)|(not found|unknown)[^.]{0,30}model/.test(m))return'model';
+ if(status===404||/no longer available|not available to|deprecated|update your code to use|model[^.]{0,60}(not found|not supported|does not exist|invalid|unknown)|(not found|unknown)[^.]{0,30}model/.test(m))return'model';
  if(!status||status>=500||/overloaded|service unavailable|internal error|failed to fetch|network/.test(m))return'retry';
  return'fatal'};
 async function aiOnce(provider,key,model,prompt){
@@ -102,7 +103,7 @@ async function aiOnce(provider,key,model,prompt){
  const d=await r.json().catch(()=>({}));
  if(r.status===401&&!d.provider_status){const e=Error('Cần đăng nhập lại.');e.status=0;e.login=1;throw e}
  if(!r.ok){const e=Error(d.error||('Lỗi '+r.status));e.status=d.provider_status||r.status;throw e}
- return String(d.text||'')}
+ return{text:String(d.text||''),model:d.model||model}}
 window.aiCall=async prompt=>{ // dùng chung: viết kịch bản mọi dạng phim, vẽ đạo cụ, tự bổ sung đạo cụ
  let chon='gemini';try{chon=localStorage.getItem('ai_provider')||'gemini'}catch{}
  if(!window.AI_TEN[chon])chon='gemini';
@@ -117,11 +118,11 @@ window.aiCall=async prompt=>{ // dùng chung: viết kịch bản mọi dạng p
   for(const x of dung){
    let hetHan=0,modelHong=0,tamLoi=0;
    for(const model of models){
-    try{const text=await aiOnce(p,x.k,model,prompt);
+    try{const kq=await aiOnce(p,x.k,model,prompt),text=kq.text,modelDung=kq.model||model;
      x.bad=0;x.cool=0;x.ok=Date.now();window.aiSaveKeys(p,ds);
-     window.aiLastNote='Đã dùng '+window.AI_TEN[p]+' · '+model+' · khoá '+aiMask(x.k);
+     window.aiLastNote='Đã dùng '+window.AI_TEN[p]+' · '+modelDung+' · khoá '+aiMask(x.k);
      const tb=document.getElementById('aithongbao');if(tb){tb.hidden=false;tb.textContent=window.aiLastNote}
-     return{text,provider:p,model,mask:aiMask(x.k),note:window.aiLastNote};
+     return{text,provider:p,model:modelDung,mask:aiMask(x.k),note:window.aiLastNote};
     }catch(e){
      if(e.login)throw e;
      const loai=aiClassify(e.status,e.message);
