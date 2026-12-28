@@ -434,6 +434,39 @@ const trang = (h, nd) => {
   out = out.replace(/<head[^>]*>/i, m => m + dau);
   return new Response(out, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 };
+
+// Ve anh bang key cua nguoi dung: Gemini (gemini-2.5-flash-image, nhan anh tham chieu
+// de giu nhan vat giong nhau) hoac OpenAI (gpt-image-1). Claude/Muse khong ve anh.
+async function aiImage(provider, key, model, prompt, ref) {
+  if (!key) { const e = new Error('Chưa có khoá ' + provider + '.'); e.status = 401; throw e; }
+  if (provider === 'gemini') {
+    const m = model && /image/.test(model) ? model : 'gemini-2.5-flash-image';
+    const parts = [{ text: prompt }];
+    if (ref) parts.push({ inline_data: { mime_type: 'image/jpeg', data: String(ref).split(',').pop() } });
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseModalities: ['IMAGE'] } }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error((d.error && d.error.message) || ('Gemini lỗi ' + r.status)); e.status = r.status; throw e; }
+    const part = (((d.candidates || [])[0] || {}).content || {}).parts?.find(x => x.inlineData || x.inline_data);
+    const data = part && (part.inlineData || part.inline_data || {}).data;
+    if (!data) throw new Error('Gemini không trả ảnh. Thử lại hoặc đổi mô tả.');
+    return { anh: 'data:image/jpeg;base64,' + data };
+  }
+  if (provider === 'openai') {
+    const r = await fetch('https://api.openai.com/v1/images/generations', {
+      method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
+      body: JSON.stringify({ model: model && /image/.test(model) ? model : 'gpt-image-1',
+        prompt, size: '1024x1536', quality: 'medium' }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error((d.error && d.error.message) || ('OpenAI lỗi ' + r.status)); e.status = r.status; throw e; }
+    const data = d.data && d.data[0] && d.data[0].b64_json;
+    if (!data) throw new Error('OpenAI không trả ảnh.');
+    return { anh: 'data:image/png;base64,' + data };
+  }
+  const e = new Error('AI này không vẽ ảnh được. Dùng khoá Gemini hoặc ChatGPT để vẽ cảnh làng quê.');
+  e.status = 400; throw e;
+}
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -898,6 +931,51 @@ export default {
         if (!prompt || String(prompt).length < 20) return err('Thiếu nội dung yêu cầu viết kịch bản.');
         try { return json({ text: await aiWrite(env, String(provider || ''), String(key || '').trim(), String(model || '').trim(), String(prompt)) }); }
         catch (e) { return json({ error: e.message || 'AI lỗi', provider_status: e.status || 0 }, 502); }
+      }
+      // ---------- TRUYEN LANG QUE AI: ve anh tung canh + dung phim ----------
+      if (p === '/api/ai/anh' && req.method === 'POST') {
+        const { provider, key, model, prompt, ref } = await req.json().catch(() => ({}));
+        if (!prompt) return err('Thiếu mô tả ảnh.');
+        try { return json(await aiImage(String(provider || ''), String(key || '').trim(), String(model || '').trim(), String(prompt), ref)); }
+        catch (e) { return json({ error: e.message || 'AI vẽ ảnh lỗi', provider_status: e.status || 0 }, 502); }
+      }
+      if (p === '/api/lq/tao' && req.method === 'POST') {
+        const d = await req.json().catch(() => ({}));
+        const script = String(d.script || '');
+        if (script.trim().length < 20) return err('Kịch bản quá ngắn.');
+        if (script.length > 45000) return err('Kịch bản quá dài.');
+        const anh = Array.isArray(d.anh) ? d.anh.slice(0, 40) : [];
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const job = { id, script, khung: ['doc', 'ngang'].includes(d.khung) ? d.khung : 'ca',
+                      nhac: String(d.nhac || 'tram_lang').replace(/[^a-z0-9_]/g, '').slice(0, 50) };
+        // Luu job + anh canh vao release kt-<id>, workflow lang-que tai ve dung,
+        // dung xong thay bang phim (cung tag nen danh sach/xem/tai dung chung).
+        const rel = await gh(env, '/releases', { method: 'POST', body: JSON.stringify({
+          tag_name: 'kt-' + id, name: 'kt-' + id, prerelease: true,
+          body: JSON.stringify({ ok: false, loai: 'lang_que', dang_dung: true }) }) });
+        if (!rel.ok) return err('GitHub không nhận tạo kho phim (' + rel.status + ')', 502);
+        const relId = (await rel.json()).id;
+        const up = async (name, bytes, type) => {
+          const r = await fetch(`https://uploads.github.com/repos/${env.REPO}/releases/${relId}/assets?name=${name}`, {
+            method: 'POST', headers: { authorization: 'Bearer ' + env.GH_PAT, 'content-type': type }, body: bytes });
+          if (!r.ok) throw new Error('Tải ' + name + ' lên GitHub lỗi ' + r.status);
+        };
+        try {
+          await up('job.json', enc.encode(JSON.stringify(job)), 'application/json');
+          for (let i = 0; i < anh.length; i++) {
+            const b64 = String(anh[i] || '').split(',').pop();
+            if (!b64) continue;
+            const bin = atob(b64); const bytes = new Uint8Array(bin.length);
+            for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+            if (bytes.length > 8 * 1024 * 1024) return err('Ảnh cảnh ' + (i + 1) + ' quá lớn.');
+            await up('anh' + i + '.jpg', bytes, 'image/jpeg');
+          }
+        } catch (e) { return err(e.message, 502); }
+        const r = await gh(env, '/actions/workflows/lang-que.yml/dispatches',
+          { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id } }) });
+        if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + ')', 502);
+        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p });
+        return json({ ok: true, id });
       }
       if (p === '/api/viet' && req.method === 'POST') {
         if (!env.CLAUDE_KEY) return err('Chưa có khoá Claude API (CLAUDE_KEY). Tạm thời anh nhắn chủ đề cho Claude trong khung chat, hoặc dùng nút "Chép câu lệnh" với ChatGPT/Gemini.', 400);

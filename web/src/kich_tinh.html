@@ -49,9 +49,11 @@ h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{heig
 <nav id=buoc aria-label="Các bước"><button data-b=1><b>1</b>Câu lệnh</button><button data-b=2><b>2</b>Kịch bản</button><button data-b=3><b>3</b>Xem thử</button><button data-b=4><b>4</b>Phim</button></nav></header>
 <main><div class=cot>
 <section data-b=1><h2>Lấy câu lệnh viết kịch bản</h2><p>Chép câu lệnh rồi dán vào Gemini, ChatGPT hoặc Claude.</p>
-<label style="margin-bottom:0">Kiểu phim</label><div class=chon id=chonkieu role=group aria-label="Kiểu phim"><button data-k=thoai aria-pressed=true>Nhiều vai đối thoại</button><button data-k=ke aria-pressed=false>Một người kể</button><button data-k=lichsu aria-pressed=false>Phim lịch sử</button></div>
+<label style="margin-bottom:0">Kiểu phim</label><div class=chon id=chonkieu role=group aria-label="Kiểu phim"><button data-k=thoai aria-pressed=true>Nhiều vai đối thoại</button><button data-k=ke aria-pressed=false>Một người kể</button><button data-k=lichsu aria-pressed=false>Phim lịch sử</button><button data-k=langque aria-pressed=false>Truyện làng quê AI</button></div>
 <div id=lichsuinfo hidden style="background:#f7ecd2;border:1px solid #e3cf9e;border-radius:13px;padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.55"><b>Phim lịch sử Việt Nam</b> — gõ tên nhân vật/sự kiện vào ô Ý tưởng (vd: Lý Thái Tổ dời đô năm 1010), AI viết theo sự kiện thật. Có sẵn: cảnh đại điện, sân hoàng cung, ngự hoa viên, phố cổ, lễ đường, đạo quán, nhà lao, làng quê, ruộng lúa, chợ; đạo cụ chiếu chỉ, ấn vàng, kiếm, cờ, trống, nón lá; tiếng trống trận, ngựa hí, chuông chùa, đám đông reo. Chưa có khoá AI thì bấm kịch bản mẫu xem trước.
 <div class=hang style="margin-top:10px"><button id=maulichsu type=button>Kịch bản mẫu lịch sử</button></div></div>
+<div id=langqueinfo hidden style="background:#f7ecd2;border:1px solid #e3cf9e;border-radius:13px;padding:12px 14px;margin:10px 0;font-size:14px;line-height:1.55"><b>Truyện làng quê AI</b> — tranh vẽ AI phong cách anime, làng quê Việt xưa, ấm áp hoài niệm. Mỗi cảnh AI vẽ một tranh bằng khoá Gemini hoặc ChatGPT của bạn (Claude/Muse không vẽ ảnh được); máy vẽ tranh nhân vật mẫu trước rồi dùng làm tham chiếu để nhân vật giống nhau giữa các cảnh, nhưng AI vẫn có thể lệch mặt/áo đôi chút. Không có khoá vẽ ảnh thì phim dùng nền tranh vẽ sẵn. Giọng kể Ngọc Huyền, phụ đề, nhạc nền, khung dọc + ngang.
+<div class=hang style="margin-top:10px"><button id=maulangque type=button>Kịch bản mẫu làng quê</button></div></div>
 <label>Dòng phim<select id=dong></select></label>
 <label>Ý tưởng của bạn (có thể để trống)<textarea id=ytuong rows=3 placeholder="Ví dụ: cô dâu bị hại, tỉnh lại đúng ngày cưới, đổi sang lấy chú của chú rể"></textarea></label>
 <label>Mỗi tập dài<select id=dai><option value=1>1 phút</option><option value=2>2 phút</option><option value=3 selected>3 phút</option><option value=5>5 phút</option><option value=6>6 phút</option><option value=8>8 phút</option><option value=10>10 phút</option><option value=15>15 phút</option></select></label><label>Số tập cả bộ (1–100)<input id=sotap type=number min=1 max=100 value=10></label><p style="margin:4px 0 10px;font-size:13px;opacity:.75">Phim càng dài dựng càng lâu, AI viết cũng lâu hơn.</p>
@@ -348,6 +350,34 @@ const lenhLS=()=>lenhB()+`
 - Tiếng lịch sử ghi dòng TIẾNG: trống trận, ngựa hí, chuông chùa, đám đông reo, cả sảnh ồ lên, xôn xao. Không kể tiếng bằng lời.
 - Trang phục ghi trong dòng VAI theo kiểu nhân vật gần nhất có sẵn, và nhắc màu áo trong thoại/kể khi cần phân biệt: vua áo bào vàng, quan áo xanh/đỏ, tướng áo giáp, dân thường áo nâu, nón lá.
 - Hành động di chuyển thật: bước tới, quỳ xin (quỳ tâu), đứng dậy, chạy tới, bỏ đi, đưa thẻ (đưa chiếu chỉ/ấn). Kết tập dừng ở quyết định hoặc biến cố lớn, KẾT hỏi câu kéo tập sau.`
+
+const lenhLQ=()=>{const p=+$('dai').value,chu=Math.round(p*230),canh=Math.max(4,Math.round(p*2.2));return `Bạn viết kịch bản phim Truyện làng quê AI: tranh vẽ AI phong cách anime ấm áp, làng quê Việt Nam xưa (nhà ngói, sân gạch, cây đa, giếng nước, ruộng lúa, chợ quê), câu chuyện gia đình đời thường cảm động, hoài niệm. Ý tưởng: ${$('ytuong').value.trim()||'một câu chuyện gia đình làng quê cảm động'}.
+Dài khoảng ${chu} chữ lời, ${canh} cảnh, mỗi cảnh 3 đến 6 câu thoại/kể.
+ĐỊNH DẠNG BẮT BUỘC:
+TÊN: tên phim
+NHÂN VẬT: Tên = mô tả cố định thật chi tiết (tuổi, khuôn mặt, tóc, áo màu gì kiểu gì, dáng người) (giọng: Ngọc Huyền/Hải Đăng/Mai Anh/Quốc Tuấn); Tên2 = mô tả cố định (giọng: ...)
+CẢNH: nơi chốn + thời gian
+ẢNH: mô tả tranh cảnh này bằng tiếng Việt chi tiết: bối cảnh làng quê xưa, nhân vật nào đang làm gì, nhắc LẠI NGUYÊN VĂN mô tả cố định của từng nhân vật có mặt (mặt, tóc, áo) để AI vẽ giống nhau mọi cảnh, ánh sáng, không khí. Không ghi chữ trong tranh.
+KỂ: lời kể ngắn giọng Ngọc Huyền (chỉ khi cần nối cảnh)
+Tên (nét mặt): lời thoại
+LUẬT:
+- Nhân vật có mặt và hành động trong mọi cảnh, không cảnh trống chỉ kể.
+- Thoại là chính, lời kể ít và ngắn. Tiếng động không kể bằng lời.
+- Mô tả nhân vật trong NHÂN VẬT và trong mọi dòng ẢNH phải giống hệt nhau từng chữ về mặt/tóc/áo.
+- Chuyện đời thường gia đình: mẹ con, ông bà cháu, hàng xóm, phiên chợ, bữa cơm quê, mùa gặt, Tết quê. Kết ấm áp hoặc bỏ lửng nhẹ.
+- Chỉ trả về kịch bản trong một khối mã, không giải thích.`};
+const MAU_LANGQUE=`TÊN: Bữa Cơm Chiều Quê
+NHÂN VẬT: Mẹ = bà mẹ quê 62 tuổi, mặt hiền nhiều nếp nhăn, tóc bạc búi sau, áo bà ba nâu, quần đen (giọng: Ngọc Huyền); Nam = chàng trai 30 tuổi, mặt chữ điền, tóc đen ngắn, áo sơ mi trắng, quần vải xám (giọng: Hải Đăng)
+CẢNH: sân nhà quê buổi chiều
+ẢNH: tranh anime ấm áp, sân gạch nhà ngói cũ làng quê Việt xưa, cây cau, giếng nước, nắng chiều vàng; bà mẹ quê 62 tuổi mặt hiền nhiều nếp nhăn tóc bạc búi sau áo bà ba nâu quần đen ngồi nhặt rau ở hiên; chàng trai 30 tuổi mặt chữ điền tóc đen ngắn áo sơ mi trắng quần vải xám xách túi bước vào cổng tre; không chữ trong tranh
+KỂ: Mười năm xa quê, chiều nay Nam mới trở về con ngõ nhỏ ngày nào.
+Mẹ (ngạc nhiên): Nam đấy à con? Mẹ tưởng con bận, Tết này cũng không về.
+Nam (xúc động): Con về ăn bữa cơm với mẹ đây. Mẹ gầy đi nhiều quá.
+CẢNH: mâm cơm trong nhà buổi tối
+ẢNH: tranh anime ấm áp, trong nhà quê xưa đèn vàng, mâm cơm đơn sơ cá kho rau muống; bà mẹ quê 62 tuổi mặt hiền nhiều nếp nhăn tóc bạc búi sau áo bà ba nâu quần đen gắp cá cho con; chàng trai 30 tuổi mặt chữ điền tóc đen ngắn áo sơ mi trắng quần vải xám ngồi đối diện; không chữ trong tranh
+Mẹ (cười): Ăn đi con, cá kho mẹ nấu từ sáng, toàn món con thích hồi nhỏ.
+Nam (nghẹn ngào): Đi đâu con cũng nhớ bữa cơm nhà mình, mẹ ạ.
+KỂ: Ngoài sân, trăng quê lên cao, mùi rơm mới thơm cả một miền ký ức.`;
 const MAU_LICHSU=`TÊN: Lý Thái Tổ Dời Đô - Tập 1
 VAI: Lý Công Uẩn = tổng tài; Đào Cam Mộc = quan; Quan = quan; Dân = dân thường
 NGƯỜI KỂ: Hải Đăng
@@ -529,9 +559,9 @@ BƯỚC 2. Chỉ ra câu thừa, câu sáo, chỗ khó hiểu, chỗ "tôi" kể
 
 BƯỚC 3. Viết lại TOÀN BỘ kịch bản cho mục nào cũng từ 8 điểm. Giữ đúng định dạng, giữ độ dài, mỗi câu KỂ tối đa 18 chữ, chỉ dùng nhân vật, nơi và đồ vật trong danh sách cũ, có đủ BÀI ĐĂNG. Kịch bản đặt trong một khối mã.`
 const soPhan=()=>{if(DH)return 1;const p=+$('dai').value;return p<5?1:kieu==='ke'?Math.ceil(Math.round(p*285)/700):Math.ceil(p/3.2)}
-let kieu='thoai';const nhanTap=()=>{const n=soTap(),o=$('tap'),c=o.value;if(o.length!==n){o.replaceChildren();for(let i=1;i<=n;i++)o.add(new Option('Tập '+i+(i===n&&n>1?' (tập cuối)':''),i));o.value=+c&&+c<=n?c:1}const dat=(i,s)=>{const e=$(i);if(e)e.textContent=s};$('nhantap').hidden=n===1;dat('sbo',n);$('l1').hidden=n===1;dat('stap',o.value);const f=soPhan();dat('sphan',f>1?` AI viết làm ${f} phần: xong mỗi phần thì nhắn "tiếp", rồi dán đủ ${f} phần vào bước 2.`:'')},datKieu=k=>{kieu=k;$('lichsuinfo').hidden=k!=='lichsu';for(const x of $('chonkieu').children)x.setAttribute('aria-pressed',String(x.dataset.k===k));$('l3').hidden=k==='ke'&&!DH;nhanTap()}
+let kieu='thoai';const nhanTap=()=>{const n=soTap(),o=$('tap'),c=o.value;if(o.length!==n){o.replaceChildren();for(let i=1;i<=n;i++)o.add(new Option('Tập '+i+(i===n&&n>1?' (tập cuối)':''),i));o.value=+c&&+c<=n?c:1}const dat=(i,s)=>{const e=$(i);if(e)e.textContent=s};$('nhantap').hidden=n===1;dat('sbo',n);$('l1').hidden=n===1;dat('stap',o.value);const f=soPhan();dat('sphan',f>1?` AI viết làm ${f} phần: xong mỗi phần thì nhắn "tiếp", rồi dán đủ ${f} phần vào bước 2.`:'')},datKieu=k=>{kieu=k;$('lichsuinfo').hidden=k!=='lichsu';$('langqueinfo').hidden=k!=='langque';for(const x of $('chonkieu').children)x.setAttribute('aria-pressed',String(x.dataset.k===k));$('l3').hidden=k==='ke'&&!DH;nhanTap()}
 async function chep(t,b){let ok=1;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}const n=b.dataset.n||(b.dataset.n=b.innerHTML);b.textContent=ok?'Đã chép':'Máy không cho chép, hãy thử lại';if(ok)noi('Đã chép. Mở AI rồi dán vào');setTimeout(()=>{b.innerHTML=n;nhanTap()},2600)}
-$('maulichsu').onclick=()=>{if($('kb').value.trim()&&!confirm('Thay kịch bản đang có bằng kịch bản mẫu lịch sử?'))return;$('kb').value=MAU_LICHSU;doclai();noi('Đã điền kịch bản mẫu Lý Thái Tổ dời đô')};$('l1').onclick=()=>chep(lenhA(),$('l1'));$('l2').onclick=()=>chep(DH?lenhDH():kieu==='lichsu'?lenhLS():kieu==='ke'?lenhK(0):lenhB(),$('l2'));$('l4').onclick=()=>chep(lenhK(1),$('l4'));$('l5').onclick=()=>chep(DH?lenhSuaDH():lenhCham(),$('l5'));$('l6').onclick=()=>{if(!$('hotloi').value.trim()&&!$('hotlink').value.trim())return noi('Dán link hoặc lời phim trước');chep(DH?lenhHoc().replace('NGHĨ 5 TRUYỆN MỚI cho người Việt Nam','NGHĨ 5 TRUYỆN MỚI về du học sinh Việt Nam ở Đài Loan, đời thường, buồn cười, không có kẻ ác, không sướt mướt,').replace(/tiền nhà, họ hàng[^.]*\./,'đi làm thêm, bạn cùng phòng, lớp học, gọi điện về nhà.').replace('độ hả dạ','độ đời thường'):lenhHoc(),$('l6'))}
+$('maulichsu').onclick=()=>{if($('kb').value.trim()&&!confirm('Thay kịch bản đang có bằng kịch bản mẫu lịch sử?'))return;$('kb').value=MAU_LICHSU;doclai();noi('Đã điền kịch bản mẫu Lý Thái Tổ dời đô')};$('maulangque').onclick=()=>{if($('kb').value.trim()&&!confirm('Thay kịch bản đang có bằng kịch bản mẫu làng quê?'))return;$('kb').value=MAU_LANGQUE;doclai();noi('Đã điền kịch bản mẫu làng quê')};$('l1').onclick=()=>chep(lenhA(),$('l1'));$('l2').onclick=()=>chep(DH?lenhDH():kieu==='lichsu'?lenhLS():kieu==='langque'?lenhLQ():kieu==='ke'?lenhK(0):lenhB(),$('l2'));$('l4').onclick=()=>chep(lenhK(1),$('l4'));$('l5').onclick=()=>chep(DH?lenhSuaDH():lenhCham(),$('l5'));$('l6').onclick=()=>{if(!$('hotloi').value.trim()&&!$('hotlink').value.trim())return noi('Dán link hoặc lời phim trước');chep(DH?lenhHoc().replace('NGHĨ 5 TRUYỆN MỚI cho người Việt Nam','NGHĨ 5 TRUYỆN MỚI về du học sinh Việt Nam ở Đài Loan, đời thường, buồn cười, không có kẻ ác, không sướt mướt,').replace(/tiền nhà, họ hàng[^.]*\./,'đi làm thêm, bạn cùng phòng, lớp học, gọi điện về nhà.').replace('độ hả dạ','độ đời thường'):lenhHoc(),$('l6'))}
 $('layloi').onclick=async()=>{const u=$('hotlink').value.trim(),b=$('layloi');if(!/^https?:/.test(u))return noi('Dán link phim trước');const o=$('loibao'),ghi=s=>{o.hidden=!s;o.textContent=s};b.disabled=true;b.textContent='Đang lấy…';ghi('Đang lấy lời. Phim dài có thể mất vài phút, hãy giữ trang này mở.');try{const x=await window.layLoiVideo(u,s=>{b.textContent='Đang chép '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')});$('hotloi').value=x;ghi('Đã lấy '+x.split(/\s+/).length+' chữ. Bấm Chép lệnh học phim.')}catch(e){ghi(e.message+' Có thể tự dán lời vào ô trên, hoặc dùng link YouTube với Gemini.')}b.disabled=false;b.textContent='Lấy lời'};$('l3').onclick=()=>chep(DH?lenhYDH():lenhC(),$('l3'));for(const x of $('chonkieu').children)x.onclick=()=>{datKieu(x.dataset.k);luu()};$('sotap').onchange=()=>{nhanTap();luu()};window.LENH={lenhA,lenhB,lenhC,lenhK,lenhHoc,lenhCham}
 // ---- AI trong app: nhiều khoá, tự xoay khoá/model/AI (Gemini / ChatGPT / Claude / Muse) ----
 // Khoá chỉ nằm ở localStorage của trình duyệt này, gửi kèm từng lần gọi qua /api/ai/kich-ban.
@@ -637,7 +667,7 @@ $('aikeyds').onclick=e=>{const p=$('aiprovider').value,ds=aiKeys(p);
 $('aimodel').oninput=()=>{try{localStorage.setItem('ai_model_'+$('aiprovider').value,$('aimodel').value.trim())}catch{}};
 $('aiviet').onclick=async()=>{const b=$('aiviet'),bao=$('aibao');
  const ghi=s=>{bao.hidden=!s;bao.textContent=s};
- const lenh=(DH?lenhDH():kieu==='lichsu'?lenhLS():kieu==='ke'?lenhK(0):lenhB())+'\n\nVIẾT NGAY kịch bản hoàn chỉnh theo đúng yêu cầu trên, dựa vào dòng phim và ý tưởng đã ghi. Không hỏi lại, không dàn ý, không giải thích. Chỉ trả về kịch bản trong một khối mã.';
+ const lenh=(DH?lenhDH():kieu==='lichsu'?lenhLS():kieu==='langque'?lenhLQ():kieu==='ke'?lenhK(0):lenhB())+'\n\nVIẾT NGAY kịch bản hoàn chỉnh theo đúng yêu cầu trên, dựa vào dòng phim và ý tưởng đã ghi. Không hỏi lại, không dàn ý, không giải thích. Chỉ trả về kịch bản trong một khối mã.';
  b.disabled=true;b.textContent='AI đang viết…';ghi('Đang chờ AI viết, thường mất 30 giây đến vài phút. Giữ trang này mở.');
  try{const d=await aiCall(lenh);
   let t=String(d.text||'').trim();const m=t.match(/```[a-z]*\n([\s\S]*?)```/);if(m)t=m[1].trim();
@@ -755,7 +785,38 @@ const PLAY='<svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg>',el=(t,c,
 function viec(t,s){$('viec').hidden=!t;$('viect').textContent=t||'';$('viecs').textContent=s||''}
 async function theo(id){clearTimeout(hentt);dangdung=true;$('go').disabled=true;$('go').textContent='Đang dựng một phim';try{const s=await api('/api/kt/trangthai/'+id);if(s.state==='xong'||s.state==='loi'){localStorage.removeItem(DH+'ktjob');dangdung=false;$('go').disabled=!$('kb').value.trim();$('go').textContent='Dựng phim';viec();if(s.state==='xong'){noi('Phim đã xong');dsphim()}else{viec('Phim chưa dựng được',s.error);$('viec').querySelector('i').hidden=true}return}
  const p=s.since?Math.max(0,Math.round((Date.now()-Date.parse(s.since))/60000)):0;$('viec').querySelector('i').hidden=false;viec(s.state==='cho'?'Đang chờ máy dựng':`Đang dựng phim, đã ${p} phút`,'Bạn có thể tắt trang, lát mở lại vẫn thấy.')}catch(e){viec('Đang dựng phim','Mạng chập chờn, sẽ thử lại.')}hentt=setTimeout(()=>theo(id),9000)}
-$('go').onclick=async()=>{const k=doc($('kb').value);if(!$('thieu').hidden&&!confirm('Kịch bản chưa có dòng KẾT, có thể còn thiếu phần sau. Vẫn dựng phim?'))return;if(k.bao.length&&!confirm(`Còn ${k.bao.length} chỗ cần xem lại. Vẫn dựng phim?`))return;$('go').disabled=true;try{await dvTuBoSung();const d=await api('/api/kt/tao',{script:$('kb').value,khung:$('khung').value,nhac:$('nhac').value,che:DH?'duhoc':'',do_vat:dvDoc()});localStorage.setItem(DH+'ktjob',d.id);viec('Đang gửi cho máy dựng','');sang(4);theo(d.id)}catch(e){noi(e.message);$('go').disabled=false}}
+const lqVeAnh=async(script)=>{
+  const canh=[...script.matchAll(/^ẢNH\s*:\s*(.+)$/gim)].map(m=>m[1].trim());
+  const nv=(script.match(/^NHÂN VẬT\s*:\s*(.+)$/im)||[])[1]||'';
+  const phong='Tranh vẽ AI phong cách anime ấm áp, làng quê Việt Nam xưa, màu nắng vàng hoài niệm, chi tiết, không chữ, không watermark. ';
+  const thu=async(prompt,ref)=>{
+    let loiCuoi=null;
+    for(const prov of ['gemini','openai']){
+      for(const k of aiKeys(prov)){
+        try{const d=await api('/api/ai/anh',{provider:prov,key:k.k,model:'',prompt,ref:ref||''});return d.anh}
+        catch(e){loiCuoi=e;if(!/429|quota|hạn mức|401|403/i.test(e.message))throw e}
+      }
+    }
+    throw loiCuoi||new Error('Chưa có khoá Gemini/ChatGPT để vẽ ảnh');
+  };
+  let ref='';
+  try{noi('Đang vẽ tranh nhân vật mẫu…');ref=await thu(phong+'Bảng nhân vật đứng cạnh nhau, toàn thân, nền sân nhà quê: '+nv,'')}catch(e){noi('Không vẽ được tranh mẫu ('+e.message+'), vẽ từng cảnh không tham chiếu.')}
+  const anh=[];
+  for(let i=0;i<canh.length;i++){
+    noi('Đang vẽ ảnh cảnh '+(i+1)+'/'+canh.length+'…');
+    try{anh.push(await thu(phong+canh[i],ref))}
+    catch(e){anh.push('');noi('Cảnh '+(i+1)+' vẽ lỗi ('+e.message+'), dùng nền vẽ sẵn.')}
+  }
+  return anh;
+};
+$('go').onclick=async()=>{if(kieu==='langque'){
+  $('go').disabled=true;
+  try{const anh=await lqVeAnh($('kb').value);
+    const d=await api('/api/lq/tao',{script:$('kb').value,anh,khung:$('khung').value,nhac:$('nhac').value});
+    localStorage.setItem(DH+'ktjob',d.id);viec('Đang gửi cho máy dựng','');sang(4);theo(d.id);
+  }catch(e){noi(e.message);$('go').disabled=false}
+  return;
+}const k=doc($('kb').value);if(!$('thieu').hidden&&!confirm('Kịch bản chưa có dòng KẾT, có thể còn thiếu phần sau. Vẫn dựng phim?'))return;if(k.bao.length&&!confirm(`Còn ${k.bao.length} chỗ cần xem lại. Vẫn dựng phim?`))return;$('go').disabled=true;try{await dvTuBoSung();const d=await api('/api/kt/tao',{script:$('kb').value,khung:$('khung').value,nhac:$('nhac').value,che:DH?'duhoc':'',do_vat:dvDoc()});localStorage.setItem(DH+'ktjob',d.id);viec('Đang gửi cho máy dựng','');sang(4);theo(d.id)}catch(e){noi(e.message);$('go').disabled=false}}
 async function dsphim(){try{if(!window.dsUrl)await new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}));const{items:tat,an}=await api(window.dsUrl('/api/kt/ds')),D=$('ds'),items=tat.filter(i=>/^(dh|duhoc)/.test(i.id)===!!DH);if(DH)DS_DH=items.map(i=>i.title);window.nutCu(D,an,dsphim);D.replaceChildren();if(!items.length)D.innerHTML='<p>Chưa có phim nào. Dựng phim ở bước 3, phim xong sẽ nằm ở đây.</p>'
  for(const i of items){const r=el('div','phim'),g='/kt/v/'+i.id,doc_=i.co_doc!==false,b=el('button','bia');b.setAttribute('aria-label','Xem '+i.title);const m=new Image();m.loading='lazy';m.alt='';m.src=g+(doc_?'/bia':'/bia_ngang');b.append(m);b.insertAdjacentHTML('beforeend',PLAY);b.onclick=()=>xemTo(g+(doc_?'':'/ngang'))
  const t=el('div');t.append(el('h4','',i.title),el('small','',ph(i.seconds)+(i.at?' · '+new Date(i.at).toLocaleDateString('vi-VN'):'')));const h=el('div','hang'),L=(n,u,c)=>{const a=el('a','nut '+(c||''),n);a.href=g+u;h.append(a)};if(doc_)L(i.file_ngang?'Xem dọc':'Xem','/xem','chinh');if(i.file_ngang)L(doc_?'Xem ngang':'Xem','/ngang_xem',doc_?'':'chinh');if(doc_)L(i.file_ngang?'Lưu dọc':'Lưu vào máy','/tai');if(i.file_ngang)L(doc_?'Lưu ngang':'Lưu vào máy','/ngang_tai');t.append(h);const mt=i.cau_mat_tieng||[],bao=x=>{const q=el('p','',x);q.style.cssText='color:#b3131f;font-weight:600;margin:8px 0 0';t.append(q)};if(mt.length)bao('Câu bị mất tiếng, cần dựng lại: '+mt.join(' / '));if(i.chua_kiem_giong)bao('Máy chưa kiểm tra được giọng đọc. Hãy nghe lại cả phim trước khi đăng.')
