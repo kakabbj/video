@@ -29,3 +29,11 @@ new_sqlite_classes = ["AiProxy"]
 [assets]
 directory = "./src"
 binding = "ASSETS"
+
+[[durable_objects.bindings]]
+name = "ACCOUNTS"
+class_name = "Accounts"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Accounts"]

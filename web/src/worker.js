@@ -33,6 +33,65 @@ async function authed(req, env) {
   return !!env.APP_PASSWORD && cookieVal(req, 'hdvt') === await sha256(env.APP_PASSWORD + '|hdvetay');
 }
 
+// ---------- tài khoản riêng + cấp quyền ----------
+// Chủ app: mật khẩu APP_PASSWORD cũ = admin, thấy mọi phim, duyệt người dùng.
+// Người dùng đăng ký: trạng thái 'cho' (chờ duyệt), chỉ khi admin Duyệt mới dựng phim/gọi AI được.
+// Lưu ở Durable Object Accounts (SQLite): users + quyền sở hữu phim.
+export class Accounts {
+  constructor(state) { this.sql = state.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS users(u TEXT PRIMARY KEY, salt TEXT, hash TEXT, trang_thai TEXT, tao INTEGER);
+                   CREATE TABLE IF NOT EXISTS phim(id TEXT PRIMARY KEY, chu TEXT, loai TEXT, tao INTEGER)`); }
+  async fetch(req) {
+    const d = await req.json().catch(() => ({})); const j = o => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
+    if (d.op === 'tao') { const c = [...this.sql.exec('SELECT u FROM users WHERE u=?', d.u)]; if (c.length) return j({ loi: 'Tên này đã có người dùng.' });
+      this.sql.exec('INSERT INTO users VALUES(?,?,?,?,?)', d.u, d.salt, d.hash, 'cho', Date.now()); return j({ ok: true }); }
+    if (d.op === 'lay') { const r = [...this.sql.exec('SELECT * FROM users WHERE u=?', d.u)][0]; return j(r || null); }
+    if (d.op === 'ds') return j([...this.sql.exec('SELECT u,trang_thai,tao FROM users ORDER BY tao')]);
+    if (d.op === 'quyen') { this.sql.exec('UPDATE users SET trang_thai=? WHERE u=?', d.trang_thai, d.u); return j({ ok: true }); }
+    if (d.op === 'xoa') { this.sql.exec('DELETE FROM users WHERE u=?', d.u); return j({ ok: true }); }
+    if (d.op === 'ghi_phim') { this.sql.exec('INSERT OR REPLACE INTO phim VALUES(?,?,?,?)', d.id, d.chu, d.loai, Date.now()); return j({ ok: true }); }
+    if (d.op === 'chu_phim') return j(Object.fromEntries([...this.sql.exec('SELECT id,chu FROM phim')].map(r => [r.id, r.chu])));
+    return j({ loi: 'op?' });
+  }
+}
+const accStub = env => env.ACCOUNTS.get(env.ACCOUNTS.idFromName('tai-khoan'));
+async function acc(env, d) { const r = await accStub(env).fetch('https://acc/', { method: 'POST', body: JSON.stringify(d) }); return r.json(); }
+async function pbkdf2(pw, saltHex) {
+  const salt = Uint8Array.from(saltHex.match(/../g).map(h => parseInt(h, 16)));
+  const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, key, 256);
+  return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const CHU = 'chu-app';
+async function nguoiDung(req, env) {
+  if (await authed(req, env)) return { u: CHU, admin: true, trang_thai: 'duyet' };
+  const c = cookieVal(req, 'hdvt2'); if (!c || !env.APP_PASSWORD) return null;
+  const [u, exp, sig] = c.split('.'); if (!u || +exp < Date.now()) return null;
+  if (sig !== await sha256(u + '|' + exp + '|' + env.APP_PASSWORD)) return null;
+  const rec = await acc(env, { op: 'lay', u }); if (!rec) return null;
+  return { u, admin: false, trang_thai: rec.trang_thai };
+}
+async function cookieTaiKhoan(env, u) {
+  const exp = Date.now() + 30 * 864e5;
+  return `hdvt2=${u}.${exp}.${await sha256(u + '|' + exp + '|' + env.APP_PASSWORD)}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`;
+}
+const TRANG_DANG_NHAP = `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xưởng video — Đăng nhập</title><style>body{font-family:system-ui,sans-serif;background:#f7f3e9;display:flex;justify-content:center;padding:40px 16px}
+main{background:#fff;border-radius:18px;padding:28px;max-width:400px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.08)}h1{font-size:22px;margin:0 0 6px}
+p{color:#5d554c}label{display:block;font-weight:600;margin:14px 0 4px}input{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #ddd3c2;border-radius:10px;font-size:16px}
+button{width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:#c8202c;color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+button.phu{background:#f1e8d8;color:#17130f}.loi{color:#b91c1c;min-height:1.2em}</style></head><body><main>
+<h1>Xưởng video</h1><p>Đăng nhập bằng tài khoản của bạn. Chưa có thì đăng ký, chủ app duyệt xong mới dựng phim được. Chủ app: để trống tên, nhập mật khẩu chủ.</p>
+<form id=f><label>Tên đăng nhập</label><input id=u autocomplete=username placeholder="vd: nguyenvana">
+<label>Mật khẩu</label><input id=pw type=password autocomplete=current-password>
+<p class=loi id=e></p><button>Đăng nhập</button>
+<button type=button class=phu id=dk>Đăng ký tài khoản mới</button></form>
+<script>
+const gui=async(p)=>{const r=await fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({user:u.value.trim().toLowerCase(),pw:pw.value})});
+const d=await r.json().catch(()=>({}));if(!r.ok){e.textContent=d.error||'Lỗi';return}location.reload()};
+f.onsubmit=ev=>{ev.preventDefault();gui('/api/login')};dk.onclick=()=>gui('/api/dang-ky');
+</script></main></body></html>`;
+
 function gh(env, path, opt = {}) {
   return fetch(`https://api.github.com/repos/${env.REPO}${path}`, {
     ...opt,
@@ -172,8 +231,9 @@ async function claudeWrite(env, system, user) {
 // ---------- danh sách video: lấy từ GitHub Releases phía máy chủ, mọi trình duyệt đăng nhập đều thấy đủ phim đã dựng ----------
 // Không ẩn phim cũ theo ngày nữa (chủ app vào máy khác không thấy phim). Quét tối đa 5 trang Releases, mới nhất trước.
 // Dùng published_at (lúc dựng xong). created_at của GitHub là ngày của bản mã nguồn, không phải ngày làm video.
-async function dsPhim(env, url, dau, mon) {
+async function dsPhim(env, url, dau, mon, nd) {
   const items = []; const an = 0;
+  const chuMap = nd && !nd.admin ? await acc(env, { op: 'chu_phim' }) : null;
   for (let trang = 1; trang <= 5; trang++) {
     const rels = await ghJson(env, `/releases?per_page=100&page=${trang}`) || [];
     for (const r of rels) {
@@ -181,7 +241,9 @@ async function dsPhim(env, url, dau, mon) {
       let info = {}; try { info = JSON.parse(r.body || '{}'); } catch (e) { /* bỏ qua */ }
       if (!info.ok) continue;
       const at = r.published_at || r.created_at;
-      items.push({ id: r.tag_name.slice(dau.length), title: info.title, seconds: info.seconds, at, script: info.script || '', ...mon(info) });
+      const pid = r.tag_name.slice(dau.length);
+      if (chuMap && chuMap[pid] !== nd.u) continue;
+      items.push({ id: pid, title: info.title, seconds: info.seconds, at, script: info.script || '', ...mon(info) });
     }
     if (rels.length < 100) break;
   }
@@ -334,28 +396,60 @@ async function videoProxy(req, env, id, dl, loai = 'job') {
   return new Response(src.body, { status: src.status === 206 ? 206 : 200, headers: h });
 }
 
-const trang = h => new Response(h.replace(/(<\/body>\s*)?<\/html>\s*$/, () => CHUNG + SUA_CANH + '</body></html>'), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+const trang = (h, nd) => {
+  const u = nd ? nd.u : CHU;
+  const dau = `<script>window.TK=${JSON.stringify(u)};window.TK_ADMIN=${nd && nd.admin ? 'true' : 'false'};window.TK_TRANG_THAI=${JSON.stringify(nd ? nd.trang_thai : 'duyet')};
+  if(window.TK!=='${CHU}'){const g=localStorage.getItem.bind(localStorage),st=localStorage.setItem.bind(localStorage),rm=localStorage.removeItem.bind(localStorage);
+  const khoa=k=>/^(ai_|do_vat_them)/.test(k)?window.TK+':'+k:k;
+  localStorage.getItem=k=>g(khoa(k));localStorage.setItem=(k,v)=>st(khoa(k),v);localStorage.removeItem=k=>rm(khoa(k));}</script>`;
+  const thanh = `<div id=thanhTK style="position:fixed;top:10px;right:12px;z-index:60;background:#17130f;color:#f1e8d8;border-radius:999px;padding:7px 8px 7px 14px;font:600 13px system-ui;display:flex;gap:8px;align-items:center">
+  <span>${nd && nd.admin ? 'Chủ app' : u}${nd && nd.trang_thai !== 'duyet' ? ' · Đang chờ chủ cấp quyền' : ''}</span>
+  ${nd && nd.admin ? '<button id=nutQuanLy style="border:0;border-radius:999px;padding:6px 12px;background:#ffd93b;font-weight:700;cursor:pointer">Quản lý người dùng</button>' : ''}
+  <button id=nutThoat style="border:0;border-radius:999px;padding:6px 12px;background:#f1e8d8;font-weight:700;cursor:pointer">Đăng xuất</button></div>
+  <script>document.getElementById('nutThoat').onclick=async()=>{await fetch('/api/dang-xuat',{method:'POST'});location.reload()};
+  const nq=document.getElementById('nutQuanLy');if(nq)nq.onclick=async()=>{
+    const d=await(await fetch('/api/quan-ly/nguoi-dung')).json();const o=document.createElement('div');
+    o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,12,10,.55);display:flex;align-items:center;justify-content:center;font-family:system-ui';
+    const dong=x=>'<div style="display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #eee"><b style="flex:1">'+x.u+'</b><span>'+(x.trang_thai==='duyet'?'Đã duyệt':'Đang chờ')+'</span>'
+      +(x.trang_thai==='duyet'?'<button data-a=thu data-u="'+x.u+'">Thu hồi quyền</button>':'<button data-a=duyet data-u="'+x.u+'">Duyệt</button>')
+      +'<button data-a=xoa data-u="'+x.u+'">Xoá</button></div>';
+    o.innerHTML='<div style="background:#fff;border-radius:18px;padding:22px;max-width:520px;width:92%;max-height:85vh;overflow:auto"><h3 style="margin:0 0 8px">Quản lý người dùng</h3>'
+      +(d.users.length?d.users.map(dong).join(''):'<p>Chưa có người dùng nào đăng ký.</p>')
+      +'<button id=dongQL style="margin-top:14px;padding:10px 18px;border:0;border-radius:10px;background:#f1e8d8;font-weight:700;cursor:pointer">Đóng</button></div>';
+    document.body.append(o);o.querySelector('#dongQL').onclick=()=>o.remove();
+    o.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{await fetch('/api/quan-ly/nguoi-dung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:b.dataset.u,act:b.dataset.a})});o.remove();nq.onclick();});};
+  if(window.TK_TRANG_THAI!=='duyet'){const b=document.createElement('div');
+    b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:#b45309;color:#fff;border-radius:12px;padding:12px 18px;font:700 15px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.25)';
+    b.textContent='Tài khoản đang chờ chủ cấp quyền — được duyệt xong mới dựng phim được.';document.body.append(b);}
+  </script>`;
+  let out = h.replace(/(<\/body>\s*)?<\/html>\s*$/, () => CHUNG + SUA_CANH + thanh + '</body></html>');
+  out = out.replace(/<head[^>]*>/i, m => m + dau);
+  return new Response(out, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+};
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     const p = url.pathname;
+    const nd = await nguoiDung(req, env);
+    const trangChinh = ['/', '/index.html', '/phim-hay', '/phim-hay/', '/anime', '/anime/', '/kich-tinh', '/kich-tinh/', '/ke-chuyen', '/ke-chuyen/', '/ke-chuyen/mot-nguoi', '/ke-chuyen/mot-nguoi/'].includes(p);
+    if (trangChinh && !nd) return new Response(TRANG_DANG_NHAP, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     if (p === '/' || p === '/index.html') {
-      return trang(PAGE);
+      return trang(PAGE, nd);
     }
     if (p === '/phim-hay' || p === '/phim-hay/') {
-      return trang(PH_PAGE);
+      return trang(PH_PAGE, nd);
     }
     if (p === '/anime' || p === '/anime/') {
-      return trang(AM_PAGE);
+      return trang(AM_PAGE, nd);
     }
     if (p === '/kich-tinh' || p === '/kich-tinh/') {
-      return trang(KT_PAGE);
+      return trang(KT_PAGE, nd);
     }
     if (p === '/ke-chuyen/mot-nguoi' || p === '/ke-chuyen/mot-nguoi/') {   // chuyện du học, một người kể: dùng máy của Kịch tính, câu lệnh riêng
-      return trang(KT_PAGE.replace('<style>', '<script>window.DH=1</script><style>'));
+      return trang(KT_PAGE.replace('<style>', '<script>window.DH=1</script><style>'), nd);
     }
     if (p === '/ke-chuyen' || p === '/ke-chuyen/') {
-      return trang(KC_PAGE);
+      return trang(KC_PAGE, nd);
     }
     // ---------- biểu tượng ứng dụng (thêm vào màn hình chính) ----------
     if (p === '/apple-touch-icon.png' || p === '/apple-touch-icon-precomposed.png' || p === '/icon-180.png' || p === '/icon-512.png' || p === '/favicon.ico') {
@@ -370,21 +464,53 @@ export default {
       }), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
     }
     if (p === '/api/login' && req.method === 'POST') {
-      const { pw } = await req.json().catch(() => ({}));
-      if (!env.APP_PASSWORD || pw !== env.APP_PASSWORD) return err('Sai mật khẩu', 401);
-      const v = await sha256(env.APP_PASSWORD + '|hdvetay');
-      return json({ ok: true }, 200, { 'set-cookie': `hdvt=${v}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax` });
+      const { user, pw } = await req.json().catch(() => ({}));
+      const u = String(user || '').trim().toLowerCase();
+      if (!u || u === CHU || u === 'admin') {
+        if (!env.APP_PASSWORD || pw !== env.APP_PASSWORD) return err('Sai mật khẩu', 401);
+        const v = await sha256(env.APP_PASSWORD + '|hdvetay');
+        return json({ ok: true, user: CHU, admin: true }, 200, { 'set-cookie': `hdvt=${v}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax` });
+      }
+      const rec = await acc(env, { op: 'lay', u });
+      if (!rec || await pbkdf2(String(pw || ''), rec.salt) !== rec.hash) return err('Sai tên đăng nhập hoặc mật khẩu', 401);
+      return json({ ok: true, user: u, trang_thai: rec.trang_thai }, 200, { 'set-cookie': await cookieTaiKhoan(env, u) });
+    }
+    if (p === '/api/dang-ky' && req.method === 'POST') {
+      const { user, pw } = await req.json().catch(() => ({}));
+      const u = String(user || '').trim().toLowerCase();
+      if (!/^[a-z0-9_.-]{3,30}$/.test(u) || u === CHU || u === 'admin') return err('Tên đăng nhập 3–30 ký tự: chữ thường, số, . _ -');
+      if (String(pw || '').length < 6) return err('Mật khẩu ít nhất 6 ký tự.');
+      const salt = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+      const r = await acc(env, { op: 'tao', u, salt, hash: await pbkdf2(String(pw), salt) });
+      if (r.loi) return err(r.loi);
+      return json({ ok: true, user: u, trang_thai: 'cho' }, 200, { 'set-cookie': await cookieTaiKhoan(env, u) });
+    }
+    if (p === '/api/dang-xuat' && req.method === 'POST')
+      return json({ ok: true }, 200, { 'set-cookie': 'hdvt=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax, hdvt2=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax' });
+    if (p === '/api/toi') return nd ? json({ user: nd.u, admin: nd.admin, trang_thai: nd.trang_thai }) : err('Cần đăng nhập', 401);
+    if (p === '/api/quan-ly/nguoi-dung') {
+      if (!nd || !nd.admin) return err('Chỉ chủ app mới vào được.', 403);
+      if (req.method === 'GET') return json({ users: await acc(env, { op: 'ds' }) });
+      const { u, act } = await req.json().catch(() => ({}));
+      if (act === 'duyet') await acc(env, { op: 'quyen', u, trang_thai: 'duyet' });
+      else if (act === 'thu') await acc(env, { op: 'quyen', u, trang_thai: 'cho' });
+      else if (act === 'xoa') await acc(env, { op: 'xoa', u });
+      else return err('Việc không đúng.');
+      return json({ ok: true });
     }
     // Link phim (id ngẫu nhiên là khoá chia sẻ, như link unlisted): mở/tải không cần đăng nhập,
     // để gửi sang máy khác xem được. Trang app và API vẫn cần mật khẩu.
     const linkPhim = (req.method === 'GET' || req.method === 'HEAD') &&
       /^\/(kt|kc|ph|am)\/v\/[a-z0-9]+(\/(tai|bia|bia_ngang|ngang|ngang_tai|xem|ngang_xem))?$/.test(p) ||
       (req.method === 'GET' || req.method === 'HEAD') && /^\/v\/[a-z0-9]+(\/(tai|bia|xem))?$/.test(p);
-    if (!linkPhim && !await authed(req, env)) {
+    if (!linkPhim && !nd) {
       if (p.startsWith('/api/') || p.startsWith('/img/')) return err('Cần đăng nhập', 401);
       return new Response('Không tìm thấy', { status: 404 });
     }
     try {
+      const canQuyen = req.method === 'POST' && p.startsWith('/api/'); // chờ duyệt: chỉ xem, không dựng/gọi AI/tải lên/xoá
+      if (canQuyen && nd.trang_thai !== 'duyet')
+        return err('Tài khoản đang chờ chủ cấp quyền. Được duyệt xong mới dựng phim được.', 403);
       // ---------- PHIM HAY ----------
       if (p === '/api/ph/catalog') {
         const { base, list, voices } = await phCatalog(env);
@@ -430,15 +556,16 @@ export default {
         if (job.length > 60000) return err('Kịch bản quá dài.');
         const r = await gh(env, `/actions/workflows/${PH_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job, ph_ref: env.PH_REF || 'main' } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
-        return json({ ok: true, id });
+        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p }); return json({ ok: true, id });
       }
       ph = p.match(/^\/api\/ph\/trangthai\/([a-z0-9]+)$/);
       if (ph) return json(await status(env, ph[1], 'ph', PH_WF));
       ph = p.match(/^\/ph\/v\/([a-z0-9]+)(?:\/(tai|ngang|ngang_tai|xem|ngang_xem))?$/);
       if (ph) return videoProxy(req, env, ph[1], ph[2] === 'tai' ? '1' : ph[2] || '', 'ph');
-      if (p === '/api/ph/ds') return json(await dsPhim(env, new URL(req.url), 'ph-', i => ({ ngang: !!i.file_ngang, khung: i.khung })));
+      if (p === '/api/ph/ds') return json(await dsPhim(env, new URL(req.url), 'ph-', i => ({ ngang: !!i.file_ngang, khung: i.khung }), nd));
       if (p === '/api/ph/xoa' && req.method === 'POST') {
         const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
+        if (!nd.admin && (await acc(env, { op: 'chu_phim' }))[id] !== nd.u) return err('Phim này không phải của bạn.', 403);
         const rel = id && await ghJson(env, `/releases/tags/ph-${id}`);
         if (rel) {
           await gh(env, `/releases/${rel.id}`, { method: 'DELETE' });
@@ -495,7 +622,7 @@ export default {
         const job = JSON.stringify({ id, script, che: ['ke', 'duhoc', 'cotich'].includes(d.che) ? d.che : 'ke', nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50, giong_ke: String(d.giong_ke || '').slice(0, 30) });
         const r = await gh(env, `/actions/workflows/${AM_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
-        return json({ ok: true, id });
+        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p }); return json({ ok: true, id });
       }
       // máy tự vẽ thứ còn thiếu: AI chỉ trả về danh sách khối hình (dữ liệu), trang web kiểm tra rồi mới dùng
       if (p === '/api/am/ve' && req.method === 'POST') {
@@ -517,9 +644,10 @@ export default {
       if (am) return json(await status(env, am[1], 'am', AM_WF));
       am = p.match(/^\/am\/v\/([a-z0-9]+)(?:\/(tai|bia|xem))?$/);
       if (am) return videoProxy(req, env, am[1], am[2] === 'tai' ? '1' : am[2] || '', 'am');
-      if (p === '/api/am/ds') return json(await dsPhim(env, new URL(req.url), 'am-', i => ({ che: i.che, bai: i.bai || '', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong })));
+      if (p === '/api/am/ds') return json(await dsPhim(env, new URL(req.url), 'am-', i => ({ che: i.che, bai: i.bai || '', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong }), nd));
       if (p === '/api/am/xoa' && req.method === 'POST') {
         const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
+        if (!nd.admin && (await acc(env, { op: 'chu_phim' }))[id] !== nd.u) return err('Phim này không phải của bạn.', 403);
         const rel = id && await ghJson(env, `/releases/tags/am-${id}`);
         if (rel) {
           await gh(env, `/releases/${rel.id}`, { method: 'DELETE' });
@@ -549,15 +677,16 @@ export default {
         const job = JSON.stringify({ id, script, do_vat: dv, khung: ['doc', 'ngang'].includes(d.khung) ? d.khung : 'ca', nhac: String(d.nhac || 'tram_lang').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50 });
         const r = await gh(env, `/actions/workflows/${KT_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
-        return json({ ok: true, id });
+        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p }); return json({ ok: true, id });
       }
       kt = p.match(/^\/api\/kt\/trangthai\/([a-z0-9]+)$/);
       if (kt) return json(await status(env, kt[1], 'kt', KT_WF));
       kt = p.match(/^\/kt\/v\/([a-z0-9]+)(?:\/(tai|bia|bia_ngang|ngang|ngang_tai|xem|ngang_xem))?$/);
       if (kt) return videoProxy(req, env, kt[1], kt[2] === 'tai' ? '1' : kt[2] || '', 'kt');
-      if (p === '/api/kt/ds') return json(await dsPhim(env, new URL(req.url), 'kt-', i => ({ file_ngang: i.file_ngang, co_doc: i.co_doc, bai: i.bai || '', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong })));
+      if (p === '/api/kt/ds') return json(await dsPhim(env, new URL(req.url), 'kt-', i => ({ file_ngang: i.file_ngang, co_doc: i.co_doc, bai: i.bai || '', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong }), nd));
       if (p === '/api/kt/xoa' && req.method === 'POST') {
         const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
+        if (!nd.admin && (await acc(env, { op: 'chu_phim' }))[id] !== nd.u) return err('Phim này không phải của bạn.', 403);
         const rel = id && await ghJson(env, `/releases/tags/kt-${id}`);
         if (rel) {
           await gh(env, `/releases/${rel.id}`, { method: 'DELETE' });
@@ -613,15 +742,16 @@ export default {
           bia: bia ? { k: Number(bia.k) || 0, d1: String(bia.d1 ?? '').slice(0, 60), d2: String(bia.d2 ?? '').slice(0, 60) } : undefined });
         const r = await gh(env, `/actions/workflows/${KC_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
-        return json({ ok: true, id });
+        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p }); return json({ ok: true, id });
       }
       k = p.match(/^\/api\/kc\/trangthai\/([a-z0-9]+)$/);
       if (k) return json(await status(env, k[1], 'kc', KC_WF));
       k = p.match(/^\/kc\/v\/([a-z0-9]+)(?:\/(tai|bia|ngang|ngang_tai|xem|ngang_xem))?$/);
       if (k) return videoProxy(req, env, k[1], k[2] === 'tai' ? '1' : k[2] || '', 'kc');
-      if (p === '/api/kc/ds') return json(await dsPhim(env, new URL(req.url), 'kc-', i => ({ ngang: !!i.file_ngang, khung: i.khung || (i.file_ngang ? 'ca_hai' : 'doc'), che: i.che || 'duhoc', chuong: i.chuong || [] })));
+      if (p === '/api/kc/ds') return json(await dsPhim(env, new URL(req.url), 'kc-', i => ({ ngang: !!i.file_ngang, khung: i.khung || (i.file_ngang ? 'ca_hai' : 'doc'), che: i.che || 'duhoc', chuong: i.chuong || [] }), nd));
       if (p === '/api/kc/xoa' && req.method === 'POST') {
         const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
+        if (!nd.admin && (await acc(env, { op: 'chu_phim' }))[id] !== nd.u) return err('Phim này không phải của bạn.', 403);
         const rel = id && await ghJson(env, `/releases/tags/kc-${id}`);
         if (rel) {
           await gh(env, `/releases/${rel.id}`, { method: 'DELETE' });
@@ -850,15 +980,16 @@ export default {
           method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }),
         });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
-        return json({ ok: true, id });
+        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p }); return json({ ok: true, id });
       }
       m = p.match(/^\/api\/trangthai\/([a-z0-9]+)$/);
       if (m) return json(await status(env, m[1]));
       m = p.match(/^\/v\/([a-z0-9]+)(?:\/(tai|bia|xem))?$/);
       if (m) return videoProxy(req, env, m[1], m[2] === 'tai' ? '1' : (m[2] === 'bia' ? 'bia' : ''));
-      if (p === '/api/ds') return json(await dsPhim(env, new URL(req.url), 'job-', i => ({})));
+      if (p === '/api/ds') return json(await dsPhim(env, new URL(req.url), 'job-', i => ({}), nd));
       if (p === '/api/xoa' && req.method === 'POST') {
         const { id } = await req.json();
+        if (!nd.admin && (await acc(env, { op: 'chu_phim' }))[id] !== nd.u) return err('Phim này không phải của bạn.', 403);
         const rel = await ghJson(env, `/releases/tags/job-${id}`);
         if (rel) {
           await gh(env, `/releases/${rel.id}`, { method: 'DELETE' });
