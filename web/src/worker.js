@@ -441,14 +441,26 @@ const trang = (h, nd) => {
       +'<label>số video <input type=number min=0 value="'+(x.so_video??2)+'" data-gh-v="'+x.u+'" style="width:64px;padding:6px;border:1.5px solid #ddd;border-radius:8px"></label>'
       +'<label>số phút <input type=number min=0 value="'+(x.so_phut??10)+'" data-gh-p="'+x.u+'" style="width:64px;padding:6px;border:1.5px solid #ddd;border-radius:8px"></label>'
       +'<button data-gh-luu="'+x.u+'">Lưu giới hạn</button></div></div>';
+    let loc='tatca',tuKhoa='';
     o.innerHTML='<div style="background:#fff;border-radius:18px;padding:22px;max-width:640px;width:92%;max-height:85vh;overflow:auto"><h3 style="margin:0 0 8px">Quản lý người dùng</h3>'
-      +(d.users.length?d.users.map(dong).join(''):'<p>Chưa có người dùng nào đăng ký.</p>')
+      +'<input id=timND type=search placeholder="Tìm theo email hoặc tên…" style="width:100%;padding:11px 14px;border:1.5px solid #ddd;border-radius:12px;font-size:15px;box-sizing:border-box">'
+      +'<div style="display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap">'
+      +[['tatca','Tất cả'],['cho','Đang chờ'],['duyet','Đã duyệt']].map(c=>'<button data-loc="'+c[0]+'" style="border:1.5px solid #17130f;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;background:#fff;color:#17130f">'+c[1]+'</button>').join('')
+      +'<span id=demND style="margin-left:auto;font-size:14px;color:#62584e"></span></div>'
+      +'<div id=dsND></div>'
       +'<button id=dongQL style="margin-top:14px;padding:10px 18px;border:0;border-radius:10px;background:#f1e8d8;color:#17130f;font-weight:700;cursor:pointer">Đóng</button></div>';
     document.body.append(o);o.querySelector('#dongQL').onclick=()=>o.remove();
-    o.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{await fetch('/api/quan-ly/nguoi-dung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:b.dataset.u,act:b.dataset.a})});o.remove();nq.onclick();});
-    o.querySelectorAll('button[data-gh-luu]').forEach(b=>b.onclick=async()=>{const u=b.dataset.ghLuu;
-      await fetch('/api/quan-ly/nguoi-dung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u,act:'gioi_han',so_video:+o.querySelector('[data-gh-v="'+u+'"]').value,so_phut:+o.querySelector('[data-gh-p="'+u+'"]').value})});
-      b.textContent='Đã lưu ✓';});};
+    const ve=()=>{const ds=d.users.filter(x=>(loc==='tatca'||x.trang_thai===loc)&&(!tuKhoa||x.u.toLowerCase().includes(tuKhoa)));
+      o.querySelector('#demND').textContent=ds.length+'/'+d.users.length+' người';
+      o.querySelectorAll('[data-loc]').forEach(b=>{const chon=b.dataset.loc===loc;b.style.background=chon?'#17130f':'#fff';b.style.color=chon?'#ffd93b':'#17130f'});
+      o.querySelector('#dsND').innerHTML=ds.length?ds.map(dong).join(''):'<p>Không có người dùng nào khớp.</p>';
+      o.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{await fetch('/api/quan-ly/nguoi-dung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:b.dataset.u,act:b.dataset.a})});o.remove();nq.onclick();});
+      o.querySelectorAll('button[data-gh-luu]').forEach(b=>b.onclick=async()=>{const u=b.dataset.ghLuu;
+        await fetch('/api/quan-ly/nguoi-dung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u,act:'gioi_han',so_video:+o.querySelector('[data-gh-v="'+u+'"]').value,so_phut:+o.querySelector('[data-gh-p="'+u+'"]').value})});
+        b.textContent='Đã lưu ✓';});};
+    o.querySelector('#timND').oninput=e=>{tuKhoa=e.target.value.trim().toLowerCase();ve()};
+    o.querySelectorAll('[data-loc]').forEach(b=>b.onclick=()=>{loc=b.dataset.loc;ve()});
+    ve();};
   if(window.TK_TRANG_THAI!=='duyet'){const b=document.createElement('div');
     b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:#b45309;color:#fff;border-radius:12px;padding:12px 18px;font:700 15px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.25)';
     b.textContent='Tài khoản đang chờ chủ cấp quyền — được duyệt xong mới dựng phim được.';document.body.append(b);}
