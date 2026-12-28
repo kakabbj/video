@@ -305,6 +305,7 @@ CÁCH VIẾT
 - Mỗi cảnh 2 đến 4 người. Đổi nét mặt liên tục. Sau câu gây sốc, thêm một dòng quay cận mặt người nghe.
 - MỖI CẢNH phải có nhân vật xuất hiện trên hình và hành động: ngay sau dòng CẢNH ghi dòng CÓ: liệt kê đủ các nhân vật có mặt trong cảnh, rồi để họ thoại qua lại, tranh cãi, hành động với nhau. Tuyệt đối không có cảnh nào chỉ có lời kể mà không có nhân vật trên hình.
 - Kịch bản dẫn bằng THOẠI nhân vật: ít nhất 85% số dòng là thoại. KỂ tối đa khoảng 15% số dòng, chỉ khi nhân vật nghĩ điều không nói ra, và dòng KỂ luôn nằm trong cảnh đang có nhân vật đó xuất hiện. Chuyện gì kể được bằng thoại và hành động thì không dùng KỂ. Số viết bằng chữ khi đọc lên.
+- MỖI CẢNH phải có đạo cụ nhân vật cầm/dùng thật: ngay sau dòng CÓ ghi dòng "ĐẠO CỤ: tên đạo cụ (CHỮ NGẮN)" cho từng món quan trọng trong cảnh (điện thoại, thẻ đen, cốc nước, túi xách, chìa khóa xe, hợp đồng...), đặt đúng lúc nhân vật tương tác với nó, xen giữa các câu thoại. Ưu tiên đạo cụ có sẵn trong kho; cảnh cần món chưa có thì cứ nghĩ tên đạo cụ hợp cảnh, app tự vẽ bổ sung. Mỗi cảnh ít nhất 1 đạo cụ, cảnh dài 2 đến 3 món. Phim thiếu đạo cụ trông rất trống.
 - Kết tập dừng đúng lúc gay cấn nhất.
 
 VÍ DỤ ĐÚNG DẠNG:
@@ -371,7 +372,7 @@ HÌNH ĐI KÈM (sau dấu |) là một trong các dạng:
 - HÌNH: đồ vật (CHỮ NGẮN)                            ← chữ trong ngoặc có thể bỏ
 - XOÁY: BA NĂM TRƯỚC                                  ← nhảy thời gian
 
-ĐỒ VẬT (viết đúng từng chữ): ${doDs()}
+ĐỒ VẬT có sẵn (viết đúng từng chữ): ${doDs()}. Cảnh cần đạo cụ chưa có trong kho thì cứ nghĩ tên đạo cụ hợp cảnh viết vào HÌNH, app tự vẽ bổ sung; mỗi cảnh ít nhất một hình đạo cụ nhân vật đang cầm/dùng.
 KIỂU NHÂN VẬT (viết đúng từng chữ, hai vai không chung một kiểu):
 ${vaiDs()}
 Đổi trang phục thì viết lại dòng VAI trước cảnh mới.
@@ -444,7 +445,7 @@ Hai vai không chung một kiểu. "Ở phòng" là không đeo balo, dùng khi 
 NƠI: ${NOI_DH()}.
 NÉT MẶT: ${matDs()}.
 CỬ CHỈ: ${cuDs()}. Riêng "nằm" chỉ dùng trong phòng bệnh.
-ĐỒ VẬT: ${doDs()}.
+ĐỒ VẬT có sẵn: ${doDs()}. Cần món chưa có thì cứ nghĩ tên đạo cụ hợp cảnh, app tự vẽ bổ sung.
 ${MAU_DH?`
 KỊCH BẢN MẪU, chỉ học cách viết và định dạng, KHÔNG dùng lại chuyện hay câu nào:
 ${MAU_DH}
@@ -514,6 +515,14 @@ async function dvVe(){const b=$('dvve'),bao=$('dvbao'),ten=$('dvten').value.trim
  const p=$('aiprovider').value,key=$('aikey').value.trim(),model=$('aimodel').value.trim();
  if(!key)return ghi('Dán khoá API ở mục "AI viết kịch bản ngay trong app" trước.');
  if(p==='muse'&&!model)return ghi('Điền tên tài khoản Muse vào ô Model.');
+ b.disabled=true;b.textContent='AI đang vẽ…';ghi('Đang chờ AI vẽ đạo cụ…');
+ try{const code=await dvSinh(ten,mota);
+  const f=eval('('+code+')');
+  const cv=$('dvxem'),g=cv.getContext('2d');g.clearRect(0,0,440,440);g.save();g.translate(220,220);f(g,'',1);g.restore();
+  dvCho={ten,code};$('dvxemhop').hidden=false;ghi('Xem thử bên dưới. Ưng thì bấm Lưu vào kho.');
+ }catch(e){ghi(e.message)}
+ b.disabled=false;b.textContent='AI vẽ đạo cụ'}
+async function dvSinh(ten,mota){const p=$('aiprovider').value,key=$('aikey').value.trim(),model=$('aimodel').value.trim();
  const vd1=DO['thẻ đen'].toString(),vd2=DO['hộp quà'].toString();
  const lenh=`Viết một hàm JavaScript vẽ đạo cụ "${ten}"${mota?' ('+mota+')':''} cho phim hoạt hình 2D nét mực đen, màu phẳng.
 Chỉ trả về đúng một hàm mũi tên dạng (g,c,t)=>{...} trong một khối mã, không giải thích.
@@ -522,17 +531,26 @@ Chỉ dùng các hàm có sẵn: duong(g,đườngSVG,màuTô,độDàyViền), 
 Cấm tuyệt đối: fetch, XMLHttpRequest, eval, Function, import, document, window, localStorage.
 Ví dụ mẫu 1 (thẻ đen): ${vd1}
 Ví dụ mẫu 2 (hộp quà): ${vd2}`;
- b.disabled=true;b.textContent='AI đang vẽ…';ghi('Đang chờ AI vẽ đạo cụ…');
- try{const d=await api('/api/ai/kich-ban',{provider:p,key,model,prompt:lenh});
-  let t=String(d.text||'').trim();const m=t.match(/```[a-z]*\n([\s\S]*?)```/);if(m)t=m[1].trim();
-  const i=t.indexOf('('),j=t.lastIndexOf('}');if(i<0||j<i)throw Error('AI trả về không đúng dạng hàm vẽ, bấm Vẽ lại.');
-  t=t.slice(i,j+1);
-  if(DV_CAM.test(t))throw Error('Code AI viết có lệnh bị chặn, bấm Vẽ lại.');
-  const f=eval('('+t+')');if(typeof f!=='function')throw Error('AI trả về không phải hàm vẽ.');
-  const cv=$('dvxem'),g=cv.getContext('2d');g.clearRect(0,0,440,440);g.save();g.translate(220,220);f(g,'',1);g.restore();
-  dvCho={ten,code:t};$('dvxemhop').hidden=false;ghi('Xem thử bên dưới. Ưng thì bấm Lưu vào kho.');
- }catch(e){ghi(e.message)}
- b.disabled=false;b.textContent='AI vẽ đạo cụ'}
+ const d=await api('/api/ai/kich-ban',{provider:p,key,model,prompt:lenh});
+ let t=String(d.text||'').trim();const m=t.match(/```[a-z]*\n([\s\S]*?)```/);if(m)t=m[1].trim();
+ const i=t.indexOf('('),j=t.lastIndexOf('}');if(i<0||j<i)throw Error('AI trả về không đúng dạng hàm vẽ.');
+ t=t.slice(i,j+1);
+ if(DV_CAM.test(t))throw Error('Code AI viết có lệnh bị chặn.');
+ if(typeof eval('('+t+')')!=='function')throw Error('AI trả về không phải hàm vẽ.');
+ return t}
+// ---- tự bổ sung đạo cụ thiếu trước khi dựng ----
+async function dvTuBoSung(){const s=$('kb').value,ten=new Set();
+ for(const l of s.split('\n')){let m=l.match(/^\s*(?:ĐẠO CỤ|HÌNH)\s*:\s*([^(|]+?)\s*(?:\(|$)/i)||l.match(/\|\s*HÌNH\s*:\s*([^(]+?)\s*(?:\(|$)/i);if(m)ten.add(m[1].trim().toLowerCase())}
+ const thieu=[...ten].filter(n=>n&&!maDo(n)).slice(0,8);if(!thieu.length)return;
+ const key=$('aikey').value.trim();
+ if(!key){noi('Thiếu đạo cụ: '+thieu.join(', ')+'. Dán khoá API ở bước 1 để app tự vẽ, phim vẫn dựng không có chúng.');return}
+ const xong=[],loi=[];
+ for(const n of thieu){noi('Đang tự vẽ đạo cụ thiếu: '+n+'…');
+  try{const code=await dvSinh(n,'');const kho=dvDoc();kho[n]=code;try{localStorage.setItem('do_vat_them',JSON.stringify(kho))}catch{}dvDangKy(n,code);xong.push(n)}catch(e){loi.push(n)}}
+ dvHienKho();
+ if(xong.length)noi('Đã tự thêm đạo cụ: '+xong.join(', '));
+ if(loi.length)noi('Chưa vẽ được đạo cụ: '+loi.join(', ')+', phim vẫn dựng tiếp.');
+ if(xong.length)await doclai()}
 $('dvve').onclick=dvVe;$('dvlai').onclick=dvVe;
 $('dvlưu').onclick=()=>{if(!dvCho)return;const kho=dvDoc();kho[dvCho.ten]=dvCho.code;try{localStorage.setItem('do_vat_them',JSON.stringify(kho))}catch{}
  try{dvDangKy(dvCho.ten,dvCho.code)}catch(e){$('dvbao').textContent=e.message;return}
@@ -596,7 +614,7 @@ const PLAY='<svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg>',el=(t,c,
 function viec(t,s){$('viec').hidden=!t;$('viect').textContent=t||'';$('viecs').textContent=s||''}
 async function theo(id){clearTimeout(hentt);dangdung=true;$('go').disabled=true;$('go').textContent='Đang dựng một phim';try{const s=await api('/api/kt/trangthai/'+id);if(s.state==='xong'||s.state==='loi'){localStorage.removeItem(DH+'ktjob');dangdung=false;$('go').disabled=!$('kb').value.trim();$('go').textContent='Dựng phim';viec();if(s.state==='xong'){noi('Phim đã xong');dsphim()}else{viec('Phim chưa dựng được',s.error);$('viec').querySelector('i').hidden=true}return}
  const p=s.since?Math.max(0,Math.round((Date.now()-Date.parse(s.since))/60000)):0;$('viec').querySelector('i').hidden=false;viec(s.state==='cho'?'Đang chờ máy dựng':`Đang dựng phim, đã ${p} phút`,'Bạn có thể tắt trang, lát mở lại vẫn thấy.')}catch(e){viec('Đang dựng phim','Mạng chập chờn, sẽ thử lại.')}hentt=setTimeout(()=>theo(id),9000)}
-$('go').onclick=async()=>{const k=doc($('kb').value);if(!$('thieu').hidden&&!confirm('Kịch bản chưa có dòng KẾT, có thể còn thiếu phần sau. Vẫn dựng phim?'))return;if(k.bao.length&&!confirm(`Còn ${k.bao.length} chỗ cần xem lại. Vẫn dựng phim?`))return;$('go').disabled=true;try{const d=await api('/api/kt/tao',{script:$('kb').value,khung:$('khung').value,nhac:$('nhac').value,che:DH?'duhoc':'',do_vat:dvDoc()});localStorage.setItem(DH+'ktjob',d.id);viec('Đang gửi cho máy dựng','');sang(4);theo(d.id)}catch(e){noi(e.message);$('go').disabled=false}}
+$('go').onclick=async()=>{const k=doc($('kb').value);if(!$('thieu').hidden&&!confirm('Kịch bản chưa có dòng KẾT, có thể còn thiếu phần sau. Vẫn dựng phim?'))return;if(k.bao.length&&!confirm(`Còn ${k.bao.length} chỗ cần xem lại. Vẫn dựng phim?`))return;$('go').disabled=true;try{await dvTuBoSung();const d=await api('/api/kt/tao',{script:$('kb').value,khung:$('khung').value,nhac:$('nhac').value,che:DH?'duhoc':'',do_vat:dvDoc()});localStorage.setItem(DH+'ktjob',d.id);viec('Đang gửi cho máy dựng','');sang(4);theo(d.id)}catch(e){noi(e.message);$('go').disabled=false}}
 async function dsphim(){try{if(!window.dsUrl)await new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}));const{items:tat,an}=await api(window.dsUrl('/api/kt/ds')),D=$('ds'),items=tat.filter(i=>/^(dh|duhoc)/.test(i.id)===!!DH);if(DH)DS_DH=items.map(i=>i.title);window.nutCu(D,an,dsphim);D.replaceChildren();if(!items.length)D.innerHTML='<p>Chưa có phim nào trong 2 ngày gần đây. Dựng phim ở bước 3, phim xong sẽ nằm ở đây.</p>'
  for(const i of items){const r=el('div','phim'),g='/kt/v/'+i.id,doc_=i.co_doc!==false,b=el('button','bia');b.setAttribute('aria-label','Xem '+i.title);const m=new Image();m.loading='lazy';m.alt='';m.src=g+(doc_?'/bia':'/bia_ngang');b.append(m);b.insertAdjacentHTML('beforeend',PLAY);b.onclick=()=>xemTo(g+(doc_?'':'/ngang'))
  const t=el('div');t.append(el('h4','',i.title),el('small','',ph(i.seconds)+(i.at?' · '+new Date(i.at).toLocaleDateString('vi-VN'):'')));const h=el('div','hang'),L=(n,u,c)=>{const a=el('a','nut '+(c||''),n);a.href=g+u;h.append(a)};if(doc_)L(i.file_ngang?'Lưu dọc':'Lưu vào máy','/tai','chinh');if(i.file_ngang)L(doc_?'Lưu ngang':'Lưu vào máy','/ngang_tai',doc_?'':'chinh');t.append(h);const mt=i.cau_mat_tieng||[],bao=x=>{const q=el('p','',x);q.style.cssText='color:#b3131f;font-weight:600;margin:8px 0 0';t.append(q)};if(mt.length)bao('Câu bị mất tiếng, cần dựng lại: '+mt.join(' / '));if(i.chua_kiem_giong)bao('Máy chưa kiểm tra được giọng đọc. Hãy nghe lại cả phim trước khi đăng.')
