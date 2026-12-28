@@ -169,19 +169,18 @@ async function claudeWrite(env, system, user) {
   return { script, sources };
 }
 
-// ---------- danh sách video: chỉ hiện video làm trong 2 ngày gần đây, video cũ tự ẩn (không xoá). Thêm ?het=1 để xem hết. ----------
+// ---------- danh sách video: lấy từ GitHub Releases phía máy chủ, mọi trình duyệt đăng nhập đều thấy đủ phim đã dựng ----------
+// Không ẩn phim cũ theo ngày nữa (chủ app vào máy khác không thấy phim). Quét tối đa 5 trang Releases, mới nhất trước.
 // Dùng published_at (lúc dựng xong). created_at của GitHub là ngày của bản mã nguồn, không phải ngày làm video.
-const GIU_NGAY = 2;
 async function dsPhim(env, url, dau, mon) {
-  const het = url.searchParams.get('het') === '1', han = Date.now() - GIU_NGAY * 864e5, items = []; let an = 0;
-  for (let trang = 1; trang <= (het ? 5 : 1); trang++) {
+  const items = []; const an = 0;
+  for (let trang = 1; trang <= 5; trang++) {
     const rels = await ghJson(env, `/releases?per_page=100&page=${trang}`) || [];
     for (const r of rels) {
       if (!r.tag_name.startsWith(dau)) continue;
       let info = {}; try { info = JSON.parse(r.body || '{}'); } catch (e) { /* bỏ qua */ }
       if (!info.ok) continue;
       const at = r.published_at || r.created_at;
-      if (!het && Date.parse(at) < han) { an++; continue; }
       items.push({ id: r.tag_name.slice(dau.length), title: info.title, seconds: info.seconds, at, script: info.script || '', ...mon(info) });
     }
     if (rels.length < 100) break;
