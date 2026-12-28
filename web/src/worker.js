@@ -172,6 +172,22 @@ const AI_MAC_DINH = {
   openai: ['gpt-4o-mini', 'gpt-4.1-mini'],
   claude: ['claude-sonnet-4-5', 'claude-haiku-4-5'],
 };
+const aiCho = ms => new Promise(r => setTimeout(r, ms));
+// Loi tam thoi: qua tai/het luot tam/524... thu lai + xoay model, khong bo cuoc ngay.
+const aiLoiTam = (status, msg) => [429, 500, 502, 503, 504, 524].includes(status) ||
+  /high demand|unavailable|overloaded|resource_exhausted|rate.?limit|too many requests|try again later|internal error/i.test(String(msg || ''));
+const aiLoiAuth = (status, msg) => status === 401 ||
+  /api_key_invalid|api key not valid|invalid api key|incorrect api key|invalid x-api-key|authentication/i.test(String(msg || ''));
+// Moi model flash cua khoá, moi nhat truoc (3.8, 3.7, 3.6, 3.5...), roi model viet con lai.
+function aiXepModelGemini(ids) {
+  const diem = id => {
+    const v = (id.match(/(\d+)\.(\d+)/) || []).slice(1).map(Number);
+    return (v[0] || 0) * 1000 + (v[1] || 0) * 10
+      + (/flash/.test(id) ? 100 : 0) + (/lite/.test(id) ? 5 : 0)
+      - (/preview|exp|thinking/.test(id) ? 40 : 0);
+  };
+  return [...new Set(ids)].sort((a, b) => diem(b) - diem(a));
+}
 const aiLoiModel = (status, msg) => status === 404 ||
   /no longer available|not available to|deprecated|update your code to use|model[^.]{0,60}(not found|not supported|does not exist|invalid|unknown)|(not found|unknown)[^.]{0,30}model/i.test(String(msg || ''));
 // Liet ke model viet duoc cua chinh khoá nay (khong ton luot viet).
@@ -239,14 +255,33 @@ async function aiWrite(env, provider, key, model, prompt) {
       const t = (((d.candidates || [])[0] || {}).content || {}).parts || [];
       return { text: t.map(x => x.text || '').join(''), model: m };
     };
-    try { return await goi(model || AI_MAC_DINH.gemini[0]); }
-    catch (e) {
-      if (!aiLoiModel(e.status, e.message)) throw e;
-      // Model bi go/khong co cho khoá nay: hoi thang khoá model nao con song roi thu lai.
-      const { model: m2 } = await aiModelDungDuoc('gemini', key, '');
-      if (m2 === (model || AI_MAC_DINH.gemini[0])) throw e;
-      return goi(m2);
+    // Xoay MOI model flash cua khoá (moi nhat truoc), qua tai thi thu lai
+    // theo vong cho 2s -> 5s -> 10s roi moi bo cuoc.
+    let ds = [...new Set([model, ...AI_MAC_DINH.gemini].filter(Boolean))];
+    try { ds = [...new Set([model, ...aiXepModelGemini(await aiListModels('gemini', key)), ...AI_MAC_DINH.gemini].filter(Boolean))]; }
+    catch (e) { if (aiLoiAuth(e.status, e.message)) throw e; }
+    const hong = new Set(); let loiCuoi = null;
+    for (const cho of [0, 2000, 5000, 10000]) {
+      if (cho) await aiCho(cho);
+      let conTam = false;
+      for (const m of ds) {
+        if (hong.has(m)) continue;
+        try { return await goi(m); }
+        catch (e) {
+          loiCuoi = e;
+          if (aiLoiAuth(e.status, e.message)) throw e;
+          if (aiLoiModel(e.status, e.message)) { hong.add(m); continue; }
+          if (aiLoiTam(e.status, e.message)) { conTam = true; continue; }
+          throw e;
+        }
+      }
+      if (!conTam) break;
     }
+    if (loiCuoi && aiLoiTam(loiCuoi.status, loiCuoi.message)) {
+      const e = new Error('Gemini đang quá tải, đã thử lại và xoay hết model flash của khoá mà chưa được. Chờ vài phút rồi bấm lại, hoặc thêm khoá/AI khác trong Cài đặt. (' + String(loiCuoi.message).slice(0, 120) + ')');
+      e.status = 503; throw e;
+    }
+    throw loiCuoi || new Error('Gemini không trả lời.');
   }
   if (provider === 'claude') {
     const k = key || env.CLAUDE_KEY;
@@ -255,7 +290,20 @@ async function aiWrite(env, provider, key, model, prompt) {
     const r = key
       ? await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': k, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(body) })
       : await claudeFetch(env, body);
-    if (!r.ok) return loi(r);
+    if (!r.ok) {
+      try { return await loi(r); } catch (e) {
+        if (!aiLoiTam(e.status, e.message)) throw e;
+        for (const cho of [2000, 5000, 10000]) {
+          await aiCho(cho);
+          const r2 = key
+            ? await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': k, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(body) })
+            : await claudeFetch(env, body);
+          if (r2.ok) { const d2 = await r2.json(); return { text: (d2.content || []).filter(b => b.type === 'text').map(b => b.text).join(''), model: body.model }; }
+          try { await loi(r2); } catch (e2) { if (!aiLoiTam(e2.status, e2.message)) throw e2; }
+        }
+        const e3 = new Error('Claude đang quá tải, đã thử lại 3 lần chưa được. Chờ vài phút rồi bấm lại, hoặc thêm khoá/AI khác trong Cài đặt.'); e3.status = 503; throw e3;
+      }
+    }
     const d = await r.json();
     return { text: (d.content || []).filter(b => b.type === 'text').map(b => b.text).join(''), model: body.model };
   }
@@ -268,8 +316,16 @@ async function aiWrite(env, provider, key, model, prompt) {
       headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
       body: JSON.stringify({ model: model || AI_MAC_DINH.openai[0], messages: [{ role: 'user', content: prompt }] }),
     });
-    if (!r.ok) return loi(r);
-    const d = await r.json();
+    let rr = r;
+    for (const cho of [0, 2000, 5000, 10000]) {
+      if (cho) { await aiCho(cho); rr = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key }, body: JSON.stringify({ model: model || AI_MAC_DINH.openai[0], messages: [{ role: 'user', content: prompt }] }) }); }
+      if (rr.ok) break;
+      try { await loi(rr); } catch (e) {
+        if (!aiLoiTam(e.status, e.message)) throw e;
+        if (cho === 10000) { const e3 = new Error('AI đang quá tải, đã thử lại 3 lần chưa được. Chờ vài phút rồi bấm lại, hoặc thêm khoá/AI khác trong Cài đặt.'); e3.status = 503; throw e3; }
+      }
+    }
+    const d = await rr.json();
     return { text: (((d.choices || [])[0] || {}).message || {}).content || '', model: model || AI_MAC_DINH.openai[0] };
   }
   throw new Error('Chưa chọn đúng AI.');

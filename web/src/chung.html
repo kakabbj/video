@@ -94,6 +94,7 @@ window.aiCoKhoa=()=>Object.keys(window.AI_TEN).some(p=>window.aiKeys(p).length&&
 const aiClassify=(status,msg)=>{const m=String(msg||'').toLowerCase();
  if(/api_key_invalid|api key not valid|invalid api key|incorrect api key|invalid x-api-key|authentication_error|invalid authentication|unauthorized/.test(m)||status===401)return'auth';
  if(status===403&&/api key|invalid|permission|forbidden|unauth/.test(m))return'auth';
+ if(status===503||status===524||/high demand|unavailable|overloaded|quá tải/.test(m))return'retry';
  if(status===429||/resource_exhausted|quota|rate.?limit|too many requests|insufficient_quota|credit balance|billing/.test(m))return'quota';
  if(status===404||/no longer available|not available to|deprecated|update your code to use|model[^.]{0,60}(not found|not supported|does not exist|invalid|unknown)|(not found|unknown)[^.]{0,30}model/.test(m))return'model';
  if(!status||status>=500||/overloaded|service unavailable|internal error|failed to fetch|network/.test(m))return'retry';
@@ -105,6 +106,11 @@ async function aiOnce(provider,key,model,prompt){
  if(!r.ok){const e=Error(d.error||('Lỗi '+r.status));e.status=d.provider_status||r.status;throw e}
  return{text:String(d.text||''),model:d.model||model}}
 window.aiCall=async prompt=>{ // dùng chung: viết kịch bản mọi dạng phim, vẽ đạo cụ, tự bổ sung đạo cụ
+ const tb0=document.getElementById('aithongbao'),t0=Date.now();
+ const baoCho=()=>{if(tb0){tb0.hidden=false;tb0.textContent='Đang gọi AI... model quá tải thì app tự thử lại và xoay model/khoá, chờ chút ('+Math.round((Date.now()-t0)/1000)+' giây)'}};
+ baoCho();const dongHo=setInterval(baoCho,5000);
+ try{return await window.aiCallTrong(prompt)}finally{clearInterval(dongHo)}};
+window.aiCallTrong=async prompt=>{
  let chon='gemini';try{chon=localStorage.getItem('ai_provider')||'gemini'}catch{}
  if(!window.AI_TEN[chon])chon='gemini';
  const thuTu=[chon,...Object.keys(window.AI_TEN).filter(p=>p!==chon)],vet=[];let coKhoa=false;
@@ -136,7 +142,7 @@ window.aiCall=async prompt=>{ // dùng chung: viết kịch bản mọi dạng p
    else if(tamLoi&&tamLoi+modelHong>=models.length){x.cool=Date.now()+120e3;window.aiSaveKeys(p,ds)}
    if(sangAI)break}}
  if(!coKhoa)throw Error('Chưa có khoá API nào. Vào mục Cài đặt ở cột trái để thêm khoá.');
- throw Error('Tất cả khoá AI đều không dùng được lúc này. '+vet.join(' · '))};
+ throw Error('Tất cả khoá AI đều không dùng được lúc này, đã thử lại và xoay model/khoá. Chờ vài phút rồi bấm lại, hoặc thêm khoá/AI khác trong Cài đặt. '+vet.join(' · '))};
 window.aiAnh=async(prompt,ref)=>{ // vẽ ảnh (làng quê): xoay khoá Gemini/ChatGPT trong Cài đặt
  let loiCuoi=null;
  for(const prov of['gemini','openai'])for(const k of window.aiKeys(prov)){
