@@ -45,7 +45,7 @@ function mat(g, e, m, c, t) {
     co(g, -80, -44, -50, -54, -16, -38, 17); co(g, 14, -52, 44, -84, 82, -60, 17); mui(); hoc();
     if (m < .12) { co(g, -26, 60, 14, 74, 50, 42, 9); co(g, 46, 36, 56, 40, 56, 50, 6); }
   } else if (e === 'soc') {
-    const r = 33 + 2 * Math.sin(t * 60); mt(L, r, r + 4, 7, 0, 0); mt(R, r, r + 4, 7, 0, 0); co(g, -84, -66, -50, -92, -22, -74, 13); co(g, 20, -74, 50, -92, 80, -66, 13); g.globalAlpha = .55;[-70, -54, -38, 60, 76].forEach((x, i) => co(g, x, -104, x, -84, x, -66 + (i % 2) * 8, 5, '#3d63a8')); g.globalAlpha = 1; m = Math.max(m, .75); my = 66;
+    const r = 34; mt(L, r, r + 4, 7, 0, 0); mt(R, r, r + 4, 7, 0, 0); co(g, -84, -66, -50, -92, -22, -74, 13); co(g, 20, -74, 50, -92, 80, -66, 13); g.globalAlpha = .55;[-70, -54, -38, 60, 76].forEach((x, i) => co(g, x, -104, x, -84, x, -66 + (i % 2) * 8, 5, '#3d63a8')); g.globalAlpha = 1; m = Math.max(m, .75); my = 66;
     duong(g, 'M104 -40C92 -20 92 -8 104 -8C116 -8 116 -20 104 -40Z', '#8fd0f5', 5);
   } else if (e === 'gian') {
     mt(L, 24, 17, 8); mt(R, 24, 17, 8); duong(g, 'M-84 -52L-14 -20L-16 -36L-80 -72Z', DEN); duong(g, 'M82 -52L12 -20L14 -36L78 -72Z', DEN); co(g, -4, -36, 0, -46, -2, -56, 6); co(g, 6, -36, 4, -48, 8, -56, 6); mui(); hoc(); if (m < .12) co(g, -24, 66, 6, 46, 36, 66, 10);
@@ -86,7 +86,7 @@ function nguoi(g, ten, p) {
   for (const [sd, q] of [[-1, w], [1, -w]]) { const x0 = 27 * sd * bung, x1 = x0 + (p.chan ? p.chan[sd < 0 ? 0 : 1] : q * 40), y1 = -12 - (di ? Math.max(0, q * sd) * 14 : 0); g.lineCap = 'round'; const v = (w0, s0, k = 1) => { g.lineWidth = w0; g.strokeStyle = s0; g.beginPath(); g.moveTo(x0, -98); g.lineTo(tron(x0, x1, k), tron(-98, y1, k)); g.stroke(); }; v(48, DEN); v(35, c.dui ? c.da : c.quan); if (c.dui) { v(35, c.quan, .42); } duong(g, `M${x1 - 24} ${y1 - 6}h36q24 4 24 20h-62q-6 -12 2 -20Z`, c.giay, 6); }
   if (c.vay) { const x = c.xoe ? 108 : c.do === 'bao' || c.do === 'giap' ? 84 : 74, d = c.xoe || c.do === 'bao' || c.do === 'giap' ? -10 : -34, z = w * 12; duong(g, `M-56 -112L56 -112C70 -70 ${x} -50 ${x + z} ${d}Q0 ${d + 16} ${-x + z} ${d}C${-x} -50 -70 -70 -56 -112Z`, c.vay, 7); co(g, -26, -88, -34, -50, -40 + z, d - 4, 5, 'rgba(0,0,0,.28)'); co(g, 24, -88, 32, -50, 38 + z, d - 4, 5, 'rgba(0,0,0,.28)'); if (c.vien && c.do === 'bao') { co(g, 4, -88, 6, -50, 6 + z, d + 2, 13, c.vien); } }
   g.save(); g.translate(0, -90); g.rotate((p.nghieng || 0) + w * .03); g.translate(0, 90);
-  const vaiY = -196 + tho * .5, tt = p.tayT || [.22, .1], tp = p.tayP || [.22, .1], dw = di && p.vung !== 0 ? w * .18 : 0;
+  const vaiY = -196, tt = p.tayT || [.22, .1], tp = p.tayP || [.22, .1], dw = di && p.vung !== 0 ? w * .12 : 0;
   const sau = p.tayTruoc ? 0 : 1; if (sau) chi(g, -50 * bung, vaiY, tt[0] - dw, tt[1], -1, 52, 50, 28, c.tay, c.gang || c.da, c.do === 'bao' ? c.vien : 0);
   // thân
   const B = `M${-52 * bung} -204Q0 -222 ${52 * bung} -204Q${66 * bung} -150 ${60 * bung} -84Q0 -72 ${-60 * bung} -84Q${-66 * bung} -150 ${-52 * bung} -204Z`; duong(g, B, c.ao, 7); g.save(); g.clip(new Path2D(B));
@@ -98,7 +98,7 @@ function nguoi(g, ten, p) {
   g.restore();
   const T2 = chi(g, 50 * bung, vaiY, tp[0] + dw, tp[1], 1, 52, 50, 28, c.tay, c.gang || c.da, c.do === 'bao' ? c.vien : 0); if (p.cam) { g.save(); g.translate(T2[0], T2[1]); p.cam(g, T2[2]); g.restore(); }
   // đầu
-  g.save(); g.translate(0, -214 + tho); g.rotate((p.dau || 0) + (m > .1 ? Math.sin(t * 7) * .008 : 0)); g.translate(0, -112 - m * 5); g.scale(1 + m * .015, 1 - m * .012);
+  g.save(); g.translate(0, -214 + tho); g.rotate(p.dau || 0); g.translate(0, -112);
   if (!daiToc) tocSau(g, c.toc, c); if (c.toc !== 'non') { elip(g, -126, 12, 20, 26, c.da, 7); elip(g, 124, 12, 16, 24, c.da, 7); }
   const H = 'M-128 -4C-132 -96 -70 -130 0 -130C74 -130 134 -92 128 0C126 44 118 84 84 104C50 120 -44 122 -82 106C-120 88 -126 42 -128 -4Z'; duong(g, H, c.da, 9);
   g.save(); g.clip(new Path2D(H)); g.globalAlpha = .13; duong(g, 'M-140 -20C-118 60 -60 104 60 104L60 140L-150 140Z', '#a0522d'); g.globalAlpha = 1; if (c.ban) { g.globalAlpha = .55; elip(g, -86, 46, 17, 9, '#a8a196', 0, .4); elip(g, 88, -48, 11, 7, '#a8a196'); g.globalAlpha = 1; } g.restore();
