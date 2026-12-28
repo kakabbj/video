@@ -64,6 +64,14 @@ async function pbkdf2(pw, saltHex) {
 }
 const CHU = 'chu-app';
 async function nguoiDung(req, env) {
+  // Qua thb.id.vn/lam-phim: web thb da xac thuc tai khoan thb va gui danh tinh
+  // kem khoa chung THB_FILM_KEY (chi hai worker biet). Tai khoan chu web thb = admin.
+  const thbKey = req.headers.get('x-thb-key'), thbUser = req.headers.get('x-thb-user');
+  if (env.THB_FILM_KEY && thbKey === env.THB_FILM_KEY && thbUser) {
+    const admin = req.headers.get('x-thb-admin') === '1';
+    return { u: thbUser, admin, thb: true,
+             trang_thai: (admin || req.headers.get('x-thb-approved') === '1') ? 'duyet' : 'cho' };
+  }
   if (await authed(req, env)) return { u: CHU, admin: true, trang_thai: 'duyet' };
   const c = cookieVal(req, 'hdvt2'); if (!c || !env.APP_PASSWORD) return null;
   const [u, exp, sig] = c.split('.'); if (!u || +exp < Date.now()) return null;
@@ -406,7 +414,7 @@ const trang = (h, nd) => {
   <span>${nd && nd.admin ? 'Chủ app' : u}${nd && nd.trang_thai !== 'duyet' ? ' · Đang chờ chủ cấp quyền' : ''}</span>
   ${nd && nd.admin ? '<button id=nutQuanLy style="border:0;border-radius:999px;padding:6px 12px;background:#ffd93b;font-weight:700;cursor:pointer">Quản lý người dùng</button>' : ''}
   <button id=nutThoat style="border:0;border-radius:999px;padding:6px 12px;background:#f1e8d8;font-weight:700;cursor:pointer">Đăng xuất</button></div>
-  <script>document.getElementById('nutThoat').onclick=async()=>{await fetch('/api/dang-xuat',{method:'POST'});location.reload()};
+  <script>document.getElementById('nutThoat').onclick=async()=>{${nd && nd.thb ? "const f=document.createElement('form');f.method='post';f.action='/dang-xuat';document.body.append(f);f.submit();return;" : "await fetch('/api/dang-xuat',{method:'POST'});location.reload()"}};
   const nq=document.getElementById('nutQuanLy');if(nq)nq.onclick=async()=>{
     const d=await(await fetch('/api/quan-ly/nguoi-dung')).json();const o=document.createElement('div');
     o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,12,10,.55);display:flex;align-items:center;justify-content:center;font-family:system-ui';
