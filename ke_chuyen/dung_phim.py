@@ -135,6 +135,48 @@ def ghep(*q):
     n = max(int(a * SR) + len(x) for a, x, v in q); y = np.zeros(n)
     for a, x, v in q: i = int(a * SR); y[i:i + len(x)] += x * v
     return y
+# ---- tiếng đời thường: đám đông, vỗ tay, chuông, cửa... tổng hợp bằng numpy ----
+def _chirp(f0, f1, d, formant=900):
+    """Một tiếng người ngắn (ồ, ha, nấc): sóng hài trượt cao độ, lọc formant."""
+    t = t_(d); f = np.linspace(f0, f1, len(t)); ph = 2 * np.pi * np.cumsum(f) / SR
+    x = np.sin(ph) + .55 * np.sin(2 * ph) + .3 * np.sin(3 * ph) + .15 * np.sin(4 * ph)
+    x = loc(x, max(120, formant * .45), formant * 2.2)
+    return x / (np.abs(x).max() + 1e-9) * np.sin(np.pi * np.linspace(0, 1, len(t))) ** 1.4
+def _dam_dong(d=1.7, kieu='o'):
+    """Cả sảnh ồ lên / cười ồ / xôn xao: nhiều giọng chồng nhau, dâng rồi lắng."""
+    y = np.zeros(int(d * SR)); n = 26 if kieu == 'o' else 18
+    for i in range(n):
+        a = rg.uniform(0, .45 if kieu == 'o' else .8)
+        if kieu == 'o': x = _chirp(rg.uniform(240, 420), rg.uniform(520, 860), rg.uniform(.45, .8), rg.uniform(700, 1200))
+        elif kieu == 'cuoi': x = ghep(*[(q * rg.uniform(.16, .22), _chirp(rg.uniform(320, 520), rg.uniform(180, 300), .13, rg.uniform(800, 1300)), 1) for q in range(int(rg.integers(3, 6)))])
+        else: x = _chirp(rg.uniform(200, 380), rg.uniform(220, 420), rg.uniform(.3, .6), rg.uniform(600, 1000))
+        j = int(a * SR); e = min(len(y), j + len(x)); y[j:e] += x[:e - j] * rg.uniform(.5, 1)
+    y += on(d, 300, 2400) * .1
+    env = np.minimum(1, np.linspace(0, 1, len(y)) * 3) * np.exp(-1.1 * np.linspace(0, 1, len(y)))
+    return y / (np.abs(y).max() + 1e-9) * env
+def _vo_tay(d=2.0):
+    y = np.zeros(int(d * SR))
+    for i in range(90):
+        a = rg.uniform(0, d - .12); x = hinh(on(.05, 900, 6500), .5)
+        j = int(a * SR); y[j:j + len(x)] += x * rg.uniform(.35, 1) * (1 - .45 * a / d)
+    return y / (np.abs(y).max() + 1e-9)
+def _chuong_dt():
+    not_1 = lambda f, d: (np.sin(2 * np.pi * f * t_(d)) + .4 * np.sin(4 * np.pi * f * t_(d))) * np.exp(-7 * t_(d))
+    vong = ghep(*[(q * .16, not_1(f, .3), .5) for q, f in enumerate([1046, 1318, 1568, 1318])])
+    return ghep((0, vong, 1), (.85, vong, 1), (1.7, vong, .8))
+def _sap_cua():
+    t = t_(.35)
+    return ghep((0, hinh(on(.09, 250, 3500), .4), .65), (0, np.sin(2 * np.pi * 82 * t) * np.exp(-17 * t), .8),
+                (.05, hinh(on(.3, 90, 700), 1.4), .4), (.16, not_(190, .12, 22), .3))
+def _tat():
+    return ghep((0, hinh(on(.055, 1100, 8500), .35), .9), (.012, hinh(on(.16, 500, 3200), 1.2), .45),
+                (0, np.sin(2 * np.pi * 210 * t_(.12)) * np.exp(-30 * t_(.12)), .35))
+def _khoc_nac():
+    return ghep(*[(q * .42, _chirp(rg.uniform(430, 560), rg.uniform(240, 330), .3, 950), .8) for q in range(4)],
+                (.2, hinh(on(.22, 700, 2600), 1.6), .14), (1.05, hinh(on(.22, 700, 2600), 1.6), .14))
+def _xe_chay():
+    d = 2.4; t = t_(d); env = np.sin(np.pi * np.linspace(0, 1, len(t))) ** 1.6
+    return (loc(rg.normal(size=len(t)), 70, 900) / 3 + np.sin(2 * np.pi * (55 + 45 * np.linspace(0, 1, len(t))) * t) * .35) * env
 def tieng(ten):
     t = t_(.35)
     return {
@@ -147,6 +189,13 @@ def tieng(ten):
         'tu': lambda: ghep((0, hinh(np.sin(2 * np.pi * (210 * t_(.6) + 60 * np.sin(5 * t_(.6)))) * .3 + on(.6, 200, 900) * .6), .18), (.55, np.sin(2 * np.pi * 95 * t) * np.exp(-16 * t), .4)),
         'tram': lambda: ghep((0, np.sin(2 * np.pi * (58 * t_(1.6) + 14 * np.exp(-9 * t_(1.6)))) * np.exp(-2.6 * t_(1.6)), .5), (0, hinh(on(1.2, 80, 400), 2), .12)), 'tach': lambda: not_(160, .25, 18) * .5, 'ting': lambda: ghep((0, not_(1046, .9), .24), (.09, not_(1318, .9), .24)),
         'dau': lambda: ghep((0, np.sin(2 * np.pi * (70 * t + 25 * np.exp(-20 * t))) * np.exp(-11 * t), .75), (0, hinh(on(.08, 300, 3000)), .3)), 'boong': lambda: np.sin(2 * np.pi * (300 * t + 500 * t * t)) * np.exp(-9 * t) * .4, 'chot': lambda: ghep((0, hinh(on(.08, 300, 3000)), .25), (0, not_(233, .3, 9), .4), (.17, not_(175, 1.1, 3.2), .5)), 'nuoc': lambda: hinh(on(2.6, 900, 6000), .5) * .13, 'may': lambda: ghep(*[(k * .5, not_(95, .2, 20) + on(.2, 300, 2000) * np.exp(-30 * t_(.2)) * .5, .2) for k in range(5)]), 'vali': lambda: hinh(on(1.1, 150, 1200), .6) * .14,
+        'o_len': lambda: _dam_dong(1.7, 'o') * .62, 'xon_xao': lambda: _dam_dong(2.2, 'xao') * .4,
+        'cuoi_o': lambda: _dam_dong(1.9, 'cuoi') * .55, 'vo_tay': lambda: _vo_tay(2.0) * .5,
+        'chuong_dt': lambda: _chuong_dt() * .5, 'sap_cua': lambda: _sap_cua() * .8, 'dong_cua': lambda: _sap_cua() * .45,
+        'tat': lambda: _tat() * .85, 'chuong_cua': lambda: ghep((0, not_(659, 1.1, 3), .4), (.45, not_(523, 1.4, 2.6), .4)),
+        'xe_chay': lambda: _xe_chay() * .5, 'mua_roi': lambda: (on(2.6, 900, 9000) * .16 + on(2.6, 200, 900) * .07) * np.sin(np.pi * np.linspace(0, 1, int(2.6 * SR))) ** .7,
+        'khoc_nac': lambda: _khoc_nac() * .55, 'vut_rac': lambda: ghep((0, hinh(on(.28, 900, 5200), 1.3), .3), (.3, np.sin(2 * np.pi * 105 * t_(.3)) * np.exp(-15 * t_(.3)), .55), (.34, hinh(on(.2, 300, 1600), 1.4), .25)),
+        'thuy_tinh_vo': lambda: ghep((0, hinh(on(.07, 2000, 10000), .4), .5), *[(.03 + .05 * k, np.sin(2 * np.pi * (2600 + (k * 811) % 3400) * t_(.35)) * np.exp(-(15 + k) * t_(.35)), .12) for k in range(8)]),
     }.get(ten, lambda: np.zeros(10))()
 def nen_tieng(loai, d):
     """Tiếng nền của từng nơi: chim, dế, mưa, xưởng máy, phố..."""
