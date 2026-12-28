@@ -58,16 +58,26 @@ export class Accounts {
     if (d.op === 'chu_phim') return j(Object.fromEntries([...this.sql.exec('SELECT id,chu FROM phim')].map(r => [r.id, r.chu])));
     if (d.op === 'thay') { this.sql.exec('INSERT INTO da_thay VALUES(?,?,?) ON CONFLICT(u) DO UPDATE SET trang_thai=excluded.trang_thai', d.u, d.trang_thai, Date.now()); return j({ ok: true }); }
     if (d.op === 'gioi_han') { this.sql.exec('INSERT INTO gioi_han VALUES(?,?,?) ON CONFLICT(u) DO UPDATE SET so_video=excluded.so_video, so_phut=excluded.so_phut', d.u, d.so_video, d.so_phut); return j({ ok: true }); }
-    if (d.op === 'dung') { const r = [...this.sql.exec('SELECT COUNT(*) AS n, COALESCE(SUM(phut),0) AS phut FROM phim WHERE chu=?', d.u)][0];
-      const g = [...this.sql.exec('SELECT * FROM gioi_han WHERE u=?', d.u)][0];
-      return j({ videos: r.n, phut: Math.round(r.phut * 10) / 10, so_video: g ? g.so_video : 2, so_phut: g ? g.so_phut : 10 }); }
+    // Gioi han theo NGAY (gio Viet Nam): dem phim dung tu 0h hom nay.
+    // Mac dinh chung luu o gioi_han u='__mac_dinh__' (chu app chinh trong
+    // Quan ly nguoi dung), tung nguoi co dong rieng thi dung dong rieng.
+    const dauNgayVN = () => { const vn = new Date(Date.now() + 7 * 3600e3);
+      return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate()) - 7 * 3600e3; };
+    const macDinh = () => { const g = [...this.sql.exec("SELECT * FROM gioi_han WHERE u='__mac_dinh__'")][0];
+      return { so_video: g ? g.so_video : 2, so_phut: g ? g.so_phut : 10 }; };
+    const dungHomNay = (u) => { const r = [...this.sql.exec(
+        'SELECT COUNT(*) AS n, COALESCE(SUM(phut),0) AS phut FROM phim WHERE chu=? AND tao>=?', u, dauNgayVN())][0];
+      const g = [...this.sql.exec('SELECT * FROM gioi_han WHERE u=?', u)][0];
+      const md = macDinh();
+      return { videos: r.n, phut: Math.round(r.phut * 10) / 10,
+        so_video: g ? g.so_video : md.so_video, so_phut: g ? g.so_phut : md.so_phut }; };
+    if (d.op === 'dung') return j(dungHomNay(d.u));
+    if (d.op === 'mac_dinh') return j(macDinh());
     if (d.op === 'ds_day') { const users = [...this.sql.exec('SELECT u,trang_thai FROM users')];
       const thay = [...this.sql.exec('SELECT u,trang_thai FROM da_thay')];
       const map = new Map(); for (const x of [...thay, ...users]) map.set(x.u, x);
-      const out = []; for (const x of map.values()) { const r = [...this.sql.exec('SELECT COUNT(*) AS n, COALESCE(SUM(phut),0) AS phut FROM phim WHERE chu=?', x.u)][0];
-        const g = [...this.sql.exec('SELECT * FROM gioi_han WHERE u=?', x.u)][0];
-        out.push({ ...x, videos: r.n, phut: Math.round(r.phut * 10) / 10, so_video: g ? g.so_video : 2, so_phut: g ? g.so_phut : 10 }); }
-      return j(out); }
+      const out = []; for (const x of map.values()) out.push({ ...x, ...dungHomNay(x.u) });
+      return j({ users: out, mac_dinh: macDinh() }); }
     return j({ loi: 'op?' });
   }
 }
@@ -564,7 +574,7 @@ const trang = (h, nd) => {
   <div id=thanhTK class=user-menu>
   <button class=user-toggle id=nutTK aria-haspopup=true><span class=user-ava>${tenTK.trim().charAt(0).toUpperCase()}</span><span class=user-email>${tenTK}</span><span class=user-caret>▾</span></button>
   <div class=user-panel>
-  <div class=user-head>${u}${nd && nd.trang_thai !== 'duyet' ? ' · Đang chờ chủ cấp quyền' : ''}</div>
+  <div class=user-head>${u}${nd && nd.trang_thai !== 'duyet' ? ' · Chưa kích hoạt/bị khoá' : ''}</div>
   ${nd && nd.admin ? '<button id=nutQuanLy>Quản lý người dùng</button>' : ''}
   <a href="/cai-dat">Cài đặt</a>
   <button id=nutThoat>Đăng xuất</button></div></div>
@@ -573,18 +583,22 @@ const trang = (h, nd) => {
     const d=await(await fetch('/api/quan-ly/nguoi-dung')).json();const o=document.createElement('div');
     o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,12,10,.55);display:flex;align-items:center;justify-content:center;font-family:system-ui';
     const dong=x=>'<div style="padding:12px 0;border-bottom:1px solid #eee"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1">'+x.u+'</b><span>'+(x.trang_thai==='duyet'?'Đã duyệt':'Đang chờ')+'</span>'
-      +(x.trang_thai==='duyet'?'<button data-a=thu data-u="'+x.u+'">Thu hồi quyền</button>':'<button data-a=duyet data-u="'+x.u+'">Duyệt</button>')
+      +(x.trang_thai==='duyet'?'<button data-a=thu data-u="'+x.u+'">Thu hồi quyền</button>':'<button data-a=duyet data-u="'+x.u+'">Mở quyền</button>')
       +'<button data-a=xoa data-u="'+x.u+'">Xoá</button></div>'
       +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px"><span>Đã dùng '+(x.videos||0)+' video · '+(x.phut||0)+' phút. Giới hạn:</span>'
-      +'<label>số video <input type=number min=0 value="'+(x.so_video??2)+'" data-gh-v="'+x.u+'" style="width:64px;padding:6px;border:1.5px solid #ddd;border-radius:8px"></label>'
-      +'<label>số phút <input type=number min=0 value="'+(x.so_phut??10)+'" data-gh-p="'+x.u+'" style="width:64px;padding:6px;border:1.5px solid #ddd;border-radius:8px"></label>'
+      +'<label>số video/ngày <input type=number min=0 value="'+(x.so_video??2)+'" data-gh-v="'+x.u+'" style="width:64px;padding:6px;border:1.5px solid #ddd;border-radius:8px"></label>'
+      +'<label>số phút/ngày <input type=number min=0 value="'+(x.so_phut??10)+'" data-gh-p="'+x.u+'" style="width:64px;padding:6px;border:1.5px solid #ddd;border-radius:8px"></label>'
       +'<button data-gh-luu="'+x.u+'">Lưu giới hạn</button></div></div>';
     let loc='tatca',tuKhoa='';
     o.innerHTML='<div style="background:#fff;border-radius:18px;padding:22px;max-width:640px;width:92%;max-height:85vh;overflow:auto"><h3 style="margin:0 0 8px">Quản lý người dùng</h3>'
       +'<input id=timND type=search placeholder="Tìm theo email hoặc tên…" style="width:100%;padding:11px 14px;border:1.5px solid #ddd;border-radius:12px;font-size:15px;box-sizing:border-box">'
       +'<div style="display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap">'
-      +[['tatca','Tất cả'],['cho','Đang chờ'],['duyet','Đã duyệt']].map(c=>'<button data-loc="'+c[0]+'" style="border:1.5px solid #17130f;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;background:#fff;color:#17130f">'+c[1]+'</button>').join('')
+      +[['tatca','Tất cả'],['cho','Chưa kích hoạt'],['duyet','Đang dùng'],['khoa','Bị khoá']].map(c=>'<button data-loc="'+c[0]+'" style="border:1.5px solid #17130f;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;background:#fff;color:#17130f">'+c[1]+'</button>').join('')
       +'<span id=demND style="margin-left:auto;font-size:14px;color:#62584e"></span></div>'
+      +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:10px;border:1.5px dashed #ddd;border-radius:12px"><b>Giới hạn mặc định mỗi ngày</b>'
+      +'<label>số video/ngày <input type=number min=0 value="'+((d.mac_dinh||{}).so_video??2)+'" id=mdV style="width:64px;padding:6px;border:1.5px solid #ddd;border-radius:8px"></label>'
+      +'<label>số phút/ngày <input type=number min=0 value="'+((d.mac_dinh||{}).so_phut??10)+'" id=mdP style="width:64px;padding:6px;border:1.5px solid #ddd;border-radius:8px"></label>'
+      +'<button id=mdLuu>Lưu mặc định</button><span style="font-size:13px;color:#62584e">áp cho tài khoản kích hoạt mới, trừ người đã đặt riêng</span></div>'
       +'<div id=dsND></div>'
       +'<button id=dongQL style="margin-top:14px;padding:10px 18px;border:0;border-radius:10px;background:#f1e8d8;color:#17130f;font-weight:700;cursor:pointer">Đóng</button></div>';
     document.body.append(o);o.querySelector('#dongQL').onclick=()=>o.remove();
@@ -596,12 +610,13 @@ const trang = (h, nd) => {
       o.querySelectorAll('button[data-gh-luu]').forEach(b=>b.onclick=async()=>{const u=b.dataset.ghLuu;
         await fetch('/api/quan-ly/nguoi-dung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u,act:'gioi_han',so_video:+o.querySelector('[data-gh-v="'+u+'"]').value,so_phut:+o.querySelector('[data-gh-p="'+u+'"]').value})});
         b.textContent='Đã lưu ✓';});};
+    o.querySelector('#mdLuu').onclick=async e=>{await fetch('/api/quan-ly/nguoi-dung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({act:'mac_dinh',so_video:+o.querySelector('#mdV').value,so_phut:+o.querySelector('#mdP').value})});e.target.textContent='Đã lưu ✓';};
     o.querySelector('#timND').oninput=e=>{tuKhoa=e.target.value.trim().toLowerCase();ve()};
     o.querySelectorAll('[data-loc]').forEach(b=>b.onclick=()=>{loc=b.dataset.loc;ve()});
     ve();};
   if(window.TK_TRANG_THAI!=='duyet'){const b=document.createElement('div');
     b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:#b45309;color:#fff;border-radius:12px;padding:12px 18px;font:700 15px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.25)';
-    b.textContent='Tài khoản đang chờ chủ cấp quyền — được duyệt xong mới dựng phim được.';document.body.append(b);}
+    b.textContent='Tài khoản chưa kích hoạt email hoặc đã bị thu hồi quyền — chưa dựng phim được.';document.body.append(b);}
   </script>`;
   let out = h.replace(/(<\/body>\s*)?<\/html>\s*$/, () => CHUNG + SUA_CANH + thanh + '</body></html>');
   if (/<head[^>]*>/i.test(out)) out = out.replace(/<head[^>]*>/i, m => m + dau);
@@ -741,12 +756,14 @@ export default {
     if (p === '/api/toi') return nd ? json({ user: nd.u, admin: nd.admin, trang_thai: nd.trang_thai }) : err('Cần đăng nhập', 401);
     if (p === '/api/quan-ly/nguoi-dung') {
       if (!nd || !nd.admin) return err('Chỉ chủ app mới vào được.', 403);
-      if (req.method === 'GET') return json({ users: await acc(env, { op: 'ds_day' }) });
+      if (req.method === 'GET') { const d = await acc(env, { op: 'ds_day' });
+        return json(Array.isArray(d) ? { users: d, mac_dinh: { so_video: 2, so_phut: 10 } } : d); }
       const { u, act, so_video, so_phut } = await req.json().catch(() => ({}));
       if (act === 'duyet') await acc(env, { op: 'quyen', u, trang_thai: 'duyet' });
       else if (act === 'thu') await acc(env, { op: 'quyen', u, trang_thai: 'cho' });
       else if (act === 'xoa') await acc(env, { op: 'xoa', u });
       else if (act === 'gioi_han') await acc(env, { op: 'gioi_han', u, so_video: Math.max(0, +so_video || 0), so_phut: Math.max(0, +so_phut || 0) });
+      else if (act === 'mac_dinh') await acc(env, { op: 'gioi_han', u: '__mac_dinh__', so_video: Math.max(0, +so_video || 0), so_phut: Math.max(0, +so_phut || 0) });
       else return err('Việc không đúng.');
       return json({ ok: true });
     }
@@ -762,7 +779,7 @@ export default {
     try {
       const canQuyen = req.method === 'POST' && p.startsWith('/api/'); // chờ duyệt: chỉ xem, không dựng/gọi AI/tải lên/xoá
       if (canQuyen && nd.trang_thai !== 'duyet')
-        return err('Tài khoản đang chờ chủ cấp quyền. Được duyệt xong mới dựng phim được.', 403);
+        return err('Tài khoản chưa kích hoạt email hoặc đã bị chủ app thu hồi quyền làm phim.', 403);
       let reqPhut = 0;
       if (req.method === 'POST' && /^\/api\/(kt|kc|ph|am|lq)\/tao$|^\/api\/tao$/.test(p)) {
         const b = await req.clone().json().catch(() => ({}));
@@ -771,7 +788,7 @@ export default {
         if (!nd.admin) {
           const d = await acc(env, { op: 'dung', u: nd.u });
           if (d.videos >= d.so_video || d.phut + reqPhut > d.so_phut)
-            return err(`Bạn đã dùng ${d.videos}/${d.so_video} video, ${d.phut}/${d.so_phut} phút. Phim này khoảng ${reqPhut} phút nên vượt giới hạn chủ app đặt. Nhắn chủ app để tăng giới hạn.`, 403);
+            return err(`Hôm nay bạn đã dùng ${d.videos}/${d.so_video} video, ${d.phut}/${d.so_phut} phút (giới hạn mỗi ngày). Phim này khoảng ${reqPhut} phút nên vượt giới hạn. Mai giới hạn tự làm mới, hoặc nhắn chủ app để tăng.`, 403);
         }
       }
       // ---------- PHIM HAY ----------
