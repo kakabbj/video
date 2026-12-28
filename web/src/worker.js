@@ -971,8 +971,9 @@ export default {
             await up('anh' + i + '.jpg', bytes, 'image/jpeg');
           }
         } catch (e) { return err(e.message, 502); }
-        const r = await gh(env, '/actions/workflows/lang-que.yml/dispatches',
-          { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id } }) });
+        const r = await gh(env, `/actions/workflows/${KT_WF}/dispatches`,
+          { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id,
+            job: JSON.stringify({ ...job, loai: 'lang_que' }) } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + ')', 502);
         await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p });
         return json({ ok: true, id });

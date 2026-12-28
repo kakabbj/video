@@ -32,7 +32,24 @@ def phan(tam, n, a, b):  # một tiến trình dựng một khúc hình
     os.rename(ra + '.t.mp4', ra)
 def nhanh(x, k):  # kể liền mạch: đọc nhanh hơn một chút, giữ nguyên cao độ
     y = subprocess.run([FF, '-v', 'error', '-f', 'f32le', '-ar', str(D.SR), '-ac', '1', '-i', '-', '-af', f'atempo={k}', '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), capture_output=True).stdout; return np.frombuffer(y, np.float32).copy()
+def lam_lang_que(job, out):
+    # Anh canh nam o release kt-<id> (repo public, tai khong can token)
+    import urllib.request
+    jobdir = os.path.join(out, '_job'); os.makedirs(jobdir, exist_ok=True)
+    json.dump(job, open(os.path.join(jobdir, 'job.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    api = f"https://api.github.com/repos/kakabbj/video/releases/tags/kt-{job['id']}"
+    rel = json.load(urllib.request.urlopen(urllib.request.Request(api, headers={'User-Agent': 'lang-que'})))
+    for a in rel.get('assets', []):
+        if re.match(r'anh\d+\.jpg$', a['name']):
+            data = urllib.request.urlopen(urllib.request.Request(
+                a['browser_download_url'], headers={'User-Agent': 'lang-que'})).read()
+            open(os.path.join(jobdir, a['name']), 'wb').write(data)
+    sys.path.insert(0, os.path.join(os.path.dirname(O), 'lang_que'))
+    import lam_phim as LQ
+    return LQ.lam(jobdir, out)
+
 def lam(job, out, gd=None, che='ca'):
+    if job.get('loai') == 'lang_que': return lam_lang_que(job, out)
     t0 = time.time(); os.makedirs(out, exist_ok=True); tam = f'{out}/_tam'; os.makedirs(tam, exist_ok=True); kt = []
     with sync_playwright() as p:
         br, pg, loi, kb = mo(p, job['script'], job.get('do_vat')); D.log('Phim:', kb['ten'], len(kb['loi']), 'câu', 'Lưu ý:', kb['bao'], loi)
