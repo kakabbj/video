@@ -139,21 +139,37 @@ def ghep(*q):
 def _chirp(f0, f1, d, formant=900):
     """Một tiếng người ngắn (ồ, ha, nấc): sóng hài trượt cao độ, lọc formant."""
     t = t_(d); f = np.linspace(f0, f1, len(t)); ph = 2 * np.pi * np.cumsum(f) / SR
-    x = np.sin(ph) + .55 * np.sin(2 * ph) + .3 * np.sin(3 * ph) + .15 * np.sin(4 * ph)
+    x = np.sin(ph) + .35 * np.sin(2 * ph) + .15 * np.sin(3 * ph) + .05 * np.sin(4 * ph)
     x = loc(x, max(120, formant * .45), formant * 2.2)
     return x / (np.abs(x).max() + 1e-9) * np.sin(np.pi * np.linspace(0, 1, len(t))) ** 1.4
-def _dam_dong(d=1.7, kieu='o'):
-    """Cả sảnh ồ lên / cười ồ / xôn xao: nhiều giọng chồng nhau, dâng rồi lắng."""
-    y = np.zeros(int(d * SR)); n = 26 if kieu == 'o' else 18
+def _dam_dong(d=1.5, kieu='o'):
+    """Cả sảnh ồ lên / cười ồ / xôn xao: nhiều giọng trầm chồng nhau, mềm, nhỏ hơn thoại.
+
+    'ồ' thật là cao độ thấp trầm xuống, không vuốt lên 520-860Hz như còi (bản cũ đau tai).
+    Formant nguyên âm ô 450/850Hz, hơi thở lọc thấp, RMS đích ~-32dBFS, đỉnh nén mềm.
+    """
+    y = np.zeros(int(d * SR)); n = 34 if kieu == 'o' else 22
     for i in range(n):
-        a = rg.uniform(0, .45 if kieu == 'o' else .8)
-        if kieu == 'o': x = _chirp(rg.uniform(240, 420), rg.uniform(520, 860), rg.uniform(.45, .8), rg.uniform(700, 1200))
-        elif kieu == 'cuoi': x = ghep(*[(q * rg.uniform(.16, .22), _chirp(rg.uniform(320, 520), rg.uniform(180, 300), .13, rg.uniform(800, 1300)), 1) for q in range(int(rg.integers(3, 6)))])
-        else: x = _chirp(rg.uniform(200, 380), rg.uniform(220, 420), rg.uniform(.3, .6), rg.uniform(600, 1000))
+        f0 = rg.uniform(165, 235) if rg.random() < .45 else rg.uniform(100, 155)
+        if kieu == 'cuoi':  # cười: từng nhịp ha ngắn, cao độ rơi
+            x = ghep(*[(q * rg.uniform(.15, .2), _chirp(f0 * 1.5, f0 * .95, .12, 750), 1) for q in range(int(rg.integers(3, 6)))])
+            a = rg.uniform(0, max(.01, d - .8))
+        else:
+            vd = rg.uniform(.65, 1.05) if kieu == 'o' else rg.uniform(.35, .65)
+            t = t_(vd); contour = 1 + .07 * np.exp(-(((t / vd) - .12) / .10) ** 2) - .18 * (t / vd) ** 1.5
+            ph = 2 * np.pi * np.cumsum(f0 * contour) / SR; x = np.zeros_like(t)
+            for k in range(1, 9):
+                fk = k * f0; form = np.exp(-(((fk - 450) / 330) ** 2)) + .55 * np.exp(-(((fk - 850) / 300) ** 2))
+                x += form / k ** 1.6 * np.sin(k * ph + rg.uniform(0, 6.28))
+            br = loc(rg.normal(size=len(t)), 120, 800)
+            x = x / (np.abs(x).max() + 1e-9) + br / (np.abs(br).max() + 1e-9) * .18
+            x = x * np.sin(np.pi * np.linspace(0, 1, len(t))) ** 2.2
+            a = rg.uniform(0, .32) if kieu == 'o' else rg.uniform(0, max(.01, d - vd))
         j = int(a * SR); e = min(len(y), j + len(x)); y[j:e] += x[:e - j] * rg.uniform(.5, 1)
-    y += on(d, 300, 2400) * .1
-    env = np.minimum(1, np.linspace(0, 1, len(y)) * 3) * np.exp(-1.1 * np.linspace(0, 1, len(y)))
-    return y / (np.abs(y).max() + 1e-9) * env
+    b, aa = butter(2, 1800 / (SR / 2), 'low'); y = lfilter(b, aa, y)
+    rms = {'o': .028, 'xao': .022, 'cuoi': .030}[kieu]
+    y *= rms / (np.sqrt((y ** 2).mean()) + 1e-9)
+    return np.tanh(y / .15) * .15
 def _vo_tay(d=2.0):
     y = np.zeros(int(d * SR))
     for i in range(90):
@@ -205,8 +221,8 @@ def tieng(ten):
         'tu': lambda: ghep((0, hinh(np.sin(2 * np.pi * (210 * t_(.6) + 60 * np.sin(5 * t_(.6)))) * .3 + on(.6, 200, 900) * .6), .18), (.55, np.sin(2 * np.pi * 95 * t) * np.exp(-16 * t), .4)),
         'tram': lambda: ghep((0, np.sin(2 * np.pi * (58 * t_(1.6) + 14 * np.exp(-9 * t_(1.6)))) * np.exp(-2.6 * t_(1.6)), .5), (0, hinh(on(1.2, 80, 400), 2), .12)), 'tach': lambda: not_(160, .25, 18) * .5, 'ting': lambda: ghep((0, not_(1046, .9), .24), (.09, not_(1318, .9), .24)),
         'dau': lambda: ghep((0, np.sin(2 * np.pi * (70 * t + 25 * np.exp(-20 * t))) * np.exp(-11 * t), .75), (0, hinh(on(.08, 300, 3000)), .3)), 'boong': lambda: np.sin(2 * np.pi * (300 * t + 500 * t * t)) * np.exp(-9 * t) * .4, 'chot': lambda: ghep((0, hinh(on(.08, 300, 3000)), .25), (0, not_(233, .3, 9), .4), (.17, not_(175, 1.1, 3.2), .5)), 'nuoc': lambda: hinh(on(2.6, 900, 6000), .5) * .13, 'may': lambda: ghep(*[(k * .5, not_(95, .2, 20) + on(.2, 300, 2000) * np.exp(-30 * t_(.2)) * .5, .2) for k in range(5)]), 'vali': lambda: hinh(on(1.1, 150, 1200), .6) * .14,
-        'o_len': lambda: _dam_dong(1.7, 'o') * .62, 'xon_xao': lambda: _dam_dong(2.2, 'xao') * .4,
-        'cuoi_o': lambda: _dam_dong(1.9, 'cuoi') * .55, 'vo_tay': lambda: _vo_tay(2.0) * .5,
+        'o_len': lambda: _dam_dong(1.5, 'o'), 'xon_xao': lambda: _dam_dong(2.2, 'xao'),
+        'cuoi_o': lambda: _dam_dong(1.9, 'cuoi'), 'vo_tay': lambda: _vo_tay(2.0) * .5,
         'chuong_dt': lambda: _chuong_dt() * .5, 'sap_cua': lambda: _sap_cua() * .8, 'dong_cua': lambda: _sap_cua() * .45,
         'tat': lambda: _tat() * .85, 'chuong_cua': lambda: ghep((0, not_(659, 1.1, 3), .4), (.45, not_(523, 1.4, 2.6), .4)),
         'xe_chay': lambda: _xe_chay() * .5, 'mua_roi': lambda: (on(2.6, 900, 9000) * .16 + on(2.6, 200, 900) * .07) * np.sin(np.pi * np.linspace(0, 1, int(2.6 * SR))) ** .7,
