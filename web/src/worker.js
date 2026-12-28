@@ -1185,7 +1185,7 @@ export default {
         const relId = (await rel.json()).id;
         const up = async (name, bytes, type) => {
           const r = await fetch(`https://uploads.github.com/repos/${env.REPO}/releases/${relId}/assets?name=${name}`, {
-            method: 'POST', headers: { authorization: 'Bearer ' + env.GH_PAT, 'content-type': type }, body: bytes });
+            method: 'POST', headers: { authorization: 'Bearer ' + env.GH_TOKEN, 'content-type': type }, body: bytes });
           if (!r.ok) throw new Error('Tải ' + name + ' lên GitHub lỗi ' + r.status);
         };
         try {
