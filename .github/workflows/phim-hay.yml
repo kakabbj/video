@@ -35,7 +35,7 @@ jobs:
           sparse-checkout: phim_hay
       - uses: actions/checkout@v4
         with:
-          repository: kenhgt247/Phim-hay
+          repository: kakabbj/Phim-hay
           ref: ${{ inputs.ph_ref || 'main' }}
           path: ph
           persist-credentials: false
