@@ -54,6 +54,13 @@ const KHO = [
     ['tuong_quan', 'Tướng quân', { ao: '#8d99a8', vay: '#8f2a2a', vien: '#c9d2dc', toc: 'mu_tru', do: 'giap', choang: '#a8201e', to: 1.1 }, 'gian'],
     ['thai_tu', 'Thái tử', { ao: '#f1ead6', vay: '#f1ead6', vien: '#c79a2e', toc: 'bui_nam', do: 'bao', theu: '#c79a2e' }, 'vua'],
   ]],
+  ['LỊCH SỬ', [
+    ['quan', 'Quan', { ao: '#2e6e5e', vay: '#2e6e5e', vien: '#e8b42e', toc: 'mu_canh_chuon', do: 'bao', theu: '#e8b42e' }, 'binh_tinh'],
+    ['dan_thuong', 'Dân thường', { da: '#f3d3ac', ao: '#7a5230', vay: '#6e4a2c', vien: '#4e341e', toc: 'khan_dong', do: 'bao', giay: '#3b332f' }, 'n'],
+    ['dan_ba', 'Dân bà', { nu: 1, da: '#f6dfc6', ao: '#6e4a2c', vay: '#2e2a26', vien: '#4e341e', toc: 'bui', mau: '#2b2226', do: 'bao', giay: '#3b332f' }, 'thuong'],
+    ['linh', 'Lính', { ao: '#5c6e4e', vay: '#54664a', vien: '#8a2f2a', toc: 'mu_tru', do: 'giap', to: 1.04 }, 'nghiem'],
+    ['bo_doi', 'Bộ đội', { da: '#f3d3ac', ao: '#4a6a3a', quan: '#425f34', toc: 'mu_coi', do: 'linh', giay: '#2e2a22', to: 1.03 }, 'kien_quyet'],
+  ]],
 ];
 KHO.forEach(([, L]) => L.forEach(([ma, ten, c, e]) => { AI[ma] = { da: '#fdf3e6', giay: '#17171c', ...c, ten, e }; if (AI[ma].tay === undefined) AI[ma].tay = c.tay0 ? 0 : c.do === 'tapde' ? c.ao : c.ao; }));
 
@@ -85,6 +92,9 @@ tocTruoc = function (g, k, c = {}) {
   if (k === 'haibui') [-1, 1].forEach(s => elip(g, s * 84, -108, 10, 10, '#c65a5a', 4));
   if (k === 'phuong') { const v = c.bac ? '#dfe3ee' : '#ffcf33', r = c.bac ? '#b06ad0' : '#d3222f'; duong(g, 'M-96 -116L-112 -176L-62 -150L-34 -206L0 -160L34 -206L62 -150L112 -176L96 -116Q0 -142 -96 -116Z', v, 6); [-62, 0, 62].forEach(x => elip(g, x, -142, 9, 9, r, 4)); [-1, 1].forEach(s => { g.lineWidth = 4; g.strokeStyle = v; g.beginPath(); g.moveTo(s * 104, -120); g.lineTo(s * 142, -40); g.stroke(); elip(g, s * 142, -34, 8, 11, r, 4); }); }
   if (k === 'vua') { duong(g, 'M-128 -4C-140 -80 -110 -120 -90 -126L90 -126C110 -120 140 -80 128 -4C114 -50 100 -86 80 -92L-80 -92C-100 -86 -114 -50 -128 -4Z', m, 6); duong(g, 'M-84 -108L-70 -176L70 -176L84 -108Z', '#ffcf33', 7); elip(g, 0, -140, 14, 14, '#d3222f', 5); duong(g, 'M-150 -196L150 -196L138 -172L-138 -172Z', '#17130f', 6); for (let i = 0; i < 7; i++) { const x = -126 + i * 42; g.lineWidth = 3; g.strokeStyle = '#ffcf33'; g.beginPath(); g.moveTo(x, -172); g.lineTo(x, -128); g.stroke(); for (let j = 0; j < 3; j++) elip(g, x, -162 + j * 16, 5, 5, j % 2 ? '#fff' : '#d3222f', 2); } }
+  if (k === 'mu_canh_chuon') { duong(g, 'M-128 -30C-120 -76 -80 -100 0 -102C80 -100 120 -76 128 -30L112 -86L-112 -86Z', m, 6); duong(g, 'M-104 -78Q0 -104 104 -78L88 -168Q0 -190 -88 -168Z', '#1e2a26', 7); [-1, 1].forEach(s => { duong(g, `M${s * 92} -120C${s * 168} -150 ${s * 196} -128 ${s * 188} -96C${s * 150} -104 ${s * 118} -100 ${s * 96} -96Z`, '#1e2a26', 6); }); elip(g, 0, -128, 14, 14, '#e8b42e', 5); duong(g, 'M-88 -84Q0 -104 88 -84', 0, 8, '#e8b42e'); }
+  if (k === 'khan_dong') { duong(g, 'M-128 -18C-138 -92 -76 -132 0 -130C76 -132 138 -92 128 -18C112 -56 76 -82 0 -84C-76 -82 -112 -56 -128 -18Z', m, 6); duong(g, 'M-124 -66Q0 -104 124 -66L118 -96Q0 -132 -118 -96Z', '#2e2620', 7); duong(g, 'M-118 -84Q0 -118 118 -84', 0, 7, '#57493a'); elip(g, 0, -104, 12, 10, '#3a2f26', 5); }
+  if (k === 'mu_coi') { duong(g, 'M-128 -22C-136 -84 -80 -118 0 -118C80 -118 136 -84 128 -22C110 -52 70 -74 0 -76C-70 -74 -110 -52 -128 -22Z', m, 6); duong(g, 'M-106 -72C-100 -152 -52 -186 0 -186C52 -186 100 -152 106 -72Q0 -96 -106 -72Z', '#7a8a52', 7); duong(g, 'M-168 -58Q0 -92 168 -58Q168 -34 120 -40Q0 -62 -120 -40Q-168 -34 -168 -58Z', '#66754a', 7); elip(g, 0, -128, 13, 13, '#d3222f', 5); }
   if (k === 'mu_quan') { duong(g, 'M-128 -44C-120 -80 -90 -96 0 -98C90 -96 120 -80 128 -44L118 -104L-118 -104Z', m, 6); duong(g, 'M-122 -84Q0 -118 122 -84L104 -186Q0 -204 -104 -186Z', '#1c2a32', 7); elip(g, 0, -136, 15, 15, '#4fc0a0', 5); }
   if (k === 'mu_tru') { duong(g, 'M-138 20C-156 -120 -70 -160 0 -160C70 -160 156 -120 138 20L108 6C112 -50 96 -76 60 -80L0 -62L-60 -80C-96 -76 -112 -50 -108 6Z', '#aab4c0', 8); duong(g, 'M-12 -158L0 -200L12 -158Z', '#e8b42e', 6); duong(g, 'M0 -196C40 -250 90 -230 96 -190C70 -206 40 -196 0 -186Z', '#d3222f', 6); elip(g, 0, -106, 14, 18, '#e8b42e', 5); }
   if (k === 'trum') duong(g, 'M-134 60C-160 -96 -80 -158 0 -162C80 -158 160 -96 134 60C120 -40 90 -78 0 -84C-90 -78 -120 -40 -134 60Z', '#2a2a32', 8);
@@ -98,6 +108,17 @@ mat = function (g, e, m, c, t) {
     g.save(); g.translate(20, 6); for (const p of [{ x: -46, y: -16 }, { x: 42, y: -16 }]) { g.save(); g.beginPath(); g.rect(p.x - 40, p.y - 8, 80, 40); g.clip(); elip(g, p.x, p.y, 27, 19, '#fff', 6); elip(g, p.x + 2, p.y + 2, 11, 12, DEN); elip(g, p.x - 2, p.y - 2, 3.5, 3.5, '#fff'); g.restore(); co(g, p.x - 32, p.y - 5, p.x, p.y - 14, p.x + 32, p.y - 5, 10); } co(g, -82, -56, -50, -58, -16, -38, 16); co(g, 80, -56, 48, -58, 14, -38, 16); co(g, 4, 2, 20, 26, 2, 30, 7); if (m < .12) co(g, -18, 62, 6, 58, 30, 62, 9); g.restore(); if (m >= .12) _mieng(g, m); 
   } else if (e === 'khoc' || e === 'yeu' ) {
     g.save(); g.translate(20, 6); const y = e === 'yeu'; for (const x of [-46, 42]) { elip(g, x, -18, 27, 30, '#fff', 6); elip(g, x + 2, -14, 18, 21, DEN); elip(g, x - 5, -23, 7, 8, '#fff'); elip(g, x + 8, -6, 4, 4, '#fff'); if (!y) { duong(g, `M${x - 14} 14C${x - 18} 50 ${x - 14} 84 ${x - 12} 100L${x + 10} 100C${x + 12} 80 ${x + 14} 44 ${x + 12} 14Z`, '#8fd0f5', 4); } } if (y) { co(g, -76, -62, -48, -76, -20, -64, 9); co(g, 18, -64, 44, -76, 72, -62, 9); } else { co(g, -80, -46, -50, -72, -20, -74, 11); co(g, 18, -74, 46, -72, 76, -46, 11); } co(g, 4, 4, 18, 24, 2, 28, 6); if (m < .12) y ? co(g, -16, 54, 6, 74, 28, 54, 8) : co(g, -20, 68, 6, 46, 32, 68, 9); g.globalAlpha = .45; elip(g, -76, 26, 20, 12, '#f08a7c'); elip(g, 74, 26, 20, 12, '#f08a7c'); g.globalAlpha = 1; g.restore(); if (m >= .12) _mieng(g, m);
+  } else if (['binh_tinh', 'kien_quyet', 'nghiem', 'xuc_dong', 'tu_hao', 'lo_lang'].includes(e)) {
+    g.save(); g.translate(20, 6);
+    const mat_ = (x, a, b, dx = 3, dy = 1) => { elip(g, x, -18, a, b, '#fff', 6); elip(g, x + dx, -18 + dy, 10, 11, DEN); elip(g, x + dx - 3, -22 + dy, 3.5, 3.5, '#fff'); };
+    const mui_ = () => co(g, 4, 2, 20, 26, 2, 30, 7);
+    if (e === 'binh_tinh') { mat_(-46, 23, 20); mat_(42, 23, 20); co(g, -78, -56, -48, -64, -18, -56, 10); co(g, 16, -56, 44, -64, 74, -56, 10); mui_(); if (m < .12) co(g, -16, 62, 6, 68, 28, 60, 8); }
+    if (e === 'kien_quyet') { mat_(-46, 24, 19, 5, 0); mat_(42, 24, 19, 5, 0); duong(g, 'M-82 -58L-16 -40L-18 -54L-78 -72Z', DEN); duong(g, 'M80 -58L14 -40L16 -54L76 -72Z', DEN); mui_(); if (m < .12) co(g, -18, 64, 6, 62, 30, 64, 10); }
+    if (e === 'nghiem') { mat_(-46, 23, 18); mat_(42, 23, 18); co(g, -80, -52, -48, -60, -16, -48, 13); co(g, 14, -48, 44, -60, 76, -52, 13); mui_(); if (m < .12) co(g, -16, 64, 6, 62, 28, 64, 9); }
+    if (e === 'xuc_dong') { mat_(-46, 25, 27, 2, 3); mat_(42, 25, 27, 2, 3); co(g, -78, -50, -48, -72, -18, -68, 10); co(g, 16, -68, 44, -72, 74, -50, 10); mui_(); duong(g, 'M-58 16C-62 44 -60 66 -58 78L-42 78C-42 58 -42 36 -44 16Z', '#8fd0f5', 4); g.globalAlpha = .4; elip(g, -74, 28, 19, 11, '#f08a7c'); elip(g, 72, 28, 19, 11, '#f08a7c'); g.globalAlpha = 1; if (m < .12) co(g, -14, 66, 6, 54, 26, 66, 8); }
+    if (e === 'tu_hao') { mat_(-46, 24, 21, 4, -2); mat_(42, 24, 21, 4, -2); co(g, -78, -62, -48, -72, -18, -62, 10); co(g, 16, -62, 44, -72, 74, -62, 10); mui_(); if (m < .12) co(g, -20, 56, 6, 74, 34, 54, 9); }
+    if (e === 'lo_lang') { mat_(-46, 25, 26, 5, 3); mat_(42, 25, 26, 5, 3); co(g, -80, -46, -48, -68, -18, -66, 11); co(g, 16, -66, 44, -68, 76, -46, 11); mui_(); duong(g, 'M92 -64C82 -46 82 -34 92 -34C102 -34 102 -46 92 -64Z', '#8fd0f5', 4); if (m < .12) co(g, -14, 68, 6, 56, 26, 68, 8); }
+    g.restore(); if (m >= .12) _mieng(g, m);
   } else _mat(g, e, m, c, t);
   if (c.nu && !['cuoi'].includes(e)) { for (const [x, s] of [[-26, -1], [62, 1]]) { co(g, x + s * 24, -18, x + s * 34, -24, x + s * 44, -38, 8); co(g, x + s * 26, -10, x + s * 38, -12, x + s * 46, -22, 7); } }
   if (c.son && m < .12 && ['lanh', 'n', 'vua', 'thuong'].includes(e)) { const v = e === 'vua' ? 4 : 0; duong(g, `M8 ${68 - v}Q18 ${60 - v} 26 ${65 - v}Q34 ${60 - v} 44 ${66 - v * 2}Q26 ${82 - v} 8 ${68 - v}Z`, c.son, 3); }
@@ -123,6 +144,21 @@ function aoThem(g, c, bung) { // chạy khi đã cắt theo thân
   if (c.ngoc) for (let i = 0; i < 9; i++) elip(g, -30 + i * 9, -204 + Math.sin(i / 8 * Math.PI) * 24, 6, 6, '#fff', 3);
 }
 // bản mở rộng của nguoi(): cùng cách gọi, thêm váy, áo choàng, đạo cụ, cỡ người
+const _bienThe = {}; // cùng một kiểu, khác tên -> khác mặt/áo/tóc theo băm tên, tên nào giữ nguyên dáng đó suốt phim
+const _bam = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const _doiMau = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * k))); return '#' + [f(n >> 16 & 255), f(n >> 8 & 255), f(n & 255)].map(v => v.toString(16).padStart(2, '0')).join(''); };
 nguoi = function (g, ten, p) {
-  const c = AI[ten]; _ng(g, ten, { ...p, s: (p.s || 1) * (c.be || c.to || 1) });
+  const c0 = AI[ten]; let c = c0;
+  if (p.tenNV && p.tenNV !== c0.ten) {
+    const key = ten + '|' + p.tenNV;
+    if (!_bienThe[key]) { const h = _bam(p.tenNV), da = ['#fdf3e6', '#fbe9d6', '#f6dfc6', '#f3d3ac', '#eec39a'], toc = ['#211a18', '#2b2226', '#3b2a24', '#4b4643', '#5a4632'];
+      c = { ...c0, da: c0.nu ? da[h % 3] : da[h % da.length], mau: c0.mau || toc[(h >>> 3) % toc.length] };
+      if (c0.ao && /^#[0-9a-f]{6}$/i.test(c0.ao)) { const k = [.82, .92, 1, 1.1, 1.2][(h >>> 5) % 5]; c.ao = _doiMau(c0.ao, k); if (c.vay === c0.ao) c.vay = c.ao; c.tay = c0.tay0 ? 0 : c.ao; }
+      if (!c0.nu && !c0.be && h % 4 === 0 && !c.ria) c.ria = toc[(h >>> 7) % toc.length];
+      if (!c0.nu && !c0.be && h % 6 === 0 && !c.kinh && !c.kinhden) c.kinh = 1;
+      c._cao = [.97, 1, 1.03][(h >>> 9) % 3]; c.bung = (c0.bung === 1 ? 1.32 : c0.bung || 1) * [1, 1.07, .94][(h >>> 11) % 3];
+      _bienThe[key] = c; } else c = _bienThe[key];
+    AI[ten] = c; try { _ng(g, ten, { ...p, s: (p.s || 1) * (c.be || c.to || 1) * (c._cao || 1) }); } finally { AI[ten] = c0; } return;
+  }
+  _ng(g, ten, { ...p, s: (p.s || 1) * (c.be || c.to || 1) });
 };

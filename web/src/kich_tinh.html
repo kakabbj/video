@@ -365,7 +365,7 @@ Mẹ (cười): Ăn đi con, cá kho mẹ nấu từ sáng, toàn món con thíc
 Nam (nghẹn ngào): Đi đâu con cũng nhớ bữa cơm nhà mình, mẹ ạ.
 KỂ: Ngoài sân, trăng quê lên cao, mùi rơm mới thơm cả một miền ký ức.`;
 const MAU_LICHSU=`TÊN: Lý Thái Tổ Dời Đô - Tập 1
-VAI: Lý Công Uẩn = tổng tài; Đào Cam Mộc = quan; Quan = quan; Dân = dân thường
+VAI: Lý Công Uẩn = hoàng đế; Đào Cam Mộc = quan; Quan = quan; Dân = dân thường
 NGƯỜI KỂ: Hải Đăng
 
 CẢNH: đại điện
@@ -622,6 +622,7 @@ async function doclai(){luu();const s=$('kb').value;kbo=null;$('bao').replaceChi
  const chu=k.loi.reduce((a,l)=>a+l.loi.split(/\s+/).length,0)
  if(!k.loi.length){$('dem').textContent='Chưa thấy câu thoại nào đúng dạng';$('go').disabled=true}
  k.bao.slice(0,12).forEach(b=>{const li=document.createElement('li'),n=document.createElement('button');n.textContent=b;const d=b.match(/^Dòng (\d+)/);n.onclick=()=>{if(!d)return;const o=$('kb'),L=o.value.split('\n'),i=+d[1]-1,p=L.slice(0,i).join('\n').length+(i?1:0);o.focus();o.setSelectionRange(p,p+(L[i]||'').length);o.scrollTop=o.scrollHeight*i/L.length-60};li.append(n);$('bao').append(li)})
+ (k.tuThem||[]).forEach(b=>{const li=document.createElement('li'),n=document.createElement('button');n.textContent='✓ '+b;n.style.background='#e2f2df';li.append(n);$('bao').append(li)});
  $('suabao').hidden=!k.bao.length;$('suabao').onclick=()=>{const L=s.split('\n');chep(`Kịch bản bạn vừa viết có ${k.bao.length} chỗ phần mềm không dựng được:\n${k.bao.map(b=>{const d=b.match(/^Dòng (\d+)/);return '- '+b.replace(/^Dòng \d+:\s*/,'')+(d?`. Ở dòng: ${(L[d[1]-1]||'').trim()}`:'')}).join('\n')}\n\nSửa đúng những chỗ đó, giữ nguyên phần còn lại. Nếu thứ cần dùng không có trong danh sách thì đổi việc nhân vật làm cho dựng được, đừng viết từ gần giống.\n\nKIỂU NHÂN VẬT: ${KHO.flatMap(x=>x[1].map(y=>y[1])).join(', ')}.\nBỐI CẢNH: ${canhDs()}.\nNÉT MẶT: ${matDs()}.\nCỬ CHỈ: ${cuDs()}.\nĐỒ VẬT: ${doDs()}.\n\nKỊCH BẢN:\n${s.trim()}\n\nTrả về toàn bộ kịch bản đã sửa trong một khối mã, không giải thích.`,$('suabao'))}
  if(!k.loi.length)return
  try{dung(k,k.loi.map(l=>Math.max(.7,l.loi.split(/\s+/).length/(k.kieu==='ke'?4.7:4.3))));ENV=Array.from({length:Math.ceil(TL.T*60)},(_,i)=>Math.abs(Math.sin(i*.21))*.8)}catch(e){$('dem').textContent='Máy bị kẹt ở kịch bản này. Hãy gửi kịch bản cho Claude để sửa.';$('go').disabled=true;return}const p=Math.floor(TL.T/60),g=Math.round(TL.T%60)
