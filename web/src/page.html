@@ -129,6 +129,11 @@
         <button class="chip on" data-kind="kienthuc">Kiến thức du học</button>
         <button class="chip" data-kind="truong">Giới thiệu trường</button>
       </div>
+      <label>Kiểu phim</label>
+      <div class="row" id="cheDos">
+        <button class="chip" data-che="thoai">Nhiều vai đối thoại</button>
+        <button class="chip on" data-che="ke">Một người kể (Ngọc Huyền)</button>
+      </div>
       <div id="schoolBox" class="hide" style="margin-top:8px">
         <label>Trường</label>
         <div class="row">
@@ -364,7 +369,7 @@ document.querySelectorAll('#lens .chip').forEach(b => b.onclick = () => {
   $('lenCustom').classList.toggle('hide', LEN !== 0);
   preview();
 });
-let KIND = 'kienthuc';
+let KIND = 'kienthuc'; let CHE_DO = localStorage.getItem('hdvt_che') || 'ke'; document.querySelectorAll('#cheDos .chip').forEach(b=>{b.classList.toggle('on',b.dataset.che===CHE_DO);b.onclick=()=>{CHE_DO=b.dataset.che;localStorage.setItem('hdvt_che',CHE_DO);document.querySelectorAll('#cheDos .chip').forEach(x=>x.classList.toggle('on',x===b))}}); const luatChe=()=>CHE_DO==='ke'?'\nKIỂU PHIM: MỘT NGƯỜI KỂ giọng Ngọc Huyền, lời đọc là lời dẫn liền mạch.':'\nKIỂU PHIM: NHIỀU VAI ĐỐI THOẠI, không lời dẫn: lời đọc từng Ô viết dạng hội thoại hai người hỏi đáp (ghi tên người nói ở đầu câu, vd "Nam: ..." / "Lan: ..."), tiếng động ghi dòng TIẾNG riêng.';
 document.querySelectorAll('#kinds .chip').forEach(b => b.onclick = () => {
   KIND = b.dataset.kind; document.querySelectorAll('#kinds .chip').forEach(x => x.classList.toggle('on', x === b));
   $('schoolBox').classList.toggle('hide', KIND !== 'truong'); $('suaTruong').classList.toggle('hide', KIND !== 'truong');
@@ -572,7 +577,7 @@ Chỉ dùng thông tin từ website chính thức của trường hoặc dữ li
 Ảnh thật của trường có sẵn (gắn vào Ô phù hợp bằng cách ghi @tên ở cuối dòng chữ to | chữ nhỏ, mỗi ảnh một lần): ${photos.map(f => '@' + f.replace(/\.[^.]+$/, '')).join(', ')}` : '');
 }
 function promptText() {
-  if (KIND === 'truong') return lenhTruong();
+  if (KIND === 'truong') return lenhTruong() + luatChe();
   const sec = lenSeconds();
   const cells = Math.max(3, Math.round((sec - 4) / 5.6));
   const words = Math.round((sec - 4 - cells * 0.35) * 4.2 / 10) * 10;
@@ -586,7 +591,7 @@ function promptText() {
 ${RULES}
 
 THÔNG TIN:
-${facts || '(chưa có — hãy dùng nguồn chính thức và ghi link)'}${schoolPart()}`;
+${facts || '(chưa có — hãy dùng nguồn chính thức và ghi link)'}${schoolPart()}${luatChe()}`;
 }
 async function aiWrite() {
   if (!$('topic').value.trim()) return alert('Gõ chủ đề video trước.');

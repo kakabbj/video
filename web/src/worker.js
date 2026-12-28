@@ -426,11 +426,30 @@ const trang = (h, nd) => {
   if(window.TK!=='${CHU}'){const g=localStorage.getItem.bind(localStorage),st=localStorage.setItem.bind(localStorage),rm=localStorage.removeItem.bind(localStorage);
   const khoa=k=>/^(ai_|do_vat_them)/.test(k)?window.TK+':'+k:k;
   localStorage.getItem=k=>g(khoa(k));localStorage.setItem=(k,v)=>st(khoa(k),v);localStorage.removeItem=k=>rm(khoa(k));}</script>`;
-  const thanh = `<div id=thanhTK style="position:fixed;top:10px;right:12px;z-index:60;background:#17130f;color:#f1e8d8;border-radius:999px;padding:7px 8px 7px 14px;font:600 13px system-ui;display:flex;gap:8px;align-items:center">
-  <span>${nd && nd.admin ? 'Chủ app' : u}${nd && nd.trang_thai !== 'duyet' ? ' · Đang chờ chủ cấp quyền' : ''}</span>
-  ${nd && nd.admin ? '<button id=nutQuanLy style="border:0;border-radius:999px;padding:6px 12px;background:#ffd93b;color:#17130f;font-weight:700;cursor:pointer">Quản lý người dùng</button>' : ''}
-  <button id=nutThoat style="border:0;border-radius:999px;padding:6px 12px;background:#f1e8d8;color:#17130f;font-weight:700;cursor:pointer">Đăng xuất</button></div>
-  <script>document.getElementById('nutThoat').onclick=async()=>{${nd && nd.thb ? "const f=document.createElement('form');f.method='post';f.action='/dang-xuat';document.body.append(f);f.submit();return;" : "await fetch('/api/dang-xuat',{method:'POST'});location.reload()"}};
+  const tenTK = nd && nd.admin ? 'Chủ app' : u;
+  const thanh = `<style>
+  #thanhTK{position:fixed;top:10px;right:12px;z-index:80;font:600 13px system-ui}
+  #menuThb #thanhTK{position:relative;top:auto;right:auto;margin-left:auto;flex:none}
+  .user-toggle{display:inline-flex;align-items:center;gap:7px;background:none;border:1px solid #c9bda6;border-radius:8px;color:#33302a;font-size:13px;padding:5px 10px 5px 6px;cursor:pointer;max-width:230px;font-family:system-ui}
+  .user-toggle:hover,#thanhTK.open .user-toggle{background:#f3ead9}
+  .user-ava{width:26px;height:26px;border-radius:50%;background:#0a0f1e;color:#2dd4bf;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+  .user-email{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .user-caret{color:#8a7d68;font-size:11px}
+  .user-panel{display:none;position:absolute;top:calc(100% + 8px);right:0;min-width:210px;max-width:calc(100vw - 24px);background:#0a0f1e;border:1px solid #1e293b;border-radius:10px;padding:6px;z-index:90;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+  #thanhTK:hover .user-panel,#thanhTK.open .user-panel{display:block}
+  .user-panel a,.user-panel button{display:block;width:100%;text-align:left;background:none;border:none;color:#cbd5e1;padding:10px 12px;border-radius:6px;font-size:14px;cursor:pointer;text-decoration:none;box-sizing:border-box;font-family:system-ui}
+  .user-panel a:hover,.user-panel button:hover{background:#1e293b;color:#fff}
+  .user-head{color:#94a3b8;font-size:12px;padding:8px 12px 6px;border-bottom:1px solid #1e293b;margin-bottom:4px;word-break:break-all}
+  @media(max-width:640px){.user-toggle{max-width:150px}.user-email{max-width:90px}}
+  </style>
+  <div id=thanhTK class=user-menu>
+  <button class=user-toggle id=nutTK aria-haspopup=true><span class=user-ava>${tenTK.trim().charAt(0).toUpperCase()}</span><span class=user-email>${tenTK}</span><span class=user-caret>▾</span></button>
+  <div class=user-panel>
+  <div class=user-head>${u}${nd && nd.trang_thai !== 'duyet' ? ' · Đang chờ chủ cấp quyền' : ''}</div>
+  ${nd && nd.admin ? '<button id=nutQuanLy>Quản lý người dùng</button>' : ''}
+  <a href="/cai-dat">Cài đặt</a>
+  <button id=nutThoat>Đăng xuất</button></div></div>
+  <script>const tkEl=document.getElementById('thanhTK'),menuEl=document.getElementById('menuThb');if(menuEl&&tkEl)menuEl.append(tkEl);document.getElementById('nutTK').onclick=e=>{e.stopPropagation();tkEl.classList.toggle('open')};document.addEventListener('click',e=>{if(!tkEl.contains(e.target))tkEl.classList.remove('open')});document.getElementById('nutThoat').onclick=async()=>{${nd && nd.thb ? "const f=document.createElement('form');f.method='post';f.action='/dang-xuat';document.body.append(f);f.submit();return;" : "await fetch('/api/dang-xuat',{method:'POST'});location.reload()"}};
   const nq=document.getElementById('nutQuanLy');if(nq)nq.onclick=async()=>{
     const d=await(await fetch('/api/quan-ly/nguoi-dung')).json();const o=document.createElement('div');
     o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,12,10,.55);display:flex;align-items:center;justify-content:center;font-family:system-ui';
@@ -473,13 +492,12 @@ const trang = (h, nd) => {
     // khong thi script/API 404 (vd /am/*.js) roi trang tu hien cong mat khau cu.
     out = out.replace(/(src|href)="\/(?!lam-phim\/|dang-)/g, '$1="/lam-phim/')
              .replace(/(src|href)='\/(?!lam-phim\/|dang-)/g, "$1='/lam-phim/")
-             .replace(/([\s(=,])'\/(api|kt|kc|ph|am|img|v|anime|kich-tinh|ke-chuyen|phim-hay|cai-dat)\//g, "$1'/lam-phim/$2/")
+             .replace(/([\s(=,])'\/(api|kt|kc|ph|am|img|v|anime|kich-tinh|ke-chuyen|phim-hay|cai-dat|lich-su|lang-que|ve-tay)\//g, "$1'/lam-phim/$2/")
              .replace(/([\s(=,])`\/(api|kt|kc|ph|am|img|v)\//g, '$1`/lam-phim/$2/')
-             .replace(/location\.href='\/(anime|kich-tinh|ke-chuyen|phim-hay|cai-dat)'/g, "location.href='/lam-phim/$1'");
+             .replace(/location\.href='\/(anime|kich-tinh|ke-chuyen|phim-hay|cai-dat|lich-su|lang-que)'/g, "location.href='/lam-phim/$1'");
     // Menu web thb tren dau trang phim, de quay ve khong phai go lai dia chi.
     const menu = `<style>body{padding-top:52px!important}@media(min-width:761px){#dayApp{top:52px!important}}
-    #thanhTK{top:60px!important}
-    #menuThb{position:fixed;inset:0 0 auto 0;height:52px;z-index:70;background:#fff;border-bottom:1px solid #e5e0d5;display:flex;align-items:center;gap:4px;padding:0 14px;font:600 15px system-ui,sans-serif;overflow-x:auto;white-space:nowrap}
+    #menuThb{position:fixed;inset:0 0 auto 0;height:52px;z-index:70;background:#fff;border-bottom:1px solid #e5e0d5;display:flex;align-items:center;gap:4px;padding:0 14px;font:600 15px system-ui,sans-serif;overflow:visible;white-space:nowrap}
     #menuThb a{color:#33302a;text-decoration:none;padding:8px 12px;border-radius:10px}
     #menuThb a:hover{background:#f3ead9}#menuThb .logo{font-weight:900;font-size:18px;color:#17130f;padding-left:2px}
     #menuThb a[aria-current]{background:#17130f;color:#ffd93b}</style>
@@ -532,10 +550,10 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname;
     const nd = await nguoiDung(req, env);
-    const trangChinh = ['/', '/index.html', '/phim-hay', '/phim-hay/', '/anime', '/anime/', '/kich-tinh', '/kich-tinh/', '/ke-chuyen', '/ke-chuyen/', '/ke-chuyen/mot-nguoi', '/ke-chuyen/mot-nguoi/', '/cai-dat', '/cai-dat/'].includes(p);
+    const trangChinh = ['/', '/index.html', '/phim-hay', '/phim-hay/', '/anime', '/anime/', '/kich-tinh', '/kich-tinh/', '/lich-su', '/lich-su/', '/lang-que', '/lang-que/', '/ke-chuyen', '/ke-chuyen/', '/ke-chuyen/mot-nguoi', '/ke-chuyen/mot-nguoi/', '/cai-dat', '/cai-dat/', '/ve-tay', '/ve-tay/'].includes(p);
     if (trangChinh && nd && nd.thb) acc(env, { op: 'thay', u: nd.u, trang_thai: nd.trang_thai }).catch(() => {});
     if (trangChinh && !nd) return new Response(TRANG_DANG_NHAP, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
-    if (p === '/' || p === '/index.html') {
+    if (p === '/' || p === '/index.html' || p === '/ve-tay' || p === '/ve-tay/') {
       return trang(PAGE, nd);
     }
     if (p === '/phim-hay' || p === '/phim-hay/') {
@@ -546,6 +564,12 @@ export default {
     }
     if (p === '/kich-tinh' || p === '/kich-tinh/') {
       return trang(KT_PAGE, nd);
+    }
+    if (p === '/lich-su' || p === '/lich-su/') {
+      return trang(KT_PAGE.replace('<style>', '<script>window.TRANG="lichsu"</script><style>'), nd);
+    }
+    if (p === '/lang-que' || p === '/lang-que/') {
+      return trang(KT_PAGE.replace('<style>', '<script>window.TRANG="langque"</script><style>'), nd);
     }
     if (p === '/ke-chuyen/mot-nguoi' || p === '/ke-chuyen/mot-nguoi/') {   // chuyện du học, một người kể: dùng máy của Kịch tính, câu lệnh riêng
       return trang(KT_PAGE.replace('<style>', '<script>window.DH=1</script><style>'), nd);
