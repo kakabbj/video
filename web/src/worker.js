@@ -7,6 +7,7 @@ import KT_PAGE from './kich_tinh.html';
 import CD_PAGE from './cai_dat.html';
 import AM_PAGE from './anime_page.html';
 import TEST_PAGE from './phim_test.html';
+import KHO_PAGE from './kho_du_lieu.html';
 import SUA_CANH from './sua_canh.html';     // bảng sửa từng cảnh
 import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu vào Ảnh, xem phim trong trang: dùng chung cho mọi trang
 
@@ -626,9 +627,9 @@ const trang = (h, nd) => {
     // khong thi script/API 404 (vd /am/*.js) roi trang tu hien cong mat khau cu.
     out = out.replace(/(src|href)="\/(?!lam-phim\/|dang-)/g, '$1="/lam-phim/')
              .replace(/(src|href)='\/(?!lam-phim\/|dang-)/g, "$1='/lam-phim/")
-             .replace(/([\s(=,])'\/(api|kt|kc|ph|am|img|v|anime|kich-tinh|ke-chuyen|phim-hay|cai-dat|lich-su|lang-que|ve-tay|phim-test)\//g, "$1'/lam-phim/$2/")
+             .replace(/([\s(=,])'\/(api|kt|kc|ph|am|img|v|anime|kich-tinh|ke-chuyen|phim-hay|cai-dat|lich-su|lang-que|ve-tay|phim-test|kho-du-lieu)\//g, "$1'/lam-phim/$2/")
              .replace(/([\s(=,])`\/(api|kt|kc|ph|am|img|v)\//g, '$1`/lam-phim/$2/')
-             .replace(/location\.href='\/(anime|kich-tinh|ke-chuyen|phim-hay|cai-dat|lich-su|lang-que|phim-test)'/g, "location.href='/lam-phim/$1'");
+             .replace(/location\.href='\/(anime|kich-tinh|ke-chuyen|phim-hay|cai-dat|lich-su|lang-que|phim-test|kho-du-lieu)'/g, "location.href='/lam-phim/$1'");
     // Menu web thb tren dau trang phim, de quay ve khong phai go lai dia chi.
     const menu = `<style>body{padding-top:52px!important}@media(min-width:761px){#dayApp{top:52px!important}}
     #menuThb{position:fixed;inset:0 0 auto 0;height:52px;z-index:70;background:#fff;border-bottom:1px solid #e5e0d5;display:flex;align-items:center;gap:4px;padding:0 14px;font:600 15px system-ui,sans-serif;overflow:visible;white-space:nowrap}
@@ -684,7 +685,7 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname;
     const nd = await nguoiDung(req, env);
-    const trangChinh = ['/', '/index.html', '/phim-hay', '/phim-hay/', '/anime', '/anime/', '/kich-tinh', '/kich-tinh/', '/lich-su', '/lich-su/', '/lang-que', '/lang-que/', '/ke-chuyen', '/ke-chuyen/', '/ke-chuyen/mot-nguoi', '/ke-chuyen/mot-nguoi/', '/cai-dat', '/cai-dat/', '/ve-tay', '/ve-tay/', '/phim-test', '/phim-test/'].includes(p);
+    const trangChinh = ['/', '/index.html', '/phim-hay', '/phim-hay/', '/anime', '/anime/', '/kich-tinh', '/kich-tinh/', '/lich-su', '/lich-su/', '/lang-que', '/lang-que/', '/ke-chuyen', '/ke-chuyen/', '/ke-chuyen/mot-nguoi', '/ke-chuyen/mot-nguoi/', '/cai-dat', '/cai-dat/', '/ve-tay', '/ve-tay/', '/phim-test', '/phim-test/', '/kho-du-lieu', '/kho-du-lieu/'].includes(p);
     if (trangChinh && nd && nd.thb) acc(env, { op: 'thay', u: nd.u, trang_thai: nd.trang_thai }).catch(() => {});
     if (trangChinh && !nd) return new Response(TRANG_DANG_NHAP, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     if (p === '/' || p === '/index.html' || p === '/ve-tay' || p === '/ve-tay/') {
@@ -714,8 +715,9 @@ export default {
     if (p === '/ke-chuyen' || p === '/ke-chuyen/') {
       return trang(KC_PAGE, nd);
     }
-    if (p === '/phim-test' || p === '/phim-test/') {
-      return trang(TEST_PAGE, nd);
+    if (p === '/phim-test' || p === '/phim-test/' || p === '/kho-du-lieu' || p === '/kho-du-lieu/') {
+      if (!nd || !nd.admin) return new Response('Chỉ admin mới xem được trang này.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      return trang(p.startsWith('/kho') ? KHO_PAGE : TEST_PAGE, nd);
     }
     // ---------- biểu tượng ứng dụng (thêm vào màn hình chính) ----------
     if (p === '/apple-touch-icon.png' || p === '/apple-touch-icon-precomposed.png' || p === '/icon-180.png' || p === '/icon-512.png' || p === '/favicon.ico') {

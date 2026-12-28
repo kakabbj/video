@@ -1,0 +1,94 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kho dữ liệu</title><style>
+body{margin:0;background:#f7f3e9;color:#17130f;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 70px}h1{margin:0 0 6px;font-size:30px}.sub{color:#5d554c;margin:0 0 18px}
+#tim{width:100%;box-sizing:border-box;padding:13px 16px;border:1.5px solid #d8c9a8;border-radius:14px;font-size:16px;background:#fffdf6}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 20px}.tabs button{border:1.5px solid #17130f;background:#fff;color:#17130f;border-radius:999px;padding:8px 16px;font:700 14px system-ui;cursor:pointer}
+.tabs button.on{background:#17130f;color:#ffd93b}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.card{background:#fffdf6;border:1.5px solid #e3d7bd;border-radius:16px;padding:12px;text-align:center}
+.card canvas,.card img{width:100%;height:150px;object-fit:cover;border-radius:10px;background:#efe6d2;display:block}
+.card b{display:block;margin-top:9px;font-size:15px}.card small{color:#7a6c58}
+.card button{margin-top:8px;border:0;border-radius:10px;padding:9px 14px;background:#c8202c;color:#fff;font:700 14px system-ui;cursor:pointer}
+.card button.xoa{background:#f1e8d8;color:#a31621}
+h2{margin:26px 0 12px}.trong{color:#5d554c}
+</style></head><body><main>
+<h1>🗄️ Kho dữ liệu</h1>
+<p class="sub">Toàn bộ kho của app: nhân vật, đạo cụ, cử chỉ, biểu cảm, cảnh/nền, tiếng động và mục máy tự thêm. Chỉ admin xem được trang này.</p>
+<input id="tim" type="search" placeholder="Tìm trong kho… ví dụ: bộ đội, pháo, kéo pháo, đại điện">
+<div class="tabs" id="tabs"></div>
+<div id="ds"></div>
+</main>
+<canvas id="c" width="1080" height="1920" hidden></canvas>
+<script src=/kt/nhan_vat.js></script><script src=/kt/kho.js></script><script src=/kt/do_vat.js></script><script src=/kt/may.js></script>
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const docLS=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch{return{}}};
+let muc='tatca', tu='';
+const veNV=(cv,ma,e,cu)=>{const g=cv.getContext('2d');g.fillStyle='#efe6d2';g.fillRect(0,0,cv.width,cv.height);
+  try{const d=cu&&CU[cu]?CU[cu](1.2):{};nguoi(g,ma,{x:cv.width/2,y:cv.height-14,s:.34,e:e||'n',t:1.2,...d})}catch(err){g.fillStyle='#a31621';g.font='700 15px system-ui';g.textAlign='center';g.fillText('Không vẽ được',cv.width/2,cv.height/2)}};
+const veDO=(cv,ten)=>{const g=cv.getContext('2d');g.fillStyle='#efe6d2';g.fillRect(0,0,cv.width,cv.height);
+  try{g.save();g.translate(cv.width/2,cv.height/2);g.scale(.26,.26);DO[ten](g,'',1);g.restore()}catch(err){}};
+function the(tieuDe,phu,ve,extra=''){const d=document.createElement('div');d.className='card';d.dataset.tim=(tieuDe+' '+phu).toLowerCase();
+  d.innerHTML='<b>'+esc(tieuDe)+'</b><small>'+esc(phu)+'</small>'+extra;
+  if(ve){const cv=document.createElement('canvas');cv.width=300;cv.height=300;d.prepend(cv);requestAnimationFrame(()=>ve(cv))}
+  return d}
+const khoi=(ten,ds)=>{if(!ds.length)return null;const s=document.createElement('section');s.innerHTML='<h2>'+esc(ten)+' ('+ds.length+')</h2>';
+  const g=document.createElement('div');g.className='grid';ds.forEach(x=>g.append(x));s.append(g);return s};
+function hien(){
+  const ra=$('ds');ra.replaceChildren();const hop=[];
+  const loc=ds=>ds.filter(x=>!tu||x.dataset.tim.includes(tu));
+  if(muc==='tatca'||muc==='nhanvat')for(const[nhom,L]of KHO)hop.push(khoi('Nhân vật · '+nhom,loc(L.map(([ma,ten,c,e])=>the(ten,ma,cv=>veNV(cv,ma,e))))));
+  if(muc==='tatca'||muc==='daocu')hop.push(khoi('Đạo cụ',loc(Object.keys(DO).map(k=>the(k,(DO_KHAC[k]||[]).join(', '),cv=>veDO(cv,k))))));
+  if(muc==='tatca'||muc==='cuchi')hop.push(khoi('Cử chỉ',loc(Object.keys(CU).map(k=>the(k,'bấm để xem động',cv=>veNV(cv,'bo_doi',  'kien_quyet',k),
+    '<button data-cu="'+esc(k)+'">▶ Xem động</button>')))));
+  if(muc==='tatca'||muc==='bieucam')hop.push(khoi('Biểu cảm',loc(MAT.map(([ma,ten])=>the(ten[0],ma,cv=>veNV(cv,'tong_tai',ma))))));
+  if(muc==='tatca'||muc==='canh')hop.push(khoi('Cảnh / nền',loc(Object.keys(NOI).map(k=>{const d=the(NOI[k][0],k,null);
+    const im=document.createElement('img');im.loading='lazy';im.alt=NOI[k][0];
+    im.src=k.startsWith('ls_')?'':'/kt/nen/'+k+'.jpg';if(k.startsWith('ls_'))im.remove();
+    if(!k.startsWith('ls_'))d.prepend(im);else{const cv=document.createElement('canvas');cv.width=300;cv.height=300;d.prepend(cv);
+      requestAnimationFrame(()=>{try{const g=cv.getContext('2d');g.save();g.scale(300/2420,300/1351);veNenLS(g,k,1);g.restore()}catch(e){}})}
+    return d}))));
+  if(muc==='tatca'||muc==='tieng')hop.push(khoi('Tiếng động',loc(Object.entries(TIENG_DAI).map(([k,d])=>
+    the((TIENG_CUE.find(x=>x[1]===k)||[k])[0],k+' · '+d+'s',null,'<button data-tieng="'+esc(k)+'">▶ Nghe thử</button>')))));
+  if(muc==='tatca'||muc==='tuthem'){
+    const nv=docLS('nhan_vat_them'),nm=docLS('net_mat_them'),cc=docLS('cu_chi_them'),dv=docLS('do_vat_them');
+    const ds=[];
+    Object.keys(nv).forEach(k=>ds.push(the(k,'kiểu nhân vật tự thêm',null,'<button class=xoa data-xoa="nhan_vat_them|'+esc(k)+'">Xoá khỏi kho</button>')));
+    Object.keys(nm).forEach(k=>ds.push(the(k,'nét mặt tự thêm → '+nm[k],null,'<button class=xoa data-xoa="net_mat_them|'+esc(k)+'">Xoá khỏi kho</button>')));
+    Object.keys(cc).forEach(k=>ds.push(the(k,'cử chỉ tự thêm',null,'<button class=xoa data-xoa="cu_chi_them|'+esc(k)+'">Xoá khỏi kho</button>')));
+    Object.keys(dv).forEach(k=>ds.push(the(k,'đạo cụ AI vẽ',null,'<button class=xoa data-xoa="do_vat_them|'+esc(k)+'">Xoá khỏi kho</button>')));
+    hop.push(khoi('Máy tự thêm',loc(ds))||khoi('Máy tự thêm',[the('Chưa có mục tự thêm','máy tự thêm khi kịch bản có thứ lạ',null)]));
+  }
+  hop.filter(Boolean).forEach(s=>ra.append(s));
+  if(!ra.children.length)ra.innerHTML='<p class=trong>Không có mục nào khớp.</p>';
+  ra.querySelectorAll('[data-cu]').forEach(b=>b.onclick=()=>{const cv=b.closest('.card').querySelector('canvas');let t0=performance.now();
+    const chay=n=>{veNV(cv,'bo_doi','kien_quyet',b.dataset.cu);const g=cv.getContext('2d');
+      try{const d=CU[b.dataset.cu]((n-t0)/1000);g.fillStyle='#efe6d2';g.fillRect(0,0,cv.width,cv.height);
+      nguoi(g,'bo_doi',{x:cv.width/2,y:cv.height-14,s:.34,e:'kien_quyet',t:(n-t0)/1000,...d})}catch(e){}
+      if(n-t0<2600)requestAnimationFrame(chay)};requestAnimationFrame(chay)});
+  ra.querySelectorAll('[data-tieng]').forEach(b=>b.onclick=()=>ngheThu(b.dataset.tieng));
+  ra.querySelectorAll('[data-xoa]').forEach(b=>b.onclick=()=>{const[k,ten]=b.dataset.xoa.split('|');const o=docLS(k);delete o[ten];
+    localStorage.setItem(k,JSON.stringify(o));hien()});
+}
+let AC;function ngheThu(k){AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+  const g=AC.createGain();g.gain.value=.16;g.connect(AC.destination);
+  const on=(f0,f1,d,type='sine',v=1)=>{const o=AC.createOscillator(),e=AC.createGain();o.type=type;
+    o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);
+    e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(e).connect(g);o.start(t);o.stop(t+d)};
+  const nhieu=(d,f=800)=>{const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),x=b.getChannelData(0);
+    for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);const s=AC.createBufferSource();s.buffer=b;
+    const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f;s.connect(fl).connect(g);s.start(t)};
+  ({o_len:()=>{on(300,180,.7,'sine');on(380,220,.7,'sine',.6)},xon_xao:()=>nhieu(1.2,900),cuoi_o:()=>{on(500,700,.25);on(550,750,.25)},
+    vo_tay:()=>nhieu(.5,2500),chuong_dt:()=>{on(1200,1200,.5,'square',.3)},sap_cua:()=>nhieu(.3,400),chuong_cua:()=>on(880,880,.8),
+    mua_roi:()=>nhieu(1.4,1600),khoc_nac:()=>on(600,400,.6),xe_chay:()=>nhieu(1.2,500),thuy_tinh_vo:()=>nhieu(.6,5000),
+    tat:()=>nhieu(.18,3000),chuongxe:()=>on(440,440,.7,'square',.4),trong_tran:()=>{on(90,55,.5);on(90,55,.5)},
+    ngua_hi:()=>on(900,1400,.6,'sawtooth',.25),chuong_chua:()=>on(660,660,1.6),phao_no:()=>nhieu(1.2,300),
+    sung_no:()=>nhieu(.5,1800),reo_ho:()=>{on(400,650,.9);on(500,750,.9,'sine',.6)},may_bay_qua:()=>nhieu(1.8,700)}[k]||(()=>on(440,440,.5)))()}
+const TABS=[['tatca','Tất cả'],['nhanvat','Nhân vật'],['daocu','Đạo cụ'],['cuchi','Cử chỉ'],['bieucam','Biểu cảm'],['canh','Cảnh / nền'],['tieng','Tiếng động'],['tuthem','Máy tự thêm']];
+$('tabs').innerHTML=TABS.map(([k,t])=>'<button data-m="'+k+'" class="'+(k===muc?'on':'')+'">'+t+'</button>').join('');
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{muc=b.dataset.m;
+  $('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));hien()});
+$('tim').oninput=e=>{tu=e.target.value.trim().toLowerCase();hien()};
+hien();
+</script></body></html>
