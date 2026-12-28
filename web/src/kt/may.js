@@ -156,7 +156,21 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     else if (m = l.match(/^([^:(]{1,30}?)\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/)) { const g = ngoac(m[2]); if (g.la) kb.bao.push(`Dòng ${n + 1}: chưa hiểu "${g.la}"`); if (m[3].split(/\s+/).length > 32) kb.bao.push(`Dòng ${n + 1}: câu dài quá, nên tách làm hai`); if (!g.cu.length) g.cu = cuTuLoi(m[3]); if (!g.move) g.move = diTuLoi(m[3]); noi({ k: 'noi', ai: tim(m[1]), ...g, tieng: maTieng(m[3]) }, m[3].replace(/^"|"$/g, '')); }
     else if (m = l.match(/^([^:(]{1,30}?)\s*\(([^)]*)\)$/)) them({ k: 'mat', ai: tim(m[1]), ...ngoac(m[2]) }); else kb.bao.push(`Dòng ${n + 1}: không hiểu "${l.slice(0, 40)}"`);
     if (c) for (const o of c.muc) for (const a of [o.ai, o.bi]) if (a && !c.vai[a]) c.vai[a] = vai[a];
-  }); for (const c of kb.canh) { const d = {}; for (const [a, m] of Object.entries(c.vai)) if (c.co[a] || c.muc.some(o => o.ai === a || o.bi === a)) { d[m] = a; } } if (boKe) kb.bao.push(`Đối thoại: đã bỏ ${boKe} dòng lời dẫn KỂ, không đọc`); kb.bao = [...new Set(kb.bao)]; kb.tuThem = [...new Set(TU_THEM)]; return kb;
+  }); for (const c of kb.canh) { const d = {}; for (const [a, m] of Object.entries(c.vai)) if (c.co[a] || c.muc.some(o => o.ai === a || o.bi === a)) { d[m] = a; } } if (boKe) kb.bao.push(`Đối thoại: đã bỏ ${boKe} dòng lời dẫn KỂ, không đọc`); 
+  // PHIM LỊCH SỬ: trang phục cổ trang bắt buộc, kiểu hiện đại (vest/cà vạt/kính) tự đổi sang cổ trang
+  const NEN_CO = ['dai_dien', 'san_hoang_cung', 'ngu_hoa_vien', 'pho_co', 'dao_quan', 'nha_lao_co', 'khue_phong', 'le_duong'];
+  const laLichSu = kb.canh.some(c => NEN_CO.includes(c.nen)) || Object.values(vai).some(m => ['hoang_de', 'quan', 'tuong_quan', 'thai_giam', 'hoang_hau', 'quy_phi'].includes(m)) || /lịch sử|triều|hoàng đế|dời đô|khởi nghĩa/i.test(kb.ten + ' ' + s.slice(0, 400));
+  kb.lichSu = laLichSu ? 1 : 0;
+  if (laLichSu) {
+    const DOI = { tong_tai: 'quan', thieu_gia: 'thai_tu', tro_ly: 'quan', ve_si: 'linh', quan_gia: 'thai_giam', lao_gia: 'quan', bac_si: 'than_y', dai_ca: 'tuong_quan', chang_re: 'dan_thuong', ban_cung_phong: 'dan_thuong', tu_van_vien: 'quan', chu_quan: 'dan_thuong', bo_que: 'dan_thuong', dhs_nam: 'dan_thuong', dhs_nam_nha: 'dan_thuong', dhs_nu: 'dan_ba', dhs_nu_nha: 'dan_ba', nu_ngheo: 'dan_ba', nu_lot_xac: 'quy_phi', tra_xanh: 'cung_nu', nu_tong_tai: 'hoang_hau', me_chong: 'hoang_hau', co_dau: 'tieu_thu', bao_mau: 'cung_nu', y_ta: 'cung_nu', me_que: 'dan_ba', bao_ve: 'linh', co_hang_xom: 'dan_ba', ong_hang_xom: 'dan_thuong', sat_thu: 'linh', chien_than: 'tuong_quan', be_trai: 'dan_thuong', be_gai: 'dan_ba' };
+    const laVua = ten => /(vua|hoàng đế|hoàng thượng|bệ hạ|thái tổ|thái tông|nhân tông|thánh tông|anh tông|cao tông|thần tông|đại vương|quốc vương|trẫm)/i.test(ten) || /^(lý công uẩn|trần hưng đạo|quang trung|nguyễn huệ|lê lợi|đinh bộ lĩnh|ngô quyền|hai bà trưng|trưng trắc|trưng nhị|lý thường kiệt|trần nhân tông|lê thái tổ|gia long|minh mạng)$/i.test(ten.trim());
+    let daDoi = 0;
+    const doiMa = (ten, ma) => { let m2 = DOI[ma] || ma; const c = AI[m2]; if (c && (c.cavat || c.kinhden || c.do === 'hoodie' || c.do === 'vest' || c.do === 'vestmo')) m2 = c.nu ? 'dan_ba' : 'quan'; if (laVua(ten) && m2 !== 'hoang_hau' && !(AI[m2] && AI[m2].nu)) m2 = 'hoang_de'; if (m2 !== ma) daDoi++; return m2; };
+    for (const a of Object.keys(vai)) vai[a] = doiMa(a, vai[a]);
+    for (const c of kb.canh) { for (const a of Object.keys(c.vai)) c.vai[a] = doiMa(a, c.vai[a]); for (const o of c.muc) if (o.nguoi) o.nguoi.forEach(q => q.ma = doiMa(q.ten, q.ma)); }
+    if (daDoi) TU_THEM.push('Phim lịch sử: đã đổi trang phục hiện đại sang cổ trang (vua áo bào vàng, quan áo gấm mũ cánh chuồn, dân áo nâu khăn đóng)');
+  }
+  kb.bao = [...new Set(kb.bao)]; kb.tuThem = [...new Set(TU_THEM)]; return kb;
 }
 let KB, TL, ENV = [];
 const diDich = (move, x, giua, voiX, cs, V) => { // điểm bắt đầu/kết thúc của một lần di chuyển
@@ -174,7 +188,7 @@ function dung(kb, dai) { // danh sách cú máy với giờ
   kb.canh.forEach((c, ci) => {
     const t0 = t, vao = c.muc.filter(o => o.k === 'vao').map(o => o.ai), P = {}, ten = [...new Set([...Object.keys(c.co), ...c.muc.flatMap(o => [o.ai, o.bi]).filter(Boolean)])];
     // chỗ đứng: người nằm ở giường, người khác cách đều quanh giữa cảnh
-    const nam = ten.filter(a => c.co[a]?.cu?.includes('nằm')), dung_ = ten.filter(a => !nam.includes(a)), V = DUNG[c.nen] || [640, 1780, 1110, .84], cs = V[3], giua = (V[0] + V[1]) / 2, sl = dung_.length;
+    const nam = ten.filter(a => c.co[a]?.cu?.includes('nằm')), dung_ = ten.filter(a => !nam.includes(a)), V = DUNG[c.nen] || [640, 1780, 1110, .84], cs = V[3] * (kb.lichSu ? 1.18 : 1), giua = (V[0] + V[1]) / 2, sl = dung_.length;
     let kc = 345 * cs, hai = 0; if ((sl - 1) * kc + 250 * cs > V[1] - V[0]) { hai = 1; kc = Math.min(kc * .72, (V[1] - V[0] - 250 * cs) / (sl - 1)); } // đông quá thì đứng so le hai hàng, không tràn ra ngoài vùng trống
     dung_.forEach((a, i) => { const sau = hai && i % 2; P[a] = { x: giua + (i - (sl - 1) / 2) * kc, y: V[2] - (sau ? 85 : 0), s: cs * (sau ? .92 : 1) }; }); nam.forEach(a => P[a] = { x: 450, y: 1000, s: .8, nam: 1 });
     ten.forEach(a => { const d = AI[c.vai[a]].e; P[a] = { ...P[a], ma: c.vai[a], e: c.co[a]?.e || (['khoc', 'cuoi', 'soc', 'gian', 'yeu'].includes(d) ? 'n' : d), cu: c.co[a]?.cu || [], vao: vao.includes(a) ? 1e9 : -9, ra: 1e9, tg: 0 }; if (nam.includes(a)) P[a].e = c.co[a].e || 'thuong'; });
