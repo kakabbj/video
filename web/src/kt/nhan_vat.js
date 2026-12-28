@@ -133,7 +133,7 @@ function nguoi(g, ten, p) {
   g.restore();
   const T2 = chi(g, 50 * bung, vaiY, tp[0] + dw, tp[1], 1, 52, 50, 28, c.tay, c.gang || c.da, c.do === 'bao' ? c.vien : 0); if (p.cam) { g.save(); g.translate(T2[0], T2[1]); p.cam(g, T2[2]); g.restore(); }
   // đầu
-  g.save(); g.translate(0, -214 + tho + (di ? Math.sin(t * di - .7) * 3.2 : 0)); g.rotate((p.dau || 0) + (di ? Math.sin(t * di - .9) * .035 : Math.sin(t * 1.8 - .5) * .008)); // đầu/mũ trễ nhịp sau thân g.translate(0, -112);
+  g.save(); g.translate(0, -214 + tho + (di ? Math.sin(t * di - .7) * 3.2 : 0)); if (c.do === 'linh') g.scale(.8, .86); // bộ đội tỷ lệ người lớn hơn, bớt đầu bánh bao g.rotate((p.dau || 0) + (di ? Math.sin(t * di - .9) * .035 : Math.sin(t * 1.8 - .5) * .008)); // đầu/mũ trễ nhịp sau thân g.translate(0, -112);
   if (!daiToc) tocSau(g, c.toc, c); if (c.toc !== 'non') { elip(g, -126, 12, 20, 26, c.da, 7); elip(g, 124, 12, 16, 24, c.da, 7); }
   const H = 'M-128 -4C-132 -96 -70 -130 0 -130C74 -130 134 -92 128 0C126 44 118 84 84 104C50 120 -44 122 -82 106C-120 88 -126 42 -128 -4Z'; duong(g, H, gradDoc(g, -120, -130, 128, 120, c.da), 9);
   g.save(); g.clip(new Path2D(H)); g.globalAlpha = .13; duong(g, 'M-140 -20C-118 60 -60 104 60 104L60 140L-150 140Z', '#a0522d'); g.globalAlpha = 1; if (c.ban) { g.globalAlpha = .55; elip(g, -86, 46, 17, 9, '#a8a196', 0, .4); elip(g, 88, -48, 11, 7, '#a8a196'); g.globalAlpha = 1; } g.restore();
