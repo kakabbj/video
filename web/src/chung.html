@@ -164,11 +164,18 @@ function chuyenDienAnh(s0) {
   const s = String(s0 || '').normalize('NFC');
   const dau = /(^|\n)\s*(LOGLINE|NHÂN VẬT CHÍNH|NHÂN VẬT|NGOẠI\.|NỘI\.|INT\.|EXT\.|CẮT SANG|CUT TO|FADE IN|Mở cảnh|CHUYỂN CẢNH)\b/i.test(s)
     || (s.match(/^[A-ZÀ-Ỹ][A-ZÀ-Ỹ ]{2,28}(\([^)]*\))?:?\s*$/gm) || []).length >= 2 && !/^\s*CẢNH\s*:/im.test(s);
+  if (!dau && /^KỂ:\s*(Thể loại|Thời lượng|Bối cảnh|CẢNH \d|Màn hình đen|-)/im.test(s)) { // bản đã chuyển cũ còn sót dòng meta: dọn tại chỗ
+    const sach = s.split(/\r?\n/).filter(l => !/^KỂ:\s*(Thể loại|Thời lượng|Bối cảnh|CẢNH \d|Màn hình đen|-\s*[A-ZÀ-Ỹ]+.*cùng các)/i.test(l.trim()))
+      .map(l => l.replace(/Trưng (Trắc|Nhị) = quan/g, 'Trưng $1 = dân bà').replace(/Thi Sách = dân bà/g, 'Thi Sách = quan').replace(/Tô Định = dân thường/g, 'Tô Định = quan')
+        .replace(/;?\s*(Dòng Chữ Trên Màn Hình|Hàng Nghìn Nghĩa Quân|Đám Đông|Nghĩa Quân) = [^;]+/g, '')).join('\n');
+    if (sach !== s) return { text: sach, doi: 1, tomTat: 'Đã dọn dòng giới thiệu thừa khỏi kịch bản đã chuyển.' }; }
   if (!dau) return { text: s0, doi: 0, tomTat: '' };
   const hoa = t => t.trim().split(/\s+/).map(w => w.charAt(0) + w.slice(1).toLowerCase()).join(' ');
   const laHoa = t => { const c = t.replace(/[^A-Za-zÀ-ỹ]/g, ''); return c.length >= 3 && c === c.toUpperCase() && c !== c.toLowerCase(); };
   const kieuVai = (ten, mo) => { const x = (ten + ' ' + (mo || '')).toLowerCase();
     if (/vua|hoàng đế|bệ hạ|thái tổ/.test(x)) return 'hoàng đế';
+    if (/thi sách|tô định/.test(ten.toLowerCase())) return 'quan';
+    if (/trưng trắc|trưng nhị|hai bà|lê chân/.test(ten.toLowerCase())) return 'dân bà';
     if (/thái thú|quan|huyện|tổng đốc|đại thần/.test(x)) return 'quan';
     if (/tướng|lạc tướng|chỉ huy/.test(x)) return 'tướng quân';
     if (/lính|binh|vệ sĩ|bảo vệ/.test(x)) return 'lính';
@@ -197,17 +204,22 @@ function chuyenDienAnh(s0) {
     for (const ten of vai.keys()) if (t.toUpperCase().includes(ten.toUpperCase())) c.co.add(ten);
     const tn = tiengCua(t); if (tn && t.split(/\s+/).length <= 14) { c.dong.push('TIẾNG: ' + tn); soTieng++; }
     c.dong.push('KỂ: ' + t); soKe++; };
-  const themThoai = (ten, cam, loi) => { loi = loi.trim().replace(/^["“]|["”]$/g, ''); if (!loi) return;
+  const laDong = t => /nghĩa quân|đám đông|dân chúng|hàng nghìn|hàng ngàn|mọi người|cả sảnh|quân sĩ|binh sĩ|dân làng|dòng chữ/.test(String(t).toLowerCase());
+  const themThoai = (ten, cam, loi) => { if (laDong(ten)) { canCanh().dong.push('TIẾNG: đám đông reo'); soTieng++; return; } loi = loi.trim().replace(/^["“]|["”]$/g, ''); if (!loi) return;
     const c = canCanh(); c.co.add(ten);
     const cau = loi.match(/[^.!?…]+[.!?…]*/g) || [loi]; let gom = '';
     for (const p of cau) { if ((gom + p).split(/\s+/).length > 30 && gom) { c.dong.push(ten + (cam ? ' (' + cam + ')' : '') + ': ' + gom.trim()); soThoai++; gom = ''; } gom += p; }
     if (gom.trim()) { c.dong.push(ten + (cam ? ' (' + cam + ')' : '') + ': ' + gom.trim()); soThoai++; } };
   const dong = s.split(/\r?\n/);
   for (let i = 0; i < dong.length; i++) {
-    let l = dong[i].trim().replace(/^\*\*|\*\*$/g, ''); if (!l || /^[-=_]{3,}$/.test(l)) { if (dangCast) dangCast = 0; continue; }
+    let l = dong[i].trim().replace(/^\*\*|\*\*$/g, '').replace(/^[-•–]\s+/, ''); if (!l || /^[-=_]{3,}$/.test(l)) { if (dangCast) dangCast = 0; continue; }
     let m;
     if (/^(LOGLINE|TÓM TẮT|GIỚI THIỆU)\s*:/i.test(l)) { boMeta++; dangCast = 0;
       while (i + 1 < dong.length && dong[i + 1].trim() && !/^(NHÂN VẬT|NỘI\.|NGOẠI\.|INT\.|EXT\.|CẮT|CUT|Mở cảnh)/i.test(dong[i + 1].trim())) { i++; boMeta++; } continue; }
+    if (/^(THỂ LOẠI|THỜI LƯỢNG|BỐI CẢNH|ĐẠO DIỄN|TÁC GIẢ|BIÊN KỊCH|GHI CHÚ|CHÚ THÍCH)\b[^:]{0,40}:/i.test(l)) { boMeta++; continue; }
+    if (/^CẢNH\s*\d+\s*[—\-–:]/.test(l) && /\d{1,2}:\d{2}|phút|giây/.test(l)) { boMeta++; continue; }
+    if (m = l.match(/^(?:DÒNG CHỮ(?: TRÊN MÀN HÌNH)?|CHỮ TRÊN MÀN HÌNH|SUPER)\s*:\s*(.+)$/i)) { canCanh().dong.push('CHỮ: ' + m[1].trim()); boMeta++; continue; }
+    if (/^MÀN HÌNH ĐEN\b/i.test(l)) { const tn = tiengCua(l); if (tn) { canCanh().dong.push('TIẾNG: ' + tn); soTieng++; } boMeta++; continue; }
     if (/^NHÂN VẬT( CHÍNH)?\s*:?\s*$/i.test(l)) { dangCast = 1; boMeta++; continue; }
     if (m = l.match(/^(?:TÊN PHIM|TIÊU ĐỀ|TÊN)\s*:\s*(.+)/i)) { tenPhim = m[1].trim(); continue; }
     if (!tenPhim && !canh && laHoa(l) && l.split(/\s+/).length <= 8 && !l.includes(':')) { tenPhim = hoa(l); boMeta++; continue; }
@@ -221,14 +233,14 @@ function chuyenDienAnh(s0) {
     // Dòng giới thiệu nhân vật: TÊN (25 tuổi) mô tả... / trong mục NHÂN VẬT CHÍNH
     if ((m = l.match(/^([A-ZÀ-Ỹ][A-ZÀ-Ỹ ]{1,28}?)\s*\(([^)]*)\)\s*(.*)$/)) && (dangCast || /tuổi/.test(m[2]))) {
       const ten = themVai(m[1], m[2] + ' ' + m[3]); boMeta++;
-      if (!dangCast && m[3]) themKe(ten + ' ' + m[3]); continue; }
-    if (dangCast && (m = l.match(/^[-•]?\s*([A-ZÀ-Ỹ][^:,(]{1,30}?)\s*(?:\(([^)]*)\))?\s*[:\-–]\s*(.+)$/))) { themVai(m[1], m[2] + ' ' + m[3]); boMeta++; continue; }
+      if (!dangCast && m[3] && !/^(cùng|và|với)\b/i.test(m[3].trim())) themKe(ten + ' ' + m[3]); continue; }
+    if (dangCast && (m = l.match(/^[-•]?\s*([A-ZÀ-Ỹ][^:,(]{1,30}?)\s*(?:\(([^)]*)\))?\s*[:\-–]\s*(.+)$/))) { if (!laDong(m[1])) themVai(m[1], m[2] + ' ' + m[3]); boMeta++; continue; }
     // TÊN (cảm xúc): thoại  |  TÊN: thoại (tên viết hoa)
     if ((m = l.match(/^([A-ZÀ-Ỹ][A-ZÀ-Ỹ ]{1,28}?)\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/)) && laHoa(m[1])) {
-      themThoai(themVai(m[1], ''), (m[2] || '').trim(), m[3]); nguoiCho = null; continue; }
+      themThoai(laDong(m[1]) ? m[1] : themVai(m[1], ''), (m[2] || '').trim(), m[3]); nguoiCho = null; continue; }
     // TÊN HOA đứng riêng / TÊN (hét) đứng riêng -> dòng sau là thoại
     if ((m = l.match(/^([A-ZÀ-Ỹ][A-ZÀ-Ỹ ]{1,28}?)\s*(?:\(([^)]*)\))?\s*:?\s*$/)) && laHoa(m[1]) && m[1].trim().split(/\s+/).length <= 4) {
-      nguoiCho = themVai(m[1], ''); camCho = (m[2] || '').trim(); continue; }
+      nguoiCho = laDong(m[1]) ? m[1] : themVai(m[1], ''); camCho = (m[2] || '').trim(); continue; }
     if (m = l.match(/^\(([^)]*)\)$/)) { camCho = m[1].trim(); continue; } // ngoặc cảm xúc riêng dòng
     if (nguoiCho) { themThoai(nguoiCho, camCho, l); nguoiCho = null; camCho = ''; continue; }
     themKe(l); // dòng hành động/mô tả còn lại
