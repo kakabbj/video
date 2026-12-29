@@ -227,8 +227,9 @@ Trả về DUY NHẤT kịch bản trong một khối \`\`\` để dễ chép.`
 }
 
 // ---------- tự động như các dạng phim khác ----------
-const NU=/mẹ|bà|chị|cô|dì|thím|mợ|gái|nữ|hoài|uyên|lan|mai|huyền|anh thư/i,NAM=/bố|ba|ông|anh|chú|cậu|dượng|trai|nam|hiệp|diện/i
-const giongNu=v=>/huyền|mai|lan|ngọc|thảo|linh|hương|anh|vy|nhi|trang|hà|phương|thu|yến|quỳnh/i.test(v)
+const NU=/mẹ|bà|chị|cô|dì|thím|mợ|gái|nữ|hoài|uyên|lan|mai|huyền|anh thư|trưng|bích|lê chân/i,NAM=/bố|ông|chú|cậu|dượng|trai|nam|hiệp|diện|tô định|thi sách|dân phu/i
+const giongNu=v=>/^(bé nữ|thiếu niên nữ|thanh niên nữ|trung niên nữ|già nữ)/i.test(v)||/trúc ly|mai anh|quỳnh anh|ngọc linh|đoan trang/i.test(v)
+const tuoiVaiPH=a=>/(bé|nhóc)/i.test(a)?'bé':/(cụ|ông lão|bà lão)/i.test(a)?'già':/(bà|mẹ|bố|bác|chú|dì|quan|vua|hoàng hậu)/i.test(a)?'trung niên':/(thiếu niên|học sinh|sinh viên)/i.test(a)?'thiếu niên':'thanh niên'
 function vaiGan(ten){ // vai lạ -> vai có sẵn gần nhất theo giới tính đoán từ tên
  const ds=catalog.actor;if(ds.includes(ten))return ten
  const nu=NU.test(ten),nam=NAM.test(ten)
@@ -260,10 +261,13 @@ function tuDongHoanThien(){
  scriptBox.value=out
  // tự gán giọng theo giới tính đoán từ tên vai, xoay giọng cùng giới
  const dung=new Set([...out.matchAll(/^([^\s:(][^:(]{0,24}?)\s*(?:\([^)]*\))?\s*:/gm)].map(m=>m[1].trim()))
- let iNu=0,iNam=0
+ const daDung=new Set()
  catalog.actor.forEach((a,i)=>{if(!dung.has(a))return
-  const nu=NU.test(a)&&!NAM.test(a),ds=catalog.voices.map((v,j)=>[v,j]).filter(([v])=>giongNu(v)===nu)
-  if(ds.length)cast[i]=ds[(nu?iNu++:iNam++)%ds.length][1]})
+  const nu=NU.test(a)&&!NAM.test(a),tuoi=tuoiVaiPH(a)
+  let ds=catalog.voices.map((v,j)=>[v,j]).filter(([v])=>giongNu(v)===nu&&!/ngọc huyền|hải đăng/i.test(v))
+  const dungTuoi=ds.filter(([v])=>v.toLowerCase().includes(tuoi));if(dungTuoi.length)ds=dungTuoi
+  const chon=ds.find(([,j])=>!daDung.has(j))||ds[0]
+  if(chon){cast[i]=chon[1];daDung.add(chon[1])}})
  refresh()
  return [bo&&('bỏ '+bo+' dòng lời dẫn'),doiCanh&&('đổi '+doiCanh+' bối cảnh về kho có sẵn'),doiVai&&('gán '+doiVai+' vai lạ về vai có sẵn')].filter(Boolean).join(', ')
 }
