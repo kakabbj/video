@@ -82,6 +82,8 @@ window.AI_MODELS={gemini:['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.5
 window.AI_CHI_ANH=['cloudflare','pollinations']; // chi ve anh, khong viet kich ban
 window.AI_MODEL_CU=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash']; // Google gỡ cho khoá mới
 window.aiLastNote='';
+window.cachVe=()=>{try{const v=localStorage.getItem('ai_cach_ve');return['anh','code','kho'].includes(v)?v:'anh'}catch{return'anh'}}; // anh=AI tạo ảnh, code=AI đang chọn viết code app vẽ, kho=chỉ kho có sẵn
+window.datCachVe=v=>{try{localStorage.setItem('ai_cach_ve',v)}catch{}};
 (()=>{const AI_NGHI=3600e3,aiMask=k=>'••••'+String(k).slice(-4);
 window.aiMask=aiMask;
 window.aiKeys=p=>{let ds=null;try{ds=JSON.parse(localStorage.getItem('ai_keys_'+p)||'null')}catch{}

@@ -73,7 +73,7 @@ h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{heig
 <p id=aithongbao role=status hidden style="margin:8px 0 0;font-size:13px;font-weight:600"></p>
 </details>
 <details id=dvhop style="margin-top:14px"><summary>AI vẽ đạo cụ / cảnh</summary>
-<p>Gõ tên đạo cụ hoặc cảnh và mô tả ngắn, AI viết chữ (dùng khoá API trong Cài đặt, gồm Coarena) tự viết code vẽ canvas, không cần AI vẽ ảnh. Xem thử rồi bấm Lưu vào kho; từ đó kịch bản ghi đúng tên là máy dùng trong phim. Khi dựng, cảnh/đạo cụ nào trong kịch bản chưa có trong kho cũng được tự vẽ và lưu kho như vậy. App chặn code có lệnh gọi mạng/eval/import/cookie/storage/location.</p>
+<p>Gõ tên đạo cụ hoặc cảnh và mô tả ngắn, AI đang chọn trong Cài đặt (mọi AI chữ đều được) tự viết code vẽ canvas, không cần AI vẽ ảnh. Xem thử rồi bấm Lưu vào kho; từ đó kịch bản ghi đúng tên là máy dùng trong phim. Khi dựng, cảnh/đạo cụ nào trong kịch bản chưa có trong kho cũng được tự vẽ và lưu kho như vậy. App chặn code có lệnh gọi mạng/eval/import/cookie/storage/location.</p>
 <label>Loại<select id=dvloai><option value=do>Đạo cụ</option><option value=canh>Cảnh / nền</option></select></label>
 <label>Tên<input id=dvten type=text autocomplete=off placeholder="Ví dụ: chìa khóa vàng, hoặc: bến cảng lúc bình minh"></label>
 <label>Mô tả ngắn<input id=dvmota type=text autocomplete=off placeholder="Ví dụ: chìa khóa vàng sáng bóng; hoặc: cảng biển sáng sớm, thuyền neo, cần cẩu hai bên, sân trống ở giữa"></label>
@@ -666,7 +666,7 @@ for(const[ten,code]of Object.entries(dvDoc())){try{dangKyDoVat(ten,code)}catch{}
 for(const[ten,code]of Object.entries(ctDoc())){try{dangKyCanh(ten,code)}catch{}}
 const dvHienKho=()=>{const a=Object.keys(dvDoc()),b=Object.keys(ctDoc());$('dvkho').textContent=[a.length?'Đạo cụ tự thêm trong kho: '+a.join(', '):'',b.length?'Cảnh tự thêm trong kho: '+b.join(', '):''].filter(Boolean).join(' · ')};dvHienKho();
 let dvCho=null;
-async function dvVe(){const b=$('dvve'),bao=$('dvbao'),loai=$('dvloai').value,ten=$('dvten').value.trim().toLowerCase(),mota=$('dvmota').value.trim();
+async function dvVe(){if(window.cachVe&&window.cachVe()==='kho'){$('dvbao').hidden=false;$('dvbao').textContent='Cài đặt đang chọn "Chỉ kho có sẵn" nên không gọi AI vẽ. Đổi Cách vẽ cảnh/đạo cụ trong Cài đặt nếu muốn AI viết code.';return}const b=$('dvve'),bao=$('dvbao'),loai=$('dvloai').value,ten=$('dvten').value.trim().toLowerCase(),mota=$('dvmota').value.trim();
  const ghi=s=>{bao.hidden=!s;bao.textContent=s};
  if(!ten)return ghi('Gõ tên '+(loai==='canh'?'cảnh':'đạo cụ')+' trước.');
  b.disabled=true;b.textContent='AI đang vẽ…';ghi('Đang chờ AI viết code vẽ '+(loai==='canh'?'cảnh':'đạo cụ')+'…');
@@ -696,7 +696,7 @@ ${chung}
 Ví dụ mẫu 1 (thẻ đen): ${vd1}
 Ví dụ mẫu 2 (hộp quà): ${vd2}`;
  }
- const d=await aiCall(lenh); // aiCall: AI đang chọn trong Cài đặt trước (gồm Coarena), hết lượt tự xoay khoá/model/AI chữ khác
+ const d=await aiCall(lenh); // aiCall: AI đang chọn trong Cài đặt trước (mọi AI chữ), hết lượt tự xoay khoá/model/AI chữ khác
  return trichHamVe(d.text)}
 // ---- tự bổ sung cảnh + đạo cụ thiếu trước khi dựng ----
 async function dvTuBoSung(){const s=$('kb').value,can=[],da=new Set();
@@ -705,6 +705,7 @@ async function dvTuBoSung(){const s=$('kb').value,can=[],da=new Set();
   let m=l.match(/^\s*CẢNH\s*:\s*(.+?)\s*$/i);if(m&&!maNoi(m[1]))them('canh',m[1]);
   m=l.match(/^\s*(?:ĐẠO CỤ|HÌNH)\s*:\s*([^(|]+?)\s*(?:\(|$)/i)||l.match(/\|\s*HÌNH\s*:\s*([^(]+?)\s*(?:\(|$)/i);if(m&&!maDo(m[1]))them('do',m[1]);}
  const thieu=can.slice(0,10);if(!thieu.length)return;
+ if(window.cachVe&&window.cachVe()==='kho'){noi('Thiếu '+thieu.map(x=>(x.loai==='canh'?'cảnh ':'đạo cụ ')+x.ten).join(', ')+'. Cài đặt đang chọn Chỉ kho có sẵn nên không gọi AI vẽ, phim dùng cảnh/đạo cụ gần giống.');return}
  const nhan=x=>(x.loai==='canh'?'cảnh ':'đạo cụ ')+x.ten;
  if(!aiCoKhoa()){noi('Thiếu '+thieu.map(nhan).join(', ')+'. Thêm khoá API trong Cài đặt để app tự vẽ bằng code, phim vẫn dựng với nền/đạo cụ gần giống.');return}
  const xong=[],loi=[];
@@ -798,6 +799,7 @@ function viec(t,s){$('viec').hidden=!t;$('viect').textContent=t||'';$('viecs').t
 async function theo(id){clearTimeout(hentt);dangdung=true;$('go').disabled=true;$('go').textContent='Đang dựng một phim';try{const s=await api('/api/kt/trangthai/'+id);if(s.state==='xong'||s.state==='loi'){localStorage.removeItem(NS+'ktjob');dangdung=false;$('go').disabled=!$('kb').value.trim();$('go').textContent='Dựng phim';viec();if(s.state==='xong'){noi('Phim đã xong');dsphim()}else{viec('Phim chưa dựng được',s.error);$('viec').querySelector('i').hidden=true}return}
  const p=s.since?Math.max(0,Math.round((Date.now()-Date.parse(s.since))/60000)):0;$('viec').querySelector('i').hidden=false;viec(s.state==='cho'?'Đang chờ máy dựng':`Đang dựng phim, đã ${p} phút`,'Bạn có thể tắt trang, lát mở lại vẫn thấy.')}catch(e){viec('Đang dựng phim','Mạng chập chờn, sẽ thử lại.')}hentt=setTimeout(()=>theo(id),9000)}
 const lqVeAnh=async(script)=>{
+  if(window.cachVe&&window.cachVe()!=='anh'){noi(window.cachVe()==='code'?'Cách vẽ đang chọn: AI viết code, app vẽ — làng quê dùng nền vẽ sẵn, không gọi AI tạo ảnh.':'Cách vẽ đang chọn: Chỉ kho có sẵn — làng quê dùng nền vẽ sẵn.');return[]}
   const canh=[...script.matchAll(/^ẢNH\s*:\s*(.+)$/gim)].map(m=>m[1].trim());
   const nv=(script.match(/^NHÂN VẬT\s*:\s*(.+)$/im)||[])[1]||'';
   const phong='Tranh vẽ AI phong cách anime ấm áp, làng quê Việt Nam xưa, màu nắng vàng hoài niệm, chi tiết, không chữ, không watermark. ';

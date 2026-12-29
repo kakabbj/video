@@ -25,6 +25,12 @@ button{border:1.5px solid var(--den);background:#fff;border-radius:13px;padding:
 <option value=cloudflare>Cloudflare Workers AI (vẽ ảnh, miễn phí ~170 ảnh/ngày)</option>
 <option value=pollinations>Pollinations (vẽ ảnh)</option>
 </select></label>
+<label>Cách vẽ cảnh/đạo cụ<select id=cachve>
+<option value=anh>AI tạo ảnh (tranh làng quê do AI vẽ ảnh)</option>
+<option value=code>AI viết code, app vẽ (AI đang chọn viết code, không cần AI tạo ảnh)</option>
+<option value=kho>Chỉ kho có sẵn (không gọi AI vẽ, thiếu thì dùng cảnh/đạo cụ gần giống)</option>
+</select></label>
+<p id=cachveghi style="margin:-6px 0 10px;font-size:13px"></p>
 <label>Khoá API của <span id=aikeyten>Gemini</span> (dán nhiều khoá một lúc được)</label><span class=hang style="margin-top:5px;align-items:stretch"><textarea id=aikey rows=4 autocomplete=off spellcheck=false placeholder="Dán nhiều khoá, mỗi dòng một khoá (hoặc cách nhau dấu phẩy) rồi bấm Thêm khoá" style="margin-top:0;flex:3"></textarea><button id=aikeythem type=button style="flex:1">Thêm khoá</button></span>
 <div style="margin:0 0 8px"><button id=aikiemtatca type=button class=nho>Kiểm tra tất cả khoá</button></div><div id=aikeyds style="margin:-4px 0 8px"></div>
 <p id=aikeytomtat style="margin:0 0 10px;font-size:13px"></p>
@@ -96,6 +102,9 @@ async function aiKiemTra(i){const p=$('aiprovider').value,ds=window.aiKeys(p),x=
 const aiKhoiDong=()=>{if(!window.AI_TEN||!window.aiKeys){setTimeout(aiKhoiDong,50);return}
  try{const p0=localStorage.getItem('ai_provider');if(p0&&window.AI_MAC[p0]!==undefined)$('aiprovider').value=p0}catch{}
  aiDoc();
+ try{$('cachve').value=window.cachVe?window.cachVe():(localStorage.getItem('ai_cach_ve')||'anh')}catch{}
+ const cachVeGhi=()=>{$('cachveghi').textContent={anh:'Làng quê: AI tạo ảnh từng cảnh. Cảnh/đạo cụ thiếu ở thể loại khác: AI đang chọn viết code cho app vẽ (nhân vật cần đứng/cầm nên không dùng ảnh).',code:'Mọi AI chữ đang chọn (Gemini/ChatGPT/Claude/Muse/Coarena/Agnes) đều viết code vẽ được: cảnh/đạo cụ thiếu tự vẽ bằng code, làng quê dùng nền vẽ sẵn, không gọi AI tạo ảnh.',kho:'Không gọi AI vẽ gì cả: chỉ dùng cảnh/đạo cụ đã có trong kho.'}[$('cachve').value]||''};
+ cachVeGhi();$('cachve').onchange=()=>{if(window.datCachVe)window.datCachVe($('cachve').value);else try{localStorage.setItem('ai_cach_ve',$('cachve').value)}catch{};cachVeGhi();noi('Đã lưu cách vẽ: '+$('cachve').selectedOptions[0].textContent)};
  $('aiprovider').onchange=()=>{aiAddPending();try{localStorage.setItem('ai_provider',$('aiprovider').value)}catch{};aiDoc()};
  $('aikeythem').onclick=()=>{const n=aiAddPending();noi(n?'Đã thêm '+n+' khoá '+window.AI_TEN[$('aiprovider').value]+(aiThemTrung?' (bỏ '+aiThemTrung+' khoá trùng)':''):aiThemTrung?'Các khoá dán vào đều đã có rồi':'Dán khoá vào ô trước đã')};
  $('aikiemtatca').onclick=async()=>{const p=$('aiprovider').value,n=window.aiKeys(p).length;if(!n){noi('Chưa có khoá nào để kiểm tra');return}for(let i=0;i<n;i++)await aiKiemTra(i);noi('Đã kiểm tra xong '+n+' khoá '+window.AI_TEN[p])};
