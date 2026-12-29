@@ -22,6 +22,8 @@ button{border:1.5px solid var(--den);background:#fff;border-radius:13px;padding:
 <option value=muse>Muse (cổng tom.thb.id.vn)</option>
 <option value=coarena>Coarena (model miễn phí)</option>
 <option value=agnes>Agnes AI (viết + vẽ ảnh)</option>
+<option value=cloudflare>Cloudflare Workers AI (vẽ ảnh, miễn phí ~170 ảnh/ngày)</option>
+<option value=pollinations>Pollinations (vẽ ảnh)</option>
 </select></label>
 <label>Khoá API của <span id=aikeyten>Gemini</span> (dán nhiều khoá một lúc được)</label><span class=hang style="margin-top:5px;align-items:stretch"><textarea id=aikey rows=4 autocomplete=off spellcheck=false placeholder="Dán nhiều khoá, mỗi dòng một khoá (hoặc cách nhau dấu phẩy) rồi bấm Thêm khoá" style="margin-top:0;flex:3"></textarea><button id=aikeythem type=button style="flex:1">Thêm khoá</button></span>
 <div style="margin:0 0 8px"><button id=aikiemtatca type=button class=nho>Kiểm tra tất cả khoá</button></div><div id=aikeyds style="margin:-4px 0 8px"></div>
@@ -30,13 +32,13 @@ button{border:1.5px solid var(--den);background:#fff;border-radius:13px;padding:
 <p id=aimodelgoi style="margin:-6px 0 10px;font-size:13px"></p>
 <p id=bao role=status></p>
 <h2>Lấy khoá ở đâu</h2>
-<p>Gemini tại aistudio.google.com/apikey · ChatGPT tại platform.openai.com/api-keys · Claude tại console.anthropic.com · Muse: khoá cổng trong trang Quản trị người dùng của tom.thb.id.vn, ô Model điền tên tài khoản Muse (nhiều tài khoản cách nhau dấu phẩy, app tự xoay). Vẽ ảnh làng quê dùng khoá Agnes, Gemini hoặc ChatGPT. Coarena tại coarena.ai · Agnes AI tại agnes-ai.com.</p>
+<p>Gemini tại aistudio.google.com/apikey · ChatGPT tại platform.openai.com/api-keys · Claude tại console.anthropic.com · Muse: khoá cổng trong trang Quản trị người dùng của tom.thb.id.vn, ô Model điền tên tài khoản Muse (nhiều tài khoản cách nhau dấu phẩy, app tự xoay). Vẽ ảnh làng quê dùng khoá Agnes, Cloudflare, Pollinations, Gemini hoặc ChatGPT (Coarena chỉ viết chữ, không vẽ). Coarena tại coarena.ai · Agnes AI tại agnes-ai.com · Cloudflare: dashboard.cloudflare.com → Workers AI → tạo API token, dán khoá dạng <b>account_id:api_token</b> · Pollinations tại pollinations.ai.</p>
 </section></main>
 <script>
 // Du phong: chung.html khong nap duoc thi trang Cai dat van them khoa duoc.
-if(!window.AI_TEN){window.AI_TEN={gemini:'Gemini',openai:'ChatGPT',claude:'Claude',muse:'Muse',coarena:'Coarena',agnes:'Agnes AI'};
-window.AI_MAC={gemini:'gemini-3.8-flash',openai:'gpt-4o-mini',claude:'claude-sonnet-4-5',muse:'',coarena:'deepseek-v4-1-flash-1017',agnes:'agnes-3.0-flash'};
-window.AI_MODELS={gemini:['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.5-flash'],openai:['gpt-4o-mini','gpt-4.1-mini'],claude:['claude-sonnet-4-5','claude-haiku-4-5'],muse:[],coarena:['deepseek-v4-1-flash-1017','gpt-6-luna','gpt-6-1-terra','gpt-6-1-sol','gpt-6-2-sol'],agnes:['agnes-3.0-flash','agnes-2.5-flash']};
+if(!window.AI_TEN){window.AI_TEN={gemini:'Gemini',openai:'ChatGPT',claude:'Claude',muse:'Muse',coarena:'Coarena',agnes:'Agnes AI',cloudflare:'Cloudflare AI',pollinations:'Pollinations'};
+window.AI_MAC={gemini:'gemini-3.8-flash',openai:'gpt-4o-mini',claude:'claude-sonnet-4-5',muse:'',coarena:'deepseek-v4-1-flash-1017',agnes:'agnes-3.0-flash',cloudflare:'@cf/black-forest-labs/flux-1-schnell',pollinations:'flux'};
+window.AI_MODELS={gemini:['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.5-flash'],openai:['gpt-4o-mini','gpt-4.1-mini'],claude:['claude-sonnet-4-5','claude-haiku-4-5'],muse:[],coarena:['deepseek-v4-1-flash-1017','gpt-6-luna','gpt-6-1-terra','gpt-6-1-sol','gpt-6-2-sol'],agnes:['agnes-3.0-flash','agnes-2.5-flash'],cloudflare:['@cf/black-forest-labs/flux-1-schnell'],pollinations:['flux','turbo']};
 window.AI_MODEL_CU=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash']; // Google gỡ cho khoá mới
 window.aiMask=k=>'••••'+String(k).slice(-4);
 window.aiKeys=p=>{try{const ds=JSON.parse(localStorage.getItem('ai_keys_'+p)||'[]');return Array.isArray(ds)?ds.map(x=>typeof x==='string'?{k:x}:x).filter(x=>x&&x.k):[]}catch{return[]}};
@@ -48,7 +50,7 @@ const aiEsc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 let aiThemTrung=0;
 const aiParseKeys=t=>[...new Set(String(t||'').split(/[\s,;]+/).map(x=>x.trim().replace(/^[-*•"']+|["']+$/g,'')).filter(Boolean))];
 function aiRender(){const p=$('aiprovider').value,ds=window.aiKeys(p),hop=$('aikeyds');if(!hop)return;
- $('aikeyten').textContent=window.AI_TEN[p];
+ $('aikeyten').textContent=window.AI_TEN[p];$('aikey').placeholder=p==='cloudflare'?'Dán khoá dạng account_id:api_token (lấy ở dashboard.cloudflare.com → Workers AI) rồi bấm Thêm khoá':'Dán nhiều khoá, mỗi dòng một khoá (hoặc cách nhau dấu phẩy) rồi bấm Thêm khoá';
  const dangDung=ds.find(window.aiDungDuoc);
  hop.innerHTML=ds.length?ds.map((x,i)=>{
   const tt=x.bad?'<b style="color:var(--do)">Khoá hỏng</b>':x.cool>Date.now()?'<b>Đang nghỉ đến '+new Date(x.cool).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+'</b>':x===dangDung?'<b style="color:#2f7d4f">Đang dùng</b>':'Chờ xoay';
@@ -65,7 +67,7 @@ const aiAddPending=()=>{const o=$('aikey');aiThemTrung=0;if(!o||!o.value.trim())
 const aiDoc=()=>{const p=$('aiprovider').value;
  try{$('aimodel').value=localStorage.getItem('ai_model_'+p)||''}catch{$('aimodel').value=''}
  $('aimodelnhan').firstChild.textContent=p==='muse'?'Tên tài khoản Muse (model)':'Model ưu tiên';
- $('aimodel').placeholder={gemini:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gemini-3.8-flash',openai:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gpt-4o-mini',claude:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd claude-sonnet-4-5',muse:'Muse: dán nhiều tên tài khoản, mỗi dòng một tên hoặc cách nhau dấu phẩy',coarena:'Để trống dùng model miễn phí. Hoặc dán tên model Coarena',agnes:'Để trống dùng agnes-3.0-flash. Hoặc dán tên model Agnes'}[p]||'';
+ $('aimodel').placeholder={gemini:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gemini-3.8-flash',openai:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd gpt-4o-mini',claude:'Để trống dùng mặc định. Hoặc dán tên model, mỗi dòng một model, vd claude-sonnet-4-5',muse:'Muse: dán nhiều tên tài khoản, mỗi dòng một tên hoặc cách nhau dấu phẩy',coarena:'Để trống dùng model miễn phí. Hoặc dán tên model Coarena',agnes:'Để trống dùng agnes-3.0-flash. Hoặc dán tên model Agnes',cloudflare:'Để trống dùng flux-1-schnell. Khoá dán dạng account_id:api_token',pollinations:'Để trống dùng flux'}[p]||'';
  aiRender()};
 
 const aiLyDo=(st,msg)=>{const m=String(msg||'').toLowerCase();

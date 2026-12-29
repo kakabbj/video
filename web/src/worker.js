@@ -153,7 +153,7 @@ async function rawFile(env, path) {
 
 // ---------- Claude viết kịch bản (cần CLAUDE_KEY) ----------
 // Claude không nhận yêu cầu từ vài nơi (vd máy chủ Hồng Kông gần Việt Nam) -> gọi qua Durable Object đặt ở Mỹ
-const AI_HOSTS = ['generativelanguage.googleapis.com', 'api.anthropic.com', 'api.openai.com', 'coarena.ai', 'apihub.agnes-ai.com'];
+const AI_HOSTS = ['generativelanguage.googleapis.com', 'api.anthropic.com', 'api.openai.com', 'coarena.ai', 'apihub.agnes-ai.com', 'api.cloudflare.com', 'gen.pollinations.ai'];
 export class AiProxy {
   constructor(state, env) { this.env = env; }
   async fetch(req) {
@@ -733,8 +733,27 @@ async function aiListImageModels(provider,key,env){
 }
 async function aiImage(provider,key,model,prompt,ref,env){
   if(!key){const e=new Error('Chưa có khoá '+(provider==='gemini'?'Gemini':provider==='agnes'?'Agnes AI':'ChatGPT')+'.');e.status=401;throw e}
-  const ten=provider==='gemini'?'Gemini':provider==='openai'?'ChatGPT':provider==='agnes'?'Agnes AI':provider;
-  if(!['gemini','openai','agnes'].includes(provider)){const e=new Error('AI này không vẽ ảnh được. Dùng khoá Agnes, Gemini hoặc ChatGPT.');e.status=400;throw e}
+  const ten=provider==='gemini'?'Gemini':provider==='openai'?'ChatGPT':provider==='agnes'?'Agnes AI':provider==='cloudflare'?'Cloudflare AI':provider==='pollinations'?'Pollinations':provider;
+  if(!['gemini','openai','agnes','cloudflare','pollinations'].includes(provider)){const e=new Error('AI này không vẽ ảnh được (Coarena chỉ viết chữ). Dùng khoá Agnes, Cloudflare, Pollinations, Gemini hoặc ChatGPT.');e.status=400;throw e}
+  const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+  if(provider==='cloudflare'||provider==='pollinations'){
+    try{
+      let r;
+      if(provider==='cloudflare'){
+        const i=key.indexOf(':');if(i<1){const e=new Error('Khoá Cloudflare phải dán dạng account_id:api_token trong Cài đặt.');e.status=401;throw e}
+        const m=model&&model.startsWith('@cf/')?model:'@cf/black-forest-labs/flux-1-schnell';
+        r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(key.slice(0,i).trim())+'/ai/run/'+m,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key.slice(i+1).trim()},body:JSON.stringify({prompt,steps:4})});
+        if(!r.ok){const d=await r.json().catch(()=>({}));const e=new Error(((d.errors||[])[0]||{}).message||('Cloudflare lỗi '+r.status));e.status=r.status;throw e}
+        const ct=r.headers.get('content-type')||'';
+        if(ct.includes('json')){const d=await r.json();const img=(d.result||{}).image;if(!img){const e=new Error('Cloudflare không trả ảnh');e.status=502;throw e}return{anh:'data:image/jpeg;base64,'+img,model:m}}
+        return{anh:'data:'+(ct||'image/jpeg')+';base64,'+b64(await r.arrayBuffer()),model:m};
+      }
+      const m=model||'flux';
+      r=await fetch('https://gen.pollinations.ai/image/'+encodeURIComponent(prompt)+'?model='+encodeURIComponent(m)+'&width=1024&height=1536&nologo=true',{headers:{authorization:'Bearer '+key}});
+      if(!r.ok){const e=new Error('Pollinations lỗi '+r.status);e.status=r.status;throw e}
+      return{anh:'data:'+(r.headers.get('content-type')||'image/jpeg')+';base64,'+b64(await r.arrayBuffer()),model:m};
+    }catch(e){const x=new Error(aiLoiAnhNgan(e.status,e.message,ten));x.status=e.status||502;throw x}
+  }
   let ds=[];
   try{ds=await aiListImageModels(provider,key,env)}catch(e){
     if(aiLoiAuth(e.status,e.message)){const x=new Error(aiLoiAnhNgan(e.status,e.message,ten));x.status=e.status;throw x}
@@ -1270,6 +1289,14 @@ export default {
         const k = String(key || '').trim(), prov = String(provider || '');
         if (!k) return json({ ok: false, error: 'Chưa có khoá.' });
         try {
+          if (prov === 'cloudflare' || prov === 'pollinations') {
+            if (prov === 'cloudflare' && !key.includes(':')) return json({ ok: false, status: 401, error: 'Khoá Cloudflare phải dán dạng account_id:api_token.' });
+            const r = prov === 'cloudflare'
+              ? await fetch('https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(key.split(':')[0].trim()) + '/ai/models/search?per_page=5', { headers: { authorization: 'Bearer ' + key.split(':').slice(1).join(':').trim() } })
+              : await fetch('https://gen.pollinations.ai/account/balance', { headers: { authorization: 'Bearer ' + key } });
+            if (!r.ok) return json({ ok: false, status: r.status, error: (prov === 'cloudflare' ? 'Cloudflare' : 'Pollinations') + ' lỗi ' + r.status + ' — kiểm tra lại khoá.' });
+            return json({ ok: true, status: 200, model: prov === 'cloudflare' ? '@cf/black-forest-labs/flux-1-schnell' : 'flux', models: prov === 'cloudflare' ? ['@cf/black-forest-labs/flux-1-schnell'] : ['flux', 'turbo'] });
+          }
           // Khong chi hoi khoá song: phai co model viet dung duoc, bao model se dung.
           const { model: m, soModel, models } = await aiModelDungDuoc(prov, k, String(model || '').trim(), env);
           return json({ ok: true, status: 200, model: m, so_model: soModel, models: (models || []).slice(0, 30) });

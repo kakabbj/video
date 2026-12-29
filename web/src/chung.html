@@ -76,9 +76,10 @@ addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]
 
 // ---- Kho khoá AI dùng chung mọi trang/chức năng (Cài đặt nhập, mọi nơi đọc) ----
 // Khoá nằm ở localStorage trình duyệt này (worker tự tách theo tài khoản thb), gửi kèm từng lần gọi.
-window.AI_TEN={gemini:'Gemini',openai:'ChatGPT',claude:'Claude',muse:'Muse',coarena:'Coarena',agnes:'Agnes AI'};
-window.AI_MAC={gemini:'gemini-3.8-flash',openai:'gpt-4o-mini',claude:'claude-sonnet-4-5',muse:'',coarena:'deepseek-v4-1-flash-1017',agnes:'agnes-3.0-flash'};
-window.AI_MODELS={gemini:['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.5-flash'],openai:['gpt-4o-mini','gpt-4.1-mini'],claude:['claude-sonnet-4-5','claude-haiku-4-5'],muse:[],coarena:['deepseek-v4-1-flash-1017','gpt-6-luna','gpt-6-1-terra','gpt-6-1-sol','gpt-6-2-sol'],agnes:['agnes-3.0-flash','agnes-2.5-flash']};
+window.AI_TEN={gemini:'Gemini',openai:'ChatGPT',claude:'Claude',muse:'Muse',coarena:'Coarena',agnes:'Agnes AI',cloudflare:'Cloudflare AI',pollinations:'Pollinations'};
+window.AI_MAC={gemini:'gemini-3.8-flash',openai:'gpt-4o-mini',claude:'claude-sonnet-4-5',muse:'',coarena:'deepseek-v4-1-flash-1017',agnes:'agnes-3.0-flash',cloudflare:'@cf/black-forest-labs/flux-1-schnell',pollinations:'flux'};
+window.AI_MODELS={gemini:['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.5-flash'],openai:['gpt-4o-mini','gpt-4.1-mini'],claude:['claude-sonnet-4-5','claude-haiku-4-5'],muse:[],coarena:['deepseek-v4-1-flash-1017','gpt-6-luna','gpt-6-1-terra','gpt-6-1-sol','gpt-6-2-sol'],agnes:['agnes-3.0-flash','agnes-2.5-flash'],cloudflare:['@cf/black-forest-labs/flux-1-schnell'],pollinations:['flux','turbo']};
+window.AI_CHI_ANH=['cloudflare','pollinations']; // chi ve anh, khong viet kich ban
 window.AI_MODEL_CU=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash']; // Google gỡ cho khoá mới
 window.aiLastNote='';
 (()=>{const AI_NGHI=3600e3,aiMask=k=>'••••'+String(k).slice(-4);
@@ -117,7 +118,7 @@ window.aiCall=async prompt=>{ // dùng chung: viết kịch bản mọi dạng p
 window.aiCallTrong=async prompt=>{
  let chon='gemini';try{chon=localStorage.getItem('ai_provider')||'gemini'}catch{}
  if(!window.AI_TEN[chon])chon='gemini';
- const thuTu=[chon,...Object.keys(window.AI_TEN).filter(p=>p!==chon)],vet=[];let coKhoa=false;
+ const thuTu=[chon,...Object.keys(window.AI_TEN).filter(p=>p!==chon)].filter(p=>!(window.AI_CHI_ANH||[]).includes(p)),vet=[];let coKhoa=false;
  for(const p of thuTu){
   const ds=window.aiKeys(p),models=window.aiModels(p);
   if(!ds.length)continue;coKhoa=true;
@@ -149,9 +150,9 @@ window.aiCallTrong=async prompt=>{
  throw Error('Tất cả khoá AI đều không dùng được lúc này, đã thử lại và xoay model/khoá. Chờ vài phút rồi bấm lại, hoặc thêm khoá/AI khác trong Cài đặt. '+vet.join(' · '))};
 window.aiAnh=async(prompt,ref)=>{ // vẽ ảnh (làng quê): xoay khoá Gemini/ChatGPT, máy chủ xoay model ảnh
  let loiCuoi=null,coKhoa=false;
- for(const prov of[...new Set([localStorage.getItem('ai_provider'), 'agnes','gemini','openai'].filter(x=>['agnes','gemini','openai'].includes(x)))]){
+ for(const prov of[...new Set([localStorage.getItem('ai_provider'),'agnes','cloudflare','pollinations','gemini','openai'].filter(x=>['agnes','cloudflare','pollinations','gemini','openai'].includes(x)))]){
   const ds=window.aiKeys(prov);
-  for(const k of ds.filter(window.aiDungDuoc)){
+  for(const k of [...ds.filter(window.aiDungDuoc),...ds.filter(x=>!window.aiDungDuoc(x))]){ // khoa nghi/hong cu thu lai sau cung, dung duoc thi tu xoa trang thai
    coKhoa=true;
    try{const r=await fetch('/api/ai/anh',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({provider:prov,key:k.k,model:'',prompt,ref:ref||''})});
     const d=await r.json().catch(()=>({}));
@@ -162,7 +163,7 @@ window.aiAnh=async(prompt,ref)=>{ // vẽ ảnh (làng quê): xoay khoá Gemini/
     if(e.status===429||/hết lượt/.test(e.message)){k.cool=Date.now()+3600e3;window.aiSaveKeys(prov,ds);continue}
     if(/không có model vẽ ảnh/.test(e.message)){k.cool=Date.now()+3600e3;window.aiSaveKeys(prov,ds);continue}
     throw e}}}
- if(!coKhoa&&!loiCuoi)throw Error('Chưa có khoá Agnes/Gemini/ChatGPT dùng được để vẽ ảnh (khoá đang nghỉ/hỏng thì kiểm tra trong Cài đặt). Phim sẽ dùng nền vẽ sẵn.');
+ if(!coKhoa&&!loiCuoi)throw Error('Chưa có khoá vẽ ảnh nào (Agnes/Cloudflare/Pollinations/Gemini/ChatGPT) trong Cài đặt. Phim sẽ dùng nền vẽ sẵn.');
  throw loiCuoi||Error('Không vẽ được ảnh. Phim sẽ dùng nền vẽ sẵn.')};
 for(const p of Object.keys(window.AI_TEN))window.aiKeys(p); // chuyển khoá đơn cũ vào danh sách
 })();
