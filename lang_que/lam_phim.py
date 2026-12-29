@@ -9,10 +9,26 @@ HERE = os.path.dirname(os.path.abspath(__file__)); GOC = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(GOC, 'ke_chuyen'))
 import dung_phim as D
 FF = 'ffmpeg'
-GIONG_MAC = ['Ngọc Huyền', 'Hải Đăng', 'Mai Anh', 'Quốc Tuấn', 'Trúc Ly', 'Minh Đức', 'Ngọc Linh', 'Phạm Tuyên']
+# Ngọc Huyền chỉ đọc lời kể; nhân vật gán theo giới tính + tuổi trong mô tả NHÂN VẬT
+POOL = {'nam_thanh': ['Quốc Tuấn', 'Thanh Niên Nam Hiken', 'Thiện Minh', 'Minh Đức', 'Xuân Vĩnh'],
+        'nu_thanh': ['Trúc Ly', 'Thanh Niên Nữ Khánh Vy', 'Quỳnh Anh', 'Ngọc Linh', 'Mai Anh'],
+        'nam_trung': ['Trung Niên Nam Quyền Linh', 'Trung Niên Nam Thành Trung', 'Phạm Tuyên', 'Thanh Bình'],
+        'nu_trung': ['Trung Niên Nữ Hà Phương', 'Trung Niên Nữ Thảo Vân', 'Đoan Trang', 'Mai Anh'],
+        'nam_gia': ['Già Nam Ông Gát Chim', 'Già Nam Tư Cang', 'Già Nam Bảy Núi', 'Thanh Bình'],
+        'nu_gia': ['Già Nữ Bà Ngoại', 'Già Nữ Bà 80', 'Già Nữ Bà Âm Phủ', 'Đoan Trang'],
+        'nam_be': ['Bé Nam Minh Quang', 'Bé Nam Xuân Trường'], 'nu_be': ['Bé Nữ Bảo Ngọc', 'Bé Nữ Khánh Ly']}
+def _pool_cua(ten, desc):
+    t = (ten + ' ' + desc).lower()
+    nu = bool(re.search(r'(^|\s)(bà|cô|chị|mẹ|dì|thím|nữ|gái|vợ|dâu)(\s|$)', t)) or ten.split()[-1].lower() in ('lan','hoa','mai','hương','thảo','trang','huyền','hà','thu','ngọc','linh','phương','yến','quỳnh','bích','uyên','hoài')
+    if re.search(r'(bé|nhóc|con nít)', t): tuoi = 'be'
+    elif re.search(r'(cụ|ông lão|bà lão|già)', t): tuoi = 'gia'
+    elif re.search(r'(^|\s)(anh|chị|em|cô gái|chàng)(\s|$)', t): tuoi = 'thanh'
+    elif re.search(r'(^|\s)(bà|mẹ|bố|cha|bác|chú|dì|thím)(\s|$)', t): tuoi = 'trung'
+    else: tuoi = 'thanh'
+    return POOL[('nu_' if nu else 'nam_') + tuoi], {'be': (2, 1.06), 'thanh': (0, 1), 'trung': (-1, .97), 'gia': (-2, .92)}[tuoi]
 
 def parse(script):
-    ten = 'Truyện làng quê'; nhanvat = {}; canh = []; cur = None
+    ten = 'Truyện làng quê'; nhanvat = {}; canh = []; cur = None; _giong_da = {}
     for raw in script.split('\n'):
         l = raw.strip()
         if not l: continue
@@ -42,10 +58,15 @@ def parse(script):
             desc = nhanvat.get(ten_nv, '')
             gm = re.search(r'giọng\s*:\s*([^,;)]+)', desc, re.I)
             if gm: giong = gm.group(1).strip()
-            if not giong:
-                idx = list(nhanvat).index(ten_nv) if ten_nv in nhanvat else len(cur['loi'])
-                giong = GIONG_MAC[1 + idx % (len(GIONG_MAC) - 1)]
-            cur['loi'].append({'ten': ten_nv, 'loi': m.group(2).strip(), 'giong': giong})
+            cao, toc = 0, 1
+            if ten_nv in _giong_da:
+                giong, cao, toc = _giong_da[ten_nv]
+            elif not giong:
+                pool, (cao, toc) = _pool_cua(ten_nv, desc)
+                da = {v[0] for v in _giong_da.values()}
+                giong = next((x for x in pool if x not in da), pool[0])
+                _giong_da[ten_nv] = (giong, cao, toc)
+            cur['loi'].append({'ten': ten_nv, 'loi': m.group(2).strip(), 'giong': giong, 'cao': cao, 'toc': toc})
     canh = [c for c in canh if c['loi']]
     return ten, nhanvat, canh
 
