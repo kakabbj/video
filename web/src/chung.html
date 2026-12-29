@@ -164,11 +164,19 @@ function chuyenDienAnh(s0) {
   const s = String(s0 || '').normalize('NFC');
   const dau = /(^|\n)\s*(LOGLINE|NHÂN VẬT CHÍNH|NHÂN VẬT|NGOẠI\.|NỘI\.|INT\.|EXT\.|CẮT SANG|CUT TO|FADE IN|Mở cảnh|CHUYỂN CẢNH)\b/i.test(s)
     || (s.match(/^[A-ZÀ-Ỹ][A-ZÀ-Ỹ ]{2,28}(\([^)]*\))?:?\s*$/gm) || []).length >= 2 && !/^\s*CẢNH\s*:/im.test(s);
-  if (!dau && /^KỂ:\s*(Thể loại|Thời lượng|Bối cảnh|CẢNH \d|Màn hình đen|-)/im.test(s)) { // bản đã chuyển cũ còn sót dòng meta: dọn tại chỗ
-    const sach = s.split(/\r?\n/).filter(l => !/^KỂ:\s*(Thể loại|Thời lượng|Bối cảnh|CẢNH \d|Màn hình đen|-\s*[A-ZÀ-Ỹ]+.*cùng các)/i.test(l.trim()))
-      .map(l => l.replace(/Trưng (Trắc|Nhị) = quan/g, 'Trưng $1 = dân bà').replace(/Thi Sách = dân bà/g, 'Thi Sách = quan').replace(/Tô Định = dân thường/g, 'Tô Định = quan')
-        .replace(/;?\s*(Dòng Chữ Trên Màn Hình|Hàng Nghìn Nghĩa Quân|Đám Đông|Nghĩa Quân) = [^;]+/g, '')).join('\n');
-    if (sach !== s) return { text: sach, doi: 1, tomTat: 'Đã dọn dòng giới thiệu thừa khỏi kịch bản đã chuyển.' }; }
+  const laMayQuay = t => /^(máy quay|camera|góc máy|crane|drone|zoom|pan|tilt|tracking|dolly)\b/i.test(t) || /\((crane|drone|zoom|pan|tilt)[^)]*\)/i.test(t);
+  const laFade = t => /^màn hình (tối dần|tối|đen|sáng dần|trắng)\b/i.test(t) || /\b(fade (to black|out|in)|mờ dần|tối dần)\b/i.test(t) && t.split(/\s+/).length <= 8;
+  const chuManHinh = t => { const m = t.match(/^(?:dòng chữ(?: trên màn hình)?|chữ(?: trắng| đen| vàng| đỏ)?(?: hiện lên| hiện| trên màn hình)?|super|title card)\s*:\s*(.+)$/i); return m ? m[1].trim() : null; };
+  if (!dau && /^(KỂ|CẢNH|VAI)\s*:/im.test(s)) { // bản đã chuyển cũ còn sót dòng meta/máy quay/fade: dọn tại chỗ
+    const sach = s.split(/\r?\n/).map(l0 => { const l = l0.trim();
+        const ke = l.match(/^KỂ\s*:\s*(.+)$/i), noi = ke ? ke[1].trim() : l;
+        const chu = chuManHinh(noi); if (chu) return 'CHỮ: ' + chu;
+        if (ke && (laMayQuay(noi) || laFade(noi) || /^(Thể loại|Thời lượng|Bối cảnh|CẢNH \d|Màn hình đen|-)/i.test(noi))) return null;
+        if (!ke && (laMayQuay(l) || laFade(l))) return null;
+        return l0.replace(/Trưng (Trắc|Nhị) = quan/g, 'Trưng $1 = dân bà').replace(/Thi Sách = dân bà/g, 'Thi Sách = quan').replace(/Tô Định = dân thường/g, 'Tô Định = quan')
+          .replace(/;?\s*(Dòng Chữ Trên Màn Hình|Chữ Trắng Hiện Lên|Chữ Hiện Lên|Hàng Nghìn Nghĩa Quân|Đám Đông|Nghĩa Quân) = [^;]+/g, ''); })
+      .filter(l => l !== null).join('\n');
+    if (sach !== s) return { text: sach, doi: 1, tomTat: 'Đã dọn dòng máy quay/màn hình tối/giới thiệu thừa, chữ trên màn hình thành dòng CHỮ.' }; }
   if (!dau) return { text: s0, doi: 0, tomTat: '' };
   const hoa = t => t.trim().split(/\s+/).map(w => w.charAt(0) + w.slice(1).toLowerCase()).join(' ');
   const laHoa = t => { const c = t.replace(/[^A-Za-zÀ-ỹ]/g, ''); return c.length >= 3 && c === c.toUpperCase() && c !== c.toLowerCase(); };
@@ -200,11 +208,11 @@ function chuyenDienAnh(s0) {
     if (truoc && truoc.nen === nen && !truoc.dong.some(d => !d.startsWith('KỂ:'))) { canh = truoc; return; }
     canh = { nen, noi: noi.trim(), co: new Set(), dong: [] }; canhDs.push(canh); };
   const canCanh = () => { if (!canh) moCanh('làng quê'); return canh; };
-  const themKe = t => { t = t.trim(); if (!t) return; const c = canCanh();
+  const themKe = t => { t = t.trim(); if (!t || laMayQuay(t) || laFade(t)) return; const chu = chuManHinh(t); if (chu) { canCanh().dong.push('CHỮ: ' + chu); return; } const c = canCanh();
     for (const ten of vai.keys()) if (t.toUpperCase().includes(ten.toUpperCase())) c.co.add(ten);
     const tn = tiengCua(t); if (tn && t.split(/\s+/).length <= 14) { c.dong.push('TIẾNG: ' + tn); soTieng++; }
     c.dong.push('KỂ: ' + t); soKe++; };
-  const laDong = t => /nghĩa quân|đám đông|dân chúng|hàng nghìn|hàng ngàn|mọi người|cả sảnh|quân sĩ|binh sĩ|dân làng|dòng chữ/.test(String(t).toLowerCase());
+  const laDong = t => /nghĩa quân|đám đông|dân chúng|hàng nghìn|hàng ngàn|mọi người|cả sảnh|quân sĩ|binh sĩ|dân làng|dòng chữ|chữ trắng|chữ hiện/.test(String(t).toLowerCase());
   const themThoai = (ten, cam, loi) => { if (laDong(ten)) { canCanh().dong.push('TIẾNG: đám đông reo'); soTieng++; return; } loi = loi.trim().replace(/^["“]|["”]$/g, ''); if (!loi) return;
     const c = canCanh(); c.co.add(ten);
     const cau = loi.match(/[^.!?…]+[.!?…]*/g) || [loi]; let gom = '';
@@ -219,6 +227,8 @@ function chuyenDienAnh(s0) {
     if (/^(THỂ LOẠI|THỜI LƯỢNG|BỐI CẢNH|ĐẠO DIỄN|TÁC GIẢ|BIÊN KỊCH|GHI CHÚ|CHÚ THÍCH)\b[^:]{0,40}:/i.test(l)) { boMeta++; continue; }
     if (/^CẢNH\s*\d+\s*[—\-–:]/.test(l) && /\d{1,2}:\d{2}|phút|giây/.test(l)) { boMeta++; continue; }
     if (m = l.match(/^(?:DÒNG CHỮ(?: TRÊN MÀN HÌNH)?|CHỮ TRÊN MÀN HÌNH|SUPER)\s*:\s*(.+)$/i)) { canCanh().dong.push('CHỮ: ' + m[1].trim()); boMeta++; continue; }
+    { const chu = chuManHinh(l); if (chu) { canCanh().dong.push('CHỮ: ' + chu); boMeta++; continue; } }
+    if (laMayQuay(l) || laFade(l)) { const tn = tiengCua(l); if (tn) { canCanh().dong.push('TIẾNG: ' + tn); soTieng++; } boMeta++; continue; }
     if (/^MÀN HÌNH ĐEN\b/i.test(l)) { const tn = tiengCua(l); if (tn) { canCanh().dong.push('TIẾNG: ' + tn); soTieng++; } boMeta++; continue; }
     if (/^NHÂN VẬT( CHÍNH)?\s*:?\s*$/i.test(l)) { dangCast = 1; boMeta++; continue; }
     if (m = l.match(/^(?:TÊN PHIM|TIÊU ĐỀ|TÊN)\s*:\s*(.+)/i)) { tenPhim = m[1].trim(); continue; }
