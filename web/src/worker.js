@@ -153,7 +153,7 @@ async function rawFile(env, path) {
 
 // ---------- Claude viết kịch bản (cần CLAUDE_KEY) ----------
 // Claude không nhận yêu cầu từ vài nơi (vd máy chủ Hồng Kông gần Việt Nam) -> gọi qua Durable Object đặt ở Mỹ
-const AI_HOSTS = ['generativelanguage.googleapis.com', 'api.anthropic.com', 'api.openai.com'];
+const AI_HOSTS = ['generativelanguage.googleapis.com', 'api.anthropic.com', 'api.openai.com', 'coarena.ai', 'apihub.agnes-ai.com'];
 export class AiProxy {
   constructor(state, env) { this.env = env; }
   async fetch(req) {
@@ -200,7 +200,11 @@ const AI_MAC_DINH = {
   gemini: ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.5-flash'],
   openai: ['gpt-4o-mini', 'gpt-4.1-mini'],
   claude: ['claude-sonnet-4-5', 'claude-haiku-4-5'],
+  coarena: ['deepseek-v4-1-flash-1017', 'gpt-6-luna', 'gpt-6-1-terra', 'gpt-6-1-sol', 'gpt-6-2-sol'],
+  agnes: ['agnes-3.0-flash', 'agnes-2.5-flash'],
 };
+const AI_CHAT_URL = { openai: 'https://api.openai.com/v1/chat/completions', muse: 'https://tom.thb.id.vn/v1/chat/completions', coarena: 'https://coarena.ai/api/v1/chat/completions', agnes: 'https://apihub.agnes-ai.com/v1/chat/completions' };
+const AI_TEN_SV = { openai: 'ChatGPT (OpenAI)', muse: 'cổng Muse', coarena: 'Coarena', agnes: 'Agnes AI' };
 const aiCho = ms => new Promise(r => setTimeout(r, ms));
 // Loi tam thoi: qua tai/het luot tam/524... thu lai + xoay model, khong bo cuoc ngay.
 const aiLoiTam = (status, msg) => [429, 500, 502, 503, 504, 524].includes(status) ||
@@ -226,6 +230,8 @@ async function aiListModels(provider, key, env) {
   else if (provider === 'openai') r = await aiFetch(env, 'https://api.openai.com/v1/models', { headers: { authorization: 'Bearer ' + key } });
   else if (provider === 'claude') r = await aiFetch(env, 'https://api.anthropic.com/v1/models?limit=100', { headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01' } });
   else if (provider === 'muse') r = await fetch('https://tom.thb.id.vn/v1/models', { headers: { authorization: 'Bearer ' + key } });
+  else if (provider === 'coarena') r = await aiFetch(env, 'https://coarena.ai/api/v1/models', { headers: key ? { authorization: 'Bearer ' + key } : {} });
+  else if (provider === 'agnes') r = await aiFetch(env, 'https://apihub.agnes-ai.com/v1/models', { headers: { authorization: 'Bearer ' + key } });
   else throw new Error('AI không rõ.');
   const d = await r.json().catch(() => ({}));
   if (!r.ok) {
@@ -240,6 +246,8 @@ async function aiListModels(provider, key, env) {
   const ids = (d.data || []).map(x => x.id).filter(Boolean);
   if (provider === 'openai') return ids.filter(id => /^gpt-/.test(id) && !/image|audio|realtime|transcribe|tts|embedding|search/i.test(id));
   if (provider === 'claude') return ids.filter(id => /^claude-/.test(id));
+  if (provider === 'agnes') return ids.filter(id => !/image|video/i.test(id));
+  if (provider === 'coarena') { const free = (d.data || []).filter(x => x.id && String((x.pricing || {}).prompt) === '0').map(x => x.id); return free.length ? free : ids; }
   return ids;
 }
 // Chon model se dung: model nguoi dung ghi (neu khoá co), roi mac dinh, roi flash/gpt/claude moi nhat con song.
@@ -362,19 +370,19 @@ async function aiWrite(env, provider, key, model, prompt) {
     const d = await r.json();
     return { text: (d.content || []).filter(b => b.type === 'text').map(b => b.text).join(''), model: body.model };
   }
-  if (provider === 'openai' || provider === 'muse') {
-    if (!key) throw new Error(provider === 'muse' ? 'Chưa có khoá cổng Muse.' : 'Chưa có khoá ChatGPT (OpenAI).');
+  if (AI_CHAT_URL[provider]) {
+    if (!key) throw new Error('Chưa có khoá ' + AI_TEN_SV[provider] + '.');
     if (provider === 'muse' && !model) throw new Error('Điền tên tài khoản Muse vào ô Model.');
-    const url = provider === 'muse' ? 'https://tom.thb.id.vn/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
+    const url = AI_CHAT_URL[provider];
     const goiAI = init => provider === 'muse' ? fetch(url, init) : aiFetch(env, url, init);
     const r = await goiAI({
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
-      body: JSON.stringify({ model: model || AI_MAC_DINH.openai[0], messages: [{ role: 'user', content: prompt }] }),
+      body: JSON.stringify({ model: model || (AI_MAC_DINH[provider] || AI_MAC_DINH.openai)[0], messages: [{ role: 'user', content: prompt }] }),
     });
     let rr = r;
     for (const cho of [0, 2000, 5000, 10000]) {
-      if (cho) { await aiCho(cho); rr = await goiAI({ method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key }, body: JSON.stringify({ model: model || AI_MAC_DINH.openai[0], messages: [{ role: 'user', content: prompt }] }) }); }
+      if (cho) { await aiCho(cho); rr = await goiAI({ method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key }, body: JSON.stringify({ model: model || (AI_MAC_DINH[provider] || AI_MAC_DINH.openai)[0], messages: [{ role: 'user', content: prompt }] }) }); }
       if (rr.ok) break;
       try { await loi(rr); } catch (e) {
         if (!aiLoiTam(e.status, e.message)) throw e;
@@ -382,7 +390,7 @@ async function aiWrite(env, provider, key, model, prompt) {
       }
     }
     const d = await rr.json();
-    return { text: (((d.choices || [])[0] || {}).message || {}).content || '', model: model || AI_MAC_DINH.openai[0] };
+    return { text: (((d.choices || [])[0] || {}).message || {}).content || '', model: model || (AI_MAC_DINH[provider] || AI_MAC_DINH.openai)[0] };
   }
   throw new Error('Chưa chọn đúng AI.');
 }
@@ -700,11 +708,11 @@ const aiLoiAnhNgan=(status,msg,prov)=>{
   if(/quota|resource_exhausted|rate.?limit|limit: 0|exceeded/i.test(m)||status===429){
     const g=m.match(/retry in ([\d.]+)h/i),ph=m.match(/retry in ([\d.]+)m/i);
     const khi=g?` Khoảng ${Math.ceil(+g[1])} giờ nữa mới có lượt lại.`:(ph?` Khoảng ${Math.ceil(+ph[1])} phút nữa thử lại.`:'');
-    return `Khoá ${prov} đã hết lượt vẽ ảnh miễn phí hôm nay.${khi} Thêm khoá Gemini/ChatGPT khác trong Cài đặt, hoặc phim sẽ dùng nền vẽ sẵn.`;
+    return `Khoá ${prov} đã hết lượt vẽ ảnh miễn phí hôm nay.${khi} Thêm khoá Agnes/Gemini/ChatGPT khác trong Cài đặt, hoặc phim sẽ dùng nền vẽ sẵn.`;
   }
   if(aiLoiAuth(status,m))return `Khoá ${prov} không đúng hoặc chưa có quyền vẽ ảnh. Kiểm tra lại trong Cài đặt.`;
   if(aiLoiVung(m))return 'Máy gọi AI đang ở vùng nhà cung cấp không hỗ trợ (không phải lỗi khoá).';
-  if(aiLoiModel(status,m))return `Khoá ${prov} không có model vẽ ảnh dùng được. Thêm khoá Gemini/ChatGPT khác trong Cài đặt.`;
+  if(aiLoiModel(status,m))return `Khoá ${prov} không có model vẽ ảnh dùng được. Thêm khoá Agnes/Gemini/ChatGPT khác trong Cài đặt.`;
   return `AI vẽ ảnh lỗi (${status||'mạng'}). Phim sẽ dùng nền vẽ sẵn.`;
 };
 async function aiListImageModels(provider,key,env){
@@ -717,21 +725,21 @@ async function aiListImageModels(provider,key,env){
       .filter(id=>/image/.test(id)&&!/tts|audio|embedding|live|veo/.test(id));
     return aiXepModelGemini(ids); // moi nhat truoc, preview bi tru diem
   }
-  const r=await aiFetch(env,'https://api.openai.com/v1/models',{headers:{authorization:'Bearer '+key}});
+  const r=await aiFetch(env,provider==='agnes'?'https://apihub.agnes-ai.com/v1/models':'https://api.openai.com/v1/models',{headers:{authorization:'Bearer '+key}});
   const d=await r.json().catch(()=>({}));
   if(!r.ok){const e=new Error((d.error&&d.error.message)||('OpenAI lỗi '+r.status));e.status=r.status;throw e}
   return (d.data||[]).map(x=>x.id).filter(id=>/image/.test(id||''))
     .sort((a,b)=>String(b).localeCompare(String(a)));
 }
 async function aiImage(provider,key,model,prompt,ref,env){
-  if(!key){const e=new Error('Chưa có khoá '+(provider==='gemini'?'Gemini':'ChatGPT')+'.');e.status=401;throw e}
-  const ten=provider==='gemini'?'Gemini':provider==='openai'?'ChatGPT':provider;
-  if(provider!=='gemini'&&provider!=='openai'){const e=new Error('AI này không vẽ ảnh được. Dùng khoá Gemini hoặc ChatGPT.');e.status=400;throw e}
+  if(!key){const e=new Error('Chưa có khoá '+(provider==='gemini'?'Gemini':provider==='agnes'?'Agnes AI':'ChatGPT')+'.');e.status=401;throw e}
+  const ten=provider==='gemini'?'Gemini':provider==='openai'?'ChatGPT':provider==='agnes'?'Agnes AI':provider;
+  if(!['gemini','openai','agnes'].includes(provider)){const e=new Error('AI này không vẽ ảnh được. Dùng khoá Agnes, Gemini hoặc ChatGPT.');e.status=400;throw e}
   let ds=[];
   try{ds=await aiListImageModels(provider,key,env)}catch(e){
     if(aiLoiAuth(e.status,e.message)){const x=new Error(aiLoiAnhNgan(e.status,e.message,ten));x.status=e.status;throw x}
   }
-  const mac=provider==='gemini'?['gemini-3.1-flash-image','gemini-3-pro-image','gemini-2.5-flash-image']:['gpt-image-1','gpt-image-1-mini'];
+  const mac=provider==='gemini'?['gemini-3.1-flash-image','gemini-3-pro-image','gemini-2.5-flash-image']:provider==='agnes'?['agnes-image-2.5-flash','agnes-image-2.1-flash','agnes-image-2.0-flash']:['gpt-image-1','gpt-image-1-mini'];
   ds=[...new Set([model&&/image/.test(model)&&(!ds.length||ds.includes(model))?model:'',...ds,...(ds.length?[]:mac)].filter(Boolean))].slice(0,8);
   let loiCuoi=null;
   for(const m of ds){
@@ -749,15 +757,16 @@ async function aiImage(provider,key,model,prompt,ref,env){
         if(!data){const e=new Error('model không trả ảnh');e.status=502;throw e}
         return{anh:'data:image/jpeg;base64,'+data,model:m};
       }
-      const body={model:m,prompt,size:'1024x1536',quality:'medium'};
-      const r=await aiFetch(env,'https://api.openai.com/v1/images/generations',{
+      const body=provider==='agnes'?{model:m,prompt,size:'1024x1536'}:{model:m,prompt,size:'1024x1536',quality:'medium'};
+      const r=await aiFetch(env,provider==='agnes'?'https://apihub.agnes-ai.com/v1/images/generations':'https://api.openai.com/v1/images/generations',{
         method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key},
         body:JSON.stringify(body)});
       const d=await r.json().catch(()=>({}));
       if(!r.ok){const e=new Error((d.error&&d.error.message)||('OpenAI lỗi '+r.status));e.status=r.status;throw e}
       const data=d.data&&d.data[0]&&d.data[0].b64_json;
-      if(!data){const e=new Error('model không trả ảnh');e.status=502;throw e}
-      return{anh:'data:image/png;base64,'+data,model:m};
+      const uAnh=d.data&&d.data[0]&&d.data[0].url;
+      if(!data&&!uAnh){const e=new Error('model không trả ảnh');e.status=502;throw e}
+      return{anh:data?'data:image/png;base64,'+data:uAnh,model:m};
     }catch(e){
       loiCuoi=e;
       if(aiLoiAuth(e.status,e.message)||aiLoiVung(e.message))break;
