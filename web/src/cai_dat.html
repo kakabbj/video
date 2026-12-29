@@ -67,6 +67,7 @@ const aiDoc=()=>{const p=$('aiprovider').value;
  aiRender()};
 
 const aiLyDo=(st,msg)=>{const m=String(msg||'').toLowerCase();
+ if(/user location is not supported|failed_precondition|vùng/.test(m))return 'lỗi vùng máy gọi API, khoá không hỏng';
  if(st===429||/quota|resource_exhausted|rate.?limit|insufficient|credit|billing|hạn mức/.test(m))return 'hết hạn mức';
  if(st===401||st===403||/api key|invalid|unauthorized|authentication|permission/.test(m))return 'sai khoá';
  if(st===404||/model|not found/.test(m))return 'model không có';
