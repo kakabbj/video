@@ -267,7 +267,7 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     else if (m = l.match(/^([^:(]{1,30}?)\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/)) { const g = ngoac(m[2]); if (g.la) kb.bao.push(`Dòng ${n + 1}: chưa hiểu "${g.la}"`); if (m[3].split(/\s+/).length > 32) kb.bao.push(`Dòng ${n + 1}: câu dài quá, nên tách làm hai`); if (!g.cu.length) g.cu = cuTuLoi(m[3]); if (!g.move) g.move = diTuLoi(m[3]); noi({ k: 'noi', ai: tim(m[1]), ...g, tieng: maTieng(m[3]) }, m[3].replace(/^"|"$/g, '')); }
     else if (m = l.match(/^([^:(]{1,30}?)\s*\(([^)]*)\)$/)) them({ k: 'mat', ai: tim(m[1]), ...ngoac(m[2]) }); else kb.bao.push(`Dòng ${n + 1}: không hiểu "${l.slice(0, 40)}"`);
     if (c) for (const o of c.muc) for (const a of [o.ai, o.bi]) if (a && !c.vai[a]) c.vai[a] = vai[a];
-  }); for (const c of kb.canh) { const d = {}; for (const [a, m] of Object.entries(c.vai)) if (c.co[a] || c.muc.some(o => o.ai === a || o.bi === a)) { d[m] = a; } } if (boKe) kb.bao.push(`Đối thoại: đã bỏ ${boKe} dòng lời dẫn KỂ, không đọc`); 
+  }); for (const c of kb.canh) { const d = {}; for (const [a, m] of Object.entries(c.vai)) if (c.co[a] || c.muc.some(o => o.ai === a || o.bi === a)) { d[m] = a; } } if (boKe) TU_THEM.push(`Đối thoại: đã bỏ ${boKe} dòng lời dẫn KỂ, không đọc`); // thông tin, không phải cảnh báo chặn dựng 
   // PHIM LỊCH SỬ: trang phục cổ trang bắt buộc, kiểu hiện đại (vest/cà vạt/kính) tự đổi sang cổ trang
   const NEN_CO = ['dai_dien', 'san_hoang_cung', 'ngu_hoa_vien', 'pho_co', 'dao_quan', 'nha_lao_co', 'khue_phong', 'le_duong'];
   const laLichSu = kb.canh.some(c => NEN_CO.includes(c.nen)) || Object.values(vai).some(m => ['hoang_de', 'quan', 'tuong_quan', 'thai_giam', 'hoang_hau', 'quy_phi'].includes(m)) || /lịch sử|triều|hoàng đế|dời đô|khởi nghĩa/i.test(kb.ten + ' ' + s.slice(0, 400));
@@ -281,7 +281,7 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     for (const c of kb.canh) { for (const a of Object.keys(c.vai)) c.vai[a] = doiMa(a, c.vai[a]); for (const o of c.muc) if (o.nguoi) o.nguoi.forEach(q => q.ma = doiMa(q.ten, q.ma)); }
     if (daDoi) TU_THEM.push('Phim lịch sử: đã đổi trang phục hiện đại sang cổ trang (vua áo bào vàng, quan áo gấm mũ cánh chuồn, dân áo nâu khăn đóng)');
   }
-  kb.bao = [...new Set(kb.bao)]; kb.tuThem = [...new Set(TU_THEM)]; return kb;
+  kb.bao = [...new Set((Array.isArray(kb.bao)?kb.bao:[kb.bao]).filter(x=>x!=null&&String(x).trim()).map(String))]; kb.tuThem = [...new Set((Array.isArray(TU_THEM)?TU_THEM:[]).filter(Boolean).map(String))]; return kb;
 }
 let KB, TL, ENV = [];
 const diDich = (move, x, giua, voiX, cs, V, khac = []) => { // điểm bắt đầu/kết thúc; đích không đè lên người khác

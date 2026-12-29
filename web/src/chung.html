@@ -269,6 +269,7 @@ function chuyenDienAnh(s0) {
 }
 
 window.chuyenDienAnh = chuyenDienAnh;
+window.chuanBao = b => [...new Set((Array.isArray(b)?b:b?[b]:[]).filter(x=>x!=null&&String(x).trim()).map(String))];
 (() => { let hen = 0, dangChuyen = 0;
   const xuLy = ta => { if (dangChuyen || !ta || !/^(kb|script)$/.test(ta.id)) return;
     const r = chuyenDienAnh(ta.value); if (!r.doi) return;
