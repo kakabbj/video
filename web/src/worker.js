@@ -77,7 +77,13 @@ export class Accounts {
     if (d.op === 'mac_dinh') return j(macDinh());
     if (d.op === 'ds_day') { const users = [...this.sql.exec('SELECT u,trang_thai FROM users')];
       const thay = [...this.sql.exec('SELECT u,trang_thai FROM da_thay')];
-      const map = new Map(); for (const x of [...thay, ...users]) map.set(x.u, x);
+      // Tai khoan thb admin tao san chua tung vao app thi chua co trong
+      // users/da_thay, nhung gioi han rieng da luu o bang gioi_han.
+      // Phai gom ca bang gioi_han (tru dong mac dinh) vao danh sach, khong
+      // thi panel quan ly khong thay gioi han da luu va hien mac dinh 2/10.
+      const gh = [...this.sql.exec("SELECT u FROM gioi_han WHERE u<>'__mac_dinh__'")]
+        .map(x => ({ u: x.u, trang_thai: 'duyet' }));
+      const map = new Map(); for (const x of [...gh, ...thay, ...users]) map.set(x.u, x);
       const out = []; for (const x of map.values()) out.push({ ...x, ...dungHomNay(x.u) });
       return j({ users: out, mac_dinh: macDinh() }); }
     return j({ loi: 'op?' });
@@ -664,8 +670,8 @@ const trang = (h, nd) => {
       o.querySelector('#dsND').innerHTML=ds.length?ds.map(dong).join(''):'<p>Không có người dùng nào khớp.</p>';
       o.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{await fetch('/api/quan-ly/nguoi-dung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u:b.dataset.u,act:b.dataset.a})});o.remove();nq.onclick();});
       o.querySelectorAll('button[data-gh-luu]').forEach(b=>b.onclick=async()=>{const u=b.dataset.ghLuu;
-        await fetch('/api/quan-ly/nguoi-dung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u,act:'gioi_han',so_video:+o.querySelector('[data-gh-v="'+u+'"]').value,so_phut:+o.querySelector('[data-gh-p="'+u+'"]').value})});
-        b.textContent='Đã lưu ✓';});};
+        const r=await fetch('/api/quan-ly/nguoi-dung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({u,act:'gioi_han',so_video:+o.querySelector('[data-gh-v="'+u+'"]').value,so_phut:+o.querySelector('[data-gh-p="'+u+'"]').value})});
+        b.textContent=r.ok?'Đã lưu ✓':'Lỗi, chưa lưu';});};
     o.querySelector('#mdLuu').onclick=async e=>{await fetch('/api/quan-ly/nguoi-dung',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({act:'mac_dinh',so_video:+o.querySelector('#mdV').value,so_phut:+o.querySelector('#mdP').value})});e.target.textContent='Đã lưu ✓';};
     o.querySelector('#timND').oninput=e=>{tuKhoa=e.target.value.trim().toLowerCase();ve()};
     o.querySelectorAll('[data-loc]').forEach(b=>b.onclick=()=>{loc=b.dataset.loc;ve()});
