@@ -606,7 +606,7 @@ const trang = (h, nd) => {
   const u = nd ? nd.u : CHU;
   const dau = `<script>window.TK=${JSON.stringify(u)};window.TK_ADMIN=${nd && nd.admin ? 'true' : 'false'};window.TK_TRANG_THAI=${JSON.stringify(nd ? nd.trang_thai : 'duyet')};
   if(window.TK!=='${CHU}'){const g=localStorage.getItem.bind(localStorage),st=localStorage.setItem.bind(localStorage),rm=localStorage.removeItem.bind(localStorage);
-  const khoa=k=>/^(ai_|do_vat_them)/.test(k)?window.TK+':'+k:k;
+  const khoa=k=>/^(ai_|do_vat_them|canh_them)/.test(k)?window.TK+':'+k:k;
   localStorage.getItem=k=>g(khoa(k));localStorage.setItem=(k,v)=>st(khoa(k),v);localStorage.removeItem=k=>rm(khoa(k));}</script>`;
   const tenTK = nd && nd.admin ? 'Chủ app' : u;
   const thanh = `<style>
@@ -1072,8 +1072,10 @@ export default {
         if (script.trim().length < 20) return err('Kịch bản quá ngắn.');
         if (script.length > 45000) return err('Kịch bản quá dài (tối đa khoảng 20 phút). Hãy chia thành nhiều tập.');
         const id = (d.che === 'duhoc' ? 'dh' : '') + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        const dv = (d.do_vat && typeof d.do_vat === 'object') ? Object.fromEntries(Object.entries(d.do_vat).slice(0, 50).map(([k, v]) => [String(k).slice(0, 60), String(v).slice(0, 8000)])) : {};
-        const job = JSON.stringify({ id, script, do_vat: dv, khung: ['doc', 'ngang'].includes(d.khung) ? d.khung : 'ca', nhac: String(d.nhac || 'tram_lang').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50 });
+        const camVe = /\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|eval|Function|import|require|process|document|window|globalThis|self|location|cookie|localStorage|sessionStorage|indexedDB|navigator|history|alert|Worker|Blob|URL|Image|Audio|Reflect|Proxy|setTimeout|setInterval|requestAnimationFrame|postMessage|constructor|__proto__|prototype)\b|\\[xu]/;
+        const sachVe = (o, n, dai) => (o && typeof o === 'object') ? Object.fromEntries(Object.entries(o).slice(0, n).filter(([, v]) => !camVe.test(String(v))).map(([k, v]) => [String(k).slice(0, 60), String(v).slice(0, dai)])) : {};
+        const dv = sachVe(d.do_vat, 50, 8000), ct = sachVe(d.canh_them, 30, 16000);
+        const job = JSON.stringify({ id, script, do_vat: dv, canh_them: ct, khung: ['doc', 'ngang'].includes(d.khung) ? d.khung : 'ca', nhac: String(d.nhac || 'tram_lang').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50 });
         const r = await gh(env, `/actions/workflows/${KT_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });

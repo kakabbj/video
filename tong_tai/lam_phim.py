@@ -8,23 +8,27 @@ O = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(
 import dung_phim as D
 from playwright.sync_api import sync_playwright
 FF = D.FF; FPS = 30
-def mo(p, script, do_vat=None):
+def mo(p, script, do_vat=None, canh_them=None):
     a = ['--allow-file-access-from-files', '--force-color-profile=srgb']
     try: b = p.chromium.launch(args=a)
     except Exception: b = p.chromium.launch(args=a, channel='chrome')
     pg = b.new_page(); loi = []; pg.on('pageerror', lambda e: loi.append(str(e))); pg.goto(f'file://{O}/may.html')
     try: pg.evaluate('d=>themNoi(d)', json.load(open(os.path.join(O, '..', 'ke_chuyen', 'nen', '_them.json'), encoding='utf-8')))   # hình nền tự tải lên
     except FileNotFoundError: pass
-    if do_vat:
-        cam = re.compile(r'fetch|XMLHttpRequest|eval|Function|import|document\.cookie|localStorage|window\.location|WebSocket|sendBeacon')
-        sach = {str(k)[:60]: str(v)[:8000] for k, v in list(do_vat.items())[:50] if not cam.search(str(v))}
-        if sach: pg.evaluate('''d=>{for(const[ten,code]of Object.entries(d)){try{DO[ten]=eval('('+code+')');if(!TEN_DO.includes(ten))TEN_DO.push(ten)}catch(e){}}}''', sach)
+    cam = re.compile(r'\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|eval|Function|import|require|process|document|window|globalThis|self|location|cookie|localStorage|sessionStorage|indexedDB|navigator|history|alert|Worker|Blob|URL|Image|Audio|Reflect|Proxy|setTimeout|setInterval|requestAnimationFrame|postMessage|constructor|__proto__|prototype)\b|\\[xu]')
+    def sach_code(d, toi_da, dai):
+        if not isinstance(d, dict): return {}
+        return {str(k)[:60]: str(v)[:dai] for k, v in list(d.items())[:toi_da] if not cam.search(str(v))}
+    dv = sach_code(do_vat, 50, 8000)
+    if dv: pg.evaluate('''d=>{for(const[ten,code]of Object.entries(d)){try{dangKyDoVat(ten,code)}catch(e){}}}''', dv)
+    ct = sach_code(canh_them, 30, 16000)
+    if ct: pg.evaluate('''d=>{for(const[ten,code]of Object.entries(d)){try{dangKyCanh(ten,code)}catch(e){}}}''', ct)
     kb = pg.evaluate('s=>{window.kb=doc(s);return {ten:kb.ten,kieu:kb.kieu,nhac:kb.nhac,loi:kb.loi,bao:kb.bao,bai:kb.bai,canh:kb.canh.length}}', script); return b, pg, loi, kb
 anh = lambda pg, js, *a: base64.b64decode(pg.evaluate(js, *a).split(',')[1])
 def phan(tam, n, a, b):  # một tiến trình dựng một khúc hình
     d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); ng = int(n == 'ngang'); ra = f'{tam}/{n}_{a:06d}.mp4'
     with sync_playwright() as p:
-        br, pg, loi, _ = mo(p, d['script'], d.get('do_vat')); pg.evaluate('async ([d,e])=>{dung(kb,d);ENV=e;await nap(kb)}', [d['dai'], d['env']]); pg.evaluate('n=>{C.width=n?1920:1080;C.height=n?1080:1920}', ng)
+        br, pg, loi, _ = mo(p, d['script'], d.get('do_vat'), d.get('canh_them')); pg.evaluate('async ([d,e])=>{dung(kb,d);ENV=e;await nap(kb)}', [d['dai'], d['env']]); pg.evaluate('n=>{C.width=n?1920:1080;C.height=n?1080:1920}', ng)
         f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '21', '-preset', 'veryfast', '-threads', '2', ra + '.t.mp4'], stdin=subprocess.PIPE)
         for i in range(a, b, 10):
             for u in pg.evaluate("([a,n,g])=>{const r=[];for(let i=a;i<n;i++){ve(i/30,g);r.push(C.toDataURL('image/jpeg',.92))}return r}", [i, min(b, i + 10), ng]): f.stdin.write(base64.b64decode(u.split(',')[1]))
@@ -52,13 +56,13 @@ def lam(job, out, gd=None, che='ca'):
     if job.get('loai') == 'lang_que': return lam_lang_que(job, out)
     t0 = time.time(); os.makedirs(out, exist_ok=True); tam = f'{out}/_tam'; os.makedirs(tam, exist_ok=True); kt = []
     with sync_playwright() as p:
-        br, pg, loi, kb = mo(p, job['script'], job.get('do_vat')); D.log('Phim:', kb['ten'], len(kb['loi']), 'câu', 'Lưu ý:', kb['bao'], loi)
+        br, pg, loi, kb = mo(p, job['script'], job.get('do_vat'), job.get('canh_them')); D.log('Phim:', kb['ten'], len(kb['loi']), 'câu', 'Lưu ý:', kb['bao'], loi)
         if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu thoại nào đúng dạng "Tên (nét mặt): lời". Hãy xem kịch bản mẫu.')
         if gd: giong = [D.doc_wav(f'{gd}/{i:02d}.wav') for i in range(len(kb['loi']))]
         else: giong, kt = D.doc_giong(kb['loi'], tam)
         if kb['kieu'] == 'ke': giong = [nhanh(x, 1.1) for x in giong]
         D.log(f'Giọng xong sau {time.time() - t0:.0f}s'); dai = [round(len(x) / D.SR, 3) for x in giong]; tl = pg.evaluate('d=>dung(kb,d)', dai)
-        w, env = D.tron_tieng(tl, giong, job.get('nhac') or kb['nhac'], float(job.get('nhac_vol', 50)), tam); json.dump({'script': job['script'], 'dai': dai, 'env': env, 'do_vat': job.get('do_vat') or {}}, open(f'{tam}/du_lieu.json', 'w', encoding='utf-8'), ensure_ascii=False)
+        w, env = D.tron_tieng(tl, giong, job.get('nhac') or kb['nhac'], float(job.get('nhac_vol', 50)), tam); json.dump({'script': job['script'], 'dai': dai, 'env': env, 'do_vat': job.get('do_vat') or {}, 'canh_them': job.get('canh_them') or {}}, open(f'{tam}/du_lieu.json', 'w', encoding='utf-8'), ensure_ascii=False)
         ban = [n for n in ('doc', 'ngang') if che in ('ca', n)]; pg.evaluate('async()=>{await nap(kb)}')
         for n in ban: pg.evaluate('n=>{C.width=n?1920:1080;C.height=n?1080:1920}', int(n == 'ngang')); open(f'{out}/bia_{n}.jpg', 'wb').write(anh(pg, "n=>{bia(n);return C.toDataURL('image/jpeg',.92)}", int(n == 'ngang')))
         br.close(); assert not loi, loi

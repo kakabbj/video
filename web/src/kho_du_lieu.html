@@ -47,19 +47,20 @@ function hien(){
   if(muc==='tatca'||muc==='bieucam')hop.push(khoi('Biểu cảm',loc(MAT.map(([ma,ten])=>the(ten[0],ma,cv=>veNV(cv,'tong_tai',ma))))));
   if(muc==='tatca'||muc==='canh')hop.push(khoi('Cảnh / nền',loc(Object.keys(NOI).map(k=>{const d=the(NOI[k][0],k,null);
     const im=document.createElement('img');im.loading='lazy';im.alt=NOI[k][0];
-    im.src=k.startsWith('ls_')?'':'/kt/nen/'+k+'.jpg';if(k.startsWith('ls_'))im.remove();
-    if(!k.startsWith('ls_'))d.prepend(im);else{const cv=document.createElement('canvas');cv.width=300;cv.height=300;d.prepend(cv);
-      requestAnimationFrame(()=>{try{const g=cv.getContext('2d');g.save();g.scale(300/2420,300/1351);veNenLS(g,k,1);g.restore()}catch(e){}})}
+    if(k.startsWith('ls_')||CANH_THEM[k]){im.remove();const cv=document.createElement('canvas');cv.width=480;cv.height=268;d.prepend(cv);
+      requestAnimationFrame(()=>{try{const g=cv.getContext('2d');g.save();g.scale(480/2420,268/1351);if(CANH_THEM[k])veCanhThem(g,k,1);else veNenLS(g,k,1);g.restore()}catch(e){}})}
+    else{im.src='/kt/nen/'+k+'.jpg';d.prepend(im)}
     return d}))));
   if(muc==='tatca'||muc==='tieng')hop.push(khoi('Tiếng động',loc(Object.entries(TIENG_DAI).map(([k,d])=>
     the((TIENG_CUE.find(x=>x[1]===k)||[k])[0],k+' · '+d+'s',null,'<button data-tieng="'+esc(k)+'">▶ Nghe thử</button>')))));
   if(muc==='tatca'||muc==='tuthem'){
-    const nv=docLS('nhan_vat_them'),nm=docLS('net_mat_them'),cc=docLS('cu_chi_them'),dv=docLS('do_vat_them');
+    const nv=docLS('nhan_vat_them'),nm=docLS('net_mat_them'),cc=docLS('cu_chi_them'),dv=docLS('do_vat_them'),ct=docLS('canh_them');
     const ds=[];
     Object.keys(nv).forEach(k=>ds.push(the(k,'kiểu nhân vật tự thêm',null,'<button class=xoa data-xoa="nhan_vat_them|'+esc(k)+'">Xoá khỏi kho</button>')));
     Object.keys(nm).forEach(k=>ds.push(the(k,'nét mặt tự thêm → '+nm[k],null,'<button class=xoa data-xoa="net_mat_them|'+esc(k)+'">Xoá khỏi kho</button>')));
     Object.keys(cc).forEach(k=>ds.push(the(k,'cử chỉ tự thêm',null,'<button class=xoa data-xoa="cu_chi_them|'+esc(k)+'">Xoá khỏi kho</button>')));
-    Object.keys(dv).forEach(k=>ds.push(the(k,'đạo cụ AI vẽ',null,'<button class=xoa data-xoa="do_vat_them|'+esc(k)+'">Xoá khỏi kho</button>')));
+    Object.keys(dv).forEach(k=>ds.push(the(k,'đạo cụ AI viết code vẽ',null,'<button class=xoa data-xoa="do_vat_them|'+esc(k)+'">Xoá khỏi kho</button>')));
+    Object.keys(ct).forEach(k=>ds.push(the(k,'cảnh AI viết code vẽ nền',null,'<button class=xoa data-xoa="canh_them|'+esc(k)+'">Xoá khỏi kho</button>')));
     hop.push(khoi('Máy tự thêm',loc(ds))||khoi('Máy tự thêm',[the('Chưa có mục tự thêm','máy tự thêm khi kịch bản có thứ lạ',null)]));
   }
   hop.filter(Boolean).forEach(s=>ra.append(s));
