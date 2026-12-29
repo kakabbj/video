@@ -94,7 +94,7 @@ function taoKieu(tenGoc) {
   luuKhoThem('nhan_vat_them', ten, { ma, c });
   return ma;
 }
-const MAT_GAN = [['binh_tinh', ['trầm', 'suy tư', 'ngẫm', 'nghĩ', 'thư thái', 'nhẹ nhàng', 'ôn tồn']], ['kien_quyet', ['quyết', 'cứng rắn', 'mạnh mẽ', 'dũng cảm', 'gan dạ']], ['nghiem', ['nghiêm túc', 'trang nghiêm', 'đứng đắn']], ['xuc_dong', ['cảm động', 'bùi ngùi', 'nghẹn', 'rưng']], ['tu_hao', ['hãnh', 'phấn chấn', 'rạng rỡ', 'hớn hở']], ['lo_lang', ['lo', 'sốt ruột', 'bồn chồn', 'hồi hộp', 'căng thẳng']], ['soc', ['sững', 'choáng', 'bàng hoàng', 'thảng thốt']], ['gian', ['bực', 'cáu', 'hằn học', 'khó chịu']], ['khoc', ['buồn', 'ủ rũ', 'sầu', 'thảm']], ['cuoi', ['vui', 'hài lòng', 'mỉm cười', 'tươi']], ['thuong', ['xót', 'cảm thông', 'ân cần']], ['yeu', ['say', 'mê', 'thẹn', 'ngượng']], ['ngo', ['bối rối', 'lúng túng', 'ngơ ngác', 'khó xử']], ['vua', ['tự đắc', 'ngạo', 'hống hách']], ['lanh', ['lạnh nhạt', 'thờ ơ', 'dửng dưng']]];
+const MAT_GAN = [['binh_tinh', ['trầm', 'suy tư', 'ngẫm', 'nghĩ', 'thư thái', 'nhẹ nhàng', 'ôn tồn']], ['kien_quyet', ['quyết', 'cứng rắn', 'mạnh mẽ', 'dũng cảm', 'gan dạ']], ['nghiem', ['nghiêm túc', 'trang nghiêm', 'đứng đắn']], ['xuc_dong', ['cảm động', 'bùi ngùi', 'nghẹn', 'rưng']], ['tu_hao', ['hãnh', 'phấn chấn', 'rạng rỡ', 'hớn hở']], ['lo_lang', ['lo', 'sốt ruột', 'bồn chồn', 'hồi hộp', 'căng thẳng']], ['soc', ['sững', 'choáng', 'bàng hoàng', 'thảng thốt']], ['gian', ['bực', 'cáu', 'hằn học', 'khó chịu']], ['khoc', ['buồn', 'ủ rũ', 'sầu', 'thảm']], ['cuoi', ['vui', 'hài lòng', 'mỉm cười', 'tươi']], ['thuong', ['xót', 'cảm thông', 'ân cần']], ['yeu', ['say', 'mê', 'thẹn', 'ngượng']], ['ngo', ['bối rối', 'lúng túng', 'ngơ ngác', 'khó xử']], ['vua', ['tự đắc', 'ngạo', 'hống hách', 'hách dịch', 'quan tham', 'trịch thượng', 'khinh khỉnh']], ['lanh', ['lạnh nhạt', 'thờ ơ', 'dửng dưng']]];
 function taoNet(p) { // nét mặt lạ: gắn vào nét gần nhất, đăng ký bí danh để lần sau hiểu ngay
   const gan = MAT_GAN.find(([, L]) => L.some(x => p.includes(x)));
   const e = gan ? gan[0] : 'binh_tinh';
@@ -154,18 +154,21 @@ const CAO_TOC = { be: [2, 1.06], thieu: [1, 1.03], thanh: [0, 1], trung: [-1, .9
 // thành kịch bản app (TÊN/VAI/CẢNH/CÓ/Tên: thoại/KỂ/TIẾNG). Không phải dạng điện ảnh thì giữ nguyên.
 function chuyenDienAnh(s0) {
   const s = String(s0 || '').normalize('NFC');
-  const dau = /(^|\n)\s*(LOGLINE|NHÂN VẬT CHÍNH|NHÂN VẬT|NGOẠI\.|NỘI\.|INT\.|EXT\.|CẮT SANG|CUT TO|FADE IN|Mở cảnh|CHUYỂN CẢNH)\b/i.test(s)
-    || (s.match(/^[A-ZÀ-Ỹ][A-ZÀ-Ỹ ]{2,28}(\([^)]*\))?:?\s*$/gm) || []).length >= 2 && !/^\s*CẢNH\s*:/im.test(s);
+  const soApp = (s.match(/^\s*(TÊN|VAI|CẢNH|CÓ|KỂ|TIẾNG|ĐẠO CỤ|CHỮ|ẢNH|NHÂN VẬT|KIỂU|NGƯỜI KỂ|KẾT)\s*:/gim) || []).length;
+  const dau = soApp < 2 && (/(^|\n)\s*(LOGLINE|NHÂN VẬT CHÍNH|NGOẠI\.|NỘI\.|INT\.|EXT\.|CẮT SANG|CUT TO|FADE IN|Mở cảnh|CHUYỂN CẢNH)\b/i.test(s)
+    || (s.match(/^[A-ZÀ-Ỹ][A-ZÀ-Ỹ ]{2,28}(\([^)]*\))?:?\s*$/gm) || []).length >= 2 && !/^\s*CẢNH\s*:/im.test(s)); // kịch bản dạng app (>=2 dòng TÊN/VAI/CẢNH/KỂ/ẢNH...) không bao giờ chuyển điện ảnh
   const laMayQuay = t => /^(máy quay|camera|góc máy|crane|drone|zoom|pan|tilt|tracking|dolly)\b/i.test(t) || /\((crane|drone|zoom|pan|tilt)[^)]*\)/i.test(t);
   const laFade = t => /^màn hình (tối dần|tối|đen|sáng dần|trắng)\b/i.test(t) || /\b(fade (to black|out|in)|mờ dần|tối dần)\b/i.test(t) && t.split(/\s+/).length <= 8;
   const chuManHinh = t => { const m = t.match(/^(?:dòng chữ(?: trên màn hình)?|chữ(?: trắng| đen| vàng| đỏ)?(?: hiện lên| hiện| trên màn hình)?|super|title card)\s*:\s*(.+)$/i); return m ? m[1].trim() : null; };
-  if (!dau && /^(KỂ|CẢNH|VAI)\s*:/im.test(s)) { // bản đã chuyển cũ còn sót dòng meta/máy quay/fade: dọn tại chỗ
+  if (!dau && soApp >= 1) { // dạng app: chỉ dọn tại chỗ (meta/máy quay/fade, KỂ chồng, thoại bị bọc KỂ), không chuyển lại
     const sach = s.split(/\r?\n/).map(l0 => { const l = l0.trim();
-        const ke = l.match(/^KỂ\s*:\s*(.+)$/i), noi = ke ? ke[1].trim() : l;
+        const ke = l.match(/^(?:KỂ\s*:\s*)+(.+)$/i), noi = ke ? ke[1].trim() : l;
+        if (ke && /^(CẢNH|ẢNH|TIẾNG|CHỮ|ĐẠO CỤ|CÓ)\s*:/i.test(noi)) return noi.replace(/^Cảnh\s*:/i, 'CẢNH:').replace(/^Ảnh\s*:/i, 'ẢNH:');
+        if (ke && /^[^:(]{1,30}?(\s*\([^)]*\))?\s*:\s*.+$/.test(noi) && !/^(thể loại|thời lượng|bối cảnh|logline|tóm tắt|cảnh \d|màn hình)\b/i.test(noi)) return noi; // KỂ: Mẹ (ngạc nhiên): ... -> thoại thật
         const chu = chuManHinh(noi); if (chu) return 'CHỮ: ' + chu;
         if (ke && (laMayQuay(noi) || laFade(noi) || /^(Thể loại|Thời lượng|Bối cảnh|CẢNH \d|Màn hình đen|-)/i.test(noi))) return null;
         if (!ke && (laMayQuay(l) || laFade(l))) return null;
-        return l0.replace(/Trưng (Trắc|Nhị) = quan/g, 'Trưng $1 = dân bà').replace(/Thi Sách = dân bà/g, 'Thi Sách = quan').replace(/Tô Định = dân thường/g, 'Tô Định = quan')
+        return (ke ? 'KỂ: ' + noi : l0).replace(/Trưng (Trắc|Nhị) = quan/g, 'Trưng $1 = dân bà').replace(/Thi Sách = dân bà/g, 'Thi Sách = quan').replace(/Tô Định = dân thường/g, 'Tô Định = quan')
           .replace(/;?\s*(Dòng Chữ Trên Màn Hình|Chữ Trắng Hiện Lên|Chữ Hiện Lên|Hàng Nghìn Nghĩa Quân|Đám Đông|Nghĩa Quân) = [^;]+/g, ''); })
       .filter(l => l !== null).join('\n');
     if (sach !== s) return { text: sach, doi: 1, tomTat: 'Đã dọn dòng máy quay/màn hình tối/giới thiệu thừa, chữ trên màn hình thành dòng CHỮ.' }; }
@@ -273,17 +276,17 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     const mac = GIONG[ma] && pool.includes(GIONG[ma]) ? GIONG[ma] : null;
     const thuTu = [...(mac ? [mac] : []), ...pool.slice(bamTen(bo(ten)) % pool.length), ...pool];
     const chon = thuTu.find(x => !da.has(x) && !GIONG_KE.includes(x)) || thuTu[0];
-    giong[ten] = chon; giongMeta[ten] = { giong: chon, nu: !!nu, tuoi, cao: CAO_TOC[tuoi][0], toc: CAO_TOC[tuoi][1] };
+    giong[ten] = chon; const hach = ['quan','tong_tai','dai_ca'].includes(ma); giongMeta[ten] = { giong: chon, nu: !!nu, tuoi, cao: CAO_TOC[tuoi][0] + (hach ? -1 : 0), toc: CAO_TOC[tuoi][1] * (hach ? .94 : 1) }; // quan/tổng tài: giọng trầm chậm hách dịch
     return chon; }; // mỗi nhân vật một giọng cố định suốt phim, đúng giới/tuổi/vai
   const caoTocCua = ten => giongMeta[ten] ? { cao: giongMeta[ten].cao, toc: giongMeta[ten].toc } : { cao: 0, toc: 1 };
   const kb = { bai, kieu: /^\s*KIỂU\s*:.*(một|1)\s*người/im.test(s) ? 'ke' : 'thoai', khung: null,  ten: 'Phim', nhac: 'tram_lang', canh: [], loi: [], bao: [], chuyen: _ch.doi ? _ch : null }; kb.giongVai = giongMeta; let vai = {}, giong = {}, moTaVai = {}, c = null, cho = [], nguoiKe = null, giongKe = null, boKe = 0; const coNguoiKe = /^\s*NGƯỜI KỂ\s*:/im.test(s); // cho: dòng CHỮ, XOÁY viết trước CẢNH đầu tiên, để dành cho cảnh đó
   const tim = ten => { ten = ten.trim(); if (!vai[ten]) vai[ten] = maVai(ten); return ten; };
   const them = o => { if (!c && ['chu', 'xoay', 'ke1'].includes(o.k)) { cho.push(o); return; } if (!c) { kb.bao.push('Có câu nằm trước dòng CẢNH'); c = { nen: 'biet_thu_trong', muc: [], vai: { ...vai }, co: {} }; kb.canh.push(c); } c.muc.push(o); };
-  const noi = (o, loi) => { o.i = kb.loi.length; kb.loi.push({ ai: o.ai || 'ke', ke: o.k === 'ke' ? 1 : 0, giong: o.ai ? giongCua(o.ai, vai[o.ai]) : 'Hải Đăng', ...(o.ai ? caoTocCua(o.ai) : { cao: 0, toc: 1 }), loi: loi.replace(/\.\.\./g, ',').replace(/^\s*,/, '').trim(), hien: loi }); them(o); };
+  const noi = (o, loi) => { o.i = kb.loi.length; const ct = o.ai ? caoTocCua(o.ai) : { cao: 0, toc: 1 }; if (o.e === 'vua') { ct.cao -= 1; ct.toc *= .92; } kb.loi.push({ ai: o.ai || 'ke', ke: o.k === 'ke' ? 1 : 0, giong: o.ai ? giongCua(o.ai, vai[o.ai]) : 'Hải Đăng', ...ct, loi: loi.replace(/\.\.\./g, ',').replace(/^\s*,/, '').trim(), hien: loi }); them(o); };
   s.split(/\r?\n/).forEach((l, n) => {
     l = l.trim().replace(/^(?:[-•–]|\d+[.)])\s+/, ''); if (!l || l.startsWith('#') || /^[-=_]{3,}$/.test(l)) return; let m;
     if (m = l.match(/^TÊN\s*:\s*(.+)/i)) kb.ten = m[1]; else if (m = l.match(/^NHẠC\s*:\s*(.+)/i)) kb.nhac = m[1].trim();
-    else if (/^KIỂU\s*:/i.test(l)) ; else if (m = l.match(/^KHUNG\s*:\s*(.+)/i)) kb.khung = m[1].split('|').map(x => x.trim());
+    else if (/^(KIỂU|NHÂN VẬT|ẢNH)\s*:/i.test(l)) ; // dòng mô tả làng quê, không phải người nói else if (m = l.match(/^KHUNG\s*:\s*(.+)/i)) kb.khung = m[1].split('|').map(x => x.trim());
     else if (m = l.match(/^NGƯỜI KỂ\s*:\s*(.+)/i)) { const g = m[1].match(/giọng\s+(.+)/i); nguoiKe = g ? null : m[1].trim(); if (g) giongKe = g[1].trim(); }
     else if (kb.kieu === 'ke' && (m = l.match(/^KỂ\s*(?:\([^)]*\))?\s*:\s*([^|]+?)\s*(?:\|\s*(.+))?$/i))) {
       const o = { k: 'ke1', maKe: nguoiKe && vai[nguoiKe], i: kb.loi.length, tieng: maTieng(m[1]), move: diTuLoi(m[1]) }, h = m[2] || ''; let z;
@@ -304,7 +307,7 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     else if (m = l.match(/^(?:ĐẠO CỤ|HÌNH)\s*:\s*([^(]+?)\s*(?:\((.+)\))?$/i)) { const h = maDo(m[1]); if (!h) kb.bao.push(`Dòng ${n + 1}: chưa có đạo cụ "${m[1].trim()}" (dán khoá API ở bước 1, app tự vẽ khi dựng)`); them({ k: 'hinh', hinh: h || 'giấy tờ', chu: m[2] }); }
     else if (m = l.match(/^CHỮ\s*:\s*(.+)/i)) them({ k: 'chu', s: m[1] }); else if (m = l.match(/^XOÁY\s*:\s*(.+)/i)) them({ k: 'xoay', s: m[1] }); else if (m = l.match(/^KẾT\s*:\s*(.+)/i)) them({ k: 'ket', s: m[1].split('|').map(x => x.trim()) });
     else if (m = l.match(/^\*\s*(.+?)\s+tát\s+(.+)$/i)) them({ k: 'tat', ai: tim(m[1]), bi: tim(m[2]) });
-    else if (m = l.match(/^([^:(]{1,30}?)\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/)) { const g = ngoac(m[2]); if (g.la) kb.bao.push(`Dòng ${n + 1}: chưa hiểu "${g.la}"`); if (m[3].split(/\s+/).length > 32) kb.bao.push(`Dòng ${n + 1}: câu dài quá, nên tách làm hai`); if (!g.cu.length) g.cu = cuTuLoi(m[3]); if (!g.move) g.move = diTuLoi(m[3]); noi({ k: 'noi', ai: tim(m[1]), ...g, tieng: maTieng(m[3]) }, m[3].replace(/^"|"$/g, '')); }
+    else if (m = l.match(/^([^:(]{1,30}?)\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/)) { const g = ngoac(m[2]); if (g.la) kb.bao.push(`Dòng ${n + 1}: chưa hiểu "${g.la}"`); if (m[3].split(/\s+/).length > 32) kb.bao.push(`Dòng ${n + 1}: câu dài quá, nên tách làm hai`); /* thoại chỉ nhắc việc (vd ra lệnh đào hào) không sinh hành động/đạo cụ; hành động chỉ từ ngoặc chỉ đạo Tên (đào hầm): hoặc dòng KỂ mô tả */ noi({ k: 'noi', ai: tim(m[1]), ...g, tieng: maTieng(m[3]) }, m[3].replace(/^"|"$/g, '')); }
     else if (m = l.match(/^([^:(]{1,30}?)\s*\(([^)]*)\)$/)) them({ k: 'mat', ai: tim(m[1]), ...ngoac(m[2]) }); else kb.bao.push(`Dòng ${n + 1}: không hiểu "${l.slice(0, 40)}"`);
     if (c) for (const o of c.muc) for (const a of [o.ai, o.bi]) if (a && !c.vai[a]) c.vai[a] = vai[a];
   }); for (const c of kb.canh) { const d = {}; for (const [a, m] of Object.entries(c.vai)) if (c.co[a] || c.muc.some(o => o.ai === a || o.bi === a)) { d[m] = a; } } if (boKe) TU_THEM.push(`Đối thoại: đã bỏ ${boKe} dòng lời dẫn KỂ, không đọc`); // thông tin, không phải cảnh báo chặn dựng 

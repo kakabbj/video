@@ -162,18 +162,21 @@ for(const p of Object.keys(window.AI_TEN))window.aiKeys(p); // chuyển khoá đ
 // thành kịch bản app (TÊN/VAI/CẢNH/CÓ/Tên: thoại/KỂ/TIẾNG). Không phải dạng điện ảnh thì giữ nguyên.
 function chuyenDienAnh(s0) {
   const s = String(s0 || '').normalize('NFC');
-  const dau = /(^|\n)\s*(LOGLINE|NHÂN VẬT CHÍNH|NHÂN VẬT|NGOẠI\.|NỘI\.|INT\.|EXT\.|CẮT SANG|CUT TO|FADE IN|Mở cảnh|CHUYỂN CẢNH)\b/i.test(s)
-    || (s.match(/^[A-ZÀ-Ỹ][A-ZÀ-Ỹ ]{2,28}(\([^)]*\))?:?\s*$/gm) || []).length >= 2 && !/^\s*CẢNH\s*:/im.test(s);
+  const soApp = (s.match(/^\s*(TÊN|VAI|CẢNH|CÓ|KỂ|TIẾNG|ĐẠO CỤ|CHỮ|ẢNH|NHÂN VẬT|KIỂU|NGƯỜI KỂ|KẾT)\s*:/gim) || []).length;
+  const dau = soApp < 2 && (/(^|\n)\s*(LOGLINE|NHÂN VẬT CHÍNH|NGOẠI\.|NỘI\.|INT\.|EXT\.|CẮT SANG|CUT TO|FADE IN|Mở cảnh|CHUYỂN CẢNH)\b/i.test(s)
+    || (s.match(/^[A-ZÀ-Ỹ][A-ZÀ-Ỹ ]{2,28}(\([^)]*\))?:?\s*$/gm) || []).length >= 2 && !/^\s*CẢNH\s*:/im.test(s)); // kịch bản dạng app (>=2 dòng TÊN/VAI/CẢNH/KỂ/ẢNH...) không bao giờ chuyển điện ảnh
   const laMayQuay = t => /^(máy quay|camera|góc máy|crane|drone|zoom|pan|tilt|tracking|dolly)\b/i.test(t) || /\((crane|drone|zoom|pan|tilt)[^)]*\)/i.test(t);
   const laFade = t => /^màn hình (tối dần|tối|đen|sáng dần|trắng)\b/i.test(t) || /\b(fade (to black|out|in)|mờ dần|tối dần)\b/i.test(t) && t.split(/\s+/).length <= 8;
   const chuManHinh = t => { const m = t.match(/^(?:dòng chữ(?: trên màn hình)?|chữ(?: trắng| đen| vàng| đỏ)?(?: hiện lên| hiện| trên màn hình)?|super|title card)\s*:\s*(.+)$/i); return m ? m[1].trim() : null; };
-  if (!dau && /^(KỂ|CẢNH|VAI)\s*:/im.test(s)) { // bản đã chuyển cũ còn sót dòng meta/máy quay/fade: dọn tại chỗ
+  if (!dau && soApp >= 1) { // dạng app: chỉ dọn tại chỗ (meta/máy quay/fade, KỂ chồng, thoại bị bọc KỂ), không chuyển lại
     const sach = s.split(/\r?\n/).map(l0 => { const l = l0.trim();
-        const ke = l.match(/^KỂ\s*:\s*(.+)$/i), noi = ke ? ke[1].trim() : l;
+        const ke = l.match(/^(?:KỂ\s*:\s*)+(.+)$/i), noi = ke ? ke[1].trim() : l;
+        if (ke && /^(CẢNH|ẢNH|TIẾNG|CHỮ|ĐẠO CỤ|CÓ)\s*:/i.test(noi)) return noi.replace(/^Cảnh\s*:/i, 'CẢNH:').replace(/^Ảnh\s*:/i, 'ẢNH:');
+        if (ke && /^[^:(]{1,30}?(\s*\([^)]*\))?\s*:\s*.+$/.test(noi) && !/^(thể loại|thời lượng|bối cảnh|logline|tóm tắt|cảnh \d|màn hình)\b/i.test(noi)) return noi; // KỂ: Mẹ (ngạc nhiên): ... -> thoại thật
         const chu = chuManHinh(noi); if (chu) return 'CHỮ: ' + chu;
         if (ke && (laMayQuay(noi) || laFade(noi) || /^(Thể loại|Thời lượng|Bối cảnh|CẢNH \d|Màn hình đen|-)/i.test(noi))) return null;
         if (!ke && (laMayQuay(l) || laFade(l))) return null;
-        return l0.replace(/Trưng (Trắc|Nhị) = quan/g, 'Trưng $1 = dân bà').replace(/Thi Sách = dân bà/g, 'Thi Sách = quan').replace(/Tô Định = dân thường/g, 'Tô Định = quan')
+        return (ke ? 'KỂ: ' + noi : l0).replace(/Trưng (Trắc|Nhị) = quan/g, 'Trưng $1 = dân bà').replace(/Thi Sách = dân bà/g, 'Thi Sách = quan').replace(/Tô Định = dân thường/g, 'Tô Định = quan')
           .replace(/;?\s*(Dòng Chữ Trên Màn Hình|Chữ Trắng Hiện Lên|Chữ Hiện Lên|Hàng Nghìn Nghĩa Quân|Đám Đông|Nghĩa Quân) = [^;]+/g, ''); })
       .filter(l => l !== null).join('\n');
     if (sach !== s) return { text: sach, doi: 1, tomTat: 'Đã dọn dòng máy quay/màn hình tối/giới thiệu thừa, chữ trên màn hình thành dòng CHỮ.' }; }

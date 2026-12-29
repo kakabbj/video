@@ -73,13 +73,14 @@ footer{background:#fffdf8;color:#241d16;border-top:1px solid #e3d9c6;box-shadow:
 <nav><label><input type=checkbox checked id=subs> Phụ đề tự động</label><label><input type=checkbox id=intro> Mở đầu kéo vali</label></nav></details>
 <details><summary>Phim đã làm</summary><div class=list id=films><small>Đang tải…</small></div></details>
 </aside></main>
-<footer><div><span id=status role=status>Đang kết nối…</span><progress id=bar max=100 hidden></progress></div><button id=go disabled>▶　Dựng phim</button></footer>
+<footer><div><span id=status role=status>Đang kết nối…</span><progress id=bar max=100 hidden></progress></div><button id=go disabled>▶　Dựng phim</button><p id=lydo role=status style="margin:6px 0 0;font-weight:600">Nút chưa sáng vì đang tải dữ liệu phim. Chờ vài giây, nếu lâu thì tải lại trang.</p></footer>
 <script>
 const $=id=>document.getElementById(id),scriptBox=$('script')
 const values=['cheDo','script','khung','quality','voice','music','intro','subs','scene','pose','motion','shot','brand']
 const prop=id=>$(id).type==='checkbox'?'checked':'value'
 let catalog,actor=0,cast=[],example='',timer,samples=null
 const say=s=>$('status').textContent=s
+scriptBox.oninput=()=>refresh()
 async function api(p,b){
  const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{})
  const d=await r.json().catch(()=>({}))
@@ -88,6 +89,9 @@ async function api(p,b){
  return d
 }
 function refresh(){
+ {const coThoai=/^\s*[^:\n]{1,30}?(\s*\([^)]*\))?\s*:\s*\S/m.test(scriptBox.value.replace(/^\s*(TÊN|CẢNH|VAI|CÓ|TIẾNG|ĐẠO CỤ|CHỮ|NHẠC|KẾT)\s*:.*$/gim,''))||/^\s*KỂ\s*:\s*\S/im.test(scriptBox.value);
+  const job=localStorage.getItem('phjob');$('go').disabled=!!job||!coThoai;
+  $('lydo').textContent=job?'Đang dựng một phim, xong nút tự sáng lại.':coThoai?'Sẵn sàng dựng phim.':'Nút chưa sáng vì chưa có câu thoại. Viết dạng \"Tên: lời thoại\" trong ô kịch bản, hoặc bấm Kịch bản mẫu.'}
  if(started)try{localStorage.setItem('phweb',JSON.stringify({...Object.fromEntries(values.map(id=>[id,$(id)[prop(id)]])),actor,cast:castNames()}))}catch{}
  $('count').textContent=(scriptBox.value.match(/\S+/g)||[]).length+' từ'
  const n=$('scene').selectedIndex,i=$('pose').selectedIndex
@@ -365,5 +369,5 @@ async function init(){
  const job=localStorage.getItem('phjob')
  if(job){$('go').disabled=true;poll(job)}else{$('go').disabled=false;say('Sẵn sàng')}
 }
-init().catch(e=>say(e.message))
+init().catch(e=>{say(e.message);refresh();if($('go').disabled)$('lydo').textContent='Nút chưa sáng vì tải dữ liệu lỗi: '+e.message+'. Tải lại trang, hoặc dán kịch bản có câu thoại dạng "Tên: lời thoại".'})
 </script></html>
