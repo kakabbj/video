@@ -692,37 +692,82 @@ const trang = (h, nd) => {
   return new Response(out, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 };
 
-// Ve anh bang key cua nguoi dung: Gemini (gemini-2.5-flash-image, nhan anh tham chieu
-// de giu nhan vat giong nhau) hoac OpenAI (gpt-image-1). Claude/Muse khong ve anh.
-async function aiImage(provider, key, model, prompt, ref, env) {
-  if (!key) { const e = new Error('Chưa có khoá ' + provider + '.'); e.status = 401; throw e; }
-  if (provider === 'gemini') {
-    const m = model && /image/.test(model) ? model : 'gemini-2.5-flash-image';
-    const parts = [{ text: prompt }];
-    if (ref) parts.push({ inline_data: { mime_type: 'image/jpeg', data: String(ref).split(',').pop() } });
-    const r = await aiFetch(env, `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseModalities: ['IMAGE'] } }) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) { const e = new Error((d.error && d.error.message) || ('Gemini lỗi ' + r.status)); e.status = r.status; throw e; }
-    const part = (((d.candidates || [])[0] || {}).content || {}).parts?.find(x => x.inlineData || x.inline_data);
-    const data = part && (part.inlineData || part.inline_data || {}).data;
-    if (!data) throw new Error('Gemini không trả ảnh. Thử lại hoặc đổi mô tả.');
-    return { anh: 'data:image/jpeg;base64,' + data };
+// Ve anh bang key cua nguoi dung. Xoay MOI model anh khoá THAT co
+// (list-models), moi nhat truoc; model nao het han muc/khong co thi sang
+// model ke, roi sang khoá/AI khac o trinh duyet. Loi tra ve ngan tieng Viet.
+const aiLoiAnhNgan=(status,msg,prov)=>{
+  const m=String(msg||'');
+  if(/quota|resource_exhausted|rate.?limit|limit: 0|exceeded/i.test(m)||status===429){
+    const g=m.match(/retry in ([\d.]+)h/i),ph=m.match(/retry in ([\d.]+)m/i);
+    const khi=g?` Khoảng ${Math.ceil(+g[1])} giờ nữa mới có lượt lại.`:(ph?` Khoảng ${Math.ceil(+ph[1])} phút nữa thử lại.`:'');
+    return `Khoá ${prov} đã hết lượt vẽ ảnh miễn phí hôm nay.${khi} Thêm khoá Gemini/ChatGPT khác trong Cài đặt, hoặc phim sẽ dùng nền vẽ sẵn.`;
   }
-  if (provider === 'openai') {
-    const r = await aiFetch(env, 'https://api.openai.com/v1/images/generations', {
-      method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
-      body: JSON.stringify({ model: model && /image/.test(model) ? model : 'gpt-image-1',
-        prompt, size: '1024x1536', quality: 'medium' }) });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) { const e = new Error((d.error && d.error.message) || ('OpenAI lỗi ' + r.status)); e.status = r.status; throw e; }
-    const data = d.data && d.data[0] && d.data[0].b64_json;
-    if (!data) throw new Error('OpenAI không trả ảnh.');
-    return { anh: 'data:image/png;base64,' + data };
+  if(aiLoiAuth(status,m))return `Khoá ${prov} không đúng hoặc chưa có quyền vẽ ảnh. Kiểm tra lại trong Cài đặt.`;
+  if(aiLoiVung(m))return 'Máy gọi AI đang ở vùng nhà cung cấp không hỗ trợ (không phải lỗi khoá).';
+  if(aiLoiModel(status,m))return `Khoá ${prov} không có model vẽ ảnh dùng được. Thêm khoá Gemini/ChatGPT khác trong Cài đặt.`;
+  return `AI vẽ ảnh lỗi (${status||'mạng'}). Phim sẽ dùng nền vẽ sẵn.`;
+};
+async function aiListImageModels(provider,key,env){
+  if(provider==='gemini'){
+    const r=await aiFetch(env,'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':key}});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){const e=new Error((d.error&&d.error.message)||('Gemini lỗi '+r.status));e.status=r.status;throw e}
+    const ids=(d.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent'))
+      .map(m=>String(m.name||'').replace(/^models\//,''))
+      .filter(id=>/image/.test(id)&&!/tts|audio|embedding|live|veo/.test(id));
+    return aiXepModelGemini(ids); // moi nhat truoc, preview bi tru diem
   }
-  const e = new Error('AI này không vẽ ảnh được. Dùng khoá Gemini hoặc ChatGPT để vẽ cảnh làng quê.');
-  e.status = 400; throw e;
+  const r=await aiFetch(env,'https://api.openai.com/v1/models',{headers:{authorization:'Bearer '+key}});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error((d.error&&d.error.message)||('OpenAI lỗi '+r.status));e.status=r.status;throw e}
+  return (d.data||[]).map(x=>x.id).filter(id=>/image/.test(id||''))
+    .sort((a,b)=>String(b).localeCompare(String(a)));
+}
+async function aiImage(provider,key,model,prompt,ref,env){
+  if(!key){const e=new Error('Chưa có khoá '+(provider==='gemini'?'Gemini':'ChatGPT')+'.');e.status=401;throw e}
+  const ten=provider==='gemini'?'Gemini':provider==='openai'?'ChatGPT':provider;
+  if(provider!=='gemini'&&provider!=='openai'){const e=new Error('AI này không vẽ ảnh được. Dùng khoá Gemini hoặc ChatGPT.');e.status=400;throw e}
+  let ds=[];
+  try{ds=await aiListImageModels(provider,key,env)}catch(e){
+    if(aiLoiAuth(e.status,e.message)){const x=new Error(aiLoiAnhNgan(e.status,e.message,ten));x.status=e.status;throw x}
+  }
+  const mac=provider==='gemini'?['gemini-3.1-flash-image','gemini-3-pro-image','gemini-2.5-flash-image']:['gpt-image-1','gpt-image-1-mini'];
+  ds=[...new Set([model&&/image/.test(model)&&(!ds.length||ds.includes(model))?model:'',...ds,...(ds.length?[]:mac)].filter(Boolean))].slice(0,8);
+  let loiCuoi=null;
+  for(const m of ds){
+    try{
+      if(provider==='gemini'){
+        const parts=[{text:prompt}];
+        if(ref)parts.push({inline_data:{mime_type:'image/jpeg',data:String(ref).split(',').pop()}});
+        const r=await aiFetch(env,`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{
+          method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},
+          body:JSON.stringify({contents:[{parts}],generationConfig:{responseModalities:['IMAGE']}})});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok){const e=new Error((d.error&&d.error.message)||('Gemini lỗi '+r.status));e.status=r.status;throw e}
+        const part=(((d.candidates||[])[0]||{}).content||{}).parts?.find(x=>x.inlineData||x.inline_data);
+        const data=part&&(part.inlineData||part.inline_data||{}).data;
+        if(!data){const e=new Error('model không trả ảnh');e.status=502;throw e}
+        return{anh:'data:image/jpeg;base64,'+data,model:m};
+      }
+      const body={model:m,prompt,size:'1024x1536',quality:'medium'};
+      const r=await aiFetch(env,'https://api.openai.com/v1/images/generations',{
+        method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key},
+        body:JSON.stringify(body)});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok){const e=new Error((d.error&&d.error.message)||('OpenAI lỗi '+r.status));e.status=r.status;throw e}
+      const data=d.data&&d.data[0]&&d.data[0].b64_json;
+      if(!data){const e=new Error('model không trả ảnh');e.status=502;throw e}
+      return{anh:'data:image/png;base64,'+data,model:m};
+    }catch(e){
+      loiCuoi=e;
+      if(aiLoiAuth(e.status,e.message)||aiLoiVung(e.message))break;
+      // het han muc / model khong co / qua tai: sang model anh ke cua cung khoá
+      if(e.status===429||aiLoiModel(e.status,e.message)||aiLoiTam(e.status,e.message))continue;
+      break;
+    }
+  }
+  const e=new Error(aiLoiAnhNgan(loiCuoi&&loiCuoi.status,loiCuoi&&loiCuoi.message,ten));
+  e.status=(loiCuoi&&loiCuoi.status)||502;throw e;
 }
 export default {
   async fetch(req, env) {

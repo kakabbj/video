@@ -147,13 +147,23 @@ window.aiCallTrong=async prompt=>{
    if(sangAI)break}}
  if(!coKhoa)throw Error('Chưa có khoá API nào. Vào mục Cài đặt ở cột trái để thêm khoá.');
  throw Error('Tất cả khoá AI đều không dùng được lúc này, đã thử lại và xoay model/khoá. Chờ vài phút rồi bấm lại, hoặc thêm khoá/AI khác trong Cài đặt. '+vet.join(' · '))};
-window.aiAnh=async(prompt,ref)=>{ // vẽ ảnh (làng quê): xoay khoá Gemini/ChatGPT trong Cài đặt
- let loiCuoi=null;
- for(const prov of['gemini','openai'])for(const k of window.aiKeys(prov)){
-  try{const r=await fetch('/api/ai/anh',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({provider:prov,key:k.k,model:'',prompt,ref:ref||''})});
-   const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||('Lỗi '+r.status));return d.anh}
-  catch(e){loiCuoi=e;if(!/429|quota|hạn mức|401|403/i.test(e.message))throw e}}
- throw loiCuoi||Error('Chưa có khoá Gemini/ChatGPT để vẽ ảnh. Vào mục Cài đặt ở cột trái để thêm khoá.')};
+window.aiAnh=async(prompt,ref)=>{ // vẽ ảnh (làng quê): xoay khoá Gemini/ChatGPT, máy chủ xoay model ảnh
+ let loiCuoi=null,coKhoa=false;
+ for(const prov of['gemini','openai']){
+  const ds=window.aiKeys(prov);
+  for(const k of ds.filter(window.aiDungDuoc)){
+   coKhoa=true;
+   try{const r=await fetch('/api/ai/anh',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({provider:prov,key:k.k,model:'',prompt,ref:ref||''})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){const e=Error(String(d.error||('Lỗi '+r.status)).slice(0,220));e.status=d.provider_status||r.status;throw e}
+    k.bad=0;k.cool=0;window.aiSaveKeys(prov,ds);return d.anh}
+   catch(e){loiCuoi=e;
+    if(e.status===401||/không đúng|chưa có quyền/.test(e.message)){k.bad=1;window.aiSaveKeys(prov,ds);continue}
+    if(e.status===429||/hết lượt/.test(e.message)){k.cool=Date.now()+3600e3;window.aiSaveKeys(prov,ds);continue}
+    if(/không có model vẽ ảnh/.test(e.message)){k.cool=Date.now()+3600e3;window.aiSaveKeys(prov,ds);continue}
+    throw e}}}
+ if(!coKhoa&&!loiCuoi)throw Error('Chưa có khoá Gemini/ChatGPT dùng được để vẽ ảnh (khoá đang nghỉ/hỏng thì kiểm tra trong Cài đặt). Phim sẽ dùng nền vẽ sẵn.');
+ throw loiCuoi||Error('Không vẽ được ảnh. Phim sẽ dùng nền vẽ sẵn.')};
 for(const p of Object.keys(window.AI_TEN))window.aiKeys(p); // chuyển khoá đơn cũ vào danh sách
 })();
 

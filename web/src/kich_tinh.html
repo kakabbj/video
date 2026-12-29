@@ -788,12 +788,12 @@ const lqVeAnh=async(script)=>{
   const phong='Tranh vẽ AI phong cách anime ấm áp, làng quê Việt Nam xưa, màu nắng vàng hoài niệm, chi tiết, không chữ, không watermark. ';
   const thu=(prompt,ref)=>window.aiAnh(prompt,ref);
   let ref='';
-  try{noi('Đang vẽ tranh nhân vật mẫu…');ref=await thu(phong+'Bảng nhân vật đứng cạnh nhau, toàn thân, nền sân nhà quê: '+nv,'')}catch(e){noi('Không vẽ được tranh mẫu ('+e.message+'), vẽ từng cảnh không tham chiếu.')}
+  try{noi('Đang vẽ tranh nhân vật mẫu…');ref=await thu(phong+'Bảng nhân vật đứng cạnh nhau, toàn thân, nền sân nhà quê: '+nv,'')}catch(e){noi(e.message);if(/hết lượt|không có model|Chưa có khoá/.test(e.message))return canh.map(()=> '');noi('Vẽ từng cảnh không tham chiếu.')}
   const anh=[];
   for(let i=0;i<canh.length;i++){
     noi('Đang vẽ ảnh cảnh '+(i+1)+'/'+canh.length+'…');
     try{anh.push(await thu(phong+canh[i],ref))}
-    catch(e){anh.push('');noi('Cảnh '+(i+1)+' vẽ lỗi ('+e.message+'), dùng nền vẽ sẵn.')}
+    catch(e){anh.push('');noi(e.message);if(/hết lượt|không có model|Chưa có khoá/.test(e.message)){while(anh.length<canh.length)anh.push('');break}}
   }
   return anh;
 };
