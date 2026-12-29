@@ -85,7 +85,7 @@ h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{heig
 <div class="hang mo3"><a class="nut nho" href="https://gemini.google.com/app" target=_blank rel=noopener>Mở Gemini</a><a class="nut nho" href="https://chatgpt.com/" target=_blank rel=noopener>ChatGPT</a><a class="nut nho" href="https://claude.ai/new" target=_blank rel=noopener>Claude</a></div></section>
 <section data-b=2 id=sec2><h2>Dán kịch bản</h2><p>AI viết làm nhiều phần thì bấm Dán thêm cho từng phần.</p>
 <div class=hang style="margin-bottom:8px"><button id=dan class=chinh>Dán thêm</button><button id=xoa>Xóa hết</button><button id=mau>Kịch bản mẫu</button></div>
-<textarea id=kb spellcheck=false aria-label="Kịch bản" placeholder="TÊN: ...&#10;VAI: ...&#10;CẢNH: ..."></textarea><div id=dem></div><div id=thieu hidden></div><ul id=bao></ul><button id=suabao class="rong" hidden style="margin-top:10px">Chép các lỗi này cho AI sửa</button><button class="toi rong to chidt" id=sang3 style="margin-top:14px">Xem thử hình</button></section>
+<textarea id=kb spellcheck=false aria-label="Kịch bản" placeholder="TÊN: ...&#10;VAI: ...&#10;CẢNH: ..."></textarea><div id=dem></div><div id=thieu hidden></div><ul id=bao></ul><div id=giongvai style="margin:10px 0"></div><button id=suabao class="rong" hidden style="margin-top:10px">Chép các lỗi này cho AI sửa</button><button class="toi rong to chidt" id=sang3 style="margin-top:14px">Xem thử hình</button></section>
 <section data-b=2 id=seckho><details id=kho><summary>Kho nhân vật và bối cảnh</summary><p>Bấm để chèn tên vào chỗ con trỏ trong kịch bản.</p><div id=khoc></div></details></section>
 </div><div class=cot>
 <section data-b=3><h2>Xem thử rồi dựng phim</h2><p>Chạm vào hình để chạy. Bản xem thử chưa có tiếng.</p>
@@ -712,6 +712,19 @@ $('dvlưu').onclick=()=>{if(!dvCho)return;const kho=dvDoc();kho[dvCho.ten]=dvCho
 DUONG=n=>'/kt/nen/'+n+'.jpg'
 let kbo=null,t=0,chayid=0,ng=0,hen=0
 const luu=()=>{try{localStorage.setItem(NS+'ktweb',JSON.stringify({kb:$('kb').value,dong:$('dong').value,y:$('ytuong').value,dai:$('dai').value,tap:$('tap').value,kieu,cheDo,khung:$('khung').value,nhac:$('nhac').value}))}catch{}}
+let _mauGiong=null;
+async function hienGiongVai(k){const box=$('giongvai');if(!box)return;const ds=Object.entries(k.giongVai||{});
+ if(!ds.length){box.replaceChildren();return}
+ const tuoiTen={be:'bé',thieu:'thiếu niên',thanh:'thanh niên',trung:'trung niên',gia:'già'};
+ box.innerHTML='<b>Giọng nhân vật</b> <small>(bấm ▶ nghe thử, đổi giọng ghi trong dòng VAI: Tên = kiểu, giọng X)</small>';
+ for(const[ten,m]of ds){const d=document.createElement('div');d.style.cssText='display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px';
+  const b=document.createElement('button');b.textContent='▶';b.title='Nghe thử giọng '+m.giong;
+  b.onclick=async()=>{try{if(!_mauGiong)_mauGiong=(await api('/api/nghethu')).items||[];
+   const it=_mauGiong.find(x=>x.label.toLowerCase().includes(m.giong.toLowerCase()));
+   if(!it){noi('Chưa có đoạn nghe thử cho giọng '+m.giong);return}
+   const a=new Audio('/a/giong/'+it.id);a.play()}catch(e){noi(e.message)}};
+  const t=document.createElement('span');t.textContent=`${ten}: ${m.giong} (${m.nu?'nữ':'nam'} · ${tuoiTen[m.tuoi]||m.tuoi})`;
+  d.append(b,t);box.append(d)}}
 async function doclai(){luu();const s=$('kb').value;kbo=null;$('bao').replaceChildren();$('suabao').hidden=true;$('thieu').hidden=true
  if(!s.trim()){$('dem').textContent='Chưa có kịch bản';$('go').disabled=true;return}
  let k;try{k=doc(s)}catch(e){$('dem').textContent='Không đọc được kịch bản: '+e.message;return}k.bao=chuanBao(k.bao);k.tuThem=chuanBao(k.tuThem)
@@ -719,6 +732,7 @@ async function doclai(){luu();const s=$('kb').value;kbo=null;$('bao').replaceChi
  if(!k.loi.length){$('dem').textContent='Chưa thấy câu thoại nào đúng dạng';$('go').disabled=true}else $('go').disabled=!!window.dangdung
  k.bao.slice(0,12).forEach(b=>{const li=document.createElement('li'),n=document.createElement('button');n.textContent=b;const d=b.match(/^Dòng (\d+)/);n.onclick=()=>{if(!d)return;const o=$('kb'),L=o.value.split('\n'),i=+d[1]-1,p=L.slice(0,i).join('\n').length+(i?1:0);o.focus();o.setSelectionRange(p,p+(L[i]||'').length);o.scrollTop=o.scrollHeight*i/L.length-60};li.append(n);$('bao').append(li)})
  (k.tuThem||[]).forEach(b=>{const li=document.createElement('li'),n=document.createElement('button');n.textContent='✓ '+b;n.style.background='#e2f2df';li.append(n);$('bao').append(li)});
+ hienGiongVai(k);
  $('suabao').hidden=!k.bao.length;$('suabao').onclick=()=>{const L=s.split('\n');chep(`Kịch bản bạn vừa viết có ${k.bao.length} chỗ phần mềm không dựng được:\n${k.bao.map(b=>{const d=b.match(/^Dòng (\d+)/);return '- '+b.replace(/^Dòng \d+:\s*/,'')+(d?`. Ở dòng: ${(L[d[1]-1]||'').trim()}`:'')}).join('\n')}\n\nSửa đúng những chỗ đó, giữ nguyên phần còn lại. Nếu thứ cần dùng không có trong danh sách thì đổi việc nhân vật làm cho dựng được, đừng viết từ gần giống.\n\nKIỂU NHÂN VẬT: ${KHO.flatMap(x=>x[1].map(y=>y[1])).join(', ')}.\nBỐI CẢNH: ${canhDs()}.\nNÉT MẶT: ${matDs()}.\nCỬ CHỈ: ${cuDs()}.\nĐỒ VẬT: ${doDs()}.\n\nKỊCH BẢN:\n${s.trim()}\n\nTrả về toàn bộ kịch bản đã sửa trong một khối mã, không giải thích.`,$('suabao'))}
  if(!k.loi.length)return
  try{dung(k,k.loi.map(l=>Math.max(.7,l.loi.split(/\s+/).length/(k.kieu==='ke'?4.7:4.3))));ENV=Array.from({length:Math.ceil(TL.T*60)},(_,i)=>Math.abs(Math.sin(i*.21))*.8)}catch(e){$('dem').textContent='Xem thử bị kẹt, vẫn bấm Dựng phim được.';$('go').disabled=!k.loi.length;return}const p=Math.floor(TL.T/60),g=Math.round(TL.T%60)
