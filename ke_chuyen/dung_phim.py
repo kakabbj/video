@@ -52,25 +52,12 @@ def giong_bac(g):
     if g in GIONG_BAC: return g
     for k, v in DOI_BAC.items():
         if k.lower() == g.lower(): return v
-    return g if any(b.lower() in g.lower() for b in GIONG_BAC) else 'Thiện Minh'
+    return g  # giữ nguyên tên để bước sau chọn giọng dự phòng đúng giới, không ép sang giọng nam
 
 def doi_cao_toc(x, cao=0, toc=1):
-    # cao: nửa cung (+ cao hơn/trẻ hơn, - trầm hơn/già hơn); toc: hệ số tốc độ nói
-    try:
-        cao = float(cao or 0); toc = float(toc or 1)
-    except Exception:
-        return x
-    if abs(cao) < .01 and abs(toc - 1) < .01:
-        return x
-    from math import gcd
-    # đổi cao độ bằng resample (đổi cả tốc độ), rồi bù tốc độ bằng resample ngược một phần
-    r = 2 ** (cao / 12.0) * toc
-    num, den = int(round(r * 1000)), 1000
-    g = gcd(num, den); num //= g; den //= g
-    if num <= 0 or den <= 0:
-        return x
-    y = resample_poly(x, den, num).astype(np.float32)
-    return y
+    # KHÔNG đổi cao độ/tốc độ bằng resample: hạ giọng làm tiếng ồm, nhân vật nữ nghe như nam.
+    # Giữ nguyên giọng tự nhiên của VieNeu theo giới/tuổi đã chọn.
+    return x
 
 def doc_giong(loi, work):
     """Đọc mỗi câu vài lượt, cho Whisper nghe lại, giữ lượt rõ chữ nhất."""
@@ -84,9 +71,21 @@ def doc_giong(loi, work):
     try: tts = Vieneu(precision='fp32')
     except TypeError: tts = Vieneu()
     ds = [str(x[1] if isinstance(x, (list, tuple)) else x) for x in tts.list_preset_voices()]
+    log('Giọng VieNeu có:', ', '.join(ds))
+    GIONG_NU = ['Ngọc Huyền', 'Mai Anh', 'Trúc Ly', 'Ngọc Linh', 'Quỳnh Anh', 'Đoan Trang']
+    def chon_giong(gb):
+        if gb in ds: return gb
+        hit = next((d for d in ds if gb.lower() in d.lower() or d.lower() in gb.lower()), None)
+        if hit: return hit
+        nu = bool(re.search(r'nữ|bà|mẹ|cô|chị|gái', gb, re.I)) or gb in GIONG_NU
+        # dự phòng ĐÚNG GIỚI: nữ không bao giờ rơi sang giọng nam và ngược lại
+        ung = [d for d in ds if bool(re.search(r'nữ|bà|ngọc huyền|mai anh|trúc ly|ngọc linh|quỳnh anh|đoan trang', d, re.I)) == nu]
+        for ten in (GIONG_NU if nu else ['Hải Đăng', 'Thiện Minh', 'Thanh Bình', 'Quốc Tuấn']):
+            if ten in ds: return ten
+        return ung[0] if ung else ds[0]
     LUOT = int(os.environ.get('SO_LUOT', '3')); tep = []; giong_cua = []; cam = []
     for i, l in enumerate(loi):
-        chu = sach(l['loi'], rx, mp); gb = giong_bac(l['giong']); g = gb if gb in ds else next((d for d in ds if gb.lower() in d.lower()), next((d for d in ds if 'Thiện Minh' in d), ds[0])); f = []
+        chu = sach(l['loi'], rx, mp); gb = giong_bac(l['giong']); g = chon_giong(gb); f = []
         for k in range(LUOT):
             p = os.path.join(work, f'g{i:03d}_{k}.wav')
             try:
