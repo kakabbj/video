@@ -196,7 +196,7 @@ const hopDen=(g,a)=>{if(a<=0)return;g.save();g.globalAlpha=Math.min(1,a);g.fillS
 function veThuKB(g,cam,c,P,t){for(const th of c.thu||[]){const ev=[...th.ev].reverse().find(e=>e.t<=t)||th.ev[0]||{hd:'dung_canh'};
   const neo=(ev.neo&&P[ev.neo]&&P[ev.neo].cho)?ev.neo:Object.keys(P).find(a=>P[a].cho);if(!neo)continue;
   const q=P[neo].cho;let x=q.x+.58,z=q.z+.06,huong=-1,nhay=0,nam=0,chay=0;const u=t-(ev.t||0);
-  if(ev.hd==='chay_quanh'){const a=t*2.1;x=q.x+Math.cos(a)*.58;z=q.z+Math.sin(a)*.30;huong=-Math.sin(a)>=0?1:-1;chay=1;nhay=Math.abs(Math.sin(t*9))*.25;}
+  if(ev.hd==='chay_quanh'){const a=t*2.1;x=q.x+Math.cos(a)*.52;z=q.z+Math.sin(a)*.17;huong=-Math.sin(a)>=0?1:-1;chay=1;nhay=Math.abs(Math.sin(t*9))*.25;}
   else if(ev.hd==='nhay'){nhay=Math.abs(Math.sin(t*5.2));chay=1;}
   else if(ev.hd==='nam_canh'){nam=1;x=q.x+.62;}
   else if(ev.hd==='dui'){x=q.x+.44+Math.sin(t*3.4)*.035;z=q.z+.10;huong=-1;nhay=Math.abs(Math.sin(t*3.4))*.18;}
