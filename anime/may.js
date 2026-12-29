@@ -186,7 +186,7 @@ function veThuKB(g,cam,c,P,t){for(const th of c.thu||[]){const ev=[...th.ev].rev
   else if(ev.hd==='chay_vao'){const k=Math.min(1,Math.max(0,u/1.5));x=q.x+1.7-1.12*k;chay=k<1?1:0;nhay=chay?Math.abs(Math.sin(t*9))*.25:0;}
   const p=pj(cam,[x,0,z]);if(p[2]<=0)continue;
   g.save();g.globalAlpha=.32;g.fillStyle='#1a1026';g.beginPath();g.ellipse(p[0],p[1]+4,p[2]*.30,p[2]*.055,0,0,7);g.fill();g.restore();
-  veThuNuoi(g,th.loai,p[0],p[1],p[2],huong,t,{nhay,nam,chay});}}
+  veThuNuoi(g,th.loai,p[0],p[1],p[2]*.62,huong,t,{nhay,nam,chay});}}
 function veKB(t){const g=G0,tl=TL_;if(KN&&KN.N.g.isContextLost())throw Error('mất bộ vẽ 3D');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.filter='none';const s=tl.shots.find(s=>t<s.t1)||tl.shots[tl.shots.length-1],c=tl.canh[s.ci],u=t-s.t0,Q_n=s.ben?c.hai:c,S=layCanh(Q_n.id,Q_n.b),D=KHO[Q_n.id];
  const P=Object.values(c.P).filter(p=>p.cho&&(!c.hai||p.ben===(s.ben||0))&&p.hien.some(([a,b])=>a<=t+.001&&b>t)),NOISE={};
  const dongNguoi=(L,o={})=>L.map(p=>{const q=dien_(p,t),d=dien(x=>tuThe(q,x),t),v=VAI[p.vai]||VAI.nam;const cv_=q.vat&&q.vat(t),mk=(L=>{let r=0;for(const x of L){if(x[0]>t)break;r=x[1];}return r;});return{d,p,vai:p.vai,do:cv_&&cv_.id,non:mk(p.nonT)>0?1:mk(p.nonT)<0?0:undefined,balo:BALO.has(gocCanh(Q_n.id))&&/^(nam|ban_nam|nu)$/.test(p.vai),mat:()=>matCua(p,t,q.noi(t).mo,mk(p.kinhT))};});

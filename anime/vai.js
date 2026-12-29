@@ -90,7 +90,7 @@ function veThuNuoi(g,loai,x,y,s,huong,t,o={}){
   el(0,thanY,32,nam?15:19,hong);
   g.globalAlpha=.35;el(2,thanY+9,24,9,'#d86a88');g.globalAlpha=.5;el(-6,thanY-10,17,7,'#ffd0dc');g.globalAlpha=1;
   // đốm đen
-  el(-13,thanY-6,10,7,den,.4);el(9,thanY+5,8,6,den,-.3);el(-24,thanY+6,6,5,den,.2);
+  el(-13,thanY-6,7.5,5.5,den,.4);el(9,thanY+5,6,4.5,den,-.3);el(-24,thanY+6,4.5,3.8,den,.2);
   if(!nam){chan(-8,-11,11,hong,3.1);chan(22,-11,11,hong,0);}
   // đầu + tai + mõm
   el(29,thanY-7,16,15,hong);
