@@ -83,9 +83,9 @@ function veThuNuoi(g,loai,x,y,s,huong,t,o={}){
  const el=(cx,cy,rx,ry,c,rot=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(cx,cy,rx,ry,rot,0,7);g.fill();g.lineWidth=3.2;g.strokeStyle=M;g.stroke();};
  const chan=(cx,cy,len,c,pha)=>{const d=chay?Math.sin(t*16+pha)*9:0;g.strokeStyle=c;g.lineWidth=8;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+d,cy+len);g.stroke();g.strokeStyle=M;g.lineWidth=2;g.beginPath();g.moveTo(cx+d-4,cy+len+1);g.lineTo(cx+d+5,cy+len+1);g.stroke();};
  if(loai==='heo'){
-  const hong='#f7a8b8',hongDam='#ee7f9c',den='#3a2a34',thanY=nam?-13:-22;
+  const hong='#f7a8b8',hongDam='#ee7f9c',den='#3a2a34',thanY=(nam?-13:-22)+(nam?Math.sin(t*2.1)*.8:chay?Math.abs(Math.sin(t*16))*2.2:Math.sin(t*2.6)*1.6);
   // đuôi xoăn
-  g.strokeStyle=hongDam;g.lineWidth=4.5;g.beginPath();g.arc(-31,thanY-4,6,2.6,8.6);g.stroke();
+  g.strokeStyle=hongDam;g.lineWidth=4.5;g.beginPath();g.arc(-31,thanY-4+Math.sin(t*(chay?16:7))*2.2,6,2.6,8.6);g.stroke();
   if(!nam){chan(-17,-12,12,hongDam,0);chan(14,-12,12,hongDam,3.1);}
   el(0,thanY,32,nam?15:19,hong);
   g.globalAlpha=.35;el(2,thanY+9,24,9,'#d86a88');g.globalAlpha=.5;el(-6,thanY-10,17,7,'#ffd0dc');g.globalAlpha=1;
@@ -100,7 +100,7 @@ function veThuNuoi(g,loai,x,y,s,huong,t,o={}){
   el(31,thanY-11,3.4,4.2,'#fff');el(32,thanY-11,2,2.8,M);
   g.globalAlpha=.55;el(24,thanY+1,5,3.4,'#f0708c');g.globalAlpha=1;
  }else if(loai==='cho'){
-  const nau='#c98c50',dam='#8a5a30',thanY=nam?-12:-24;
+  const nau='#c98c50',dam='#8a5a30',thanY=(nam?-12:-24)+(nam?Math.sin(t*2)*.8:chay?Math.abs(Math.sin(t*16))*2.4:Math.sin(t*2.8)*1.5);
   g.strokeStyle=dam;g.lineWidth=6;g.beginPath();g.moveTo(-28,thanY-4);g.quadraticCurveTo(-42,thanY-16,-38,thanY-26+(chay?Math.sin(t*14)*4:0));g.stroke();
   if(!nam){chan(-16,-13,13,dam,0);chan(15,-13,13,dam,3.1);}
   el(0,thanY,30,nam?13:16,nau);el(-6,thanY+2,17,10,'#f2e2c8');
@@ -110,7 +110,7 @@ function veThuNuoi(g,loai,x,y,s,huong,t,o={}){
   el(41,thanY-4,9,6.5,'#f2e2c8');el(48,thanY-6,3.4,3,M);
   el(32,thanY-14,3.2,4,'#fff');el(33,thanY-14,1.9,2.7,M);
  }else{ // mèo
-  const cam='#f0a04a',dam='#c97a2c',thanY=nam?-10:-20;
+  const cam='#f0a04a',dam='#c97a2c',thanY=(nam?-10:-20)+(nam?Math.sin(t*2.2)*.7:chay?Math.abs(Math.sin(t*16))*2.2:Math.sin(t*2.4)*1.4);
   g.strokeStyle=cam;g.lineWidth=6;g.beginPath();g.moveTo(-26,thanY-2);g.quadraticCurveTo(-44,thanY-8,-40,thanY-30+Math.sin(t*3)*4);g.stroke();
   if(!nam){chan(-14,-11,11,dam,0);chan(14,-11,11,dam,3.1);}
   el(0,thanY,28,nam?12:15,cam);

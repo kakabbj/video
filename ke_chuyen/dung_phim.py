@@ -59,8 +59,37 @@ def giong_bac(g):
     return g  # giữ nguyên tên để bước sau chọn giọng dự phòng đúng giới, không ép sang giọng nam
 
 def doi_cao_toc(x, cao=0, toc=1):
-    # KHÔNG đổi cao độ/tốc độ bằng resample: hạ giọng làm tiếng ồm, nhân vật nữ nghe như nam.
-    # Giữ nguyên giọng tự nhiên của VieNeu theo giới/tuổi đã chọn.
+    # KHÔNG đổi cao độ bằng resample: hạ giọng làm tiếng ồm, nhân vật nữ nghe như nam.
+    # Chỉ đổi nhịp bằng atempo (giữ cao độ) khi toc khác 1 rõ rệt.
+    if not toc or abs(toc - 1) < .015: return x
+    r = subprocess.run([FF, '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-',
+                        '-af', f'atempo={toc:.3f}', '-f', 'f32le', '-'],
+                       input=x.astype(np.float32).tobytes(), capture_output=True)
+    return np.frombuffer(r.stdout, np.float32).copy() if r.stdout else x
+
+# Nhịp cảm xúc: buồn chậm nhỏ, mừng nhanh sáng, giận gọn, thương dịu. Không đọc đều đều như máy.
+CAM_XUC = {  # e: (hệ số nhịp, hệ số âm lượng, nghỉ trước giây, cue VieNeu)
+    'buon': (.93, .88, .22, '[thở dài] '), 'khoc': (.90, .85, .28, '[thở dài] '),
+    'het': (1.06, 1.05, .04, '[cười] '), 'cuoi': (1.03, 1.02, .06, '[cười] '),
+    'gian': (1.05, 1.04, .05, ''), 'ngac': (1.02, 1.03, .10, ''),
+    'vua': (1.02, 1.0, .06, ''), 'lanh': (.97, .95, .12, ''), 'n': (.99, .98, .10, ''),
+}
+def chu_cam_xuc(chu, e):
+    """Chèn cue cảm xúc + dấu nghỉ tự nhiên vào câu đọc (không đổi chữ để Whisper chấm)."""
+    _, _, _, cue = CAM_XUC.get(e or 'n', CAM_XUC['n'])
+    if e in ('buon', 'khoc'):
+        chu = chu.replace(', ', ', ... ', 1)          # nghỉ giữa câu khi buồn/thương
+        if not chu.endswith(('.', '!', '?')): chu += '...'
+    elif e == 'het' and not chu.endswith('!'):
+        chu = chu.rstrip('.') + '!'
+    elif e == 'ngac' and not chu.endswith(('?', '!')):
+        chu = chu.rstrip('.') + '?!' if '?' not in chu else chu
+    return cue + chu
+def nhip_cam_xuc(x, e, toc=1):
+    he, am, nghi, _ = CAM_XUC.get(e or 'n', CAM_XUC['n'])
+    x = doi_cao_toc(x, 0, max(.86, min(1.10, (toc or 1) * he)))
+    x = (x * am).astype(np.float32)
+    if nghi: x = np.concatenate([np.zeros(int(SR * nghi), np.float32), x])
     return x
 
 def doc_giong(loi, work):
@@ -89,23 +118,23 @@ def doc_giong(loi, work):
         return ung[0] if ung else ds[0]
     LUOT = int(os.environ.get('SO_LUOT', '3')); tep = []; giong_cua = []; cam = []
     for i, l in enumerate(loi):
-        chu = sach(l['loi'], rx, mp); gb = giong_bac(l['giong']); g = chon_giong(gb); f = []
+        chu = sach(l['loi'], rx, mp); chu_doc = chu_cam_xuc(chu, l.get('e')); gb = giong_bac(l['giong']); g = chon_giong(gb); f = []
         for k in range(LUOT):
             p = os.path.join(work, f'g{i:03d}_{k}.wav')
             try:
-                tts.save(tts.infer(chu, voice=g), p)
+                tts.save(tts.infer(chu_doc, voice=g), p)
                 if co_tieng(p): f.append(p)
                 else: log('  câu không ra tiếng, đọc lại', i, k)
             except Exception as e: log('  lỗi giọng', i, k, e)
         if not f:                                                       # một câu hỏng không được làm hỏng cả phim
             p = os.path.join(work, f'g{i:03d}_im.wav'); n = int(SR * max(1, len(chu.split()) / 4)); wavfile.write(p, SR, np.zeros(n, np.int16)); cam.append(l['loi']); log('  BỎ QUA câu không đọc được:', l['loi'][:60]); f = [p]
-        giong_cua.append(g); tep.append((chu, f)); log(f'  giọng {i + 1}/{len(loi)} {g}: {chu[:50]}')
+        giong_cua.append(g); tep.append((chu, f, chu_doc)); log(f'  giọng {i + 1}/{len(loi)} {g}: {chu[:50]}')
     kt = []; m = None
     try:
         from faster_whisper import WhisperModel
         m = WhisperModel(os.environ.get('WHISPER', 'small'), device='cpu', compute_type='int8')
     except Exception as e: log('Không có Whisper, lấy lượt đầu.', e)
-    for i, (chu, f) in enumerate(tep):
+    for i, (chu, f, chu_doc) in enumerate(tep):
         tot, best = -1, f[0]; nghe = ''
         if m:
             q = 0
@@ -121,12 +150,12 @@ def doc_giong(loi, work):
                 if q == len(f) and tot < .92 and len(f) < LUOT + 3:          # chưa rõ chữ: đọc thêm lượt
                     p2 = os.path.join(work, f'g{i:03d}_{len(f)}.wav')
                     try:
-                        tts.save(tts.infer(chu, voice=giong_cua[i]), p2)
+                        tts.save(tts.infer(chu_doc, voice=giong_cua[i]), p2)
                         if co_tieng(p2): f.append(p2)
                         else: break
                     except Exception: break
         if m: log(f'  nghe lại {i + 1}: {tot:.2f} | {nghe}')
-        kt.append({'cau': loi[i]['loi'], 'nghe': nghe, 'diem': 0 if loi[i]['loi'] in cam else round(tot, 2) if tot >= 0 else 1, 'mat_tieng': loi[i]['loi'] in cam, 'chua_kiem': tot < 0 and loi[i]['loi'] not in cam}); ra.append(doi_cao_toc(doc_wav(best), loi[i].get('cao', 0), loi[i].get('toc', 1)))
+        kt.append({'cau': loi[i]['loi'], 'nghe': nghe, 'diem': 0 if loi[i]['loi'] in cam else round(tot, 2) if tot >= 0 else 1, 'mat_tieng': loi[i]['loi'] in cam, 'chua_kiem': tot < 0 and loi[i]['loi'] not in cam}); ra.append(nhip_cam_xuc(doc_wav(best), loi[i].get('e'), loi[i].get('toc', 1)))
     return ra, kt
 
 def co_tieng(p):
