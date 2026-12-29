@@ -568,7 +568,9 @@ async function status(env, id, loai = 'job', wf = WF) {
     try { info = JSON.parse(rel.body || '{}'); } catch (e) { info = {}; }
     const mp4 = (rel.assets || []).find(a => a.name.endsWith('.mp4'));
     if (info.ok && mp4) return { state: 'xong', info, name: mp4.name };
-    return { state: 'loi', error: info.error || 'Máy dựng báo lỗi.' };
+    if (!info.dang_dung) return { state: 'loi', error: info.error || 'Máy dựng dừng mà không ghi lý do. Bấm Dựng phim lại, nếu vẫn lỗi hãy gửi mã phim ' + id + ' để kiểm tra.' };
+    // Release giu cho cua lang que tao truoc khi may dung chay: chua phai loi,
+    // phai xem trang thai run ben duoi (dang dung / cho / loi that).
   }
   const runs = await ghJson(env, `/actions/workflows/${wf}/runs?per_page=20`);
   const run = (runs && runs.workflow_runs || []).find(r => (r.display_title || '') === `${loai} ${id}`);
@@ -578,9 +580,10 @@ async function status(env, id, loai = 'job', wf = WF) {
     const js = await ghJson(env, `/actions/runs/${run.id}/jobs`);
     if (js && js.jobs && js.jobs.length && js.jobs.every(j => j.conclusion === 'failure' && !(j.steps || []).length))
       return { state: 'loi', error: 'GitHub chưa cho máy dựng chạy, thường do thẻ thanh toán bị từ chối. Kịch bản của anh không sai. Mở mục Billing trên GitHub để xử lý rồi dựng lại.', url: 'https://github.com/settings/billing' };
+    const buocHong = ((js && js.jobs) || []).flatMap(j => j.steps || []).find(st => st.conclusion === 'failure');
     return { state: 'loi', error: run.conclusion === 'startup_failure' || run.conclusion === 'failure' && !run.run_started_at
       ? 'GitHub Actions không chạy được (kho riêng tư cần thanh toán, hãy đặt kho ở chế độ Public).'
-      : 'Máy dựng gặp lỗi. Mở mục Actions trên GitHub để xem chi tiết.', url: run.html_url };
+      : 'Máy dựng lỗi ở bước “' + (buocHong ? buocHong.name : run.conclusion) + '”. Bấm Dựng phim lại; nếu vẫn lỗi, mở Actions xem dòng đỏ cuối cùng.', url: run.html_url };
   }
   return { state: run.status === 'queued' ? 'cho' : 'dang', url: run.html_url, since: run.run_started_at || run.created_at };
 }
