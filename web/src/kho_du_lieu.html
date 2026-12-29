@@ -70,7 +70,7 @@ function hien(){
   if(muc==='tatca'||muc==='tuthem'){
     const nv=docLS('nhan_vat_them'),nm=docLS('net_mat_them'),cc=docLS('cu_chi_them'),dv=docLS('do_vat_them'),ct=docLS('canh_them');
     const ds=[];
-    Object.keys(nv).forEach(k=>ds.push(the(k,'kiểu nhân vật tự thêm',null,'<button class=xuat data-xuat="'+esc(k)+'|'+'" >Xuất</button><button class=xoa data-xoa="nhan_vat_them|'+esc(k)+'">Xoá khỏi kho</button>')));
+    Object.keys(nv).filter(k=>typeof laTenRac!=='function'||!laTenRac(k)).forEach(k=>ds.push(the(k,'kiểu nhân vật tự thêm',null,'<button class=xuat data-xuat="'+esc(k)+'|'+'" >Xuất</button><button class=xoa data-xoa="nhan_vat_them|'+esc(k)+'">Xoá khỏi kho</button>')));
     Object.keys(nm).forEach(k=>ds.push(the(k,'nét mặt tự thêm → '+nm[k],null,'<button class=xuat data-xuat="'+esc(k)+'|'+'" >Xuất</button><button class=xoa data-xoa="net_mat_them|'+esc(k)+'">Xoá khỏi kho</button>')));
     Object.keys(cc).forEach(k=>ds.push(the(k,'cử chỉ tự thêm',null,'<button class=xuat data-xuat="'+esc(k)+'|'+'" >Xuất</button><button class=xoa data-xoa="cu_chi_them|'+esc(k)+'">Xoá khỏi kho</button>')));
     Object.keys(dv).forEach(k=>ds.push(the(k,'đạo cụ AI viết code vẽ',null,'<button class=xuat data-xuat="'+esc(k)+'|'+'" >Xuất</button><button class=xoa data-xoa="do_vat_them|'+esc(k)+'">Xoá khỏi kho</button>')));

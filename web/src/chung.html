@@ -176,16 +176,27 @@ for(const p of Object.keys(window.AI_TEN))window.aiKeys(p); // chuyển khoá đ
 function chuyenDienAnh(s0) {
   const s = String(s0 || '').normalize('NFC');
   const soApp = (s.match(/^\s*(TÊN|VAI|CẢNH|CÓ|KỂ|TIẾNG|ĐẠO CỤ|CHỮ|ẢNH|NHÂN VẬT|KIỂU|NGƯỜI KỂ|KẾT)\s*:/gim) || []).length;
-  const dau = soApp < 2 && (/(^|\n)\s*(LOGLINE|NHÂN VẬT CHÍNH|NGOẠI\.|NỘI\.|INT\.|EXT\.|CẮT SANG|CUT TO|FADE IN|Mở cảnh|CHUYỂN CẢNH)\b/i.test(s)
+  const dauManh = /(^|\n)\s*(LOGLINE|NHÂN VẬT CHÍNH|NGOẠI\.|NỘI\.|INT\.|EXT\.|CẮT SANG|CUT TO)\b/i.test(s) && !(/^\s*VAI\s*:/im.test(s) && /^\s*CẢNH\s*:/im.test(s));
+  const dau = dauManh || soApp < 2 && (/(^|\n)\s*(LOGLINE|NHÂN VẬT CHÍNH|NGOẠI\.|NỘI\.|INT\.|EXT\.|CẮT SANG|CUT TO|FADE IN|Mở cảnh|CHUYỂN CẢNH)\b/i.test(s)
     || (s.match(/^[A-ZÀ-Ỹ][A-ZÀ-Ỹ ]{2,28}(\([^)]*\))?:?\s*$/gm) || []).length >= 2 && !/^\s*CẢNH\s*:/im.test(s)); // kịch bản dạng app (>=2 dòng TÊN/VAI/CẢNH/KỂ/ẢNH...) không bao giờ chuyển điện ảnh
   const laMayQuay = t => /^(máy quay|camera|góc máy|crane|drone|zoom|pan|tilt|tracking|dolly)\b/i.test(t) || /\((crane|drone|zoom|pan|tilt)[^)]*\)/i.test(t);
   const laFade = t => /^màn hình (tối dần|tối|đen|sáng dần|trắng)\b/i.test(t) || /\b(fade (to black|out|in)|mờ dần|tối dần)\b/i.test(t) && t.split(/\s+/).length <= 8;
   const chuManHinh = t => { const m = t.match(/^(?:dòng chữ(?: trên màn hình)?|chữ(?: trắng| đen| vàng| đỏ)?(?: hiện lên| hiện| trên màn hình)?|super|title card)\s*:\s*(.+)$/i); return m ? m[1].trim() : null; };
+
+  // Tên rác từ dòng meta kịch bản điện ảnh: TUYỆT ĐỐI không tạo vai/kiểu nhân vật từ các dòng này.
+  const bo = s => String(s||'').normalize('NFC').toLowerCase().trim();
+  const TEN_RAC = /^(nhân vật( chính)?|ảnh|thể loại|thời lượng( dự kiến)?|bối cảnh|logline|tóm tắt|giới thiệu|tiêu đề|tên phim|đạo diễn|tác giả|biên kịch|ghi chú|chú thích|kết thúc|hết|the end|super|title card|cắt sang|cut to|chuyển cảnh|mở cảnh|fade( in| out| to black)?|màn hình( đen| tối| tối dần| sáng dần| trắng)?|dòng chữ( trên màn hình)?|chữ( trắng| đen| vàng| đỏ)?( hiện lên| hiện| trên màn hình)?|hàng (nghìn|ngàn) (nghĩa quân|quân|người)|nghĩa quân|đám đông|dân chúng|mọi người|máy quay|camera|góc máy|crane|drone|nội|ngoại|int|ext|cảnh|kiểu|người kể|kể|tiếng|đạo cụ|có|vai|tên)$|^cảnh\s*\d+(\s*[—\-–:]\s*[\d:]+)?$|^\d{1,3}$|^\d{1,2}:\d{2}(:\d{2})?$/;
+  const laTenRac = ten => TEN_RAC.test(bo(String(ten||'')).replace(/\s+/g,' ').replace(/[:.]+$/,''));
+  const KIEU_TEN_THAT = {'trưng trắc':'dan_ba','trưng nhị':'dan_ba','lê chân':'dan_ba','bà man thiện':'me_que','man thiện':'me_que','thi sách':'quan','tô định':'quan','dân phu':'dan_thuong'};
+  
   if (!dau && soApp >= 1) { // dạng app: chỉ dọn tại chỗ (meta/máy quay/fade, KỂ chồng, thoại bị bọc KỂ), không chuyển lại
     const sach = s.split(/\r?\n/).map(l0 => { const l = l0.trim();
         const ke = l.match(/^(?:KỂ\s*:\s*)+(.+)$/i), noi = ke ? ke[1].trim() : l;
         if (ke && /^(CẢNH|ẢNH|TIẾNG|CHỮ|ĐẠO CỤ|CÓ)\s*:/i.test(noi)) return noi.replace(/^Cảnh\s*:/i, 'CẢNH:').replace(/^Ảnh\s*:/i, 'ẢNH:');
         if (ke && /^[^:(]{1,30}?(\s*\([^)]*\))?\s*:\s*.+$/.test(noi) && !/^(thể loại|thời lượng|bối cảnh|logline|tóm tắt|cảnh \d|màn hình)\b/i.test(noi)) return noi; // KỂ: Mẹ (ngạc nhiên): ... -> thoại thật
+        if (/^VAI\s*:/i.test(l)) { const giu = l.replace(/^VAI\s*:\s*/i,'').split(';').map(x=>x.trim()).filter(x=>x && !laTenRac(x.split('=')[0])); return giu.length ? 'VAI: ' + giu.join('; ') : null; }
+        if (/^CÓ\s*:/i.test(l)) { const giu = l.replace(/^CÓ\s*:\s*/i,'').split(',').map(x=>x.trim()).filter(x=>x && !laTenRac(x)); return giu.length ? 'CÓ: ' + giu.join(', ') : null; }
+        if (/^[^:(]{1,40}?(\s*\([^)]*\))?\s*:\s*.+$/.test(l) && laTenRac(l.split(':')[0].replace(/\([^)]*\)/g,'')) && !/^(TÊN|CẢNH|ẢNH|TIẾNG|CHỮ|ĐẠO CỤ|KỂ)\s*:/i.test(l)) return null;
         const chu = chuManHinh(noi); if (chu) return 'CHỮ: ' + chu;
         if (ke && (laMayQuay(noi) || laFade(noi) || /^(Thể loại|Thời lượng|Bối cảnh|CẢNH \d|Màn hình đen|-)/i.test(noi))) return null;
         if (!ke && (laMayQuay(l) || laFade(l))) return null;
@@ -219,17 +230,17 @@ function chuyenDienAnh(s0) {
     if (/reo|hò reo|ồ lên/.test(x)) return 'đám đông reo'; if (/ngựa/.test(x)) return 'ngựa hí';
     if (/mưa/.test(x)) return 'tiếng mưa'; if (/khóc|nức nở/.test(x)) return 'khóc nấc'; return null; };
   const vai = new Map(), canhDs = []; let tenPhim = '', canh = null, nguoiCho = null, camCho = '', dangCast = 0, boMeta = 0, soThoai = 0, soKe = 0, soTieng = 0;
-  const themVai = (ten, mo) => { ten = hoa(ten.replace(/\s+/g, ' ')); if (!vai.has(ten)) vai.set(ten, kieuVai(ten, mo)); return ten; };
+  const themVai = (ten, mo) => { if (laTenRac(ten) || laDong(ten)) return null; ten = hoa(ten.replace(/\s+/g, ' ')); if (!vai.has(ten)) vai.set(ten, kieuVai(ten, mo)); return ten; };
   const moCanh = noi => { const nen = nenGan(noi), truoc = canhDs[canhDs.length - 1];
     if (truoc && truoc.nen === nen && !truoc.dong.some(d => !d.startsWith('KỂ:'))) { canh = truoc; return; }
     canh = { nen, noi: noi.trim(), co: new Set(), dong: [] }; canhDs.push(canh); };
   const canCanh = () => { if (!canh) moCanh('làng quê'); return canh; };
-  const themKe = t => { t = t.trim(); if (!t || laMayQuay(t) || laFade(t)) return; const chu = chuManHinh(t); if (chu) { canCanh().dong.push('CHỮ: ' + chu); return; } const c = canCanh();
+  const themKe = t => { t = t.trim(); if (!t || laMayQuay(t) || laFade(t)) return; if (/^[^:(]{1,40}:\s*.+$/.test(t) && laTenRac(t.split(':')[0])) { boMeta++; return; } const chu = chuManHinh(t); if (chu) { canCanh().dong.push('CHỮ: ' + chu); return; } const c = canCanh();
     for (const ten of vai.keys()) if (t.toUpperCase().includes(ten.toUpperCase())) c.co.add(ten);
     const tn = tiengCua(t); if (tn && t.split(/\s+/).length <= 14) { c.dong.push('TIẾNG: ' + tn); soTieng++; }
     c.dong.push('KỂ: ' + t); soKe++; };
   const laDong = t => /nghĩa quân|đám đông|dân chúng|hàng nghìn|hàng ngàn|mọi người|cả sảnh|quân sĩ|binh sĩ|dân làng|dòng chữ|chữ trắng|chữ hiện/.test(String(t).toLowerCase());
-  const themThoai = (ten, cam, loi) => { if (laDong(ten)) { canCanh().dong.push('TIẾNG: đám đông reo'); soTieng++; return; } loi = loi.trim().replace(/^["“]|["”]$/g, ''); if (!loi) return;
+  const themThoai = (ten, cam, loi) => { if (!ten || laTenRac(ten)) { boMeta++; return; } if (laDong(ten)) { canCanh().dong.push('TIẾNG: đám đông reo'); soTieng++; return; } loi = loi.trim().replace(/^["“]|["”]$/g, ''); if (!loi) return;
     const c = canCanh(); c.co.add(ten);
     const cau = loi.match(/[^.!?…]+[.!?…]*/g) || [loi]; let gom = '';
     for (const p of cau) { if ((gom + p).split(/\s+/).length > 30 && gom) { c.dong.push(ten + (cam ? ' (' + cam + ')' : '') + ': ' + gom.trim()); soThoai++; gom = ''; } gom += p; }
@@ -259,7 +270,7 @@ function chuyenDienAnh(s0) {
     // Dòng giới thiệu nhân vật: TÊN (25 tuổi) mô tả... / trong mục NHÂN VẬT CHÍNH
     if ((m = l.match(/^([A-ZÀ-Ỹ][A-ZÀ-Ỹ ]{1,28}?)\s*\(([^)]*)\)\s*(.*)$/)) && (dangCast || /tuổi/.test(m[2]))) {
       const ten = themVai(m[1], m[2] + ' ' + m[3]); boMeta++;
-      if (!dangCast && m[3] && !/^(cùng|và|với)\b/i.test(m[3].trim())) themKe(ten + ' ' + m[3]); continue; }
+      if (ten && !dangCast && m[3] && !/^(cùng|và|với)\b/i.test(m[3].trim())) themKe(ten + ' ' + m[3]); continue; }
     if (dangCast && (m = l.match(/^[-•]?\s*([A-ZÀ-Ỹ][^:,(]{1,30}?)\s*(?:\(([^)]*)\))?\s*[:\-–]\s*(.+)$/))) { if (!laDong(m[1])) themVai(m[1], m[2] + ' ' + m[3]); boMeta++; continue; }
     // TÊN (cảm xúc): thoại  |  TÊN: thoại (tên viết hoa)
     if ((m = l.match(/^([A-ZÀ-Ỹ][A-ZÀ-Ỹ ]{1,28}?)\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/)) && laHoa(m[1])) {
