@@ -68,9 +68,12 @@ function themDot(){
     while(con>0&&items.length){grid.append(items.shift()());con--}
     if(!items.length)_hang.shift();
   }
-  if(_sentinel){if(_hang.length){_sentinel.textContent='Đang tải thêm khi cuộn…';quanSatDot.observe(_sentinel)}
-    else{_sentinel.remove();_sentinel=null}}
   ganNut(ra);
+  if(_sentinel){if(_hang.length){_sentinel.textContent='Đang tải thêm khi cuộn…';quanSatDot.observe(_sentinel);
+      // Man hinh cao: dot dau chua day man thi nap tiep cho den khi sentinel
+      // ra khoi vung gan man hinh, khong thi dung o 24 the dau.
+      if(_sentinel.getBoundingClientRect().top<innerHeight+700)requestAnimationFrame(themDot)}
+    else{_sentinel.remove();_sentinel=null}}
 }
 function ganNut(ra){
   ra.querySelectorAll('[data-cu]:not([data-gan])').forEach(b=>{b.dataset.gan=1;b.onclick=()=>{const cv=b.closest('.card').querySelector('canvas');let t0=performance.now();
