@@ -37,3 +37,39 @@ KHO.nha_ba_chu={ten:'Nhà bà chủ, phòng khách',kenh:'duhoc',buoi:['nha'],de
   bien(L,-1.28,1.40,4.97,-.80,2.42,uv(0,0,420,900),0);L.ong([-1.32,2.43,4.96],[-.76,2.43,4.96],.02,.02,'#7a4630',3,7);bien(L,-.45,1.55,4.97,.38,2.12,uv(980,0,520,360),0);bien(L,.62,1.42,4.97,1.0,1.92,uv(440,0,520,680),0);bien(L,.56,2.10,4.965,1.02,2.56,uv(960,400,440,440),0,'#ffffff');
   L.tien(.15,.0,2.4,[[.95,.0],[.95,.014],[.80,.015],[.0,.015]],['#c25a4a','#c25a4a','#e8cf9a','#e8cf9a'],4,{n:50});chauCay(L,-1.65,4.65,1.25);chauCay(L,2.3,3.55,1.0,'dao');for(const a of[1.35,1.52])L.mem(a,.035,3.35,.055,.03,.12,'#d8604a',0,.7);
   L.tien(.15,2.42,2.7,[[.28,0],[.24,.10],[.08,.17],[.02,.18]],['#ffe6b0','#f7d088','#e8b04c'],6);L.hop(.144,2.58,2.694,.156,3.0,2.706,'#3a2420');}};
+
+// ---- cảnh seri làng quê ngày xưa ----
+function veMua(g,cam,t){g.save();g.strokeStyle='rgba(190,220,255,.55)';g.lineWidth=3;g.lineCap='round';
+ for(let i=0;i<130;i++){const R=sr(i+700),x=R()*W,y=((R()*H+t*(900+500*R()))% (H+80))-40,l=34+40*R();
+  g.beginPath();g.moveTo(x,y);g.lineTo(x-l*.22,y+l);g.stroke();}
+ g.restore();}
+KHO.san_que_mua={...KHO.san_nha_que,ten:'Sân nhà quê mưa',buoi:['chieu','dem','sang'],phu:(g,cam,t)=>veMua(g,cam,t)};
+KHO.nha_que_mat_dien={ten:'Trong nhà mất điện, đèn dầu',kenh:'duhoc',buoi:['nha'],toi:1,sang:1.15,den:[0,.55,2.55],troi:1,loc:'dem',cam:{y:1.4},cs:.5,cw:[-2,1.6,4.8],thu:['me',.95,3.35,.35],
+ quang:[[0,.62,2.55,1.6,'255,170,80',.8]],hat:['bui'],
+ dung(L){phongHop(L,{x:2.7,z:5,t:'#8a7a62',s:'#9a6a4c',sm:.3,c:[-2.35,.8,-1.35,2.1],tr_:'#6a4a34',trm:3});
+  for(const z of[1,2.2,3.4,4.6])L.hop(-2.7,2.95,z,2.7,3.1,z+.12,'#4a3222',3);
+  for(const x of[-2.4,-1.36,-1.88])L.hop(x,.8,4.98,x+.05,2.1,5.06,'#5a3a26',3);
+  L.hop(-2.4,.75,4.9,-1.3,.8,5.1,'#5a3a26',3);
+  // ban thờ + tủ gỗ, không đèn treo, không tivi sáng
+  L.hop(-.85,1.18,4.45,.95,1.26,5,'#6a3420',3);L.hop(-.8,.0,4.5,.9,1.18,4.98,'#5a2a1c',3);
+  L.hop(1.25,0,4.45,2.65,.95,4.98,'#5f3220',3,{b:1});L.hop(1.45,1.0,4.55,2.45,1.55,4.62,'#1c1e28');
+  // chiếu + mâm cơm
+  L.hop(-1.15,0,1.75,1.15,.018,3.35,'#b8a05e',4);
+  L.tien(0,.02,2.55,[[.16,0],[.18,.10],[.50,.12],[.53,.16],[.50,.15]],'#9aa0ac',0,{n:44});
+  [[0,0,1.25,'#a8562a'],[-.26,.10,.85,'#6fb04a'],[.27,.08,.85,'#e8a24a'],[-.18,-.22,.8,'#fbf6ec'],[.17,-.23,.8,'#fbf6ec']].forEach(([a,b,sc,c])=>bat(L,a,.16,2.55+b,sc,c));
+  for(const[a,z]of[[-.75,3.05],[-.95,2.2],[.85,2.05]])L.mem(a,.05,z,.20,.045,.17,'#8a3a30',4,.5);
+  // đèn dầu trên mâm: chân, bóng kính, ngọn lửa
+  L.tien(0,.16,2.55,[[.085,0],[.095,.03],[.055,.09],[.045,.12]],'#8a5a34',0,{n:20});
+  L.tien(0,.27,2.55,[[.038,0],[.052,.07],[.040,.17],[.046,.20]],'#f7e8c8',0,{n:18});
+  L.tien(0,.30,2.55,[[.020,0],[.026,.05],[.012,.11],[0,.15]],'#ffb03a',6,{n:12});
+  L.tien(0,.30,2.55,[[.010,0],[.012,.04],[0,.08]],'#fff3b0',6,{n:10});}};
+KHO.bep_que={...KHO.trong_nha_tranh,ten:'Bếp nhà quê',kenh:'duhoc'};
+
+// cảnh làng quê tập sau: dùng lại nền đã đạt, đổi tên gọi đúng nơi
+KHO.ngo_lang={...KHO.lang_da,ten:'Ngõ làng, cây đa giếng nước'};
+KHO.truong_lang={...KHO.cong_truong,ten:'Trường làng, cổng trường'};
+KHO.bo_de={...KHO.ben_song,ten:'Bờ đê, bến sông'};
+KHO.gieng_nuoc={...KHO.lang_da,ten:'Giếng nước đầu làng'};
+KHO.ruong_lua={...KHO.canh_dong,ten:'Ruộng lúa, đường làng'};
+KHO.goc_da={...KHO.lang_da,ten:'Gốc đa đầu làng'};
+KHO.cau_ao={...KHO.ao_sen,ten:'Cầu ao, bờ ao sen'};

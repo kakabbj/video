@@ -29,7 +29,7 @@ def phan(tam, n, a, b):  # một tiến trình dựng một khúc hình
     d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); ng = int(n == 'ngang'); ra = f'{tam}/{n}_{a:06d}.mp4'
     with sync_playwright() as p:
         br, pg, loi, _ = mo(p, d['script'], d.get('do_vat'), d.get('canh_them')); pg.evaluate('async ([d,e])=>{dung(kb,d);ENV=e;await nap(kb)}', [d['dai'], d['env']]); pg.evaluate('n=>{C.width=n?1920:1080;C.height=n?1080:1920}', ng)
-        f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '21', '-preset', 'veryfast', '-threads', '2', ra + '.t.mp4'], stdin=subprocess.PIPE)
+        f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', D.WM + ',scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '21', '-preset', 'veryfast', '-threads', '2', ra + '.t.mp4'], stdin=subprocess.PIPE)
         for i in range(a, b, 10):
             for u in pg.evaluate("([a,n,g])=>{const r=[];for(let i=a;i<n;i++){ve(i/30,g);r.push(C.toDataURL('image/jpeg',.92))}return r}", [i, min(b, i + 10), ng]): f.stdin.write(base64.b64decode(u.split(',')[1]))
         f.stdin.close(); assert f.wait() == 0 and not loi, loi

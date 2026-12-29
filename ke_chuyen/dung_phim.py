@@ -9,6 +9,10 @@ from scipy.signal import butter, lfilter, resample_poly
 
 HERE = os.path.dirname(os.path.abspath(__file__)); GOC = os.path.dirname(HERE); SR = 44100; FPS = 30
 FF = os.environ.get('FFMPEG', 'ffmpeg')
+# watermark mờ hai góc (trên trái + dưới phải) cho mọi phim dựng ra
+_FONT = os.path.join(GOC, 'engine', 'assets', 'fonts', 'Montserrat.ttf').replace('\\', '/').replace(':', '\\:')
+WM = (f"drawtext=fontfile='{_FONT}':text='by thb.id.vn':fontsize=h*0.022:fontcolor=white@0.38:shadowcolor=black@0.35:shadowx=2:shadowy=2:x=28:y=24,"
+      f"drawtext=fontfile='{_FONT}':text='by thb.id.vn':fontsize=h*0.022:fontcolor=white@0.38:shadowcolor=black@0.35:shadowx=2:shadowy=2:x=w-tw-28:y=h-th-24")
 def log(*a): print(*a, flush=True)
 
 # ---------------- lời đọc ----------------
@@ -291,6 +295,11 @@ def tieng(ten):
         'tu': lambda: ghep((0, hinh(np.sin(2 * np.pi * (210 * t_(.6) + 60 * np.sin(5 * t_(.6)))) * .3 + on(.6, 200, 900) * .6), .18), (.55, np.sin(2 * np.pi * 95 * t) * np.exp(-16 * t), .4)),
         'tram': lambda: ghep((0, np.sin(2 * np.pi * (58 * t_(1.6) + 14 * np.exp(-9 * t_(1.6)))) * np.exp(-2.6 * t_(1.6)), .5), (0, hinh(on(1.2, 80, 400), 2), .12)), 'tach': lambda: not_(160, .25, 18) * .5, 'ting': lambda: ghep((0, not_(1046, .9), .24), (.09, not_(1318, .9), .24)),
         'dau': lambda: ghep((0, np.sin(2 * np.pi * (70 * t + 25 * np.exp(-20 * t))) * np.exp(-11 * t), .75), (0, hinh(on(.08, 300, 3000)), .3)), 'boong': lambda: np.sin(2 * np.pi * (300 * t + 500 * t * t)) * np.exp(-9 * t) * .4, 'chot': lambda: ghep((0, hinh(on(.08, 300, 3000)), .25), (0, not_(233, .3, 9), .4), (.17, not_(175, 1.1, 3.2), .5)), 'nuoc': lambda: hinh(on(2.6, 900, 6000), .5) * .13, 'may': lambda: ghep(*[(k * .5, not_(95, .2, 20) + on(.2, 300, 2000) * np.exp(-30 * t_(.2)) * .5, .2) for k in range(5)]), 'vali': lambda: hinh(on(1.1, 150, 1200), .6) * .14,
+        'heo_un': lambda: ghep(*[(k, (np.sign(np.sin(2*np.pi*(150-60*t_(.16))*t_(.16)))*.28+np.sin(2*np.pi*(300-120*t_(.16))*t_(.16))*.22+hinh(on(.16,300,1800),1.2)*.25)*np.sin(np.pi*np.linspace(0,1,int(.16*SR)))**.7, .18) for k in (0,.22,.44)]),
+        'cho_sua': lambda: ghep(*[(k, (np.sign(np.sin(2*np.pi*(520-180*t_(.13))*t_(.13)))*.22+hinh(on(.13,600,3500),1.2)*.3)*np.sin(np.pi*np.linspace(0,1,int(.13*SR)))**.7, .15) for k in (0,.2)]),
+        'meo_keu': lambda: (np.sin(2*np.pi*(640+260*np.sin(np.pi*np.linspace(0,1,int(.45*SR))))*t_(.45))*.3)*np.sin(np.pi*np.linspace(0,1,int(.45*SR)))**.8,
+        'ga_cuc': lambda: ghep(*[(k, (np.sin(2*np.pi*(700-200*t_(.09))*t_(.09))*.25+hinh(on(.09,900,4000),1.2)*.2)*np.sin(np.pi*np.linspace(0,1,int(.09*SR)))**.7, .11) for k in (0,.14,.28)]),
+        'chim_hot': lambda: ghep(*[(k, np.sin(2*np.pi*(2800+900*np.sin(2*np.pi*9*t_(.16)))*t_(.16))*.16*np.sin(np.pi*np.linspace(0,1,int(.16*SR)))**.8, .18) for k in (0,.22)]),
         'o_len': lambda: _dam_dong(1.5, 'o'), 'xon_xao': lambda: _dam_dong(2.2, 'xao'),
         'cuoi_o': lambda: _dam_dong(1.9, 'cuoi'), 'vo_tay': lambda: _vo_tay(2.0) * .5,
         'chuong_dt': lambda: _chuong_dt() * .5, 'sap_cua': lambda: _sap_cua() * .8, 'dong_cua': lambda: _sap_cua() * .45,
@@ -371,7 +380,7 @@ def dung(job, out):
         khung = 'ngang' if ban == [('video.mp4', 1)] else 'doc' if len(ban) == 1 else 'ca_hai'
         for ten_f, ng in ban:
           pg.evaluate("n=>{const c=document.getElementById('c');c.width=n?1920:1080;c.height=n?1080:1920}", ng)
-          f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '19', '-preset', 'veryfast', os.path.join(work, ten_f)], stdin=subprocess.PIPE)
+          f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', WM + ',scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '19', '-preset', 'veryfast', os.path.join(work, ten_f)], stdin=subprocess.PIPE)
           for i in range(0, n, 10):
             for u in pg.evaluate('([a,n,g])=>{const r=[];for(let i=a;i<n;i++)r.push(KH(i/%d,g));return r}' % FPS, [i, min(n, i + 10), ng]): f.stdin.write(base64.b64decode(u.split(',')[1]))
             if i % 600 == 0: log(f'  hình {"ngang" if ng else "dọc"} {i}/{n} ({time.time() - t0:.0f}s)')

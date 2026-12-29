@@ -27,6 +27,24 @@ V('bac_si','Bác sĩ',['bác sĩ','thần y','thần y xuống núi'],{toc:5,ao:
 V('y_ta','Y tá',['y tá','bảo mẫu'],{toc:1,nu:1,ao:m('#c8e8f0','#7a90c0'),aoK:'so_mi',quan:m('#c8e8f0','#7a90c0'),giay:m('#ffffff','#a8a4cc'),giong:'Quỳnh Anh',sc:.95,mat:{nu:1}});
 V('bao_ve','Bảo vệ',['bảo vệ','công an','cảnh sát','vệ sĩ','sát thủ','chiến thần','đại ca xã hội','đại ca','nhân viên sân bay','hải quan'],{toc:5,ao:m('#4a6a9a'),aoK:'so_mi',taydai:1,quan:m('#2a3448'),giay:m('#20202c'),giong:'Phạm Tuyên',sc:1.05});
 V('be_trai','Bé trai',['bé trai','cậu bé','em bé','thằng bé','bé trai thiên tài','cháu trai'],{toc:0,ao:m('#5fb8e8'),aoK:'nam',quan:m('#c8803c'),giay:m('#ed4033'),giong:'Bé Nam Minh Quang',sc:.70});
+// ---- seri làng quê ngày xưa (Tèo Con Và Ngõ Nhỏ Ngày Xưa) ----
+V('be_trai_que','Bé trai quê áo xanh',['bé trai quê','bé trai áo xanh','cậu bé quê','thằng bé quê'],{toc:0,ao:m('#2f8fd0'),aoK:'tron',quan:m('#6a4a34'),giay:m('#8a5a3a'),giong:'Bé Nam Minh Quang',sc:.70});
+V('be_sun','Bé trai gầy áo vàng răng sún',['bé trai áo vàng','bé gầy','bạn gầy','bé răng sún','cậu bé gầy'],{toc:0,toc_:['#6a4226','#3a2418'],da:daNau,ao:m('#f2c93c'),aoK:'tron',quan:m('#4a7a4a'),giay:m('#5a4632'),giong:'Bé Nam Xuân Trường',sc:.66,bung:-.05,mat:{sun:1}});
+V('chi_gai_que','Chị gái quê tóc dài áo hồng',['chị gái quê','chị gái tóc dài','chị cả','cô chị'],{toc:3,nu:1,ao:m('#f28bb4'),aoK:'tron',quan:m('#3a4a8a'),giay:m('#f5f2ea'),giong:'Thiếu Niên Nữ Minh Thư',sc:.82,mat:{nu:1}});
+V('ba_tu','Bà Tư tóc bạc lưng còng',['bà tư','bà tóc bạc','bà lưng còng','bà nội quê'],{toc:1,nu:1,toc_:bac,da:daGia,taydai:1,ao:m('#6a4a6a'),aoK:'cai_giua',quan:m('#2c2a3c'),giong:'Già Nữ Bà Ngoại',sc:.86,cong:.20,mat:{gia:1,nu:1}});
+V('heo_con','Heo con hồng đốm đen',['heo con','lợn con','heo đốm','lợn đốm','thú nuôi heo'],{thu:'heo',sc:.34});
+V('cho_con','Chó con',['chó con','cún con','cún'],{thu:'cho',sc:.36});
+V('meo_con','Mèo con',['mèo con','mèo nhỏ'],{thu:'meo',sc:.30});
+V('bo_teo','Bố quê áo sơ mi cũ',['bố quê áo sơ mi','bố đi làm xa','anh bố quê'],{toc:5,toc_:['#3a3238','#1e1824'],da:daNau,ao:m('#b8c4c8'),aoK:'so_mi',quan:m('#4a4a52'),giay:m('#6a4a3a'),giong:'Trung Niên Nam Thành Trung',sc:1.0,mat:{gia:1}});
+V('ong_noi','Ông nội râu bạc',['ông nội râu bạc','ông già quê','ông nội quê'],{toc:6,toc_:bac,da:daGia,rau:.22,taydai:1,ao:m('#7a6a50'),aoK:'cai_giua',quan:m('#3a3a3a'),giong:'Già Nam Ông Gát Chim',sc:.92,cong:.14,mat:{gia:1,mep:'#e8e8f0'}});
+V('co_giao_tre','Cô giáo trẻ áo dài',['cô giáo trẻ','cô giáo làng','cô giáo áo dài'],{toc:3,nu:1,ao:m('#f5f0e8','#c8b8d8'),aoK:'tron',vay:.14,taydai:1,quan:m('#f5f0e8'),giay:m('#8a4a5a'),giong:'Mai Anh',sc:.96,mat:{nu:1}});
+V('bac_ban_hang','Bác bán hàng chợ',['bác bán hàng','bà bán hàng','cô bán hàng chợ','bác hàng xén'],{toc:1,nu:1,da:daNau,ao:m('#c85a3a'),aoK:'hoa',taydai:1,quan:m('#3a2a3a'),giong:'Trung Niên Nữ Kim Cúc',sc:.94,bung:.10,mat:{kieu:'me',nu:1}});
+V('ban_lua','Bạn gái cùng lớp áo tím',['bạn cùng lớp','bạn gái cùng lớp','bạn học của chị'],{toc:1,nu:1,toc_:nau,ao:m('#9a6ac8'),aoK:'tron',quan:m('#3a3f6a'),giay:m('#f5f2ea'),giong:'Thiếu Niên Nữ Thanh Huyền',sc:.82,mat:{nu:1}});
+V('em_be_hang_xom','Em bé hàng xóm',['em bé','bé hàng xóm','em nhỏ'],{toc:0,ao:m('#8fd0a0'),aoK:'tron',quan:m('#f2c93c'),giay:m('#e86a7a'),giong:'Bé Nữ Bảo Ngọc',sc:.55,mat:{nu:1}});
+V('meo_muop','Mèo mướp',['mèo mướp','con mèo','mèo nhà'],{thu:'meo',sc:.30});
+V('ga_mai','Gà mái',['gà mái','con gà','gà nhà'],{thu:'ga',sc:.32});
+V('cho_vang','Chó vàng nhỏ',['chó vàng','con chó','chó nhà'],{thu:'cho',sc:.38});
+V('chim_se','Chim sẻ',['chim sẻ','con chim','chim nhỏ'],{thu:'chim',sc:.18});
 V('be_gai','Bé gái',['bé gái','cô bé con','cháu gái','con bé'],{toc:3,nu:1,ao:m('#ffd35a'),aoK:'tron',vay:.36,quan:m('#ffd35a'),giay:m('#d8607a'),giong:'Bé Nữ Bảo Ngọc',sc:.68,mat:{nu:1}});
 // ---- cổ tích ----
 V('trai_ngheo','Chàng trai nghèo',['chàng trai nghèo','thạch sanh','tiều phu','chàng tiều phu','anh nông dân','nông dân','người em','khoai','anh khoai','chử đồng tử'],{toc:4,da:daNau,khan:m('#8a5a34'),ao:m('#a8703f'),aoK:'co_trang',quan:m('#6a4a34'),giay:m('#8a6a44'),giong:'Quốc Tuấn'});
@@ -55,3 +73,88 @@ const _AO={};function aoCua(id){const k=(VAI[id]||VAI.nam).aoK||'tron';if(_AO[k]
  if(k==='co_trang'||k==='long_bao'){const B=k==='long_bao'?'#e8b84a':'rgba(255,246,220,.75)';for(const[p,w]of[[[[330,90],[470,330],[640,560]],70],[[[694,90],[600,260],[520,370]],70]]){net(g,p,w+16,'rgba(40,24,50,.85)');net(g,p,w,B);}g.fillStyle='rgba(40,24,50,.9)';g.fillRect(150,690,730,96);g.fillStyle=k==='long_bao'?'#c8362c':'#6a4a3a';g.fillRect(150,700,730,76);if(k==='long_bao'){g.fillStyle='#ffe08a';g.fillRect(462,690,100,96);g.lineWidth=12;g.strokeStyle='#e8b84a';g.beginPath();g.arc(560,500,96,0,7);g.stroke();for(let i=0;i<34;i++){const a=i*.21,r=16+i*1.9;g.fillStyle='#ffe08a';g.beginPath();g.arc(560+Math.cos(a)*r,500+Math.sin(a)*r,11-i*.2,0,7);g.fill();}}}
  nep();g.restore();return _AO[k]=c;}
 const matVai=(id,e,o={})=>matNguoi(e,{...((VAI[id]||{}).mat||{}),...o});
+
+// ---- THÚ NUÔI: vẽ 2D cạnh chân người, không nói tiếng người ----
+// veThuNuoi(g, loai, x, yDat, s, huong, t, o): s = số px của 1 mét; huong 1 quay phải, -1 quay trái
+// o: {nhay:0..1 độ cao nhảy, nam:1 nằm, chay:1 đang chạy (chân động)}
+function veThuNuoi(g,loai,x,y,s,huong,t,o={}){
+ const M='#2a1420',nhay=(o.nhay||0)*.16*s,nam=o.nam?1:0,chay=o.chay?1:0;
+ g.save();g.translate(x,y-nhay);g.scale((huong<0?-1:1)*s/100,s/100);g.lineJoin='round';g.lineCap='round';
+ const el=(cx,cy,rx,ry,c,rot=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(cx,cy,rx,ry,rot,0,7);g.fill();g.lineWidth=3.2;g.strokeStyle=M;g.stroke();};
+ const chan=(cx,cy,len,c,pha)=>{const d=chay?Math.sin(t*16+pha)*9:0;g.strokeStyle=c;g.lineWidth=8;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+d,cy+len);g.stroke();g.strokeStyle=M;g.lineWidth=2;g.beginPath();g.moveTo(cx+d-4,cy+len+1);g.lineTo(cx+d+5,cy+len+1);g.stroke();};
+ if(loai==='heo'){
+  const hong='#f7a8b8',hongDam='#ee7f9c',den='#3a2a34',thanY=nam?-13:-22;
+  // đuôi xoăn
+  g.strokeStyle=hongDam;g.lineWidth=4.5;g.beginPath();g.arc(-31,thanY-4,6,2.6,8.6);g.stroke();
+  if(!nam){chan(-17,-12,12,hongDam,0);chan(14,-12,12,hongDam,3.1);}
+  el(0,thanY,32,nam?15:19,hong);
+  g.globalAlpha=.35;el(2,thanY+9,24,9,'#d86a88');g.globalAlpha=.5;el(-6,thanY-10,17,7,'#ffd0dc');g.globalAlpha=1;
+  // đốm đen
+  el(-13,thanY-6,10,7,den,.4);el(9,thanY+5,8,6,den,-.3);el(-24,thanY+6,6,5,den,.2);
+  if(!nam){chan(-8,-11,11,hong,3.1);chan(22,-11,11,hong,0);}
+  // đầu + tai + mõm
+  el(29,thanY-7,16,15,hong);
+  g.fillStyle=hongDam;g.beginPath();g.moveTo(18,thanY-19);g.quadraticCurveTo(24,thanY-31,31,thanY-20);g.quadraticCurveTo(24,thanY-15,18,thanY-19);g.fill();g.lineWidth=3;g.strokeStyle=M;g.stroke();
+  el(43,thanY-3,8.5,7,'#fbc2cf');
+  el(40.5,thanY-3,1.8,2.6,M);el(46,thanY-3,1.8,2.6,M);
+  el(31,thanY-11,3.4,4.2,'#fff');el(32,thanY-11,2,2.8,M);
+  g.globalAlpha=.55;el(24,thanY+1,5,3.4,'#f0708c');g.globalAlpha=1;
+ }else if(loai==='cho'){
+  const nau='#c98c50',dam='#8a5a30',thanY=nam?-12:-24;
+  g.strokeStyle=dam;g.lineWidth=6;g.beginPath();g.moveTo(-28,thanY-4);g.quadraticCurveTo(-42,thanY-16,-38,thanY-26+(chay?Math.sin(t*14)*4:0));g.stroke();
+  if(!nam){chan(-16,-13,13,dam,0);chan(15,-13,13,dam,3.1);}
+  el(0,thanY,30,nam?13:16,nau);el(-6,thanY+2,17,10,'#f2e2c8');
+  if(!nam){chan(-7,-12,12,nau,3.1);chan(23,-12,12,nau,0);}
+  el(28,thanY-10,15,14,nau);
+  el(20,thanY-12,7,13,dam,.5); // tai cụp
+  el(41,thanY-4,9,6.5,'#f2e2c8');el(48,thanY-6,3.4,3,M);
+  el(32,thanY-14,3.2,4,'#fff');el(33,thanY-14,1.9,2.7,M);
+ }else{ // mèo
+  const cam='#f0a04a',dam='#c97a2c',thanY=nam?-10:-20;
+  g.strokeStyle=cam;g.lineWidth=6;g.beginPath();g.moveTo(-26,thanY-2);g.quadraticCurveTo(-44,thanY-8,-40,thanY-30+Math.sin(t*3)*4);g.stroke();
+  if(!nam){chan(-14,-11,11,dam,0);chan(14,-11,11,dam,3.1);}
+  el(0,thanY,28,nam?12:15,cam);
+  g.strokeStyle=dam;g.lineWidth=4;for(const dx of[-14,-4,6]){g.beginPath();g.moveTo(dx,thanY-13);g.lineTo(dx+2,thanY-4);g.stroke();}
+  if(!nam){chan(-6,-10,10,cam,3.1);chan(21,-10,10,cam,0);}
+  el(27,thanY-9,14,13,cam);
+  for(const dx of[-8,7]){g.fillStyle=cam;g.beginPath();g.moveTo(27+dx-6,thanY-18);g.lineTo(27+dx,thanY-31);g.lineTo(27+dx+7,thanY-17);g.fill();g.lineWidth=3;g.strokeStyle=M;g.stroke();}
+  el(31,thanY-11,3,3.8,'#fff');el(32,thanY-11,1.7,2.6,M);
+  el(40,thanY-4,2.6,2,'#e86a7a');
+  g.strokeStyle=M;g.lineWidth=1.8;for(const dy of[-3,0,3]){g.beginPath();g.moveTo(38,thanY-3+dy*.6);g.lineTo(52,thanY-5+dy*1.6);g.stroke();}
+ }
+ g.restore();
+}
+const TIENG_THU={heo:'heo_un',cho:'cho_sua',meo:'meo_keu'};
+// ảnh xem trước thú nuôi (kho / xuất ảnh)
+function anhThu(loai,co_=512){const c=cvs(co_,co_),g=c.getContext('2d');g.fillStyle='#efe6d2';g.fillRect(0,0,co_,co_);
+ g.fillStyle='#cfe3b8';g.fillRect(0,co_*.78,co_,co_*.22);veThuNuoi(g,loai,co_/2,co_*.80,co_*.82,1,1,{});return c;}
+// gà mái + chim sẻ (thú nuôi thêm)
+const _veThuNuoiGoc=veThuNuoi;
+veThuNuoi=function(g,loai,x,y,s,huong,t,o={}){
+ if(loai!=='ga'&&loai!=='chim')return _veThuNuoiGoc(g,loai,x,y,s,huong,t,o);
+ const M='#2a1420',nhay=(o.nhay||0)*.16*s,nam=o.nam?1:0,chay=o.chay?1:0;
+ g.save();g.translate(x,y-nhay);g.scale((huong<0?-1:1)*s/100,s/100);g.lineJoin='round';g.lineCap='round';
+ const el=(cx,cy,rx,ry,c,rot=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(cx,cy,rx,ry,rot,0,7);g.fill();g.lineWidth=3.2;g.strokeStyle=M;g.stroke();};
+ if(loai==='ga'){
+  const nau='#b8703a',dam='#8a4a26',thanY=nam?-12:-24,moc=chay?Math.sin(t*14)*3:Math.sin(t*2.2)*1.5;
+  g.fillStyle=dam;for(let i=0;i<3;i++){g.beginPath();g.moveTo(-24,thanY-4);g.quadraticCurveTo(-44,thanY-22-i*7,-34+i*7,thanY-30-i*4);g.quadraticCurveTo(-26,thanY-16,-18,thanY-8);g.fill();g.lineWidth=2.6;g.strokeStyle=M;g.stroke();}
+  if(!nam)for(const dx of[-8,10]){g.strokeStyle='#e8a83a';g.lineWidth=4.5;g.beginPath();g.moveTo(dx,-12);g.lineTo(dx+(chay?Math.sin(t*16+dx)*7:0),0);g.stroke();}
+  el(0,thanY,29,nam?13:18,nau,-.25);el(-2,thanY+3,19,11,'#d89a58',-.25);
+  el(24,thanY-16+moc*.4,11,11,'#c98c50');
+  g.fillStyle='#e2483a';for(let i=0;i<3;i++)el(18+i*6,thanY-27+moc*.4,4.5,6,'#e2483a');
+  g.fillStyle='#f2b83a';g.beginPath();g.moveTo(33,thanY-17+moc*.4);g.lineTo(45,thanY-13+moc*.4);g.lineTo(33,thanY-9+moc*.4);g.fill();g.lineWidth=2.6;g.strokeStyle=M;g.stroke();
+  el(27,thanY-18+moc*.4,2.8,3.4,'#fff');el(28,thanY-18+moc*.4,1.7,2.4,M);
+  el(30,thanY-6+moc*.4,4,6,'#e2483a');
+ }else{
+  const nau='#9a7a58',dam='#6a4a34',thanY=nam?-8:-16,vo=chay||nhay>2?Math.sin(t*26)*.7:0;
+  g.fillStyle=dam;g.beginPath();g.moveTo(-18,thanY+2);g.lineTo(-36,thanY+10);g.lineTo(-32,thanY+16);g.lineTo(-14,thanY+8);g.fill();g.lineWidth=2.4;g.strokeStyle=M;g.stroke();
+  if(!nam)for(const dx of[-4,7]){g.strokeStyle='#c98c50';g.lineWidth=3.4;g.beginPath();g.moveTo(dx,-8);g.lineTo(dx,0);g.stroke();}
+  el(0,thanY,21,nam?10:14,nau,-.2);el(2,thanY+4,13,8,'#f2e6d0',-.2);
+  el(-2,thanY-3,14,8,dam,-.5+vo*.5);
+  el(19,thanY-11,10,9.5,nau);el(21,thanY-6,6,5,'#3a2a24');
+  g.fillStyle='#e8a83a';g.beginPath();g.moveTo(28,thanY-12);g.lineTo(38,thanY-9);g.lineTo(28,thanY-6);g.fill();g.lineWidth=2.4;g.strokeStyle=M;g.stroke();
+  el(22,thanY-13,2.6,3.2,'#fff');el(23,thanY-13,1.6,2.2,M);
+ }
+ g.restore();
+};
+TIENG_THU.ga='ga_cuc';TIENG_THU.chim='chim_hot';
