@@ -72,7 +72,7 @@ def doc_giong(loi, work):
     except TypeError: tts = Vieneu()
     ds = [str(x[1] if isinstance(x, (list, tuple)) else x) for x in tts.list_preset_voices()]
     log('Giọng VieNeu có:', ', '.join(ds))
-    GIONG_NU = ['Ngọc Huyền', 'Mai Anh', 'Trúc Ly', 'Ngọc Linh', 'Quỳnh Anh', 'Đoan Trang']
+    GIONG_NU = ['Mai Anh', 'Trúc Ly', 'Ngọc Huyền', 'Trúc Ly', 'Ngọc Linh', 'Quỳnh Anh', 'Đoan Trang']
     def chon_giong(gb):
         if gb in ds: return gb
         hit = next((d for d in ds if gb.lower() in d.lower() or d.lower() in gb.lower()), None)
