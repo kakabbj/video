@@ -96,7 +96,6 @@ window.aiModels=p=>{let pref='';try{pref=(localStorage.getItem('ai_model_'+p)||'
  return[...new Set([...tuGhi,...window.AI_MODELS[p]])].filter(m=>!(window.AI_MODEL_CU||[]).includes(m))};
 window.aiCoKhoa=()=>Object.keys(window.AI_TEN).some(p=>window.aiKeys(p).length&&window.aiModels(p).length);
 const aiClassify=(status,msg)=>{const m=String(msg||'').toLowerCase();
- if(/user location is not supported|failed_precondition|từ chối theo vùng|vùng google không hỗ trợ|vùng của máy gọi/.test(m))return'vung';
  if(/api_key_invalid|api key not valid|invalid api key|incorrect api key|invalid x-api-key|authentication_error|invalid authentication|unauthorized/.test(m)||status===401)return'auth';
  if(status===403&&/api key|invalid|permission|forbidden|unauth/.test(m))return'auth';
  if(status===503||status===524||/high demand|unavailable|overloaded|quá tải/.test(m))return'retry';
@@ -138,7 +137,6 @@ window.aiCallTrong=async prompt=>{
      if(e.login)throw e;
      const loai=aiClassify(e.status,e.message);
      vet.push(window.AI_TEN[p]+' '+model+' khoá '+aiMask(x.k)+': '+String(e.message).slice(0,120));
-     if(loai==='vung'){sangAI=true;break} // loi vung may goi: khoa khong hong, khong cho nghi, sang AI khac
      if(loai==='auth'){x.bad=1;window.aiSaveKeys(p,ds);break}
      if(loai==='quota'){hetHan++;continue}
      if(loai==='model'){modelHong++;continue}
@@ -265,5 +263,6 @@ window.chuyenDienAnh = chuyenDienAnh;
     ta.dispatchEvent(new Event('input', { bubbles: true })); dangChuyen = 0; };
   addEventListener('input', e => { if (e.target && /^(kb|script)$/.test(e.target.id || '')) { clearTimeout(hen); const ta = e.target; hen = setTimeout(() => xuLy(ta), 700); } }, true);
   addEventListener('DOMContentLoaded', () => document.querySelectorAll('#kb,#script').forEach(xuLy));
+  let lan = 0; const lap = setInterval(() => { document.querySelectorAll('#kb,#script').forEach(xuLy); if (++lan > 10) clearInterval(lap); }, 1000); // kịch bản cũ nạp từ bộ nhớ sau khi trang mở
 })();
 </script>
