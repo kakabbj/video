@@ -67,7 +67,7 @@ KHO.bep_que={...KHO.trong_nha_tranh,ten:'Bếp nhà quê',kenh:'duhoc'};
 
 // cảnh làng quê tập sau: dùng lại nền đã đạt, đổi tên gọi đúng nơi
 KHO.ngo_lang={...KHO.lang_da,ten:'Ngõ làng, cây đa giếng nước'};
-KHO.truong_lang={...KHO.cong_truong,ten:'Trường làng, cổng trường'};
+KHO.truong_lang={...KHO.lop_hoc,ten:'Trường làng, lớp học'};
 KHO.bo_de={...KHO.ben_song,ten:'Bờ đê, bến sông'};
 KHO.gieng_nuoc={...KHO.lang_da,ten:'Giếng nước đầu làng'};
 KHO.ruong_lua={...KHO.canh_dong,ten:'Ruộng lúa, đường làng'};
