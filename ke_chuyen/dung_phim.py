@@ -263,7 +263,23 @@ def _may_bay_qua():
     d = 2.6; t = t_(d); f = 60 + 90 * np.sin(np.pi * np.linspace(0, 1, len(t)))
     ph = 2 * np.pi * np.cumsum(f) / SR
     return (np.sin(ph) * .5 + loc(rg.normal(size=len(t)), 80, 1200) / 3) * np.sin(np.pi * np.linspace(0, 1, len(t))) ** 1.4
+def _tieng_that_that(ten):
+    """Tiếng động THẬT CC0 (tieng_that.py) cho mọi tiếng trong kho; None thì tổng hợp dự phòng."""
+    ma={'may_bay_qua':'may_bay','dong_cua':'sap_cua'}.get(ten,ten)
+    try:
+        import tieng_that
+        x=tieng_that.lay(ma,SR)
+    except Exception:
+        return None
+    if x is None or not len(x): return None
+    x=x.astype(np.float64).copy()
+    k=min(int(.25*SR),len(x)//3)
+    if k>0: x[-k:]*=np.linspace(1,0,k)
+    return x
+
 def tieng(ten):
+    _that=_tieng_that_that(ten)
+    if _that is not None: return _that
     t = t_(.35)
     return {
         'vut': lambda: hinh(on(.5, 400, 4500), 2) * .35, 'vut_nhe': lambda: hinh(on(.35, 600, 3500), 2) * .16, 'bup': lambda: np.sin(2 * np.pi * (420 * t_(.12) + 2600 * t_(.12) ** 2)) * np.exp(-32 * t_(.12)) * .22,

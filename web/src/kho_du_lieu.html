@@ -36,7 +36,7 @@ h2{margin:26px 0 12px}.trong{color:#5d554c}
 <div id="ds"></div>
 </main>
 <canvas id="c" width="1080" height="1920" hidden></canvas>
-<script src=/kt/nhan_vat.js></script><script src=/kt/kho.js></script><script src=/kt/do_vat.js></script><script src=/kt/may.js></script>
+<script src=/kt/nhan_vat.js></script><script src=/kt/kho.js></script><script src=/kt/do_vat.js></script><script src=/kt/may.js></script><script src=/kt/tieng_data.js></script>
 <script>
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const docLS=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch{return{}}};
@@ -88,7 +88,9 @@ function hien(){
   ra.querySelectorAll('[data-xoa]').forEach(b=>b.onclick=()=>{const[k,ten]=b.dataset.xoa.split('|');const o=docLS(k);delete o[ten];
     localStorage.setItem(k,JSON.stringify(o));hien()});
 }
-let AC;function ngheThu(k){AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
+let AC,_tiengAudio;function ngheThu(k){const ma={may_bay_qua:'may_bay',dong_cua:'sap_cua'}[k]||k;
+  if(typeof TIENG_THAT!=='undefined'&&TIENG_THAT[ma]){try{if(_tiengAudio)_tiengAudio.pause();_tiengAudio=new Audio(TIENG_THAT[ma]);_tiengAudio.volume=.9;_tiengAudio.play();return}catch(e){}}
+  AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
   const g=AC.createGain();g.gain.value=.16;g.connect(AC.destination);
   const on=(f0,f1,d,type='sine',v=1)=>{const o=AC.createOscillator(),e=AC.createGain();o.type=type;
     o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);
