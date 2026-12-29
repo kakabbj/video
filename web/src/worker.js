@@ -212,7 +212,7 @@ function aiXepModelGemini(ids) {
   const diem = id => {
     const v = (id.match(/(\d+)\.(\d+)/) || []).slice(1).map(Number);
     return (v[0] || 0) * 1000 + (v[1] || 0) * 10
-      + (/flash/.test(id) ? 100 : 0) + (/lite/.test(id) ? 5 : 0)
+      + (/flash/.test(id) ? 100 : 0) - (/lite/.test(id) ? 5 : 0)
       - (/preview|exp|thinking/.test(id) ? 40 : 0);
   };
   return [...new Set(ids)].sort((a, b) => diem(b) - diem(a));
@@ -257,23 +257,34 @@ function aiChonModel(provider, ids, muon) {
 }
 async function aiModelDungDuoc(provider, key, muon, env) {
   const ids = await aiListModels(provider, key, env);
-  const model = aiChonModel(provider, ids, String(muon || '').trim());
-  if (!model) { const e = new Error('Khoá hợp lệ nhưng không có model viết nào dùng được.'); e.status = 404; throw e; }
-  if (provider === 'gemini') {
-    // Liet ke model khong bi chan theo vung, chi generateContent moi bi.
-    // Thu 1 cau rat ngan de kiem tra dung duong se dung khi viet that.
+  const xep = provider === 'gemini' ? aiXepModelGemini(ids)
+    : [...new Set([...(AI_MAC_DINH[provider] || []).filter(m => ids.includes(m)), ...ids])];
+  if (!xep.length) { const e = new Error('Khoá hợp lệ nhưng không có model viết (generateContent) nào.'); e.status = 404; e.models = []; throw e; }
+  if (provider !== 'gemini') return { model: aiChonModel(provider, ids, String(muon || '').trim()), soModel: ids.length, models: xep };
+  // Chi thu model khoá THAT co trong danh sach (khong ep gemini-3.8 neu khong co).
+  // Model nguoi dung ghi dung truoc neu co, roi flash moi nhat. Model nao
+  // generate loi "model khong co" thi bo qua, thu model ke - khong bao hong ca khoá.
+  const muonTrim = String(muon || '').trim();
+  const ungVien = [...new Set([muonTrim && ids.includes(muonTrim) ? muonTrim : '', ...xep].filter(Boolean))].slice(0, 10);
+  const daThu = []; let loiCuoi = null;
+  for (const model of ungVien) {
     const r = await aiFetch(env, `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({ contents: [{ parts: [{ text: 'OK' }] }], generationConfig: { maxOutputTokens: 8 } }),
     });
-    if (!r.ok) {
-      const d = await r.json().catch(() => ({}));
-      const m = (d.error && d.error.message) || ('Gemini lỗi ' + r.status);
-      const e = new Error(aiLoiVung(m) ? 'Máy gọi Gemini đang ở vùng Google không hỗ trợ API (không phải lỗi khoá). Báo chủ app kiểm tra máy trung gian.' : m);
-      e.status = r.status; throw e;
-    }
+    if (r.ok) return { model, soModel: ids.length, models: xep, daThu };
+    const d = await r.json().catch(() => ({}));
+    const m = (d.error && d.error.message) || ('Gemini lỗi ' + r.status);
+    if (aiLoiVung(m)) { const e = new Error('Máy gọi Gemini đang ở vùng Google không hỗ trợ API (không phải lỗi khoá). Báo chủ app kiểm tra máy trung gian. Model khoá có: ' + xep.slice(0, 12).join(', ')); e.status = r.status; e.models = xep; throw e; }
+    if (aiLoiAuth(r.status, m)) { const e = new Error(m); e.status = r.status; e.models = xep; throw e; }
+    daThu.push(model);
+    loiCuoi = new Error(m); loiCuoi.status = r.status;
+    if (!aiLoiModel(r.status, m) && !aiLoiTam(r.status, m)) break;
   }
-  return { model, soModel: ids.length };
+  const e = new Error('Khoá có ' + ids.length + ' model viết: ' + xep.slice(0, 12).join(', ')
+    + '. Đã thử ' + daThu.join(', ') + ' đều không generate được'
+    + (loiCuoi ? ' (' + String(loiCuoi.message).slice(0, 140) + ')' : '') + '.');
+  e.status = (loiCuoi && loiCuoi.status) || 404; e.models = xep; throw e;
 }
 async function aiWrite(env, provider, key, model, prompt) {
   const loi = async r => {
@@ -301,7 +312,7 @@ async function aiWrite(env, provider, key, model, prompt) {
     // Xoay MOI model flash cua khoá (moi nhat truoc), qua tai thi thu lai
     // theo vong cho 2s -> 5s -> 10s roi moi bo cuoc.
     let ds = [...new Set([model, ...AI_MAC_DINH.gemini].filter(Boolean))];
-    try { ds = [...new Set([model, ...aiXepModelGemini(await aiListModels('gemini', key, env)), ...AI_MAC_DINH.gemini].filter(Boolean))]; }
+    try { const co = await aiListModels('gemini', key, env); ds = [...new Set([model && co.includes(model) ? model : '', ...aiXepModelGemini(co)].filter(Boolean))]; if (!ds.length) ds = [...AI_MAC_DINH.gemini]; }
     catch (e) { if (aiLoiAuth(e.status, e.message)) throw e; }
     const hong = new Set(); let loiCuoi = null;
     for (const cho of [0, 2000, 5000, 10000]) {
@@ -1206,9 +1217,9 @@ export default {
         if (!k) return json({ ok: false, error: 'Chưa có khoá.' });
         try {
           // Khong chi hoi khoá song: phai co model viet dung duoc, bao model se dung.
-          const { model: m, soModel } = await aiModelDungDuoc(prov, k, String(model || '').trim(), env);
-          return json({ ok: true, status: 200, model: m, so_model: soModel });
-        } catch (e) { return json({ ok: false, status: e.status || 0, error: e.message || 'Không gọi được nhà cung cấp.' }); }
+          const { model: m, soModel, models } = await aiModelDungDuoc(prov, k, String(model || '').trim(), env);
+          return json({ ok: true, status: 200, model: m, so_model: soModel, models: (models || []).slice(0, 30) });
+        } catch (e) { return json({ ok: false, status: e.status || 0, error: e.message || 'Không gọi được nhà cung cấp.', models: (e.models || []).slice(0, 30) }); }
       }
       if (p === '/api/ai/kich-ban' && req.method === 'POST') {
         const { provider, key, model, prompt } = await req.json();
