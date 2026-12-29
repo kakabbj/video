@@ -33,7 +33,18 @@ def so_chu(s): return ' '.join(_SO.get(w, w) for w in s.split())
 
 # Chỉ dùng giọng miền Bắc: giọng Nam/Trung đổi sang giọng Bắc cùng giới
 GIONG_BAC = ['Hải Đăng', 'Quốc Tuấn', 'Phạm Tuyên', 'Xuân Vĩnh', 'Thiện Minh', 'Thanh Bình', 'Minh Đức', 'Thiền Tâm Đức', 'Adam bựa',
-             'Đoan Trang', 'Ngọc Huyền', 'Trúc Ly', 'Ngọc Linh', 'Quỳnh Anh', 'Mai Anh']
+             'Đoan Trang', 'Ngọc Huyền', 'Trúc Ly', 'Ngọc Linh', 'Quỳnh Anh', 'Mai Anh',
+             # giọng theo tuổi (bé/thiếu niên/thanh niên/trung niên/già) cho nhân vật
+             'Bé Nam Minh Quang', 'Bé Nam Xuân Trường', 'Bé Nam Mỏ Cày', 'Bé Nam Áo Nâu',
+             'Bé Nữ Bảo Ngọc', 'Bé Nữ Khánh Ly', 'Bé Nữ Quỳnh Yến', 'Bé Nữ Gia Hân',
+             'Thiếu Niên Nam Thành An', 'Thiếu Niên Nam Anh Khôi', 'Thiếu Niên Nam Việt Anh', 'Thiếu Niên Nam Đức Hiếu',
+             'Thiếu Niên Nữ Minh Thư', 'Thiếu Niên Nữ Thanh Huyền', 'Thiếu Niên Nữ Hà Vy', 'Thiếu Niên Nữ Bình An',
+             'Thanh Niên Nam Hiken', 'Thanh Niên Nam Đình Duy', 'Thanh Niên Nữ Khánh Vy', 'Thanh Niên Nữ Thuần',
+             'Thanh Niên Nữ Anh Thư', 'Thanh Niên Nữ Giang Ơi', 'Thanh Niên Nữ Sunhuyn',
+             'Trung Niên Nam Thành Trung', 'Trung Niên Nam Quang Minh', 'Trung Niên Nam Quyền Linh', 'Trung Niên Nam Trần Ngọc San',
+             'Trung Niên Nữ Thảo Vân', 'Trung Niên Nữ Hà Phương', 'Trung Niên Nữ Kim Cúc', 'Trung Niên Nữ Mỹ Linh',
+             'Già Nam Ông Gát Chim', 'Già Nam Tư Cang', 'Già Nam Bảy Núi', 'Già Nam Núi Cấm', 'Già Nam Ông Út',
+             'Già Nữ Bà Ngoại', 'Già Nữ Bà 80', 'Già Nữ Bà Âm Phủ', 'Già Nữ Bà 90']
 DOI_BAC = {'Quang Sơn': 'Phạm Tuyên', 'Thái Sơn': 'Thiện Minh', 'Minh Triết': 'Minh Đức', 'Đức Trí': 'Thanh Bình', 'Adam': 'Hải Đăng',
            'Ngọc Trân': 'Trúc Ly', 'Thùy Dung': 'Mai Anh', 'Thục Đoan': 'Ngọc Linh', 'Mỹ Duyên': 'Quỳnh Anh', 'Kim Thanh': 'Đoan Trang'}
 def giong_bac(g):
@@ -42,6 +53,24 @@ def giong_bac(g):
     for k, v in DOI_BAC.items():
         if k.lower() == g.lower(): return v
     return g if any(b.lower() in g.lower() for b in GIONG_BAC) else 'Thiện Minh'
+
+def doi_cao_toc(x, cao=0, toc=1):
+    # cao: nửa cung (+ cao hơn/trẻ hơn, - trầm hơn/già hơn); toc: hệ số tốc độ nói
+    try:
+        cao = float(cao or 0); toc = float(toc or 1)
+    except Exception:
+        return x
+    if abs(cao) < .01 and abs(toc - 1) < .01:
+        return x
+    from math import gcd
+    # đổi cao độ bằng resample (đổi cả tốc độ), rồi bù tốc độ bằng resample ngược một phần
+    r = 2 ** (cao / 12.0) * toc
+    num, den = int(round(r * 1000)), 1000
+    g = gcd(num, den); num //= g; den //= g
+    if num <= 0 or den <= 0:
+        return x
+    y = resample_poly(x, den, num).astype(np.float32)
+    return y
 
 def doc_giong(loi, work):
     """Đọc mỗi câu vài lượt, cho Whisper nghe lại, giữ lượt rõ chữ nhất."""
@@ -94,7 +123,7 @@ def doc_giong(loi, work):
                         else: break
                     except Exception: break
         if m: log(f'  nghe lại {i + 1}: {tot:.2f} | {nghe}')
-        kt.append({'cau': loi[i]['loi'], 'nghe': nghe, 'diem': 0 if loi[i]['loi'] in cam else round(tot, 2) if tot >= 0 else 1, 'mat_tieng': loi[i]['loi'] in cam, 'chua_kiem': tot < 0 and loi[i]['loi'] not in cam}); ra.append(doc_wav(best))
+        kt.append({'cau': loi[i]['loi'], 'nghe': nghe, 'diem': 0 if loi[i]['loi'] in cam else round(tot, 2) if tot >= 0 else 1, 'mat_tieng': loi[i]['loi'] in cam, 'chua_kiem': tot < 0 and loi[i]['loi'] not in cam}); ra.append(doi_cao_toc(doc_wav(best), loi[i].get('cao', 0), loi[i].get('toc', 1)))
     return ra, kt
 
 def co_tieng(p):
