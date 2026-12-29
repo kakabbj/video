@@ -156,6 +156,34 @@ function b64utf8(s) {
 async function rawFile(env, path) {
   return gh(env, `/contents/${path}`, { headers: { accept: 'application/vnd.github.raw' } });
 }
+// File JS/anh nho dong goi cung worker (assets): phuc vu thang tu bien,
+// khong goi GitHub API tung file moi lan mo trang. Tra null neu khong co.
+// File lay tu GitHub (JS anime, mau kich ban): cache o bien 1 gio de
+// khong goi GitHub API tung file moi lan mo trang. Da kiem dang nhap
+// truoc khi vao route nen cache khong lo cho nguoi chua dang nhap.
+async function cachedRaw(env, path, ct) {
+  const key = new Request('https://cache.local/' + path);
+  const hit = await caches.default.match(key).catch(() => null);
+  if (hit) return new Response(hit.body, { headers: { 'content-type': ct,
+    'cache-control': 'private, max-age=3600, stale-while-revalidate=86400' } });
+  const r = await rawFile(env, path);
+  if (!r.ok) return null;
+  const body = await r.arrayBuffer();
+  const res = new Response(body, { headers: { 'content-type': ct,
+    'cache-control': 'private, max-age=3600, stale-while-revalidate=86400' } });
+  await caches.default.put(key, new Response(body, { headers: {
+    'content-type': ct, 'cache-control': 'public, max-age=3600' } })).catch(() => {});
+  return res;
+}
+async function assetFile(env, path, ct, age) {
+  if (!env.ASSETS) return null;
+  const r = await env.ASSETS.fetch('https://assets.local/' + path).catch(() => null);
+  if (!r || !r.ok) return null;
+  const h = new Headers(r.headers);
+  h.set('content-type', ct);
+  h.set('cache-control', 'private, max-age=' + age + ', stale-while-revalidate=86400');
+  return new Response(r.body, { status: 200, headers: h });
+}
 
 // ---------- Claude viết kịch bản (cần CLAUDE_KEY) ----------
 // Claude không nhận yêu cầu từ vài nơi (vd máy chủ Hồng Kông gần Việt Nam) -> gọi qua Durable Object đặt ở Mỹ
@@ -1018,9 +1046,10 @@ export default {
       // ---------- PHIM ANIME (vẽ bằng code) ----------
       let am = p.match(/^\/am\/(?:([a-z0-9_]+)\.js|mau\/([a-z_]+)\.txt)$/);
       if (am) {
-        const r = await rawFile(env, am[1] ? `anime/${am[1]}.js` : `anime/mau/${am[2]}.txt`);
-        if (!r.ok) return new Response('Không có', { status: 404 });
-        return new Response(r.body, { headers: { 'content-type': (am[1] ? 'text/javascript' : 'text/plain') + '; charset=utf-8', 'cache-control': 'private, max-age=300' } });
+        const r = await cachedRaw(env, am[1] ? `anime/${am[1]}.js` : `anime/mau/${am[2]}.txt`,
+          (am[1] ? 'text/javascript' : 'text/plain') + '; charset=utf-8');
+        if (!r) return new Response('Không có', { status: 404 });
+        return r;
       }
       if (p === '/api/am/tao' && req.method === 'POST') {
         const d = await req.json(), script = String(d.script || '');
@@ -1065,10 +1094,20 @@ export default {
       }
       // ---------- PHIM KỊCH TÍNH ----------
       let kt = p.match(/^\/kt\/(nhan_vat|kho|do_vat|may|tieng_data)\.js$/);
+      if (kt) {
+        const a = await assetFile(env, `kt/${kt[1]}.js`, 'text/javascript; charset=utf-8', 3600);
+        if (a) return a;
+      }
       if (kt || p === '/kt/mau.txt' || p === '/kt/mau_ke.txt' || p === '/kt/mau_du_hoc.txt') {
         const r = await rawFile(env, kt ? `web/src/kt/${kt[1]}.js` : p === '/kt/mau_du_hoc.txt' ? 'tong_tai/phim/du_hoc_mot_nguoi_ke.txt' : p === '/kt/mau_ke.txt' ? 'tong_tai/phim/hon_le_mot_nguoi_ke.txt' : 'tong_tai/phim/trong_sinh_thu.txt');
         if (!r.ok) return new Response('Không có', { status: 404 });
-        return new Response(r.body, { headers: { 'content-type': (kt ? 'text/javascript' : 'text/plain') + '; charset=utf-8', 'cache-control': 'private, max-age=60' } });
+        return new Response(r.body, { headers: { 'content-type': (kt ? 'text/javascript' : 'text/plain') + '; charset=utf-8', 'cache-control': 'private, max-age=3600, stale-while-revalidate=86400' } });
+      }
+      kt = p.match(/^\/kt\/nen-nho\/(cu\/)?([a-z0-9_]+\.jpg)$/);
+      if (kt) {
+        const a = await assetFile(env, `kt/nen-nho/${kt[1] || ''}${kt[2]}`, 'image/jpeg', 604800);
+        if (a) return a;
+        return new Response('Không có', { status: 404 });
       }
       kt = p.match(/^\/kt\/nen\/(cu\/)?([a-z0-9_]+\.jpg)$/);
       if (kt) {

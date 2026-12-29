@@ -36,7 +36,7 @@ h2{margin:26px 0 12px}.trong{color:#5d554c}
 <div id="ds"></div>
 </main>
 <canvas id="c" width="1080" height="1920" hidden></canvas>
-<script src=/kt/nhan_vat.js></script><script src=/kt/kho.js></script><script src=/kt/do_vat.js></script><script src=/kt/may.js></script><script src=/kt/tieng_data.js></script>
+<script src=/kt/nhan_vat.js></script><script src=/kt/kho.js></script><script src=/kt/do_vat.js></script><script src=/kt/may.js></script>
 <script>
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const docLS=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch{return{}}};
@@ -45,50 +45,94 @@ const veNV=(cv,ma,e,cu)=>{const g=cv.getContext('2d');g.fillStyle='#efe6d2';g.fi
   try{const d=cu&&CU[cu]?CU[cu](1.2):{};nguoi(g,ma,{x:cv.width/2,y:cv.height-14,s:.34,e:e||'n',t:1.2,...d})}catch(err){g.fillStyle='#a31621';g.font='700 15px system-ui';g.textAlign='center';g.fillText('Không vẽ được',cv.width/2,cv.height/2)}};
 const veDO=(cv,ten)=>{const g=cv.getContext('2d');g.fillStyle='#efe6d2';g.fillRect(0,0,cv.width,cv.height);
   try{g.save();g.translate(cv.width/2,cv.height/2);g.scale(.26,.26);DO[ten](g,'',1);g.restore()}catch(err){}};
+const quanSatVe=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){quanSatVe.unobserve(e.target);
+  const f=e.target._ve;if(f){e.target._ve=null;f()}}},{rootMargin:'500px'});
 function the(tieuDe,phu,ve,extra=''){const d=document.createElement('div');d.className='card';d.dataset.tim=(tieuDe+' '+phu).toLowerCase();
   d.innerHTML='<b>'+esc(tieuDe)+'</b><small>'+esc(phu)+'</small>'+extra;
-  if(ve){const cv=document.createElement('canvas');cv.width=300;cv.height=300;d.prepend(cv);requestAnimationFrame(()=>ve(cv))}
+  if(ve){const cv=document.createElement('canvas');cv.width=300;cv.height=300;d.prepend(cv);
+    d._ve=()=>ve(cv);quanSatVe.observe(d)}
   return d}
 const khoi=(ten,ds)=>{if(!ds.length)return null;const s=document.createElement('section');s.innerHTML='<h2>'+esc(ten)+' ('+ds.length+')</h2>';
   const g=document.createElement('div');g.className='grid';ds.forEach(x=>g.append(x));s.append(g);return s};
-function hien(){
-  const ra=$('ds');ra.replaceChildren();const hop=[];
-  const loc=ds=>ds.filter(x=>!tu||x.dataset.tim.includes(tu));
-  if(muc==='tatca'||muc==='nhanvat')for(const[nhom,L]of KHO)hop.push(khoi('Nhân vật · '+nhom,loc(L.map(([ma,ten,c,e])=>the(ten,ma,cv=>veNV(cv,ma,e))))));
-  if(muc==='tatca'||muc==='daocu')hop.push(khoi('Đạo cụ',loc(Object.keys(DO).map(k=>the(k,(DO_KHAC[k]||[]).join(', '),cv=>veDO(cv,k))))));
-  if(muc==='tatca'||muc==='cuchi')hop.push(khoi('Cử chỉ',loc(Object.keys(CU).map(k=>the(k,'bấm để xem động',cv=>veNV(cv,'bo_doi',  'kien_quyet',k),
-    '<button data-cu="'+esc(k)+'">▶ Xem động</button>')))));
-  if(muc==='tatca'||muc==='bieucam')hop.push(khoi('Biểu cảm',loc(MAT.map(([ma,ten])=>the(ten[0],ma,cv=>veNV(cv,'tong_tai',ma))))));
-  if(muc==='tatca'||muc==='canh')hop.push(khoi('Cảnh / nền',loc(Object.keys(NOI).map(k=>{const d=the(NOI[k][0],k,null);
-    const im=document.createElement('img');im.loading='lazy';im.alt=NOI[k][0];
-    if(k.startsWith('ls_')||CANH_THEM[k]){im.remove();const cv=document.createElement('canvas');cv.width=480;cv.height=268;d.prepend(cv);
-      requestAnimationFrame(()=>{try{const g=cv.getContext('2d');g.save();g.scale(480/2420,268/1351);if(CANH_THEM[k])veCanhThem(g,k,1);else veNenLS(g,k,1);g.restore()}catch(e){}})}
-    else{im.src='/kt/nen/'+k+'.jpg';d.prepend(im)}
-    return d}))));
-  if(muc==='tatca'||muc==='tieng')hop.push(khoi('Tiếng động',loc(Object.entries(TIENG_DAI).map(([k,d])=>
-    the((TIENG_CUE.find(x=>x[1]===k)||[k])[0],k+' · '+d+'s',null,'<button data-tieng="'+esc(k)+'">▶ Nghe thử</button>')))));
-  if(muc==='tatca'||muc==='tuthem'){
-    const nv=docLS('nhan_vat_them'),nm=docLS('net_mat_them'),cc=docLS('cu_chi_them'),dv=docLS('do_vat_them'),ct=docLS('canh_them');
-    const ds=[];
-    Object.keys(nv).filter(k=>typeof laTenRac!=='function'||!laTenRac(k)).forEach(k=>ds.push(the(k,'kiểu nhân vật tự thêm',null,'<button class=xuat data-xuat="'+esc(k)+'|'+'" >Xuất</button><button class=xoa data-xoa="nhan_vat_them|'+esc(k)+'">Xoá khỏi kho</button>')));
-    Object.keys(nm).forEach(k=>ds.push(the(k,'nét mặt tự thêm → '+nm[k],null,'<button class=xuat data-xuat="'+esc(k)+'|'+'" >Xuất</button><button class=xoa data-xoa="net_mat_them|'+esc(k)+'">Xoá khỏi kho</button>')));
-    Object.keys(cc).forEach(k=>ds.push(the(k,'cử chỉ tự thêm',null,'<button class=xuat data-xuat="'+esc(k)+'|'+'" >Xuất</button><button class=xoa data-xoa="cu_chi_them|'+esc(k)+'">Xoá khỏi kho</button>')));
-    Object.keys(dv).forEach(k=>ds.push(the(k,'đạo cụ AI viết code vẽ',null,'<button class=xuat data-xuat="'+esc(k)+'|'+'" >Xuất</button><button class=xoa data-xoa="do_vat_them|'+esc(k)+'">Xoá khỏi kho</button>')));
-    Object.keys(ct).forEach(k=>ds.push(the(k,'cảnh AI viết code vẽ nền',null,'<button class=xuat data-xuat="'+esc(k)+'|'+'" >Xuất</button><button class=xoa data-xoa="canh_them|'+esc(k)+'">Xoá khỏi kho</button>')));
-    hop.push(khoi('Máy tự thêm',loc(ds))||khoi('Máy tự thêm',[the('Chưa có mục tự thêm','máy tự thêm khi kịch bản có thứ lạ',null)]));
+let _dot=0,_hang=[],_sentinel=null;
+const quanSatDot=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)themDot()},{rootMargin:'700px'});
+function themDot(){
+  const ra=$('ds');let con=24;
+  while(con>0&&_hang.length){
+    const [ten,items]=_hang[0];
+    let sec=ra.querySelector('section[data-sec="'+CSS.escape(ten)+'"]');
+    if(!sec){sec=document.createElement('section');sec.dataset.sec=ten;
+      sec.innerHTML='<h2>'+esc(ten)+' ('+items.tong+')</h2><div class="grid"></div>';
+      if(_sentinel)ra.insertBefore(sec,_sentinel);else ra.append(sec)}
+    const grid=sec.querySelector('.grid');
+    while(con>0&&items.length){grid.append(items.shift()());con--}
+    if(!items.length)_hang.shift();
   }
-  hop.filter(Boolean).forEach(s=>ra.append(s));
-  if(!ra.children.length)ra.innerHTML='<p class=trong>Không có mục nào khớp.</p>';
-  ra.querySelectorAll('[data-cu]').forEach(b=>b.onclick=()=>{const cv=b.closest('.card').querySelector('canvas');let t0=performance.now();
+  if(_sentinel){if(_hang.length){_sentinel.textContent='Đang tải thêm khi cuộn…';quanSatDot.observe(_sentinel)}
+    else{_sentinel.remove();_sentinel=null}}
+  ganNut(ra);
+}
+function ganNut(ra){
+  ra.querySelectorAll('[data-cu]:not([data-gan])').forEach(b=>{b.dataset.gan=1;b.onclick=()=>{const cv=b.closest('.card').querySelector('canvas');let t0=performance.now();
     const chay=n=>{veNV(cv,'bo_doi','kien_quyet',b.dataset.cu);const g=cv.getContext('2d');
       try{const d=CU[b.dataset.cu]((n-t0)/1000);g.fillStyle='#efe6d2';g.fillRect(0,0,cv.width,cv.height);
       nguoi(g,'bo_doi',{x:cv.width/2,y:cv.height-14,s:.34,e:'kien_quyet',t:(n-t0)/1000,...d})}catch(e){}
-      if(n-t0<2600)requestAnimationFrame(chay)};requestAnimationFrame(chay)});
-  ra.querySelectorAll('[data-tieng]').forEach(b=>b.onclick=()=>ngheThu(b.dataset.tieng));
-  ra.querySelectorAll('[data-xoa]').forEach(b=>b.onclick=()=>{const[k,ten]=b.dataset.xoa.split('|');const o=docLS(k);delete o[ten];
-    localStorage.setItem(k,JSON.stringify(o));hien()});
+      if(n-t0<2600)requestAnimationFrame(chay)};requestAnimationFrame(chay)}});
+  ra.querySelectorAll('[data-tieng]:not([data-gan])').forEach(b=>{b.dataset.gan=1;b.onclick=()=>ngheThu(b.dataset.tieng)});
+  ra.querySelectorAll('[data-xoa]:not([data-gan])').forEach(b=>{b.dataset.gan=1;b.onclick=()=>{const[k,ten]=b.dataset.xoa.split('|');const o=docLS(k);delete o[ten];
+    localStorage.setItem(k,JSON.stringify(o));hien()}});
 }
-let AC,_tiengAudio;function ngheThu(k){const ma={may_bay_qua:'may_bay',dong_cua:'sap_cua'}[k]||k;
+function hien(){
+  const ra=$('ds');ra.replaceChildren();_hang=[];_sentinel=null;
+  // loc theo chu tim truoc, chi tao the khi den dot hien (cuon toi moi tao)
+  const loc=ds=>{const f=ds.filter(x=>!tu||x[0].includes(tu));const items=f.map(x=>x[1]);items.tong=f.length;return items};
+  const them=(ten,items)=>{if(items.length)_hang.push([ten,items])};
+  if(muc==='tatca'||muc==='nhanvat')for(const[nhom,L]of KHO)
+    them('Nhân vật · '+nhom,loc(L.map(([ma,ten,c,e])=>[(ten+' '+ma).toLowerCase(),()=>the(ten,ma,cv=>veNV(cv,ma,e))])));
+  if(muc==='tatca'||muc==='daocu')
+    them('Đạo cụ',loc(Object.keys(DO).map(k=>[(k+' '+(DO_KHAC[k]||[]).join(', ')).toLowerCase(),()=>the(k,(DO_KHAC[k]||[]).join(', '),cv=>veDO(cv,k))])));
+  if(muc==='tatca'||muc==='cuchi')
+    them('Cử chỉ',loc(Object.keys(CU).map(k=>[k.toLowerCase(),()=>the(k,'bấm để xem động',cv=>veNV(cv,'bo_doi','kien_quyet',k),
+      '<button data-cu="'+esc(k)+'">▶ Xem động</button>')])));
+  if(muc==='tatca'||muc==='bieucam')
+    them('Biểu cảm',loc(MAT.map(([ma,ten])=>[(ten[0]+' '+ma).toLowerCase(),()=>the(ten[0],ma,cv=>veNV(cv,'tong_tai',ma))])));
+  if(muc==='tatca'||muc==='canh')
+    them('Cảnh / nền',loc(Object.keys(NOI).map(k=>[(NOI[k][0]+' '+k).toLowerCase(),()=>{
+      const d=the(NOI[k][0],k,null);
+      if(k.startsWith('ls_')||CANH_THEM[k]){const cv=document.createElement('canvas');cv.width=480;cv.height=268;d.prepend(cv);
+        d._ve=()=>{try{const g=cv.getContext('2d');g.save();g.scale(480/2420,268/1351);if(CANH_THEM[k])veCanhThem(g,k,1);else veNenLS(g,k,1);g.restore()}catch(e){}};
+        quanSatVe.observe(d)}
+      else{const im=document.createElement('img');im.loading='lazy';im.alt=NOI[k][0];im.title='Bấm để xem ảnh gốc';
+        im.style.cursor='zoom-in';d.prepend(im);
+        d._ve=()=>{im.src='/kt/nen-nho/'+k+'.jpg'};
+        quanSatVe.observe(d);
+        im.onclick=()=>window.open('/kt/nen/'+k+'.jpg','_blank')}
+      return d}])));
+  if(muc==='tatca'||muc==='tieng')
+    them('Tiếng động',loc(Object.entries(TIENG_DAI).map(([k,d])=>{
+      const ten=(TIENG_CUE.find(x=>x[1]===k)||[k])[0];
+      return [(ten+' '+k).toLowerCase(),()=>the(ten,k+' · '+d+'s',null,'<button data-tieng="'+esc(k)+'">▶ Nghe thử</button>')]})));
+  if(muc==='tatca'||muc==='tuthem'){
+    const nv=docLS('nhan_vat_them'),nm=docLS('net_mat_them'),cc=docLS('cu_chi_them'),dv=docLS('do_vat_them'),ct=docLS('canh_them');
+    const ds=[];
+    const mucThem=(k,phu)=>Object.keys(k==='nhan_vat_them'?nv:k==='net_mat_them'?nm:k==='cu_chi_them'?cc:k==='do_vat_them'?dv:ct)
+      .filter(ten=>k!=='nhan_vat_them'||typeof laTenRac!=='function'||!laTenRac(ten))
+      .forEach(ten=>ds.push([(ten+' '+phu).toLowerCase(),()=>the(ten,k==='net_mat_them'?phu+' → '+nm[ten]:phu,null,
+        '<button class=xuat data-xuat="'+esc(k)+'|'+esc(ten)+'">Xuất</button><button class=xoa data-xoa="'+k+'|'+esc(ten)+'">Xoá khỏi kho</button>')]));
+    mucThem('nhan_vat_them','kiểu nhân vật tự thêm');mucThem('net_mat_them','nét mặt tự thêm');
+    mucThem('cu_chi_them','cử chỉ tự thêm');mucThem('do_vat_them','đạo cụ AI viết code vẽ');mucThem('canh_them','cảnh AI viết code vẽ nền');
+    const items=loc(ds);
+    them('Máy tự thêm',items.length?items:(()=>{const a=[()=>the('Chưa có mục tự thêm','máy tự thêm khi kịch bản có thứ lạ',null)];a.tong=1;return a})());
+  }
+  if(!_hang.length){ra.innerHTML='<p class=trong>Không có mục nào khớp.</p>';return}
+  _sentinel=document.createElement('p');_sentinel.className='trong';ra.append(_sentinel);
+  themDot();
+}
+let AC,_tiengAudio,_tiengTai=null;
+function taiTieng(){if(typeof TIENG_THAT!=='undefined')return Promise.resolve();
+  if(!_tiengTai)_tiengTai=new Promise(ok=>{const sc=document.createElement('script');sc.src='/kt/tieng_data.js';
+    sc.onload=ok;sc.onerror=ok;document.head.append(sc)});return _tiengTai}
+async function ngheThu(k){await taiTieng();const ma={may_bay_qua:'may_bay',dong_cua:'sap_cua'}[k]||k;
   if(typeof TIENG_THAT!=='undefined'&&TIENG_THAT[ma]){try{if(_tiengAudio)_tiengAudio.pause();_tiengAudio=new Audio(TIENG_THAT[ma]);_tiengAudio.volume=.9;_tiengAudio.play();return}catch(e){}}
   AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime;
   const g=AC.createGain();g.gain.value=.16;g.connect(AC.destination);
@@ -108,7 +152,7 @@ const TABS=[['tatca','Tất cả'],['nhanvat','Nhân vật'],['daocu','Đạo c�
 $('tabs').innerHTML=TABS.map(([k,t])=>'<button data-m="'+k+'" class="'+(k===muc?'on':'')+'">'+t+'</button>').join('');
 $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{muc=b.dataset.m;
   $('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));hien()});
-$('tim').oninput=e=>{tu=e.target.value.trim().toLowerCase();hien()};
+let _timCho;$('tim').oninput=e=>{clearTimeout(_timCho);_timCho=setTimeout(()=>{tu=e.target.value.trim().toLowerCase();hien()},250)};
 // ---- NHẬP CẢNH / NHÂN VẬT: dán code, xem thử, kiểm an toàn, lưu kho, xuất ----
 let nhapLoai='canh';
 const baoNhap=(t,ok)=>{const e=$('nhapBao');e.textContent=t;e.style.color=ok?'#177245':'#a31621'};
