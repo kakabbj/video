@@ -262,7 +262,7 @@ HÃY TRẢ VỀ
 
 Sau đó hỏi tôi muốn sửa gì. Khi tôi nói "ổn", chờ tôi gửi lệnh viết kịch bản.`
 const lenhB=()=>{const p=+$('dai').value,t=$('tap').value,chu=p*235,ph=p>=5?Math.ceil(p/3.2):1,m=p<=1?'1 đến 3':p<=3?'3 đến 4':p<=5?'4 đến 6':'6 đến 9'
-return `Bạn là biên kịch phim ngắn kịch tính. Viết KỊCH BẢN TẬP ${t}, dài khoảng ${p} phút, tức khoảng ${chu} chữ lời thoại và lời kể, ${m} cảnh. Nếu ở trên đã có dàn ý thì bám sát dàn ý đó.${NHOBANG()}
+return `Bạn là biên kịch phim ngắn kịch tính. Viết KỊCH BẢN TẬP ${t}, dài khoảng ${p} phút, tức khoảng ${chu} chữ ĐƯỢC ĐỌC (chỉ tính lời thoại nhân vật, không tính dòng CẢNH/CÓ/TIẾNG/CHỮ/đạo cụ; dòng KỂ bị bỏ ở chế độ đối thoại nên không tính), ${m} cảnh. Trước khi trả lời tự đếm số chữ thoại: thiếu hơn 10% thì viết thêm thoại cho đủ ${chu} chữ, không tóm lược. Nếu ở trên đã có dàn ý thì bám sát dàn ý đó.${NHOBANG()}
 
 ${ytuong()}
 
@@ -723,7 +723,7 @@ async function doclai(){luu();const s=$('kb').value;kbo=null;$('bao').replaceChi
  if(!k.loi.length)return
  try{dung(k,k.loi.map(l=>Math.max(.7,l.loi.split(/\s+/).length/(k.kieu==='ke'?4.7:4.3))));ENV=Array.from({length:Math.ceil(TL.T*60)},(_,i)=>Math.abs(Math.sin(i*.21))*.8)}catch(e){$('dem').textContent='Xem thử bị kẹt, vẫn bấm Dựng phim được.';$('go').disabled=!k.loi.length;return}const p=Math.floor(TL.T/60),g=Math.round(TL.T%60)
  $('dem').textContent=`${k.kieu==='ke'?'Một người kể · ':''}${chu} chữ · ${k.canh.length} cảnh · ${TL.cu.length} góc quay · khoảng ${p?p+' phút ':''}${g} giây`+(k.bao.length?` · ${k.bao.length} chỗ cần xem lại`:' · đúng dạng')
- if(!/^\s*KẾT\s*:/im.test(s)){const c=+$('dai').value,m=TL.T/60;$('thieu').textContent=`Chưa hết tập: mới được khoảng ${m.toFixed(1).replace('.',',')} phút${m<c*.9?` trong ${c} phút bạn chọn`:''}. Quay lại AI, nhắn "tiếp", chép phần mới rồi bấm Dán thêm. Làm đến khi có dòng KẾT.`;$('thieu').hidden=false}
+ {const c=+$('dai').value,m=TL.T/60,can=Math.round(c*(k.kieu==='ke'?285:235)),bo=(k.tuThem||[]).join(' ').match(/bỏ (\d+) dòng lời dẫn/);if(m<c*.85){$('thieu').textContent=`Phim sẽ chỉ dài khoảng ${m.toFixed(1).replace('.',',')} phút, chưa đủ ${String(c).replace('.',',')} phút bạn chọn: mới có ${chu} chữ được đọc, cần khoảng ${can} chữ.${bo?` Chế độ đối thoại đã bỏ ${bo[1]} dòng lời dẫn KỂ (không đọc) nên hụt nhiều — chuyển sang "Một người kể" để đọc cả phần đó, hoặc thêm thoại.`:' Thêm thoại/lời kể, hoặc bấm AI viết kịch bản để viết đủ.'}`;$('thieu').hidden=false}else if(!/^\s*KẾT\s*:/im.test(s)){$('thieu').textContent=`Chưa hết tập: mới được khoảng ${m.toFixed(1).replace('.',',')} phút. Quay lại AI, nhắn "tiếp", chép phần mới rồi bấm Dán thêm. Làm đến khi có dòng KẾT.`;$('thieu').hidden=false}}
  $('go').disabled=dangdung;try{await nap(k);kbo=k;t=Math.min(t,TL.T-.1);hinh();window.capCanh&&capCanh()}catch(e){noi('Không tải được hình nền, thử tải lại trang')}}
 function hinh(){if(!kbo)return;const w=ng?1920:1080,h=ng?1080:1920;if(C.width!==w||C.height!==h){C.width=w;C.height=h}ve(t,ng);$('thanh').value=t/TL.T*1000;$('g1').textContent=ph(t);$('g2').textContent=ph(TL.T)}
 const ph=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0')
@@ -732,7 +732,7 @@ $('khungxem').onclick=()=>{if(chayid)return dungchay();if(!kbo)return noi('Chưa
 $('thanh').oninput=()=>{if(!kbo)return;dungchay();t=$('thanh').value/1000*(TL.T-.05);hinh()}
 for(const x of $('chonk').children)x.onclick=()=>{ng=+x.dataset.n;for(const y of $('chonk').children)y.setAttribute('aria-pressed',String(y===x));hinh()}
 $('sang3').onclick=()=>sang(3);$('sangam').onclick=()=>{try{localStorage.setItem('amchuyen',JSON.stringify({kb:$('kb').value,che:DH||kieu==='ke'?'ke':'duhoc'}))}catch{}location.href='/anime'}
-$('kb').oninput=()=>{clearTimeout(hen);hen=setTimeout(doclai,600)};for(const i of['dong','ytuong','dai','tap','khung','nhac'])$(i).oninput=()=>{nhanTap();luu()}
+$('kb').oninput=()=>{clearTimeout(hen);hen=setTimeout(doclai,600)};for(const i of['dong','ytuong','dai','tap','khung','nhac'])$(i).oninput=()=>{nhanTap();luu();if(i==='dai'&&$('kb').value.trim())doclai()}
 $('mau').onclick=async()=>{if($('kb').value.trim()&&!confirm('Thay kịch bản đang có bằng kịch bản mẫu?'))return;$('kb').value=TRANG==='lichsu'?MAU_LICHSU:TRANG==='langque'?MAU_LANGQUE:await(await fetch(DH?'/kt/mau_du_hoc.txt':kieu==='ke'?'/kt/mau_ke.txt':'/kt/mau.txt')).text();t=0;doclai()}
 $('dan').onclick=async()=>{try{const s=await navigator.clipboard.readText();$('kb').value=($('kb').value.trimEnd()+'\n\n'+s).trimStart();doclai()}catch{noi('Máy không cho dán tự động. Bấm giữ trong ô rồi chọn Dán')}}
 $('xoa').onclick=()=>{if(confirm('Xóa hết kịch bản trong ô?')){$('kb').value='';doclai()}}
