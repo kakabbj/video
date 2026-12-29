@@ -173,19 +173,20 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
   kb.bao = [...new Set(kb.bao)]; kb.tuThem = [...new Set(TU_THEM)]; return kb;
 }
 let KB, TL, ENV = [];
-const diDich = (move, x, giua, voiX, cs, V) => { // điểm bắt đầu/kết thúc của một lần di chuyển
+const diDich = (move, x, giua, voiX, cs, V, khac = []) => { // điểm bắt đầu/kết thúc; đích không đè lên người khác
+  const tranh = z => { for (const q of khac) if (Math.abs(z - q) < 315 * cs) z = q + (z >= q ? 315 : -315) * cs; return z; };
   const kepV = z => V ? Math.max(V[0] + 90, Math.min(V[1] - 90, z)) : z;
-  if (move === 'vứt rác') { const binX = kepV(x + (voiX !== undefined ? (x < voiX ? -1 : 1) : (x <= giua ? 1 : -1)) * 430 * cs); return { x0: x, x1: binX - Math.sign(binX - x || 1) * 185 * cs, binX }; }
+  if (move === 'vứt rác') { const binX = kepV(x + (voiX !== undefined ? (x < voiX ? -1 : 1) : (x <= giua ? 1 : -1)) * 430 * cs); return { x0: x, x1: tranh(binX - Math.sign(binX - x || 1) * 185 * cs), binX }; }
   if (move === 'bỏ đi') return { x0: x, x1: x + (x >= giua ? 780 : -780) };
   if (move === 'chạy ra') return { x0: x, x1: x + (x >= giua ? 920 : -920) };
-  if (move === 'đi vào') return { x0: x + (x >= giua ? 640 : -640), x1: x };
-  if (move === 'bước tới' || move === 'chạy tới') return { x0: x, x1: voiX !== undefined ? x + (voiX - x) * .48 : kepV(x + (giua - x) * .5) };
-  if (move === 'lùi lại') return { x0: x, x1: kepV(x - Math.sign((voiX !== undefined ? voiX : giua) - x || 1) * 210 * cs) };
+  if (move === 'đi vào') return { x0: x + (x >= giua ? 640 : -640), x1: tranh(x) };
+  if (move === 'bước tới' || move === 'chạy tới') return { x0: x, x1: tranh(voiX !== undefined ? voiX - Math.sign(voiX - x || 1) * 330 * cs : kepV(x + (giua - x) * .5)) };
+  if (move === 'lùi lại') return { x0: x, x1: tranh(kepV(x - Math.sign((voiX !== undefined ? voiX : giua) - x || 1) * 210 * cs)) };
   if (move === 'kéo pháo') return { x0: kepV(x - 520 * cs), x1: kepV(x + 260 * cs) };
   if (move === 'xung phong') return { x0: kepV(x - 620 * cs), x1: kepV(x + 380 * cs) };
   if (move === 'vác đạn') return { x0: kepV(x - 560 * cs), x1: x };
   if (move === 'cắm cờ') return { x0: kepV(x - 420 * cs), x1: x };
-  if (move === 'đào hầm') return { x0: x, x1: kepV(x + 180 * cs) };
+  if (move === 'đào hầm') return { x0: x, x1: tranh(kepV(x + 180 * cs)) };
   return { x0: x, x1: x };
 };
 function dung(kb, dai) { // danh sách cú máy với giờ
@@ -195,7 +196,7 @@ function dung(kb, dai) { // danh sách cú máy với giờ
     // chỗ đứng: người nằm ở giường, người khác cách đều quanh giữa cảnh
     const nam = ten.filter(a => c.co[a]?.cu?.includes('nằm')), dung_ = ten.filter(a => !nam.includes(a)), V = DUNG[c.nen] || [640, 1780, 1110, .84], cs = V[3] * (kb.lichSu ? 1.18 : 1), giua = (V[0] + V[1]) / 2, sl = dung_.length;
     let kc = 345 * cs, hai = 0; if ((sl - 1) * kc + 250 * cs > V[1] - V[0]) { hai = 1; kc = Math.min(kc * .72, (V[1] - V[0] - 250 * cs) / (sl - 1)); } // đông quá thì đứng so le hai hàng, không tràn ra ngoài vùng trống
-    dung_.forEach((a, i) => { const sau = hai && i % 2; P[a] = { x: giua + (i - (sl - 1) / 2) * kc, y: V[2] - (sau ? 85 : 0), s: cs * (sau ? .92 : 1) }; }); nam.forEach(a => P[a] = { x: 450, y: 1000, s: .8, nam: 1 });
+    dung_.forEach((a, i) => { const sau = hai && i % 2; P[a] = { x: giua + (i - (sl - 1) / 2) * kc, y: V[2] - (sau ? 135 : 0), s: cs * (sau ? .9 : 1) }; }); nam.forEach(a => P[a] = { x: 450, y: 1000, s: .8, nam: 1 });
     ten.forEach(a => { const d = AI[c.vai[a]].e; P[a] = { ...P[a], ma: c.vai[a], e: c.co[a]?.e || (['khoc', 'cuoi', 'soc', 'gian', 'yeu'].includes(d) ? 'n' : d), cu: c.co[a]?.cu || [], vao: vao.includes(a) ? 1e9 : -9, ra: 1e9, tg: 0 }; if (nam.includes(a)) P[a].e = c.co[a].e || 'thuong'; });
     let truoc = null, dem = 0, moi = 1;
     const conDay = a => P[a] && P[a].vao < t && P[a].ra > t, ban = a => truoc && truoc !== a && conDay(truoc) ? truoc : ten.find(b => b !== a && conDay(b)); // người còn trong phòng để nói chuyện cùng
@@ -208,12 +209,12 @@ function dung(kb, dai) { // danh sách cú máy với giờ
         if (o.e) p.e = o.e; p.cu = o.cu.length ? o.cu : p.nam ? [] : p.cu.includes('quỳ') ? ['quỳ'] : []; p.tg = t; const manh = ['soc', 'gian', 'khoc'].includes(p.e); dem++;
         let kieu = moi || String(c.nen).startsWith('ls_') || (dem % 7 === 0 && sl + nam.length > 2) ? 'toan' : p.e === 'soc' || p.e === 'khoc' ? ['can', 'trung'][dem % 2] : ['doi', 'trung', 'doi'][dem % 3]; if (p.e === 'soc') am(t, 'dau', .7); else if (o.cu.includes('chỉ tay')) am(t, 'vut_nhe', 1.2);
         if (o.tieng) am(t + .05, o.tieng, 1);
-        const mv = o.move && !p.nam ? diDich(o.move, p.x, giua, ban(o.ai) ? P[ban(o.ai)].x : undefined, cs, V) : null;
+        const mv = o.move && !p.nam ? diDich(o.move, p.x, giua, ban(o.ai) ? P[ban(o.ai)].x : undefined, cs, V, ten.filter(b=>b!==o.ai&&conDay(b)).map(b=>P[b].x)) : null;
         if (mv) { kieu = 'toan'; if (!p.cu.includes(o.move)) p.cu = [o.move]; [0, .24, .48, .72].forEach(z => am(t + z * Math.min(d, 1.6), 'buoc', o.move.startsWith('chạy') ? 1.5 : 1.1)); if (o.move === 'vứt rác') am(t + Math.min(d + .3, 1.5) * .82, 'vut_rac', 1.1); if (o.move === 'bỏ đi') am(t + Math.min(d, 1.8), 'sap_cua', .55); }
         tl.noi.push({ i: o.i, t: t + .12 }); them(Math.max(d + .3, mv ? 1.5 : 0), { k: 'noi', ai: o.ai, voi: ban(o.ai), i: o.i, kieu: o.cu.some(q=>['giặt áo','nấu cơm','quét nhà','kéo pháo','đào hầm','cắm cờ','xung phong'].includes(q)) ? 'toan' : kieu, dem, move: o.move || o.cu.find(q=>['giặt áo','nấu cơm','quét nhà','kéo pháo','đào hầm','cắm cờ','xung phong','chạy'].includes(q)), ...(mv || {}) }); truoc = o.ai;
         if (mv) { p.x = mv.x1; if (o.move === 'bỏ đi' || o.move === 'chạy ra') p.ra = t; }
       } else if (o.k === 'ke') { const pp = o.ai && P[o.ai]; if (pp && o.cu && o.cu.length) { pp.cu = o.cu; pp.tg = t; } if (o.tieng) am(t + .05, o.tieng, 1);
-        const mv = pp && o.move && !pp.nam ? diDich(o.move, pp.x, giua, ban(o.ai) ? P[ban(o.ai)].x : undefined, cs, V) : null;
+        const mv = pp && o.move && !pp.nam ? diDich(o.move, pp.x, giua, ban(o.ai) ? P[ban(o.ai)].x : undefined, cs, V, ten.filter(b=>b!==o.ai&&conDay(b)).map(b=>P[b].x)) : null;
         if (mv) { pp.cu = [o.move]; pp.tg = t; [0, .24, .48, .72].forEach(z => am(t + z * Math.min(d, 1.6), 'buoc', 1.1)); if (o.move === 'vứt rác') am(t + Math.min(d + .35, 1.5) * .82, 'vut_rac', 1.1); }
         tl.noi.push({ i: o.i, t: t + .15 }); them(Math.max(d + .35, mv ? 1.5 : 0), { k: 'ke', ai: o.ai, i: o.i, kieu: moi || mv ? 'toan' : 'trung', dem: ++dem, move: o.move, ...(mv || {}) });
         if (mv) { pp.x = mv.x1; if (o.move === 'bỏ đi' || o.move === 'chạy ra') pp.ra = t; } }
@@ -254,7 +255,7 @@ function dungKe(kb, dai) {
       if (N.every(p => p.cu.includes('cúi chào'))) N.forEach(p => P[p.ten].lat = 0); // cùng cúi về một phía
       const goc = { c, nen: c.nen, P, giua, cs, sanY: V[2], ai: N[0].ten, voi: N[1]?.ten, dem, i: o.i }, them = (a, b, q) => tl.cu.push({ ...goc, t0: a, t1: b, k: 'ke1', ...q }), soc = N.some(p => p.e === 'soc');
       if (soc) am(t, 'dau', .55); if (o.vao) [0, .22, .44, .66].forEach(z => am(t + z, 'buoc', 1.3)); if (o.tieng) am(t + .05, o.tieng, 1);
-      const mvK = o.move && !nam && N[0] ? diDich(o.move, P[N[0].ten].x, giua, N[1] ? P[N[1].ten].x : undefined, cs, V) : null;
+      const mvK = o.move && !nam && N[0] ? diDich(o.move, P[N[0].ten].x, giua, N[1] ? P[N[1].ten].x : undefined, cs, V, N.slice(1).map(q=>P[q.ten].x)) : null;
       if (mvK) { P[N[0].ten].cu = [o.move]; [0, .24, .48, .72].forEach(z => am(t + z * Math.min(d, 1.6), 'buoc', 1.1)); if (o.move === 'vứt rác') am(t + Math.min(d, 1.5) * .82, 'vut_rac', 1.1); goc.move = o.move; Object.assign(goc, mvK); }
       const rong = N.length > 1 && !nam ? (N.length > 2 ? 'toan' : 'doi') : nam && N.length > 1 ? 'toan' : 'trung';
       if (o.tia) { am(t, 'ting', .8); them(t, t + d, { tia: 1, kieu: 'trung' }); }
@@ -290,6 +291,13 @@ function ngvai(g, s, a, t) { // một người trong cú máy
   if (noi && !p.cu.filter(q => q !== 'nói').length) d = NOI_TAY[s.dem % 3](u); for (const q of p.cu) d = { ...d, ...CU[q](t - p.tg) }; let di = 0;
   if (s.k === 'vao' && s.ai === a) { const v = mem(u / .85); x = XX(s, a) + (1 - v) * (p.lat ? 520 : -520); di = v < 1 ? 13 : 0; d = {}; } if (s.k === 'ra' && s.ai === a) { x = XX(s, a) + mem(u) * (p.x > s.giua ? 700 : -700); di = 13; }
   if (s.move && s.ai === a && s.x0 !== undefined) { const v = mem(u / Math.max(.45, (s.t1 - s.t0) * .8)); x = tron(s.x0, s.x1, v); if (s.move === 'đứng dậy') y += (1 - v) * 72 * cs; else if (s.move === 'ngồi xuống') y += v * 64 * cs; else di = v < 1 ? (s.move.startsWith('chạy') ? 17 : 13) : 0; }
+  // làn đi riêng: người đang đi ở hàng trước, người đứng tự lùi tránh, không đè lên nhau
+  const dangDi = (s.k === 'vao' || s.k === 'ra') && s.ai === a || s.move && s.ai === a && s.x0 !== undefined && di > 0;
+  if (dangDi) { y += 52 * cs; cs *= 1.045; }
+  else if (s.ai && s.ai !== a && s.P[s.ai] && !p.nam) { let mx = null; const q = s.P[s.ai];
+    if ((s.k === 'vao' || s.k === 'ra')) mx = XX(s, s.ai) + (s.k === 'vao' ? (1 - mem(u / .85)) * (q.lat ? 520 : -520) : mem(u) * (q.x > s.giua ? 700 : -700));
+    else if (s.move && s.x0 !== undefined) mx = tron(s.x0, s.x1, mem(u / Math.max(.45, (s.t1 - s.t0) * .8)));
+    if (mx !== null && Math.abs(x - mx) < 345 * cs) { x += Math.sign(x - mx || (x >= s.giua ? 1 : -1)) * (345 * cs - Math.abs(x - mx)) * .72; y -= 26 * cs; } }
   // đứng nghe: yên hoàn toàn, không đung đưa
   if (s.k === 'tat') { if (a === s.ai) d = u < .3 ? { tayP: [tron(.3, 2.3, mem(u / .3)), .5], nghieng: -.08 } : { tayP: [tron(2.3, 1.1, mem((u - .3) / .12)), tron(.5, .2, mem((u - .3) / .12))], nghieng: tron(-.08, .16, mem((u - .3) / .12)) }; else if (a === s.voi && u > .42) { const v = mem((u - .42) / .12); d = { dau: -.42 * v + .2 * mem((u - .9) / .4), nghieng: -.16 * v, tayP: [.5, 2.3 * v] }; } }
   if (d.rung) x += S_(t * 13) * .7;
