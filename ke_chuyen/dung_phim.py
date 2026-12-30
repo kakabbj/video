@@ -97,9 +97,29 @@ def chu_cam_xuc(chu, e):
     elif e == 'ngac' and not chu.endswith(('?', '!')):
         chu = chu.rstrip('.') + '?!' if '?' not in chu else chu
     return cue + chu
-def nhip_cam_xuc(x, e, toc=1):
+# Bo giong theo vai (mau Tom gui 30/12/2026, chi hoc phong cach/thong so, khong clone):
+# ong gia Thanh Binh gian nhip .93 nghi .28, buon .92 nghi .35 (gian bang luc/bien thien,
+# khong het deu; cuoi thuong xuong giong); nam thanh nien Hai Dang nhip .88 nghi .18;
+# nu thanh nien Quynh Anh hien dien +2dB@1.2kHz; bac si Quoc Tuan nhip .90 nghi .22.
+# nhip trong bang la he so tong (thay toc tuoi * he cam xuc de khong cham hai lan).
+GIONG_VAI = {
+    'Thanh Bình': {'nhip': {'gian': .93, 'buon': .92, 'khoc': .92},
+                   'nghi': {'gian': .28, 'buon': .35, 'khoc': .35},
+                   'tram': 2.5, 'tram_f': 200, 'choi': -3.0},
+    'Hải Đăng': {'nhip_mac': .88, 'nghi_mac': .18, 'tram': 2.5, 'tram_f': 200, 'choi': -3.0},
+    'Quỳnh Anh': {'nhip_mac': .97, 'nghi_mac': .15, 'tram': 2.0, 'tram_f': 200, 'hien': 2.0, 'choi': -3.0},
+    'Quốc Tuấn': {'nhip_mac': .90, 'nghi_mac': .22, 'tram': 3.0, 'tram_f': 200, 'hien': 1.5, 'choi': -2.5},
+}
+def nhip_cam_xuc(x, e, toc=1, giong=None):
     he, am, nghi, _ = CAM_XUC.get(e or 'n', CAM_XUC['n'])
-    x = doi_cao_toc(x, 0, max(.86, min(1.10, (toc or 1) * he)))
+    pf = GIONG_VAI.get(giong_bac(giong) if giong else '', {})
+    if (e or 'n') in pf.get('nhip', {}):
+        tong = pf['nhip'][e]; nghi = pf.get('nghi', {}).get(e, nghi)
+    elif 'nhip_mac' in pf:
+        tong = pf['nhip_mac'] * he; nghi = pf.get('nghi_mac', nghi)
+    else:
+        tong = (toc or 1) * he
+    x = doi_cao_toc(x, 0, max(.86, min(1.10, tong)))
     x = (x * am).astype(np.float32)
     if nghi: x = np.concatenate([np.zeros(int(SR * nghi), np.float32), x])
     return x
@@ -167,7 +187,7 @@ def doc_giong(loi, work):
                         else: break
                     except Exception: break
         if m: log(f'  nghe lại {i + 1}: {tot:.2f} | {nghe}')
-        kt.append({'cau': loi[i]['loi'], 'nghe': nghe, 'diem': 0 if loi[i]['loi'] in cam else round(tot, 2) if tot >= 0 else 1, 'mat_tieng': loi[i]['loi'] in cam, 'chua_kiem': tot < 0 and loi[i]['loi'] not in cam}); ra.append(nhip_cam_xuc(doc_wav(best), loi[i].get('e'), loi[i].get('toc', 1)))
+        kt.append({'cau': loi[i]['loi'], 'nghe': nghe, 'diem': 0 if loi[i]['loi'] in cam else round(tot, 2) if tot >= 0 else 1, 'mat_tieng': loi[i]['loi'] in cam, 'chua_kiem': tot < 0 and loi[i]['loi'] not in cam}); ra.append(nhip_cam_xuc(doc_wav(best, loi[i].get('giong')), loi[i].get('e'), loi[i].get('toc', 1), loi[i].get('giong')))
     return ra, kt
 
 def co_tieng(p):
@@ -185,7 +205,7 @@ def nhip_cau(x):
         else: ra.append([int(i), int(i)])
     return [[round(a * .02, 2), round((b + 1) * .02, 2)] for a, b in ra if b - a >= 2]
 
-def doc_wav(p):
+def doc_wav(p, giong=None):
     r, x = wavfile.read(p); x = x.astype(np.float32) / (32768 if x.dtype == np.int16 else 2147483648 if x.dtype == np.int32 else 1)
     if x.ndim > 1: x = x.mean(1)
     if r != SR:
@@ -195,7 +215,7 @@ def doc_wav(p):
     e = np.convolve(np.abs(x), np.ones(441) / 441, 'same'); w = np.nonzero(e > max(.003, .02 * e.max()))[0]
     x = x[max(0, w[0] - 1500): w[-1] + 3000].copy(); n = min(400, len(x) // 4); x[:n] *= np.linspace(0, 1, n); n = min(1500, len(x) // 3); x[-n:] *= np.linspace(1, 0, n)
     b, a = butter(2, 80 / (SR / 2), 'high'); x = lfilter(b, a, x)
-    x = am_am(x)  # giọng ấm: dày trầm, bớt chói, vang phòng rất nhẹ
+    x = am_am(x, giong)  # giọng ấm theo vai: dày trầm, hiện diện, bớt chói, vang phòng rất nhẹ
     act = np.abs(x) > .03 * np.abs(x).max(); x = x / (np.sqrt((x[act] ** 2).mean()) + 1e-9) * .17
     return (np.tanh(x * 1.15) / 1.15).astype(np.float32)
 
@@ -211,12 +231,22 @@ def _shelf(x, f0, db, loai):
         a = [(A + 1) - (A - 1) * cw + sq, 2 * ((A - 1) - (A + 1) * cw), (A + 1) - (A - 1) * cw - sq]
     return lfilter(np.array(b) / a[0], np.array(a) / a[0], x)
 
-def am_am(x):
-    """Ấm giọng không đổi cao độ: +3dB trầm 220Hz, -2.5dB chói 6.5kHz,
-    vang phòng rất nhẹ (2 phản xạ sớm 23/37ms, mức 0.05/0.03) cho cảm giác
-    gần micro trong nhà như kênh mẫu; nén mềm ở bước sau."""
-    y = _shelf(x.astype(np.float64), 220, 3.0, 'low')
-    y = _shelf(y, 6500, -2.5, 'high')
+def _peak(x, f0, db, q=1.0):
+    # biquad peaking RBJ: tang hien dien quanh f0 (nu thanh nien +2dB@1.2kHz)
+    A = 10 ** (db / 40); w = 2 * np.pi * f0 / SR; cw, sw = np.cos(w), np.sin(w)
+    al = sw / (2 * q)
+    b = [1 + al * A, -2 * cw, 1 - al * A]
+    a = [1 + al / A, -2 * cw, 1 - al / A]
+    return lfilter(np.array(b) / a[0], np.array(a) / a[0], x)
+
+def am_am(x, giong=None):
+    """Ấm giọng không đổi cao độ: mặc định +3dB trầm 220Hz, -2.5dB chói 6.5kHz;
+    giọng theo vai (GIONG_VAI) trầm/hiện diện/chói riêng. Vang phòng rất nhẹ
+    (2 phản xạ sớm 23/37ms, mức 0.05/0.03); nén mềm ở bước sau."""
+    pf = GIONG_VAI.get(giong_bac(giong) if giong else '', {})
+    y = _shelf(x.astype(np.float64), pf.get('tram_f', 220), pf.get('tram', 3.0), 'low')
+    if pf.get('hien'): y = _peak(y, 1200, pf['hien'])
+    y = _shelf(y, 6500, pf.get('choi', -2.5), 'high')
     r = y.copy()
     for ms, g in ((23, .05), (37, .03)):
         k = int(SR * ms / 1000); r[k:] += y[:-k] * g

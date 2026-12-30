@@ -15,9 +15,10 @@ const DOAN_E=[['khoc',/khóc|nước mắt|nức nở|òa lên/],['ngac',/giật
 const DOAN_C=[['gọi điện',/gọi điện|gọi về|điện thoại reo|nghe máy|a ?lô|alo|mẹ gọi/],['xem điện thoại',/nhắn tin|tin nhắn|điện thoại|mở máy|zalo|facebook/],['lắc đầu',/tôi lắc đầu/],['ăn',/bát mì|ăn mì|ăn cơm|bữa tối|gói mì|bát cơm|húp/],['cầm hộ chiếu',/hộ chiếu|visa|vé máy bay|tấm vé|cầm vé/],['quỳ',/quỳ/],['chắp tay',/van xin|cầu xin|khấn|lạy/],['cúi chào',/cúi đầu|xin lỗi|cảm ơn|dạ thưa|xin chào|chào /],['ôm',/ôm chầm|ôm lấy|ôm mẹ|ôm con/],['nhảy mừng',/reo lên|nhảy lên|sung sướng/],['lau mồ hôi',/mồ hôi|mệt lả|kiệt sức/],['làm việc',/làm thêm|rửa bát|dọn dẹp|lau bàn|đi làm|cấy lúa|quét nhà|nấu cơm|tan ca|ca làm/],['suy nghĩ',/nghĩ|tính toán|tự hỏi|phân vân|học bài|đếm lại/],['chạy',/chạy/],['đi',/bước đi|lên đường|đi bộ|đi mãi|bước xuống|bước ra|cuốc bộ/],['chỉ tay',/chỉ tay|chỉ vào|kia kìa/],['vẫy tay',/vẫy|tạm biệt/],['lau nước mắt',/khóc|nước mắt/],['ngồi',/ngồi/],['lắc đầu',/không được|lắc đầu|không phải/],['gật đầu',/gật đầu|đồng ý|vâng/]];
 const doanE=s=>{s=bo(s);const m=DOAN_E.find(([,r])=>r.test(s));return m&&m[0];},doanC=s=>{s=bo(s);const m=DOAN_C.find(([,r])=>r.test(s));return m&&m[0];};
 /* Preset VieNeu that (25 giong, do 30/12/2026, metadata gender/region + cao do): KHONG co preset be trai/be gai. Be trai dung giong NAM Bac tre/cao nhat Adam bua 158Hz, Quoc Tuan 146Hz (Hai Dang 167Hz de danh nguoi ke); be gai Truc Ly 242Hz nu Bac; thieu nu Doan Trang 232Hz; me Mai Anh 196Hz; ba Ngoc Linh 185Hz (nu Bac tram nhat); chu Thien Minh 113Hz. Cam dung giong nu cho vai nam va nguoc lai. */
-const G_POOL={nam:{be:['Adam bựa','Quốc Tuấn','Thanh Bình','Minh Đức'],thieu:['Adam bựa','Quốc Tuấn','Thanh Bình','Minh Đức'],thanh:['Quốc Tuấn','Minh Đức','Xuân Vĩnh','Thanh Bình','Thiện Minh'],trung:['Thiện Minh','Xuân Vĩnh','Phạm Tuyên','Quốc Tuấn'],gia:['Phạm Tuyên','Thiền Tâm Đức','Xuân Vĩnh','Thanh Bình']},nu:{be:['Trúc Ly','Quỳnh Anh','Đoan Trang'],thieu:['Đoan Trang','Quỳnh Anh','Mai Anh'],thanh:['Mai Anh','Ngọc Linh','Trúc Ly','Quỳnh Anh','Đoan Trang'],trung:['Mai Anh','Ngọc Linh','Đoan Trang'],gia:['Ngọc Linh','Mai Anh','Đoan Trang']}};
-const G_NAM=G_POOL.nam.thanh,G_NU=G_POOL.nu.thanh,G_KE=['Ngọc Huyền','Hải Đăng'];
-const tuoiVai=(t,id)=>{const s=bo(t);if(/^(be_)/.test(id)||/(^|\s)(bé|nhóc)(\s|$)/.test(s))return'be';if(/^(ba|ong|but)$/.test(id)||/(cụ|ông lão|bà lão|lão)/.test(s))return'gia';if(/^(me|bo|ba_chu|di_ghe|me_ngheo|chu_quan|chu_hang_xom|co_hang_xom|thay_giao|vua|hoang_hau|phu_ong)$/.test(id)||/(^|\s)(bà|mẹ|bố|bác|chú|dì|quan|vua)(\s|$)/.test(s))return'trung';if(/^(cong_chua|hoang_tu)$/.test(id)||/(thiếu niên|học sinh|sinh viên)/.test(s))return'thieu';return'thanh';};
+/* Bo giong theo vai (mau Tom gui 30/12/2026, hoc phong cach/thong so): ong gia Thanh Binh, nam thanh nien Hai Dang, nu thanh nien Quynh Anh (+hien dien), bac si Quoc Tuan; chu hang xom Thien Minh, thieu nu Doan Trang, me Mai Anh, ba Ngoc Linh rieng, khong trung. Nhip/nghi/EQ rieng tung giong o ke_chuyen/dung_phim.py GIONG_VAI. */
+const G_POOL={nam:{be:['Adam bựa','Quốc Tuấn','Minh Đức'],thieu:['Adam bựa','Quốc Tuấn','Minh Đức'],thanh:['Hải Đăng','Minh Đức','Xuân Vĩnh'],trung:['Quốc Tuấn','Thiện Minh','Xuân Vĩnh','Phạm Tuyên'],gia:['Thanh Bình','Phạm Tuyên','Thiền Tâm Đức','Xuân Vĩnh']},nu:{be:['Trúc Ly','Quỳnh Anh','Đoan Trang'],thieu:['Đoan Trang','Quỳnh Anh'],thanh:['Quỳnh Anh','Trúc Ly','Ngọc Huyền'],trung:['Mai Anh','Ngọc Linh','Đoan Trang'],gia:['Ngọc Linh','Mai Anh','Đoan Trang']}};
+const G_NAM=G_POOL.nam.thanh,G_NU=G_POOL.nu.thanh,G_KE=['Ngọc Huyền'];
+const tuoiVai=(t,id)=>{const s=bo(t);if(/^(be_)/.test(id)||/(^|\s)(bé|nhóc)(\s|$)/.test(s))return'be';if(/^(ba|ba_tu|ong|ong_noi|but)$/.test(id)||/(cụ|ông lão|bà lão|lão)/.test(s))return'gia';if(/^(me|bo|bo_teo|ba_chu|di_ghe|me_ngheo|chu_quan|chu_hang_xom|co_hang_xom|thay_giao|vua|hoang_hau|phu_ong|bac_si)$/.test(id)||/(^|\s)(bà|mẹ|bố|bác|chú|dì|quan|vua)(\s|$)/.test(s))return'trung';if(/^(cong_chua|hoang_tu|chi_gai_que|ban_lua)$/.test(id)||/(thiếu niên|học sinh|sinh viên)/.test(s))return'thieu';return'thanh';};
 const LENH=/^\s*(TÊN|KIỂU|KHUNG|NHẠC|VAI|NGƯỜI KỂ|CẢNH|KỂ|VÀO|RA|CHỮ|XOÁY|KẾT|BẢNG|NGUỒN|DẤU|NGHĨ|BÀI ĐĂNG)\s*(\([^)]*\))?\s*:/i;
 
 // Kịch bản tự do người dùng tự dán (TẬP/Thể loại/Bối cảnh/Nhân vật: tên - tuổi,
@@ -35,6 +36,9 @@ function loaiTuMoTa(ten,mo){
  if(/^(ông|ông nội|ông ngoại|cụ ông)(?=\s|$)/.test(bo(ten))||tuoi>=60)return /râu bạc/.test(s)?'ong_noi':'ong';
  if(/^(mẹ|má)(?=\s|$)/.test(bo(ten)))return'me';
  if(/^(bố|ba|cha)(?=\s|$)/.test(bo(ten)))return que?'bo_teo':'bo';
+ if(/bác sĩ|thần y/.test(s))return'bac_si';
+ if(/cô gái|nữ thanh niên|thanh niên nữ/.test(s))return'nu';
+ if(/chàng trai|nam thanh niên|thanh niên nam/.test(s))return'nam';
  if(/cô giáo/.test(s))return que?'co_giao_tre':'co_giao';
  if(/thầy giáo/.test(s))return'thay_giao';
  if(tuoi&&tuoi<=11||/^(cu|bé|nhóc)(?=\s|$)/.test(bo(ten))||/bé trai|bé gái|cậu bé|cô bé|thằng bé|con bé/.test(s))
@@ -131,7 +135,7 @@ function docKB(s,o={}){
  const giongMeta={};kb.giongVai=giongMeta;
  const giongCua=t=>{if(giong[t])return giong[t];const v=VAI[vai[t]],tuoi=tuoiVai(t,vai[t]),pool=G_POOL[v.nu?'nu':'nam'][tuoi],da=new Set(Object.values(giong));
   const mac=v.giong&&pool.includes(v.giong)?v.giong:null;let h=0;for(const ch of bo(t))h=(h*31+ch.codePointAt(0))>>>0;
-  const thuTu=[...(mac?[mac]:[]),...pool.slice(h%pool.length),...pool];
+  const thuTu=[...(mac?[mac]:[]),...pool]; // giong dau pool la giong chuan cua vai/tuoi, khong xoay hash
   const chon=thuTu.find(x=>!da.has(x)&&!G_KE.includes(x))||thuTu[0];giong[t]=chon;
   giongMeta[t]={giong:chon,nu:!!v.nu,tuoi,cao:{be:2,thieu:1,thanh:0,trung:-1,gia:-2}[tuoi],toc:{be:1.06,thieu:1.03,thanh:1,trung:.97,gia:.92}[tuoi]};return chon;};
  const THAY=[['nam','ban_nam','ban_nam2','tong_tai','tu_van'],['nu','ban_nu','ban_nu2','y_ta','co_giao'],['bo','chu_hang_xom','thay_giao'],['me','co_hang_xom','ba_chu'],['trai_ngheo','hoang_tu','linh'],['co_tam','co_cam','cong_chua']],doiKieu=(m,t)=>{const da=Object.entries(vai).filter(([k])=>k!==t).map(x=>x[1]);if(!da.includes(m))return m;const L=THAY.find(L=>L.includes(m));return L&&L.find(x=>!da.includes(x))||m;};

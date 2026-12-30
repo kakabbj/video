@@ -10,22 +10,27 @@ sys.path.insert(0, os.path.join(GOC, 'ke_chuyen'))
 import dung_phim as D
 FF = 'ffmpeg'
 # Ngọc Huyền chỉ đọc lời kể; nhân vật gán theo giới tính + tuổi trong mô tả NHÂN VẬT
-POOL = {'nam_thanh': ['Quốc Tuấn', 'Quốc Tuấn', 'Thiện Minh', 'Minh Đức', 'Xuân Vĩnh'],
-        'nu_thanh': ['Trúc Ly', 'Mai Anh', 'Quỳnh Anh', 'Ngọc Linh', 'Mai Anh'],
-        'nam_trung': ['Phạm Tuyên', 'Thiện Minh', 'Phạm Tuyên', 'Thanh Bình'],
-        'nu_trung': ['Ngọc Linh', 'Mai Anh', 'Đoan Trang', 'Mai Anh'],
-        'nam_gia': ['Phạm Tuyên', 'Thiền Tâm Đức', 'Xuân Vĩnh', 'Thanh Bình'],
-        'nu_gia': ['Ngọc Linh', 'Mai Anh', 'Đoan Trang', 'Đoan Trang'],
-        'nam_be': ['Adam bựa', 'Quốc Tuấn'], 'nu_be': ['Trúc Ly', 'Quỳnh Anh']}  # VieNeu khong co preset be trai: dung giong nam Bac tre nhat, khong dung giong nu
+# Bo giong theo vai (mau Tom gui 30/12/2026): ong Thanh Binh, nam thanh Hai Dang,
+# nu thanh Quynh Anh, bac si/trung Quoc Tuan dau; chu Thien Minh, me Mai Anh, ba Ngoc Linh rieng.
+POOL = {'nam_thanh': ['Hải Đăng', 'Minh Đức', 'Xuân Vĩnh'],
+        'nu_thanh': ['Quỳnh Anh', 'Trúc Ly', 'Ngọc Huyền'],
+        'nam_trung': ['Quốc Tuấn', 'Thiện Minh', 'Xuân Vĩnh', 'Phạm Tuyên'],
+        'nu_trung': ['Mai Anh', 'Ngọc Linh', 'Đoan Trang'],
+        'nam_gia': ['Thanh Bình', 'Phạm Tuyên', 'Thiền Tâm Đức', 'Xuân Vĩnh'],
+        'nu_gia': ['Ngọc Linh', 'Mai Anh', 'Đoan Trang'],
+        'nam_be': ['Adam bựa', 'Quốc Tuấn', 'Minh Đức'], 'nu_be': ['Trúc Ly', 'Quỳnh Anh', 'Đoan Trang']}  # VieNeu khong co preset be trai: dung giong nam Bac tre nhat, khong dung giong nu
 def _pool_cua(ten, desc):
     t = (ten + ' ' + desc).lower()
     nu = bool(re.search(r'(^|\s)(bà|cô|chị|mẹ|dì|thím|nữ|gái|vợ|dâu)(\s|$)', t)) or ten.split()[-1].lower() in ('lan','hoa','mai','hương','thảo','trang','huyền','hà','thu','ngọc','linh','phương','yến','quỳnh','bích','uyên','hoài')
     if re.search(r'(bé|nhóc|con nít)', t): tuoi = 'be'
-    elif re.search(r'(cụ|ông lão|bà lão|già)', t): tuoi = 'gia'
+    elif re.search(r'(bác sĩ|thần y)', t): tuoi = 'trung'  # bac si Quoc Tuan dau pool nam_trung
+    elif re.search(r'(cụ|ông|bà nội|bà ngoại|bà lão|già)', t): tuoi = 'gia'
     elif re.search(r'(^|\s)(anh|chị|em|cô gái|chàng)(\s|$)', t): tuoi = 'thanh'
     elif re.search(r'(^|\s)(bà|mẹ|bố|cha|bác|chú|dì|thím)(\s|$)', t): tuoi = 'trung'
     else: tuoi = 'thanh'
-    return POOL[('nu_' if nu else 'nam_') + tuoi], {'be': (2, 1.06), 'thanh': (0, 1), 'trung': (-1, .97), 'gia': (-2, .92)}[tuoi]
+    pool = POOL[('nu_' if nu else 'nam_') + tuoi]
+    if re.search(r'(^|\s)chú(\s|$)', t): pool = pool[1:] + pool[:1]  # chu hang xom Thien Minh, Quoc Tuan danh bac si
+    return pool, {'be': (2, 1.06), 'thanh': (0, 1), 'trung': (-1, .97), 'gia': (-2, .92)}[tuoi]
 
 def parse(script):
     ten = 'Truyện làng quê'; nhanvat = {}; canh = []; cur = None; _giong_da = {}
