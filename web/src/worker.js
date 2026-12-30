@@ -118,7 +118,7 @@ async function cookieTaiKhoan(env, u) {
   const exp = Date.now() + 30 * 864e5;
   return `hdvt2=${u}.${exp}.${await sha256(u + '|' + exp + '|' + env.APP_PASSWORD)}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`;
 }
-const TRANG_DANG_NHAP = `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+const TRANG_DANG_NHAP = `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="/lam-phim/icon-180.png?v=20261231b">
 <title>Xưởng video — Đăng nhập</title><style>body{font-family:system-ui,sans-serif;background:#f7f3e9;display:flex;justify-content:center;padding:40px 16px}
 main{background:#fff;border-radius:18px;padding:28px;max-width:400px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.08)}h1{font-size:22px;margin:0 0 6px}
 p{color:#5d554c}label{display:block;font-weight:600;margin:14px 0 4px}input{width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #ddd3c2;border-radius:10px;font-size:16px}
@@ -697,7 +697,7 @@ async function videoProxy(req, env, id, dl, loai = 'job') {
 
 const trang = (h, nd) => {
   const u = nd ? nd.u : CHU;
-  const dau = `<link rel=icon type=image/png href=/icon-180.png><link rel=apple-touch-icon href=/apple-touch-icon.png><meta name=author content="Xưởng video by thb.id.vn"><script>window.TK=${JSON.stringify(u)};window.TK_ADMIN=${nd && nd.admin ? 'true' : 'false'};window.TK_TRANG_THAI=${JSON.stringify(nd ? nd.trang_thai : 'duyet')};
+  const dau = `<link rel="icon" type="image/png" href="/icon-180.png?v=20261231b"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261231b"><link rel="manifest" href="/manifest.webmanifest?v=20261231b"><meta name=author content="Xưởng video by thb.id.vn"><script>window.TK=${JSON.stringify(u)};window.TK_ADMIN=${nd && nd.admin ? 'true' : 'false'};window.TK_TRANG_THAI=${JSON.stringify(nd ? nd.trang_thai : 'duyet')};
   if(window.TK!=='${CHU}'){const g=localStorage.getItem.bind(localStorage),st=localStorage.setItem.bind(localStorage),rm=localStorage.removeItem.bind(localStorage);
   const khoa=k=>/^(ai_|do_vat_them|canh_them)/.test(k)?window.TK+':'+k:k;
   localStorage.getItem=k=>g(khoa(k));localStorage.setItem=(k,v)=>st(khoa(k),v);localStorage.removeItem=k=>rm(khoa(k));}</script>`;
@@ -770,7 +770,8 @@ const trang = (h, nd) => {
   if (nd && nd.thb) {
     // Qua thb.id.vn/lam-phim: duong dan tuyet doi trong trang phai di qua /lam-phim,
     // khong thi script/API 404 (vd /am/*.js) roi trang tu hien cong mat khau cu.
-    out = out.replace(/(src|href)="\/(?!lam-phim\/|dang-)/g, '$1="/lam-phim/')
+    out = out.replace(/(src|href)=\/(?!lam-phim\/|dang-)([^\s>]+)/g, '$1="/lam-phim/$2"')
+             .replace(/(src|href)="\/(?!lam-phim\/|dang-)/g, '$1="/lam-phim/')
              .replace(/(src|href)='\/(?!lam-phim\/|dang-)/g, "$1='/lam-phim/")
              .replace(/([\s(=,])'\/(api|kt|kc|ph|am|img|v|anime|kich-tinh|ke-chuyen|phim-hay|cai-dat|lich-su|lang-que|ve-tay|phim-test|kho-du-lieu|kho-du-lieu-test)\//g, "$1'/lam-phim/$2/")
              .replace(/([\s(=,])`\/(api|kt|kc|ph|am|img|v)\//g, '$1`/lam-phim/$2/')
@@ -933,13 +934,13 @@ export default {
     // ---------- biểu tượng ứng dụng (thêm vào màn hình chính) ----------
     if (p === '/apple-touch-icon.png' || p === '/apple-touch-icon-precomposed.png' || p === '/icon-180.png' || p === '/icon-512.png' || p === '/favicon.ico') {
       const r = await rawFile(env, `engine/assets/app_icon_${p === '/icon-512.png' ? 512 : 180}.png`);
-      return new Response(r.body, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=3600' } });
+      return new Response(r.body, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=31536000, immutable' } });
     }
     if (p === '/manifest.webmanifest') {
       return new Response(JSON.stringify({
-        name: 'Xưởng video by thb.id.vn', short_name: 'Xưởng video', start_url: '/', scope: '/', display: 'standalone',
+        name: 'Xưởng video by thb.id.vn', short_name: 'Xưởng video', start_url: './kich-tinh', scope: './', display: 'standalone',
         background_color: '#f7f3e9', theme_color: '#2046aa', lang: 'vi',
-        icons: [{ src: '/icon-180.png', sizes: '180x180', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }],
+        icons: [{ src: 'icon-180.png?v=20261231b', sizes: '180x180', type: 'image/png' }, { src: 'icon-512.png?v=20261231b', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }],
       }), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
     }
     if (p === '/api/login' && req.method === 'POST') {
