@@ -12,13 +12,13 @@ FF = 'ffmpeg'
 # Ngọc Huyền chỉ đọc lời kể; nhân vật gán theo giới tính + tuổi trong mô tả NHÂN VẬT
 # Bo giong theo vai (mau Tom gui 30/12/2026): ong Thanh Binh, nam thanh Hai Dang,
 # nu thanh Quynh Anh, bac si/trung Quoc Tuan dau; chu Thien Minh, me Mai Anh, ba Ngoc Linh rieng.
-POOL = {'nam_thanh': ['Hải Đăng', 'Minh Đức', 'Xuân Vĩnh'],
-        'nu_thanh': ['Quỳnh Anh', 'Trúc Ly', 'Ngọc Huyền'],
-        'nam_trung': ['Quốc Tuấn', 'Thiện Minh', 'Xuân Vĩnh', 'Phạm Tuyên'],
-        'nu_trung': ['Mai Anh', 'Ngọc Linh', 'Đoan Trang'],
-        'nam_gia': ['Thanh Bình', 'Phạm Tuyên', 'Thiền Tâm Đức', 'Xuân Vĩnh'],
-        'nu_gia': ['Ngọc Linh', 'Mai Anh', 'Đoan Trang'],
-        'nam_be': ['Adam bựa', 'Quốc Tuấn', 'Minh Đức'], 'nu_be': ['Trúc Ly', 'Quỳnh Anh', 'Đoan Trang']}  # VieNeu khong co preset be trai: dung giong nam Bac tre nhat, khong dung giong nu
+POOL = {'nam_thanh': ['Hải Đăng', 'Nam thanh niên clone', 'Tuấn clone', 'Minh Đức', 'Xuân Vĩnh'],
+        'nu_thanh': ['Quỳnh Anh', 'Hương clone', 'Cô em clone', 'Trúc Ly', 'Ngọc Huyền'],
+        'nam_trung': ['Quốc Tuấn', 'Bác sĩ clone', 'Bác sĩ clone 2', 'Thiện Minh', 'Xuân Vĩnh', 'Phạm Tuyên'],
+        'nu_trung': ['Mai Anh', 'Thoa clone', 'Hương clone', 'Ngọc Linh', 'Đoan Trang'],
+        'nam_gia': ['Thanh Bình', 'Ông clone', 'Phạm Tuyên', 'Thiền Tâm Đức', 'Xuân Vĩnh'],
+        'nu_gia': ['Ngọc Linh', 'Bà Ú clone', 'Mai Anh', 'Đoan Trang'],
+        'nam_be': ['Adam bựa', 'Khánh clone', 'Quốc Tuấn', 'Minh Đức'], 'nu_be': ['Trúc Ly', 'Mít clone', 'Quỳnh Anh', 'Đoan Trang']}  # VieNeu khong co preset be trai: dung giong nam Bac tre nhat, khong dung giong nu
 def _pool_cua(ten, desc):
     t = (ten + ' ' + desc).lower()
     nu = bool(re.search(r'(^|\s)(bà|cô|chị|mẹ|dì|thím|nữ|gái|vợ|dâu)(\s|$)', t)) or ten.split()[-1].lower() in ('lan','hoa','mai','hương','thảo','trang','huyền','hà','thu','ngọc','linh','phương','yến','quỳnh','bích','uyên','hoài')
@@ -67,6 +67,7 @@ def parse(script):
             if ten_nv in _giong_da:
                 giong, cao, toc = _giong_da[ten_nv]
             elif not giong:
+                giong = {'hương':'Hương clone','mít':'Mít clone','khánh':'Khánh clone','tuấn':'Tuấn clone','thoa':'Thoa clone','ú':'Bà Ú clone'}.get(ten_nv.strip().lower().split()[-1])
                 pool, (cao, toc) = _pool_cua(ten_nv, desc)
                 da = {v[0] for v in _giong_da.values()}
                 giong = next((x for x in pool if x not in da), pool[0])

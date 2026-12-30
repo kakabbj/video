@@ -159,7 +159,7 @@ function ngoac(s) { const r = { cu: [] }; for (const p of (s || '').split(',').m
 
 // GIỌNG NHÂN VẬT theo giới tính + tuổi + vai (bộ giọng mẫu Tom gửi 30/12/2026): ông Thanh Bình, nam thanh niên Hải Đăng, nữ thanh niên Quỳnh Anh, bác sĩ Quốc Tuấn; chú Thiện Minh, thiếu nữ Đoan Trang, mẹ Mai Anh riêng. Ngọc Huyền để dành người kể.
 const GIONG_KE = ['Ngọc Huyền'];
-const POOL_GIONG = {nam:{be:['Adam bựa','Quốc Tuấn','Minh Đức'],thieu:['Adam bựa','Quốc Tuấn','Minh Đức'],thanh:['Hải Đăng','Minh Đức','Xuân Vĩnh'],trung:['Quốc Tuấn','Thiện Minh','Xuân Vĩnh','Phạm Tuyên'],gia:['Thanh Bình','Phạm Tuyên','Thiền Tâm Đức','Xuân Vĩnh']},nu:{be:['Trúc Ly','Quỳnh Anh','Đoan Trang'],thieu:['Đoan Trang','Quỳnh Anh'],thanh:['Quỳnh Anh','Trúc Ly','Ngọc Huyền'],trung:['Mai Anh','Ngọc Linh','Đoan Trang'],gia:['Ngọc Linh','Mai Anh','Đoan Trang']}};
+const POOL_GIONG = {nam:{be:['Adam bựa','Khánh clone','Quốc Tuấn','Minh Đức'],thieu:['Adam bựa','Quốc Tuấn','Minh Đức'],thanh:['Hải Đăng','Nam thanh niên clone','Tuấn clone','Minh Đức','Xuân Vĩnh'],trung:['Quốc Tuấn','Bác sĩ clone','Bác sĩ clone 2','Thiện Minh','Xuân Vĩnh','Phạm Tuyên'],gia:['Thanh Bình','Ông clone','Phạm Tuyên','Thiền Tâm Đức','Xuân Vĩnh']},nu:{be:['Trúc Ly','Mít clone','Quỳnh Anh','Đoan Trang'],thieu:['Đoan Trang','Cô em clone','Quỳnh Anh'],thanh:['Quỳnh Anh','Hương clone','Cô em clone','Trúc Ly','Ngọc Huyền'],trung:['Mai Anh','Thoa clone','Hương clone','Ngọc Linh','Đoan Trang'],gia:['Ngọc Linh','Bà Ú clone','Mai Anh','Đoan Trang']}};
 const NAM_ = POOL_GIONG.nam.thanh, NU_ = POOL_GIONG.nu.thanh;
 const TEN_NU = /(trưng trắc|trưng nhị|lê chân|bà trưng|hai bà|thị sách|man thiện|bích hoài|bích uyên|huyền khanh)/;
 const TEN_NAM = /(tô định|thi sách|dân phu|lạc tướng|đội trưởng)/;
@@ -312,7 +312,7 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     const pool = POOL_GIONG[nu ? 'nu' : 'nam'][tuoi];
     const da = new Set(Object.values(giong));
     // giọng mặc định của kiểu chỉ dùng khi đúng giới/tuổi của nhân vật này
-    const mac = GIONG[ma] && pool.includes(GIONG[ma]) ? GIONG[ma] : null;
+    const mac = {'hương':'Hương clone','mít':'Mít clone','khánh':'Khánh clone','tuấn':'Tuấn clone','thoa':'Thoa clone','ú':'Bà Ú clone'}[ten.normalize('NFC').toLowerCase().trim().split(' ').pop()] || (GIONG[ma] && pool.includes(GIONG[ma]) ? GIONG[ma] : null);
     const thuTu = [...(mac ? [mac] : []), ...pool]; // giọng đầu pool là giọng chuẩn vai/tuổi
     const chon = thuTu.find(x => !da.has(x) && !GIONG_KE.includes(x)) || thuTu[0];
     giong[ten] = chon; const hach = ['quan','tong_tai','dai_ca'].includes(ma); giongMeta[ten] = { giong: chon, nu: !!nu, tuoi, cao: 0, toc: 1 }; // quan/tổng tài hách dịch bằng nét mặt/lời thoại, không hạ cao độ (ồm)

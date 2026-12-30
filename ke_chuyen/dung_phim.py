@@ -59,8 +59,24 @@ DOI_BAC = {'Quang Sơn': 'Phạm Tuyên', 'Thái Sơn': 'Thiện Minh', 'Minh Tr
            'Già Nam Ông Gát Chim': 'Phạm Tuyên', 'Già Nam Tư Cang': 'Thiền Tâm Đức', 'Già Nam Bảy Núi': 'Xuân Vĩnh',
            'Già Nam Núi Cấm': 'Thanh Bình', 'Già Nam Ông Út': 'Thiện Minh',
            'Già Nữ Bà Ngoại': 'Ngọc Linh', 'Già Nữ Bà 80': 'Mai Anh', 'Già Nữ Bà Âm Phủ': 'Đoan Trang', 'Già Nữ Bà 90': 'Quỳnh Anh'}
+# Giong MOI clone tu mau Tom gui 30/12/2026, them vao thu vien, giu nguyen giong cu.
+# Nu thanh nien clone da bo theo Tom, vai nu thanh nien giu Quynh Anh.
+GIONG_CLONE = {  # ten hien thi: (file ref trong engine/assets/giong, gender)
+    'Ông clone': ('ong_clone.wav', 'male'),
+    'Nam thanh niên clone': ('nam_thanh_nien_clone.wav', 'male'),
+    'Bác sĩ clone': ('bac_si_clone.wav', 'male'),
+    'Bác sĩ clone 2': ('bac_si_clone_2.wav', 'male'),
+    'Bà Ú clone': ('ba_u_clone.wav', 'female'),
+    'Hương clone': ('huong_clone.wav', 'female'),
+    'Cô em clone': ('co_em_clone.wav', 'female'),
+    'Mít clone': ('mit_clone.wav', 'female'),
+    'Khánh clone': ('khanh_clone.wav', 'male'),
+    'Tuấn clone': ('tuan_clone.wav', 'male'),
+    'Thoa clone': ('thoa_clone.wav', 'female'),
+}
 def giong_bac(g):
     g = (g or '').strip()
+    if g in GIONG_CLONE or g.startswith('clone:'): return g
     if g in GIONG_BAC: return g
     for k, v in DOI_BAC.items():
         if k.lower() == g.lower(): return v
@@ -138,7 +154,16 @@ def doc_giong(loi, work):
     ds = [str(x[1] if isinstance(x, (list, tuple)) else x) for x in tts.list_preset_voices()]
     log('Giọng VieNeu có:', ', '.join(ds))
     GIONG_NU = ['Mai Anh', 'Trúc Ly', 'Ngọc Huyền', 'Trúc Ly', 'Ngọc Linh', 'Quỳnh Anh', 'Đoan Trang']
+    _clone_da = set()
     def chon_giong(gb):
+        if gb in GIONG_CLONE or gb.startswith('clone:'):
+            ten = gb if gb in GIONG_CLONE else gb[6:].rsplit('.', 1)[0].replace('_', ' ')
+            if ten not in _clone_da:
+                tep_ref, gioi = GIONG_CLONE.get(gb, (gb[6:], 'female' if re.search(r'ba|huong|co', gb) else 'male'))
+                duong = os.path.join(GOC, 'engine', 'assets', 'giong', tep_ref)
+                tts.add_voice(ten, duong, denoise=True, gender=gioi, description='Giong moi clone tu mau Tom gui 30/12/2026, giu giong cu')
+                _clone_da.add(ten); log('Đã nạp giọng clone mới:', ten)
+            return ten
         if gb in ds: return gb
         hit = next((d for d in ds if gb.lower() in d.lower() or d.lower() in gb.lower()), None)
         if hit: return hit
