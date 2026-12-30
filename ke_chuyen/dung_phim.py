@@ -369,6 +369,8 @@ def tron_tieng(tl, giong, nhac, vol, work):
     for c in tl['canh']:
         a, b = c['t0'], min(c['t1'], tl['T']); x = nen_tieng(c['amb'], b - a + .25); i = int(a * SR); am[i:i + len(x)] += x[:len(am) - i]
     v = np.convolve((np.abs(vo) > .01)[::441].astype(float), np.ones(45) / 45, 'same'); T = np.arange(len(vo)) / SR; noi = np.clip(np.interp(T, np.arange(len(v)) * .01, v) * 1.6, 0, 1)
+    # Chỉ dùng 3 bản nhạc tự soạn đã kiểm chứng không lời/quảng cáo; nhạc lạ tải lên không vào phim.
+    if nhac not in ('nhe_nhang', 'tuoi_sang', 'tram_lang', 'tat'): nhac = 'nhe_nhang'
     mu = np.zeros_like(vo); f = next((os.path.join(GOC, 'engine', 'assets', 'nhac', nhac + e) for e in ('.m4a', '.mp3', '.wav') if os.path.exists(os.path.join(GOC, 'engine', 'assets', 'nhac', nhac + e))), None)
     if f and nhac != 'tat':
         raw = subprocess.run([FF, '-v', 'error', '-i', f, '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout; m = np.frombuffer(raw, np.int16).astype(np.float64) / 32768
