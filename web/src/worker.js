@@ -1369,13 +1369,9 @@ export default {
         return new Response(r.body, { headers: { 'content-type': 'image/png', 'cache-control': 'private, max-age=604800' } });
       }
       if (p === '/api/giong' && req.method === 'GET') {
-        const [rels, dir] = await Promise.all([ghJson(env, '/releases?per_page=100'), ghJson(env, '/contents/engine/assets/giong')]);
-        let voices = [];
-        for (const r of rels || []) {
-          let info = {}; try { info = JSON.parse(r.body || '{}'); } catch (e) { /* bỏ qua */ }
-          if (Array.isArray(info.voices) && info.voices.length) { voices = info.voices; break; }
-        }
-        const clones = (dir || []).map(f => f.name).filter(n => /\.(wav|mp3|m4a|aac|ogg|webm|mp4)$/i.test(n));
+        // 15 giong cu Bac + 11 giong moi clone, khong lay danh sach 25 giong cu o release nua.
+        const voices = ['Hải Đăng','Quốc Tuấn','Minh Đức','Thiện Minh','Thanh Bình','Xuân Vĩnh','Phạm Tuyên','Thiền Tâm Đức','Adam bựa','Trúc Ly','Ngọc Huyền','Ngọc Linh','Mai Anh','Quỳnh Anh','Đoan Trang'];
+        const clones = ['Ông clone','Nam thanh niên clone','Bác sĩ clone','Bác sĩ clone 2','Bà Ú clone','Hương clone','Cô em clone','Mít clone','Khánh clone','Tuấn clone','Thoa clone'];
         return json({ voices, clones });
       }
       if (p === '/api/giong' && req.method === 'POST') {
@@ -1465,28 +1461,22 @@ export default {
         return json(await claudeWrite(env, sys, user));
       }
       if (p === '/api/nghethu' && req.method === 'GET') {
-        const rel = await ghJson(env, '/releases/tags/giong-mau');
-        if (!rel) {
-          const runs = await ghJson(env, '/actions/workflows/nghe-thu.yml/runs?per_page=1');
-          const run = runs && runs.workflow_runs && runs.workflow_runs[0];
-          return json({ items: [], running: !!(run && run.status !== 'completed'), at: null });
-        }
-        const meta = (rel.assets || []).find(a => a.name === 'giong.json');
+        // Mau nghe thu moi 30/12/2026: doc bang mau trong repo (15 giong cu + 11 clone),
+        // moi giong mot cau thoai gia dinh lang que rieng, khong phat file mau cu o release.
+        const r = await rawFile(env, 'engine/assets/giong_mau/giong_mau.json');
         let list = [];
-        if (meta) {
-          const r = await gh(env, `/releases/assets/${meta.id}`, { headers: { accept: 'application/octet-stream' } });
-          try { list = await r.json(); } catch (e) { list = []; }
-        }
-        const ids = Object.fromEntries((rel.assets || []).map(a => [a.name, a.id]));
-        const runs = await ghJson(env, '/actions/workflows/nghe-thu.yml/runs?per_page=1');
-        const run = runs && runs.workflow_runs && runs.workflow_runs[0];
-        return json({ items: list.filter(x => ids[x.file]).map(x => ({ label: x.label, id: ids[x.file] })), at: rel.created_at,
-          running: !!(run && run.status !== 'completed') });
+        if (r.ok) { try { list = await r.json(); } catch (e) { list = []; } }
+        return json({ items: list.map(x => ({ label: x.label, mota: x.mota, cau: x.cau, giay: x.giay,
+          src: '/a/giong-mau/' + x.file })), running: false });
       }
       if (p === '/api/nghethu' && req.method === 'POST') {
-        const r = await gh(env, '/actions/workflows/nghe-thu.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
-        if (!r.ok) return err('GitHub không nhận lệnh (' + r.status + ')', 502);
-        return json({ ok: true });
+        return json({ ok: true, note: 'Mẫu nghe thử đã có sẵn trong app, không cần tạo lại.' });
+      }
+      m = p.match(/^\/a\/giong-mau\/([a-z0-9_]+\.mp3)$/);
+      if (m) {
+        const r = await rawFile(env, 'engine/assets/giong_mau/' + m[1]);
+        if (!r.ok) return new Response('Không có mẫu giọng', { status: 404 });
+        return new Response(r.body, { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'private, max-age=86400' } });
       }
       m = p.match(/^\/a\/giong\/(\d+)$/);
       if (m) {

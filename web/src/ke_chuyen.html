@@ -271,7 +271,7 @@ $('vai').addEventListener('change', e => { const t = e.target.dataset.t, g = e.t
 
 let _mauGiongKC=null;
 $('vai').addEventListener('click', async e => { const g = e.target.dataset && e.target.dataset.nghe; if (!g) return; const sel = e.target.parentNode.querySelector('select'); const ten = sel ? sel.value : g;
-  try { if (!_mauGiongKC) _mauGiongKC = (await api('/api/nghethu')).items || []; const it = _mauGiongKC.find(x => x.label.toLowerCase().includes(ten.toLowerCase())); if (!it) { alert('Chưa có đoạn nghe thử cho giọng ' + ten); return; } new Audio('/a/giong/' + it.id).play(); } catch (err) { alert(err.message); } });// ---- kiểu phim: bảng soát hình khớp lời và kho nền ----
+  try { if (!_mauGiongKC) _mauGiongKC = (await api('/api/nghethu')).items || []; const it = _mauGiongKC.find(x => x.label === ten) || _mauGiongKC.find(x => x.label.toLowerCase().includes(ten.toLowerCase())); if (!it) { alert('Chưa có đoạn nghe thử cho giọng ' + ten); return; } new Audio(it.src).play(); } catch (err) { alert(err.message); } });// ---- kiểu phim: bảng soát hình khớp lời và kho nền ----
 function veKhop(tl) { if (CHE !== 'phim') return; $('khop').innerHTML = '<table class="khop">' + KC.khop(tl).map((c, i) => `<tr><th colspan="2">${i + 1}. ${thoat(c.noi)}${c.that === 0 ? ' <span class="im">(nền vẽ tạm)</span>' : ''}</th></tr>` + c.ds.map(d => `<tr><td>${thoat(d.loi)}</td><td${d.dien === 'đứng yên' ? ' class="im"' : ''}>${thoat(d.dien)}</td></tr>`).join('')).join('') + '</table>'; }
 let NEN_CO = null, LENH_NEN = '', choGan = [];
 const boDau = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');

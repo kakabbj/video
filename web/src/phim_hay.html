@@ -136,8 +136,8 @@ async function listen(){
  try{
   if(!samples)samples=(await api('/api/nghethu')).items||[]
   const it=samples.find(x=>x.label.toLowerCase().includes(name.toLowerCase()))
-  if(!it){say('Chưa có đoạn nghe thử cho giọng '+name+'. Mở trang Vẽ Tay → Nghe thử giọng để tạo.');return}
-  $('audio').src='/a/giong/'+it.id;$('audio').hidden=false;$('audio').play().catch(()=>{})
+  if(!it){say('Chưa có đoạn nghe thử cho giọng '+name+'. ');return}
+  $('audio').src=it.src;$('audio').hidden=false;$('audio').play().catch(()=>{})
  }catch(e){say(e.message)}
 }
 function showFilm(id,info){

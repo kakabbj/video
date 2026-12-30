@@ -1297,35 +1297,27 @@ async function loadVoices() {
   let g; try { g = await api('/api/giong'); } catch (e) { return; }
   const sel = $('voice'), keep = localStorage.getItem('hdvt_voice') || sel.value;
   let html = '<optgroup label="Tự chọn"><option value="auto:nam">Nam (tự chọn giọng Bắc)</option><option value="auto:nu">Nữ (tự chọn giọng Bắc)</option></optgroup>';
-  if (g.clones.length) html += '<optgroup label="Giọng của anh (nhân bản)">' + g.clones.map(c => `<option value="clone:${escH(c)}">${escH(c.replace(/\.[^.]+$/, '').replace(/_/g, ' '))}</option>`).join('') + '</optgroup>';
-  if (g.voices.length) html += '<optgroup label="Giọng VieNeu">' + g.voices.map(v => `<option value="${escH(v)}">${escH(v)}</option>`).join('') + '</optgroup>';
+  if (g.clones.length) html += '<optgroup label="Giọng mới (clone)">' + g.clones.map(c => `<option value="${escH(c)}">${escH(c)}</option>`).join('') + '</optgroup>';
+  if (g.voices.length) html += '<optgroup label="Giọng cũ">' + g.voices.map(v => `<option value="${escH(v)}">${escH(v)}</option>`).join('') + '</optgroup>';
   sel.innerHTML = html;
   if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
-  $('voiceNote').textContent = g.voices.length ? `${g.voices.length} giọng VieNeu` : 'Danh sách đầy đủ các giọng VieNeu sẽ hiện sau khi tạo xong video đầu tiên.';
+  $('voiceNote').textContent = '15 giọng cũ + 11 giọng mới, mở Nghe thử tất cả giọng để nghe và chọn.';
 }
 let NT_POLL = null;
 async function loadNt() {
   let j; try { j = await api('/api/nghethu'); } catch (e) { $('ntList').textContent = e.message; return; }
-  const btn = `<p class="row"><button class="btn ghost" onclick="makeNt(this)">${j.items.length ? 'Tạo lại bản nghe thử' : 'Tạo bản nghe thử'}</button></p>
-    <p class="muted">Máy đọc cùng một câu bằng từng giọng (mất khoảng 10–20 phút, chỉ cần làm 1 lần; thêm giọng nhân bản mới thì tạo lại).</p>`;
-  if (j.running) {
-    $('ntList').innerHTML = '<p><span class="spin"></span>Đang tạo bản nghe thử các giọng... có thể đóng trang, lát mở lại.</p>';
-    clearTimeout(NT_POLL); NT_POLL = setTimeout(loadNt, 20000); return;
-  }
-  if (!j.items.length) { $('ntList').innerHTML = '<p>Chưa có bản nghe thử.</p>' + btn; return; }
-  $('ntList').innerHTML = j.items.map(it => {
-    const val = it.label.startsWith('clone:') ? it.label : it.label;
-    const name = it.label.startsWith('clone:') ? 'Giọng của anh: ' + it.label.slice(6).replace(/\.[^.]+$/, '').replace(/_/g, ' ') : it.label;
-    return `<div class="pa" style="flex-wrap:wrap"><span class="k" style="flex:1 1 100%">${escH(name)}</span>
-      <audio controls preload="none" src="/a/giong/${it.id}" style="flex:1;min-width:200px;height:36px"></audio>
-      <button class="chip" onclick="chooseVoice('${escH(val).replace(/'/g, "\\'")}')">Chọn</button></div>`;
-  }).join('') + btn;
+  if (!j.items.length) { $('ntList').innerHTML = '<p>Chưa có bản nghe thử.</p>'; return; }
+  $('ntList').innerHTML = '<p class="muted">15 giọng cũ + 11 giọng mới. Mỗi giọng đọc một câu thoại gia đình làng quê riêng.</p>' + j.items.map(it => {
+    return `<div class="pa" style="flex-wrap:wrap"><span class="k" style="flex:1 1 100%">⭐ ${escH(it.label)} — ${escH(it.mota || '')}</span>
+      <audio controls preload="metadata" src="${escH(it.src)}" style="flex:1;min-width:200px;height:36px"></audio>
+      <button class="chip" onclick="chooseVoice('${escH(it.label).replace(/'/g, "\\'")}')">Chọn</button></div>`;
+  }).join('');
 }
 function chooseVoice(v) {
   const sel = $('voice');
   if (![...sel.options].some(o => o.value === v)) sel.insertAdjacentHTML('beforeend', `<option value="${escH(v)}">${escH(v)}</option>`);
   sel.value = v; localStorage.setItem('hdvt_voice', v);
-  $('voiceNote').textContent = 'Đã chọn: ' + v.replace(/^clone:/, 'giọng của anh: ');
+  $('voiceNote').textContent = 'Đã chọn giọng: ' + v;
 }
 async function makeNt(btn) {
   btn.disabled = true;

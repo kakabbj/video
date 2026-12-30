@@ -1,0 +1,184 @@
+[
+ {
+  "label": "Hải Đăng",
+  "mota": "Nam · Bắc · thanh niên",
+  "cau": "Anh về rồi đây, cả nhà mình ra sân hóng mát một lát nhé.",
+  "file": "hai_dang.mp3",
+  "giay": 3.0
+ },
+ {
+  "label": "Quốc Tuấn",
+  "mota": "Nam · Bắc · trung niên",
+  "cau": "Chú vừa đi chợ về, mua được mớ rau muống tươi lắm.",
+  "file": "quoc_tuan.mp3",
+  "giay": 2.9
+ },
+ {
+  "label": "Minh Đức",
+  "mota": "Nam · Bắc · thanh niên",
+  "cau": "Con sửa xong cái xe đạp rồi, mai chị cứ lấy mà đi học.",
+  "file": "minh_duc.mp3",
+  "giay": 4.0
+ },
+ {
+  "label": "Thiện Minh",
+  "mota": "Nam · Bắc · chú trung niên trầm",
+  "cau": "Chú mang ít khoai lang sang, cả nhà luộc ăn cho ấm bụng.",
+  "file": "thien_minh.mp3",
+  "giay": 3.0
+ },
+ {
+  "label": "Thanh Bình",
+  "mota": "Nam · Bắc · ông già",
+  "cau": "Ông ngồi đây hóng gió, các cháu cứ chơi ngoan trong sân.",
+  "file": "thanh_binh.mp3",
+  "giay": 2.9
+ },
+ {
+  "label": "Xuân Vĩnh",
+  "mota": "Nam · Bắc · bố trung niên",
+  "cau": "Bố đi làm xa về rồi, quà cho hai đứa để trong túi kia.",
+  "file": "xuan_vinh.mp3",
+  "giay": 3.0
+ },
+ {
+  "label": "Phạm Tuyên",
+  "mota": "Nam · Bắc · ông già trầm",
+  "cau": "Ngày xưa làng mình nghèo, nhưng tình làng nghĩa xóm thì ấm lắm.",
+  "file": "pham_tuyen.mp3",
+  "giay": 3.2
+ },
+ {
+  "label": "Thiền Tâm Đức",
+  "mota": "Nam · Bắc · ông già rất trầm",
+  "cau": "Cứ sống hiền lành tử tế, trời chẳng phụ lòng người đâu cháu ạ.",
+  "file": "thien_tam_duc.mp3",
+  "giay": 4.2
+ },
+ {
+  "label": "Adam bựa",
+  "mota": "Nam · Bắc · bé trai trẻ",
+  "cau": "Mẹ ơi, con chạy ra đầu ngõ đón bố về đây mẹ nhé!",
+  "file": "adam_bua.mp3",
+  "giay": 3.3
+ },
+ {
+  "label": "Trúc Ly",
+  "mota": "Nữ · Bắc · bé gái trẻ",
+  "cau": "Bà ơi, con nhặt được bông hoa dại đẹp lắm, con cài cho bà nhé.",
+  "file": "truc_ly.mp3",
+  "giay": 3.2
+ },
+ {
+  "label": "Ngọc Huyền",
+  "mota": "Nữ · Bắc · nữ trưởng thành",
+  "cau": "Chiều nay cả nhà mình quây quần bên mâm cơm, nghe đài kể chuyện.",
+  "file": "ngoc_huyen.mp3",
+  "giay": 3.5
+ },
+ {
+  "label": "Ngọc Linh",
+  "mota": "Nữ · Bắc · bà già trầm",
+  "cau": "Bà nấu nồi chè đậu xanh rồi, các cháu vào ăn cho mát ruột.",
+  "file": "ngoc_linh.mp3",
+  "giay": 3.3
+ },
+ {
+  "label": "Mai Anh",
+  "mota": "Nữ · Bắc · mẹ trung niên",
+  "cau": "Con ăn thêm bát cơm nữa đi, mẹ gắp cho miếng cá kho này.",
+  "file": "mai_anh.mp3",
+  "giay": 3.7
+ },
+ {
+  "label": "Quỳnh Anh",
+  "mota": "Nữ · Bắc · nữ thanh niên",
+  "cau": "Chị ơi, em phơi xong chỗ quần áo ngoài sân rồi chị ạ.",
+  "file": "quynh_anh.mp3",
+  "giay": 3.1
+ },
+ {
+  "label": "Đoan Trang",
+  "mota": "Nữ · Bắc · thiếu niên nữ",
+  "cau": "Em học bài xong rồi mẹ ạ, mai em được cô giáo khen đấy.",
+  "file": "doan_trang.mp3",
+  "giay": 3.3
+ },
+ {
+  "label": "Ông clone",
+  "mota": "Nam · Bắc · ông già · giọng mới",
+  "cau": "Bà cho tôi ngụm nước, tôi ngồi nghỉ một lát rồi ra sân.",
+  "file": "ong_clone.mp3",
+  "giay": 3.7
+ },
+ {
+  "label": "Nam thanh niên clone",
+  "mota": "Nam · Bắc · thanh niên · giọng mới",
+  "cau": "Bác cứ yên tâm, cháu đèo bác về tận nhà rồi mới đi ạ.",
+  "file": "nam_thanh_nien_clone.mp3",
+  "giay": 3.0
+ },
+ {
+  "label": "Bác sĩ clone",
+  "mota": "Nam · Bắc · bác sĩ trung niên · giọng mới",
+  "cau": "Cụ cứ thư thả, tôi đo huyết áp xong kê thuốc là về được.",
+  "file": "bac_si_clone.mp3",
+  "giay": 3.4
+ },
+ {
+  "label": "Bác sĩ clone 2",
+  "mota": "Nam · Bắc · bác sĩ · giọng mới",
+  "cau": "Nhịp tim đều lại rồi, gia đình nhớ theo dõi thêm cho cụ nhé.",
+  "file": "bac_si_clone_2.mp3",
+  "giay": 3.3
+ },
+ {
+  "label": "Bà Ú clone",
+  "mota": "Nữ · Bắc · bà già · giọng mới",
+  "cau": "Các cháu về rồi đấy à, vào nhà bà lấy bánh cho mà ăn.",
+  "file": "ba_u_clone.mp3",
+  "giay": 3.5
+ },
+ {
+  "label": "Hương clone",
+  "mota": "Nữ · Bắc · nữ trưởng thành · giọng mới",
+  "cau": "Thầy nằm nghỉ đi ạ, để con xuống bếp bắt nồi cháo cho thầy.",
+  "file": "huong_clone.mp3",
+  "giay": 3.4
+ },
+ {
+  "label": "Cô em clone",
+  "mota": "Nữ · Bắc · cô em trẻ · giọng mới",
+  "cau": "Chị ơi, sao anh ấy lại nói thế hả chị, em lo quá.",
+  "file": "co_em_clone.mp3",
+  "giay": 2.6
+ },
+ {
+  "label": "Mít clone",
+  "mota": "Nữ · Bắc · bé gái · giọng mới",
+  "cau": "Mẹ ơi bọn con về rồi đây, mẹ ở dưới bếp à mẹ?",
+  "file": "mit_clone.mp3",
+  "giay": 3.7
+ },
+ {
+  "label": "Khánh clone",
+  "mota": "Nam · Bắc · bé trai · giọng mới",
+  "cau": "Em ở yên trong nhà nhé, anh ra nghe điện thoại của bố đây.",
+  "file": "khanh_clone.mp3",
+  "giay": 3.3
+ },
+ {
+  "label": "Tuấn clone",
+  "mota": "Nam · Bắc · bố trung niên · giọng mới",
+  "cau": "Mít à con, mẹ đâu rồi, hai anh em ở yên trong nhà đợi mẹ nhé.",
+  "file": "tuan_clone.mp3",
+  "giay": 4.4
+ },
+ {
+  "label": "Thoa clone",
+  "mota": "Nữ · Bắc · mẹ trung niên · giọng mới",
+  "cau": "Hai đứa ra ăn cơm trước đi, mẹ mang đồ ra trạm xá cho ông.",
+  "file": "thoa_clone.mp3",
+  "giay": 3.1
+ }
+]

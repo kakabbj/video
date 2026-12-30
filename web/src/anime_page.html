@@ -196,8 +196,8 @@ const lyDo=t=>{const o=$('lydo');if(o)o.textContent=t};
 // luu theo kich ban/phim, load lai van giu, dung phim ap ngay.
 const DS_GIONG=['Hải Đăng','Quốc Tuấn','Minh Đức','Thiện Minh','Thanh Bình','Xuân Vĩnh','Phạm Tuyên','Thiền Tâm Đức','Adam bựa','Trúc Ly','Ngọc Huyền','Ngọc Linh','Mai Anh','Quỳnh Anh','Đoan Trang','Ông clone','Nam thanh niên clone','Bác sĩ clone','Bác sĩ clone 2','Bà Ú clone','Hương clone','Cô em clone','Mít clone','Khánh clone','Tuấn clone','Thoa clone'];let _mauGiong=null;
 async function ngheThuGiong(g){try{if(!_mauGiong)_mauGiong=(await api('/api/nghethu')).items||[];
- const it=_mauGiong.find(x=>x.label.toLowerCase().includes(g.toLowerCase()));
- if(!it)return noi('Chưa có đoạn nghe thử cho giọng '+g);new Audio('/a/giong/'+it.id).play()}catch(e){noi(e.message)}}
+ const it=_mauGiong.find(x=>x.label===g)||_mauGiong.find(x=>x.label.toLowerCase().includes(g.toLowerCase()));
+ if(!it)return noi('Chưa có đoạn nghe thử cho giọng '+g);new Audio(it.src).play()}catch(e){noi(e.message)}}
 function ghiGiongVai(ten,g,kieu){const esc=ten.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');let xong=0;
  const dong=$('kb').value.split('\n').map(l=>{if(xong||!/^\s*VAI\s*:/i.test(l))return l;
   const seg=l.replace(/^\s*VAI\s*:\s*/i,'').split(';');let doi=0;
