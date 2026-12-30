@@ -5,9 +5,9 @@ function lx(t,K,f=1.8,z=.7){const ar=Array.isArray(K[0][1]),n=ar?K[0][1].length:
 const nhe=(t,s)=>(Math.sin(t*.93+s)+.5*Math.sin(t*1.71+2.1*s)+.3*Math.sin(t*2.83+.7*s))/1.8; // rung nhẹ không lặp
 // Đứng: chân bám đất, thở, dồn trọng lượng chân này sang chân kia
 function dung(t,s=0){const hx=.022*nhe(t*.8,s),tho=Math.sin(t*1.75+s);return{hong:.668+tho*.0025,hx,hz:.006*nhe(t*.7,s+4),khung:[0,-hx*1.3],botT:[-.105,.09,.03,0],botP:[.105,.09,-.02,0],than:[.03+tho*.008,0,hx*1.1],tho,vaiT:[tho*.006,0],vaiP:[tho*.006,0]};}
-// Bước đi: phi là số bước đôi đã đi; gót chạm trước, bàn chân nằm yên trên sàn, nhấc gót, đưa chân
-function di(phi,S=.44){const chan=(p,x)=>{p=((p%1)+1)%1;if(p<.6){const u=p/.6,k=kep((u-.6)/.4);return[x,.09+.075*k*k,S/2-S*u+.03*k*k,u<.16?-.34*(1-u/.16):.85*k*k];}const v=(p-.6)/.4,e=v*v*(3-2*v);return[x,.09+.075*(1-v)*(1-v)+.052*Math.sin(Math.PI*v),-S/2+.03*(1-e)+S*e,.85*Math.pow(1-v,1.6)-.34*v*v];};
- const c=6.2832*(phi-.3);return{botT:chan(phi,-.075),botP:chan(phi+.5,.075),hong:.655+.014*Math.cos(2*c),hx:-.026*Math.cos(c),khung:[-.13*Math.cos(c+1.885),.05*Math.cos(c)]};}
+// Bước đi: phi = quãng đường đã đi / độ dài sải S (phi suy từ vị trí thật nên chân chạm đất không trượt). Gót chạm trước, bàn chân nằm yên trên sàn 62% chu kỳ, nhấc gót, gối gập đưa chân; hông thấp nhất lúc hai chân chạm đất, dồn sang chân trụ, xương chậu xoay ngược vai.
+function di(phi,S=.44){const chan=(p,x)=>{p=((p%1)+1)%1;if(p<.62){const u=p/.62,k=kep((u-.62)/.38);return[x,.09+.085*k*k,S/2-S*u+.035*k*k,u<.18?-.38*(1-u/.18):.95*k*k];}const v=(p-.62)/.38,e=v*v*(3-2*v);return[x,.09+.085*(1-v)*(1-v)+.085*Math.sin(Math.PI*v),-S/2+.035*(1-e)+S*e,.95*Math.pow(1-v,1.6)-.38*v*v];};
+ const c=6.2832*phi;return{botT:chan(phi,-.08),botP:chan(phi+.5,.08),hong:.652+.011*Math.cos(2*c+3.1416),hx:-.030*Math.cos(c),hz:.012*Math.cos(2*c),khung:[-.16*Math.cos(c),.055*Math.cos(c)]};}
 // Nói: miệng mở theo từng tiếng, đầu nhấn nhẹ
 function noi(t,a,b){const e=mem((t-a)/.12)*(1-mem((t-b)/.15));if(e<=0)return{mo:0,gat:0};const q=(t-a)*4.4,i=Math.floor(q),h=Math.abs(Math.sin((i+1)*12.9898)*43758.5453)%1,nghi=h<.13?0:1;return{mo:e*nghi*(.35+.65*h)*Math.pow(Math.sin(Math.PI*(q-i)),.7),gat:e*(.022*Math.sin(q*3.1416)*h+.012*nhe(t*3,1))};}
 const chop=(t,L)=>{let r=0;for(const a of L){const x=t-a;r=Math.max(r,x<-.07||x>.15?0:x<0?1+x/.07:x<.03?1:1-(x-.03)/.12);}return r;}; // chớp mắt: nhắm nhanh, mở chậm hơn
