@@ -16,7 +16,7 @@ POOL = {'nam_thanh': ['Quốc Tuấn', 'Quốc Tuấn', 'Thiện Minh', 'Minh Đ
         'nu_trung': ['Ngọc Linh', 'Mai Anh', 'Đoan Trang', 'Mai Anh'],
         'nam_gia': ['Phạm Tuyên', 'Thiền Tâm Đức', 'Xuân Vĩnh', 'Thanh Bình'],
         'nu_gia': ['Ngọc Linh', 'Mai Anh', 'Đoan Trang', 'Đoan Trang'],
-        'nam_be': ['Trúc Ly', 'Quỳnh Anh'], 'nu_be': ['Trúc Ly', 'Quỳnh Anh']}
+        'nam_be': ['Adam bựa', 'Quốc Tuấn'], 'nu_be': ['Trúc Ly', 'Quỳnh Anh']}  # VieNeu khong co preset be trai: dung giong nam Bac tre nhat, khong dung giong nu
 def _pool_cua(ten, desc):
     t = (ten + ' ' + desc).lower()
     nu = bool(re.search(r'(^|\s)(bà|cô|chị|mẹ|dì|thím|nữ|gái|vợ|dâu)(\s|$)', t)) or ten.split()[-1].lower() in ('lan','hoa','mai','hương','thảo','trang','huyền','hà','thu','ngọc','linh','phương','yến','quỳnh','bích','uyên','hoài')
