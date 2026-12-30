@@ -240,7 +240,8 @@ async function mo() {
   $('loat').oninput = () => { clearTimeout(hen2); hen2 = setTimeout(xemLoat, 400); }; const lo = JSON.parse(L('loat') || '[]'); if (lo.length) { $('loatHop').open = true; veLoat(lo); theoLoat(); }
 }
 function ganKhoaKC(kb,demCau){
-  if(!window.khoaNV||!KC.bangNV)return;
+  if(!window.khoaNV){window.__ganKhoaLai=()=>ganKhoaKC(kb,demCau);return}
+  if(!KC.bangNV)return;
   const ds=[{ten:'Người kể',dang:'nam',kieu:'người dẫn chuyện',giong:kb.ke},
     ...Object.keys(kb.vai).map(t=>({ten:t,dang:kb.vai[t].dang,kieu:t,giong:kb.vai[t].giong,soCau:demCau[t]||0}))];
   window.khoaNV.gan($('vai'),ds,{trang:'ke_chuyen',ke:{ten:'Người kể',giong:kb.ke,vaiTro:'người dẫn chuyện'},

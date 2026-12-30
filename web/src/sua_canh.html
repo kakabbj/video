@@ -18,7 +18,7 @@
 (()=>{const T=window.CANH;if(!T)return
 const O=()=>document.getElementById(T.o),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},nut=(x,f,c)=>{const b=el('button',c||'',x);b.type='button';b.onclick=f;return b}
 const DON=T.don||'Cảnh',don=T.don||'cảnh'
-const MO=/^[\s>#*]*CẢNH(?:\s+TRÁI)?\s*\**\s*:/i,KET=/^[\s>#*]*(?:KẾT\s*\**\s*:|BÀI\s+(?:ĐĂNG|FACEBOOK|FB|TIKTOK|YOUTUBE|YT)|CHỮ BÌA|BÌNH LUẬN GHIM|HÌNH\s+[^\s:][^:]{0,40}:|KIỂM TRA)/i
+const MO=/^[\s>#*]*(?:CẢNH(?:\s+\d+)?(?:\s+TRÁI)?\s*\**\s*[:.]|CẢNH\s+\d+\s*$|(?:Ngoại|Nội)(?:\s*\/\s*(?:Ngoại|Nội))?\s*[-–—.])/i,KET=/^[\s>#*]*(?:KẾT\s*\**\s*:|BÀI\s+(?:ĐĂNG|FACEBOOK|FB|TIKTOK|YOUTUBE|YT)|CHỮ BÌA|BÌNH LUẬN GHIM|HÌNH\s+[^\s:][^:]{0,40}:|KIỂM TRA)/i
 const gon=L=>L.join('\n').replace(/^(?:[ \t]*\n)+/,'').trimEnd()
 const tachC=s=>{const L=s.replace(/\r/g,'').split('\n'),st=[];L.forEach((l,i)=>MO.test(l)&&st.push(i));if(!st.length)return{dau:s.trim(),canh:[],duoi:''}
  const kc=st.map((k,n)=>{const r=n?/^\s*$|^\s*(?:VAI|THỜI GIAN)\s*:|^\s*PHẦN\s/i:/^\s*$|^\s*THỜI GIAN\s*:|^\s*PHẦN\s/i,min=n?st[n-1]+1:0;while(k>min&&r.test(L[k-1]))k--;return k})

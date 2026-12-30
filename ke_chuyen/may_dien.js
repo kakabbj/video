@@ -151,6 +151,7 @@ const VAI = [['cho muc|muc|cho den', 'cho_muc'], ['cho vang|vang|cho|cun', 'cho_
   ['ban nu|ban gai|chi|lan|hoa|mai|huong|linh|trang|thao|ngoc|nhung|yen|vy', 'ban_nu'], ['nam|em|toi|con|hien|bac', 'nam'], ['ban|tuan|hung|dung|anh|long|minh|duc|tung|nguoi di truoc', 'ban_nam']];
 function dangCua(ten) {
   const b = bo(ten).trim();
+  if (/^cu\s/i.test(ten.trim())) return 'em_trai'; // Cu Tèo = bé trai
   if (/^chú/i.test(ten.trim())) return 'chu'; // chu hang xom la chu, khong phai co
   if (/^bà/i.test(ten.trim())) return b.includes('tam') ? 'co' : 'ba';
   if (/^ba$/i.test(ten.trim())) return 'bo';
@@ -167,7 +168,7 @@ const HANH = [['đi vào|bước vào|chạy vào', 'vao'], ['đi ra|bước ra|
   ['cúi đầu|cúi mặt|gằm mặt', 'cuidau'], ['bật khóc|khóc|lau nước mắt|gạt nước mắt|rơm rớm', 'khoc'], ['học bài|đọc sách|mở sách|học', 'hoc'], ['đọc hồ sơ|xem giấy|ký giấy|đọc hợp đồng|cầm giấy|đọc thư|ký hợp đồng', 'doc'], ['ăn mì|ăn cơm|ăn', 'an'],
   ['rửa bát|rửa chén', 'ruabat'], ['bốc vác|khuân|bê thùng|bê đồ|bưng đồ|vác', 'vac'], ['quét nhà|quét sân|quét dọn|lau nhà|cầm chổi', 'quet'], ['làm việc|làm máy|lắp ráp|tăng ca|đứng máy', 'lamviec'], ['chỉ tay|chỉ vào', 'chitay'], ['khoanh tay', 'khoanhtay'], ['chống nạnh', 'chongnanh'],
   ['nhảy cẫng|reo|mừng rỡ|giơ tay', 'mung'], ['giật mình', 'giatminh'], ['lắc đầu', 'lacdau'], ['gật đầu|gật gù', 'gatdau'], ['đạp xe đạp|đạp xe|đi xe đạp', 'dapxe'], ['đi xe máy|chạy xe máy|lái xe máy|phóng xe', 'laixe'], ['phơi quần áo|phơi đồ|phơi khăn|treo quần áo|kẹp khăn', 'phoido'], ['nấu ăn|nấu cơm|xào nấu|đứng bếp|nấu', 'nauan'], ['uống trà sữa', 'uongts'], ['uống nước|cầm cốc|uống trà|uống cà phê|uống', 'uong'], ['lau mồ hôi|quệt mồ hôi', 'laumohoi'], ['nằm ngủ|đi ngủ|nằm trên giường|ngủ|nằm', 'ngu'], ['gõ máy tính|làm bài trên máy|mở máy tính|dùng máy tính', 'maytinh'], ['che ô|cầm ô|bung ô|che dù', 'cheo'], ['nắm tay vịn|đứng trên tàu|đứng trên xe buýt', 'dungtau'], ['chụp ảnh|tự chụp|tự sướng', 'chupanh'], ['đẩy xe hàng|đẩy hàng', 'dayxe'], ['bưng khay|bưng bê|bưng trà', 'bungkhay'], ['xếp vali|soạn vali|xếp đồ vào vali|sắp vali', 'xepvali'], ['vỗ vai|khoác vai|đặt tay lên vai', 'vovai'], ['ngồi gục|gục đầu|gục', 'guc'], ['ngồi', 'ngoi'], ['xin lỗi|cúi người|cúi chào', 'cuinguoi'], ['nhìn xa|ngắm|nhìn trời|nhìn lên', 'nhinxa'], ['nhảy lên|nhảy', 'nhay'], ['đứng', 'dung'], ['đi bộ|đi dọc phố|đi dạo|đi', 'dibo'], ['chạy', 'chay']];
-const VAT = [['hộp trứng|vỉ trứng', 'hop_trung'], ['quả trứng|trứng gà', 'trung'], ['quả trứng mặt cười|trứng mặt cười|mặt cười lên từng quả trứng|mặt cười lên quả trứng|một mặt cười|vẽ mặt cười', 'trung_cuoi'], ['bánh mì trứng|bánh mì kẹp', 'banh_mi'], ['bút dạ|cây bút|cái bút', 'but'], ['sổ nợ|sổ vay|đi vay|khoản nợ|trả nợ|vay nợ', 'so_no'], ['phong bì', 'phong_bi'], ['vali mở|vali đồ ăn|vali của mẹ', 'vali_mo'], ['hũ ruốc|lọ ruốc|ruốc|giò|xúc xích', 'ruoc'], ['công thức', 'cong_thuc'], ['lá thư|tờ giấy|mảnh giấy|thư tay|thư', 'thu'], ['tiền|đồng lương|tháng lương', 'tien'], ['vé máy bay|tấm vé|vé', 've'], ['hộ chiếu|visa', 'ho_chieu'], ['hợp đồng|hồ sơ|giấy tờ|văn bản', 'giay'], ['vali|va li', 'vali'], ['điện thoại|cuộc gọi', 'dien_thoai'],
+const VAT = [['nón lá|chiếc nón|nón đội', 'non_la'], ['hộp trứng|vỉ trứng', 'hop_trung'], ['quả trứng|trứng gà', 'trung'], ['quả trứng mặt cười|trứng mặt cười|mặt cười lên từng quả trứng|mặt cười lên quả trứng|một mặt cười|vẽ mặt cười', 'trung_cuoi'], ['bánh mì trứng|bánh mì kẹp', 'banh_mi'], ['bút dạ|cây bút|cái bút', 'but'], ['sổ nợ|sổ vay|đi vay|khoản nợ|trả nợ|vay nợ', 'so_no'], ['phong bì', 'phong_bi'], ['vali mở|vali đồ ăn|vali của mẹ', 'vali_mo'], ['hũ ruốc|lọ ruốc|ruốc|giò|xúc xích', 'ruoc'], ['công thức', 'cong_thuc'], ['lá thư|tờ giấy|mảnh giấy|thư tay|thư', 'thu'], ['tiền|đồng lương|tháng lương', 'tien'], ['vé máy bay|tấm vé|vé', 've'], ['hộ chiếu|visa', 'ho_chieu'], ['hợp đồng|hồ sơ|giấy tờ|văn bản', 'giay'], ['vali|va li', 'vali'], ['điện thoại|cuộc gọi', 'dien_thoai'],
   ['sách|vở', 'sach'], ['bát mì|mì tôm|mì gói|mì', 'mi'], ['đồng hồ', 'dong_ho'], ['tờ lịch|lịch', 'lich'], ['ảnh gia đình|bức ảnh|tấm ảnh', 'anh'], ['chìa khóa|chìa khoá', 'chia_khoa'], ['xe máy|chiếc xe máy|con xe|xe ôm|xe số|xe ga', 'xe_may'], ['tấm bằng|bằng tốt nghiệp', 'bang']];
 // khi máy tự đoán từ văn xuôi thì bỏ các từ quá chung (học, ăn, đi...) để khỏi diễn sai
 const HANH_DOAN = HANH.map(([k, v]) => [k.split('|').filter(w => /\s/.test(w) || ['khóc', 'khuân', 'vẫy'].includes(w)).join('|'), v]).filter(x => x[0]);
@@ -370,7 +371,13 @@ function parse(src) {
   const CAM_TU = /^(RƠI|NHÃN|LEO|ĐÁ RƠI|HẤT ĐÁ|LỊCH|NGÃ RẼ|CHỌN|BẬC THANG|HÓA ĐƠN|HOÁ ĐƠN|SO SÁNH|DANH SÁCH|BIỂU ĐỒ|MỐC|THẺ|DẤU|SỐ|NGHĨ|ĐẾM|KẾT|HẾT BẢNG|KIỂU|TÊN|TIÊU ĐỀ|CẢNH|KỂ|KE|DẪN|LỜI KỂ|NGƯỜI KỂ|BẢNG|CHỮ|CẬN|TIẾNG|VAI|NHẠC|GIỌNG KỂ|NGUỒN|KIỂM TRA|GHI CHÚ|THỂ LOẠI|KỊCH BẢN.*|THỜI LƯỢNG|THÔNG ĐIỆP|LỜI MỜI|PHẦN)$/iu;
   const daC = L.findIndex(l => /^#?\s*Cảnh\s+\d+(\s*[–—:.-]|\s*$)/i.test(l)); if (daC > 0) { for (let i = 0; i < daC; i++) { const q = L[i].match(/^#?\s*(?:kịch bản|tập)[^:]*:\s*(.+)/i) || L[i].match(/^(?:TÊN|TIÊU ĐỀ)\s*:\s*(.+)$/i); if (q) kb.ten = q[1].trim(); L[i] = ''; } }
   const coCanh = L.some(l => /^CẢNH\s*:/i.test(l)), coVai = L.some(l => DAU.test(l) || /^VAI\s*:/i.test(l));
-  if (!coVai) { const t = L.join('\n'); for (const n of ['Nam', 'Mẹ', 'Bố', 'Lan', 'Tuấn']) if (new RegExp('(^|[^\\p{L}])' + n + '(?![\\p{L}])', 'u').test(t)) vai(n); }
+  if (!coCanh) { // kịch bản tự do nhiều vai: "NGƯỜI KỂ:/MẸ:/CU TÈO:" không có CẢNH/VAI vẫn nhận đúng từng vai
+    const dem = {}; let coKe = 0;
+    for (const l of L) { if (DAU.test(l)) { coKe = 1; continue; } const m = l.match(RN); if (!m) continue; const ten = m[1].trim();
+      if (CAM_TU.test(ten) || ten.split(/\s+/).length > 4 || !ten.split(/\s+/).every(w => /^\p{Lu}/u.test(w))) continue; dem[ten] = (dem[ten] || 0) + 1; }
+    const ds = Object.keys(dem);
+    if (ds.length >= 2 || ds.some(t => dem[t] >= 2) || (coKe && ds.length >= 1)) ds.forEach(t => vai(t)); }
+  if (!coVai && !Object.keys(kb.vai).length) { const t = L.join('\n'); for (const n of ['Nam', 'Mẹ', 'Bố', 'Lan', 'Tuấn']) if (new RegExp('(^|[^\\p{L}])' + n + '(?![\\p{L}])', 'u').test(t)) vai(n); }
   for (let i = 0; i < L.length; i++) {
     let l = L[i], m; if (!l || /^-{3,}$/.test(l)) { noiTiep = null; continue; }
     if (hai && hai.doc(l)) continue;
@@ -615,6 +622,7 @@ function xeMay(x, y, s, c = '#d8432b', f = 1) { bongDo(x, y + 4 * s, 250 * s, 26
   P([[94, -294], [156, -280]], { w: 13 }); E(166, -268, 22, 18, '#ffe9a0', 6); P([[122, -284], [104, -336]], { w: 6 }); E(100, -346, 17, 12, '#cfe0f5', 5);
   g.restore(); }
 const VE_VAT = {
+  non_la: () => { P([[-300, 60], [0, -190], [300, 60]], { close: 1, fill: '#e8d098', w: 10 }); for (let i = -3; i <= 3; i++) P([[i * 86, 60 - Math.abs(i) * 8], [i * 18, -168 + Math.abs(i) * 22]], { w: 5, col: '#c9a45a' }); E(0, 62, 300, 34, '#d8b96a', 8); P([[-120, 78], [0, 190]], { w: 9, col: '#8a5a30' }); P([[120, 78], [0, 190]], { w: 9, col: '#8a5a30' }); },
   xe_may: () => { g.rotate(Math.sin(T * 2) * .01); xeMay(0, 190, 1.2, '#d8432b'); },
   vali_mo() { R(-330, -300, 660, 270, '#2f6f9f', 12); R(-296, -268, 592, 206, '#e9dcc0', 6); for (let i = 1; i < 4; i++) P([[-296, -268 + i * 52], [296, -268 + i * 52]], { w: 3, col: '#cdbb94' }); // nắp
     const lo = (x, y, c) => { R(x - 48, y - 130, 96, 130, '#f7efdc', 8); R(x - 42, y - 96, 84, 90, c, 0); R(x - 54, y - 154, 108, 30, RED, 8); }; lo(-212, 46, '#c98f55'); lo(-92, 30, '#c98f55'); lo(212, 46, '#c98f55');
@@ -1718,8 +1726,8 @@ const bangNV = (dangId, doCu) => {
     { ...GOC, lean: 7, l1: [30, -18], l2: [-30, 22], aF: [-24, 2], aB: [24, 36] },
     { ...GOC },
   ];
-  const veDo = cx => { if (!doCu) return; const n = doCu.toLowerCase().trim();
-    const id = Object.keys(VE_VAT).find(k => k === n || n.includes(k.replace(/_/g, ' ')));
+  const veDo = cx => { if (!doCu) return; const n = bo(doCu).trim();
+    const id = tim(VAT, doCu) && VE_VAT[tim(VAT, doCu)] ? tim(VAT, doCu) : Object.keys(VE_VAT).find(k => k === n.replace(/ /g, '_') || n.includes(k.replace(/_/g, ' ')));
     if (id) { g.save(); g.translate(cx + 88, 612); g.scale(.3, .3); try { VE_VAT[id]() } catch {} g.restore(); } };
   for (let i = 0; i < 4; i++) {
     const cx = 150 + i * 300;

@@ -236,7 +236,7 @@ function chuyenDienAnh(s0) {
         if (ke && /^[^:(]{1,30}?(\s*\([^)]*\))?\s*:\s*.+$/.test(noi) && !/^(thể loại|thời lượng|bối cảnh|logline|tóm tắt|cảnh \d|màn hình)\b/i.test(noi)) return noi; // KỂ: Mẹ (ngạc nhiên): ... -> thoại thật
         if (/^VAI\s*:/i.test(l)) { const giu = l.replace(/^VAI\s*:\s*/i,'').split(';').map(x=>x.trim()).filter(x=>x && !laTenRac(x.split('=')[0])); return giu.length ? 'VAI: ' + giu.join('; ') : null; }
         if (/^CÓ\s*:/i.test(l)) { const giu = l.replace(/^CÓ\s*:\s*/i,'').split(',').map(x=>x.trim()).filter(x=>x && !laTenRac(x)); return giu.length ? 'CÓ: ' + giu.join(', ') : null; }
-        if (/^[^:(]{1,40}?(\s*\([^)]*\))?\s*:\s*.+$/.test(l) && laTenRac(l.split(':')[0].replace(/\([^)]*\)/g,'')) && !/^(TÊN|CẢNH|ẢNH|TIẾNG|CHỮ|ĐẠO CỤ|KỂ)\s*:/i.test(l)) return null;
+        if (/^[^:(]{1,40}?(\s*\([^)]*\))?\s*:\s*.+$/.test(l) && laTenRac(l.split(':')[0].replace(/\([^)]*\)/g,'')) && !/^(TÊN|CẢNH(\s+\d+)?(\s+(TRÁI|PHẢI))?|ẢNH|TIẾNG|CHỮ|ĐẠO CỤ|KỂ)\s*:/i.test(l)) return null;
         const chu = chuManHinh(noi); if (chu) return 'CHỮ: ' + chu;
         if (ke && (laMayQuay(noi) || laFade(noi) || /^(Thể loại|Thời lượng|Bối cảnh|CẢNH \d|Màn hình đen|-)/i.test(noi))) return null;
         if (!ke && (laMayQuay(l) || laFade(l))) return null;
@@ -386,7 +386,8 @@ window.khoaNV=(()=>{
  const moTa=(trang,ds)=>{const kho=doc(trang);return (ds||[]).map(x=>{const k=kho[x.ten]||{};
    return 'Đóng vai: '+x.ten+(k.vaiTro||x.kieu?' — '+(k.vaiTro||x.kieu):'')+(k.doCu?', đạo cụ riêng: '+k.doCu:'')+(x.giong?', giọng '+x.giong:'')+', giữ nguyên mặt, tóc, trang phục'+(k.doCu?' và đạo cụ':'')+' ở mọi cảnh';}).join('\n')};
  function gan(host,ds,opts={}){
-  if(!host||!ds||!ds.length)return;
+  ds=(ds||[]).filter(x=>x&&x.ten&&!/^[-•*]\s/.test(x.ten)&&!/^(thể loại|thời lượng|bối cảnh|đạo cụ chính|nhân vật|tóm tắt|giới thiệu|phong cách)(\s|:|$)/i.test(x.ten));
+  if(!host||!ds.length)return;
   const trang=opts.trang||location.pathname.replace(/^\/lam-phim\//,'').replace(/\W+/g,'_')||'chung';
   const kho=doc(trang);
   const cu=host.querySelector(':scope > .khoanv');if(cu)cu.remove();
@@ -415,11 +416,16 @@ window.khoaNV=(()=>{
    oVai.append(iVai);
    const oDo=document.createElement('label');oDo.textContent='Đạo cụ riêng';
    const iDo=document.createElement('input');iDo.value=k.doCu||'';iDo.placeholder='vd: gậy, vợt, mũ bảo hiểm';
-   iDo.onchange=()=>{k.doCu=iDo.value.trim();ghi(trang,kho);cache.delete(trang+'|'+x.ten)};
+   let nutBang=null,imgBang=null;
+   iDo.onchange=()=>{k.doCu=iDo.value.trim();ghi(trang,kho);
+    for(const kk of[...cache.keys()])if(kk.startsWith(trang+'|'+x.ten+'|'))cache.delete(kk);
+    if(imgBang){imgBang.hidden=true;imgBang.removeAttribute('src')}
+    if(nutBang)nutBang.textContent='Bảng tạo hình 4 hình'};
    oDo.append(iDo);hang.append(oVai,oDo);d.append(hang);
    if(opts.veSheet){
     const nut=document.createElement('button');nut.type='button';nut.className='knv-nut';nut.textContent='Bảng tạo hình 4 hình';
     const img=document.createElement('img');img.className='knv-anh';img.alt='Bảng tạo hình '+x.ten;img.hidden=true;
+    nutBang=nut;imgBang=img;
     const daCo=cache.get(trang+'|'+x.ten+'|'+(k.doCu||''));
     if(daCo){img.src=daCo;img.hidden=false;nut.textContent='Ẩn bảng tạo hình'}
     img.onclick=()=>window.xemTo&&window.xemTo(img.src);
@@ -432,7 +438,7 @@ window.khoaNV=(()=>{
       if(!src){src=await opts.veSheet(x,{...k});if(src)cache.set(khoa,src)}
       if(!src)throw Error('Chưa dựng được bảng tạo hình cho '+x.ten);
       img.src=src;img.hidden=false;nut.textContent='Ẩn bảng tạo hình';
-     }catch(e){if(opts.noi)opts.noi(e.message||String(e));else alert(e.message||String(e));nut.textContent='Bảng tạo hình 4 hình'}
+     }catch(e){console.error(e);if(opts.noi)opts.noi(e.message||String(e));else alert(e.message||String(e));nut.textContent='Bảng tạo hình 4 hình'}
      nut.disabled=false;
     };
     d.append(nut,img);
@@ -466,4 +472,5 @@ window.khoaNV=(()=>{
  }
  return{doc,ghi,moTa,gan};
 })();
+if(window.__ganKhoaLai){const f=window.__ganKhoaLai;window.__ganKhoaLai=null;try{f()}catch(e){console.error(e)}}
 </script>
