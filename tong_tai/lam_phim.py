@@ -85,7 +85,7 @@ if __name__ == '__main__':
         job = json.load(open(f, encoding='utf-8'))
         try: info = lam(job, out, che={'doc': 'doc', 'ngang': 'ngang'}.get(job.get('khung'), 'ca'))
         except Exception as e:
-            import traceback; traceback.print_exc(); info = {'ok': False, 'loai': 'kich_tinh', 'error': ('' if isinstance(e, RuntimeError) else 'Máy dựng gặp lỗi, hãy gửi dòng này cho Claude: ') + str(e)[:400]}
+            import traceback; traceback.print_exc(); info = {'ok': False, 'loai': 'kich_tinh', 'error': ('' if isinstance(e, RuntimeError) else 'Máy dựng gặp lỗi, hãy bấm Thử dựng lại. Chi tiết: ') + str(e)[:400]}
         json.dump(info, open(f'{out}/info.json', 'w', encoding='utf-8'), ensure_ascii=False); sys.exit(0 if info['ok'] else 1)
     s = open(f, encoding='utf-8').read(); ten = os.path.splitext(os.path.basename(f))[0]; gd = f'{O}/giong_{ten}'
     if che in ('loi', 'xem'):

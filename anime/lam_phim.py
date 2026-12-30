@@ -36,12 +36,12 @@ def giong(job, tam):
         json.dump({'job': job, 'dai': dai, 'env': env, 'moc': moc, 'T': tl['T'], 'kb': {k: kb[k] for k in ('ten', 'kieu', 'bao', 'bai')}, 't0': t0,
                    'doc_chua_ro': [k['cau'] for k in kt if k['diem'] < .8][:20], 'cau_mat_tieng': [k['cau'] for k in kt if k.get('mat_tieng')][:20], 'chua_kiem_giong': any(k.get('chua_kiem') for k in kt)}, open(f'{tam}/du_lieu.json', 'w', encoding='utf-8'), ensure_ascii=False)
         ban=[('doc',0)] if job.get('khung')=='doc' else [('ngang',1)] if job.get('khung')=='ngang' else [('doc',0),('ngang',1)]
-        json.dump([f'{k}_{b}' for b,_ in ban for k in range(n)], open(f'{tam}/viec.json', 'w'))
+        json.dump([f'{k}_{bk}' for bk,_ in ban for k in range(n)], open(f'{tam}/viec.json', 'w'))
         bia={}
-        for b,ng in ban:
+        for ban_khung,ng in ban:
             pg.evaluate(f'datKhung({ng});dungKB(kb,{dai})')
-            bia[b]=pg.evaluate("()=>biaKB().toDataURL('image/jpeg',.92)").split(',')[1]
-            open(f'{tam}/bia_{b}.jpg', 'wb').write(base64.b64decode(bia[b]))
+            bia[ban_khung]=pg.evaluate("()=>biaKB().toDataURL('image/jpeg',.92)").split(',')[1]
+            open(f'{tam}/bia_{ban_khung}.jpg', 'wb').write(base64.b64decode(bia[ban_khung]))
         if 'doc' not in bia: open(f'{tam}/bia_doc.jpg','wb').write(base64.b64decode(bia['ngang']))
         d0=json.load(open(f'{tam}/du_lieu.json',encoding='utf-8'));d0['bia_ngang']=bia.get('ngang','');json.dump(d0,open(f'{tam}/du_lieu.json','w',encoding='utf-8'),ensure_ascii=False)
         b.close(); assert not loi, loi
@@ -72,7 +72,7 @@ def ghep(tam, out):
         elif b=='ngang' and d.get('bia_ngang'): open(f'{out}/bia_ngang.jpg','wb').write(base64.b64decode(d['bia_ngang']))
     return {'ok': True, 'loai': 'anime', 'che': d['job'].get('che', ''), 'kieu': d['kb']['kieu'], 'title': d['kb']['ten'], 'seconds': round(d['T'], 1), 'file': ten + '.mp4' if 'doc' in ban else ten + '_ngang_16x9.mp4', 'file_ngang': ten + '_ngang_16x9.mp4' if 'ngang' in ban and 'doc' in ban else '', 'khung': khung, 'co_doc': 'doc' in ban, 'canh_bao': d['kb']['bao'][:30], 'bai': d['kb']['bai'][:3000], 'doc_chua_ro': d['doc_chua_ro'], 'cau_mat_tieng': d['cau_mat_tieng'], 'chua_kiem_giong': d['chua_kiem_giong'], 'phut_dung': round((time.time() - d['t0']) / 60, 1), 'script': d['job']['script']}
 def ghi(out, info): os.makedirs(out, exist_ok=True); json.dump(info, open(f'{out}/info.json', 'w', encoding='utf-8'), ensure_ascii=False)
-def loi_(e): traceback.print_exc(); return {'ok': False, 'loai': 'anime', 'error': ('' if isinstance(e, RuntimeError) else 'Máy dựng gặp lỗi, hãy gửi dòng này cho Claude: ') + str(e)[:400]}
+def loi_(e): traceback.print_exc(); return {'ok': False, 'loai': 'anime', 'error': ('' if isinstance(e, RuntimeError) else 'Máy dựng gặp lỗi, hãy bấm Thử dựng lại. Chi tiết: ') + str(e)[:400]}
 if __name__ == '__main__':
     A = sys.argv[1:]
     if A[0] == '--phan': phan(A[1], A[2] if '_' in A[2] else int(A[2])); sys.exit()

@@ -96,7 +96,7 @@ h2{font-size:22px;line-height:1.25}p{font-size:15px}.chidt{display:flex}#kb{heig
 <div id=chocanh></div>
 <div class=hai><label>Xuất khung<select id=khung><option value=ca>Dọc và ngang</option><option value=ngang>Ngang (YouTube)</option><option value=doc>Dọc (TikTok)</option></select></label><label>Nhạc nền<select id=nhac><option value=tram_lang>Trầm lắng</option><option value=nhe_nhang>Nhẹ nhàng</option><option value=tuoi_sang>Tươi sáng</option><option value=tat>Không nhạc</option></select></label></div>
 <button class="chinh rong to" id=go disabled>Dựng phim</button><p id=lydo role=status style="margin:8px 0 0;font-weight:600"></p><button class=rong id=sangam style="margin-top:10px">Dựng bằng kiểu Anime</button></section>
-<section data-b=4><h2>Phim của bạn</h2><p class=maytinh>Phim dựng trên máy chủ, tắt trang vẫn chạy tiếp.</p><div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div><div id=ds><p>Đang tải…</p></div></section>
+<section data-b=4><h2>Phim của bạn</h2><p class=maytinh>Phim dựng trên máy chủ, tắt trang vẫn chạy tiếp.</p><div id=viec hidden><b id=viect></b><span id=viecs></span><i></i><button id=thulai hidden style="margin-top:12px;background:var(--vang,#ffd23f);color:#000;border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer">Thử dựng lại</button></div><div id=ds><p>Đang tải…</p></div></section>
 </div></main><div id=nhac_ role=status></div>
 <script src=/kt/nhan_vat.js></script><script src=/kt/kho.js></script><script src=/kt/do_vat.js></script><script src=/kt/may.js></script>
 <script>
@@ -815,7 +815,8 @@ const kieu2=()=>kbo&&kbo.kieu==='ke'
 // ---- dựng phim
 let dangdung=false,hentt=0
 const PLAY='<svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg>',el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
-function viec(t,s){$('viec').hidden=!t;$('viect').textContent=t||'';$('viecs').textContent=s||''}
+function viec(t,s){$('viec').hidden=!t;$('viect').textContent=t||'';$('viecs').textContent=s||'';if($('thulai'))$('thulai').hidden=!(t&&t.includes('chưa dựng được'))}
+if($('thulai'))$('thulai').onclick=()=>{$('go').disabled=false;$('go').click()};
 async function theo(id){clearTimeout(hentt);dangdung=true;$('go').disabled=true;$('go').textContent='Đang dựng một phim';try{const s=await api('/api/kt/trangthai/'+id);if(s.state==='xong'||s.state==='loi'){localStorage.removeItem(NS+'ktjob');dangdung=false;$('go').disabled=!$('kb').value.trim();$('go').textContent='Dựng phim';viec();if(s.state==='xong'){noi('Phim đã xong');dsphim()}else{viec('Phim chưa dựng được',s.error);$('viec').querySelector('i').hidden=true}return}
  const p=s.since?Math.max(0,Math.round((Date.now()-Date.parse(s.since))/60000)):0;$('viec').querySelector('i').hidden=false;viec(s.state==='cho'?'Đang chờ máy dựng':`Đang dựng phim, đã ${p} phút`,'Bạn có thể tắt trang, lát mở lại vẫn thấy.')}catch(e){viec('Đang dựng phim','Mạng chập chờn, sẽ thử lại.')}hentt=setTimeout(()=>theo(id),9000)}
 const lqVeAnh=async(script)=>{
