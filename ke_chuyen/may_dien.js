@@ -123,14 +123,14 @@ const NEN = {
 
 /* ================= NHÂN VẬT ================= */
 const DANG = {
-  nam: { toc: 'dung', ao: '#d8432b', quan: '#2f4a6b', giong: 'Hải Đăng' },
-  me: { toc: 'bui', tocMau: '#4b4542', ao: '#8d5a86', quan: '#2d2a33', nu: 1, gia: 1, giong: 'Mai Anh' },
-  bo: { toc: 'ngan', tocMau: '#77706b', ao: '#5f7f58', quan: '#3d3a38', ria: 1, gia: 1, giong: 'Xuân Vĩnh' },
-  ba: { toc: 'bui', tocMau: '#d9d4cf', ao: '#7a5540', quan: '#2d2a33', nu: 1, gia: 1, giong: 'Ngọc Linh' },
-  ong: { toc: 'hoi', tocMau: '#d9d4cf', ao: '#8b8170', quan: '#3d3a38', ria: 1, gia: 1, giong: 'Thanh Bình' },
-  co: { toc: 'non', ao: '#f0b93a', cham: RED, quan: '#2d2a33', nu: 1, giong: 'Quỳnh Anh' },
-  em_gai: { toc: 'haibim', ao: '#f08fa6', quan: '#4f6fa3', nu: 1, be: .78, giong: 'Trúc Ly' },
-  em_trai: { toc: 'dung', ao: '#3f8fd0', quan: '#6a4a34', be: .78, giong: 'Adam bựa' }, // VieNeu khong co preset be trai: giong nam Bac tre nhat
+  nam: { toc: 'dung', ao: '#d8432b', quan: '#2f4a6b', giong: 'Nam thanh niên clone' },
+  me: { toc: 'bui', tocMau: '#4b4542', ao: '#8d5a86', quan: '#2d2a33', nu: 1, gia: 1, giong: 'Thoa clone' },
+  bo: { toc: 'ngan', tocMau: '#77706b', ao: '#5f7f58', quan: '#3d3a38', ria: 1, gia: 1, giong: 'Tuấn clone' },
+  ba: { toc: 'bui', tocMau: '#d9d4cf', ao: '#7a5540', quan: '#2d2a33', nu: 1, gia: 1, giong: 'Bà Ú clone' },
+  ong: { toc: 'hoi', tocMau: '#d9d4cf', ao: '#8b8170', quan: '#3d3a38', ria: 1, gia: 1, giong: 'Ông clone' },
+  co: { toc: 'non', ao: '#f0b93a', cham: RED, quan: '#2d2a33', nu: 1, giong: 'Hương clone' },
+  em_gai: { toc: 'haibim', ao: '#f08fa6', quan: '#4f6fa3', nu: 1, be: .78, giong: 'Mít clone' },
+  em_trai: { toc: 'dung', ao: '#3f8fd0', quan: '#6a4a34', be: .78, giong: 'Khánh clone' }, // VieNeu khong co preset be trai: giong nam Bac tre nhat
   ban_nam: { toc: 'mu', muMau: BLUE, ao: '#e88b3a', quan: '#3d4656', giong: 'Minh Đức' },
   ban_nu: { toc: 'dai', tocMau: '#3a2a24', ao: '#57b0a0', quan: '#3d4656', nu: 1, giong: 'Quỳnh Anh' },
   tu_van: { toc: 're', ao: '#f7f7f4', quan: '#23334d', cavat: '#2046aa', giong: 'Minh Đức' },
@@ -140,7 +140,7 @@ const DANG = {
   chu: { toc: 'hoi', ao: '#4b5563', quan: '#2b2f38', ria: 1, giong: 'Thiện Minh' },
   cho_vang: { cho: 1, long: '#e3a43f', bung: '#f8e2b0', tai: '#b06d24', vong: RED, be: .86, giong: 'Minh Đức' },
   cho_muc: { cho: 1, long: '#3f3735', bung: '#9a887b', tai: '#221d1c', vong: '#2f7fd0', be: .9, giong: 'Thiền Tâm Đức' },
-  bac_si: { toc: 'ngan', ao: '#fbfdff', quan: '#5a7a9a', kinh: 1, giong: 'Quốc Tuấn' },
+  bac_si: { toc: 'ngan', ao: '#fbfdff', quan: '#5a7a9a', kinh: 1, giong: 'Bác sĩ clone' },
   nhan_vien: { toc: 'mu', muMau: '#3f8f6b', ao: '#3f8f6b', quan: '#3d4656', giong: 'Hải Đăng' },
   giang_ho: { toc: 'troc', tocMau: '#3b3633', ao: '#26262b', quan: '#1d1d22', kinhDen: 1, dayVang: 1, seo: 1, giong: 'Thiện Minh' }, // người đòi nợ, cho vay nặng lãi
 };
@@ -151,10 +151,11 @@ const VAI = [['cho muc|muc|cho den', 'cho_muc'], ['cho vang|vang|cho|cun', 'cho_
   ['ban nu|ban gai|chi|lan|hoa|mai|huong|linh|trang|thao|ngoc|nhung|yen|vy', 'ban_nu'], ['nam|em|toi|con|hien|bac', 'nam'], ['ban|tuan|hung|dung|anh|long|minh|duc|tung|nguoi di truoc', 'ban_nam']];
 function dangCua(ten) {
   const b = bo(ten).trim();
+  if (/^chú/i.test(ten.trim())) return 'chu'; // chu hang xom la chu, khong phai co
   if (/^bà/i.test(ten.trim())) return b.includes('tam') ? 'co' : 'ba';
   if (/^ba$/i.test(ten.trim())) return 'bo';
   for (const [k, v] of VAI) if (has(b, k.replace(/\^|\$/g, ''))) return v;
-  return hash(b) % 2 ? 'ban_nam' : 'ban_nu';
+  return /(linh|hoa|lan|ngọc|mai|hương|thảo|trang|huyền|vy|hà|thu|hằng|nga|yến|nhung|ngân|chi|quỳnh|trâm|thủy|thúy|hạnh|loan|phương|như|diệp|châu|ánh|tuyết|bích|dung|oanh|nhi|hiền|đào|cúc|uyên|hoài|mít)$/.test(b.split(' ').pop()) ? 'ban_nu' : 'ban_nam'; // ten la doan gioi theo ten, khong bam hash
 }
 
 /* ================= TỪ KHOÁ: cảm xúc, hành động, đồ vật, cỡ cảnh ================= */
@@ -329,10 +330,10 @@ function parse(src) {
   const hai = haiDoi(L, kb);
   let sc = null, cho = [], bang = 0, tuDo = 0, noiTiep = null, het = false, phanCho = null, soPhan = 0;
   const datPhan = () => { if (phanCho && sc) { sc.y.push({ loai: 'chu', chu: phanCho.ten, phan: phanCho.so, loi: '', d: mods(''), truoc: [] }); phanCho = null; } }; // PHẦN: tấm thẻ tên phần, chèn vào đầu cảnh ngay sau
-  const POOL_KC = { nam: ['Hải Đăng', 'Nam thanh niên clone', 'Tuấn clone', 'Minh Đức', 'Xuân Vĩnh'], nu: ['Quỳnh Anh', 'Hương clone', 'Cô em clone', 'Trúc Ly', 'Ngọc Huyền'], trungNam: ['Quốc Tuấn', 'Bác sĩ clone', 'Bác sĩ clone 2', 'Thiện Minh', 'Xuân Vĩnh'], trungNu: ['Mai Anh', 'Thoa clone', 'Hương clone', 'Ngọc Linh', 'Đoan Trang'], giaNam: ['Thanh Bình', 'Ông clone', 'Phạm Tuyên', 'Thiền Tâm Đức', 'Xuân Vĩnh'], giaNu: ['Ngọc Linh', 'Bà Ú clone', 'Mai Anh', 'Đoan Trang'], beNu: ['Trúc Ly', 'Mít clone', 'Quỳnh Anh', 'Đoan Trang'], beNam: ['Adam bựa', 'Khánh clone', 'Quốc Tuấn', 'Minh Đức'] }; // + giong clone moi 30/12, giu giong cu, nu thanh nien Quynh Anh // bo giong theo vai 30/12/2026
+  const POOL_KC = { nam: ['Nam thanh niên clone', 'Hải Đăng', 'Minh Đức', 'Xuân Vĩnh'], nu: ['Quỳnh Anh', 'Hương clone', 'Cô em clone', 'Trúc Ly'], trungNam: ['Thiện Minh', 'Quốc Tuấn', 'Xuân Vĩnh', 'Phạm Tuyên'], trungNu: ['Hương clone', 'Mai Anh', 'Cô em clone', 'Ngọc Linh', 'Đoan Trang'], giaNam: ['Ông clone', 'Thanh Bình', 'Phạm Tuyên', 'Thiền Tâm Đức', 'Xuân Vĩnh'], giaNu: ['Bà Ú clone', 'Ngọc Linh', 'Mai Anh', 'Đoan Trang'], beNu: ['Mít clone', 'Trúc Ly', 'Quỳnh Anh', 'Đoan Trang'], beNam: ['Khánh clone', 'Adam bựa', 'Quốc Tuấn', 'Minh Đức'], bacSi: ['Bác sĩ clone', 'Bác sĩ clone 2', 'Quốc Tuấn', 'Minh Đức'], me: ['Thoa clone', 'Mai Anh', 'Hương clone', 'Ngọc Linh'], bo: ['Tuấn clone', 'Xuân Vĩnh', 'Thiện Minh', 'Minh Đức'] }; // clone dung nam/nu/tuoi/vai dau pool, danh rieng dung vai // + giong clone moi 30/12, giu giong cu, nu thanh nien Quynh Anh // bo giong theo vai 30/12/2026
   const vai = ten => { ten = ten.trim(); if (!kb.vai[ten]) { const d = dangCua(ten), D = DANG[d]; let g = {'hương':'Hương clone','mít':'Mít clone','khánh':'Khánh clone','tuấn':'Tuấn clone','thoa':'Thoa clone','ú':'Bà Ú clone'}[ten.normalize('NFC').toLowerCase().trim().split(' ').pop()] || D.giong;
     const da = new Set(Object.values(kb.vai).map(v => v.giong));
-    if (da.has(g) || g === 'Ngọc Huyền') { const pool = d === 'em_gai' ? POOL_KC.beNu : d === 'em_trai' ? POOL_KC.beNam : d === 'ba' ? POOL_KC.giaNu : d === 'ong' ? POOL_KC.giaNam : (d === 'me' || d === 'co') ? POOL_KC.trungNu : (d === 'bo' || d === 'thay' || d === 'chu') ? POOL_KC.trungNam : D.nu ? POOL_KC.nu : POOL_KC.nam; g = pool.find(x => !da.has(x)) || g; }
+    if (da.has(g) || g === 'Ngọc Huyền') { const pool = d === 'bac_si' ? POOL_KC.bacSi : d === 'me' ? POOL_KC.me : d === 'bo' ? POOL_KC.bo : d === 'em_gai' ? POOL_KC.beNu : d === 'em_trai' ? POOL_KC.beNam : d === 'ba' ? POOL_KC.giaNu : d === 'ong' ? POOL_KC.giaNam : d === 'co' ? POOL_KC.trungNu : (d === 'thay' || d === 'chu') ? POOL_KC.trungNam : D.nu ? POOL_KC.nu : POOL_KC.nam; g = pool.find(x => !da.has(x)) || g; }
     kb.vai[ten] = { dang: d, giong: g, cao: (d === 'em_gai' || d === 'em_trai') ? 2 : (d === 'ba' || d === 'ong') ? -2 : (d === 'me' || d === 'bo') ? -1 : 0, toc: (d === 'em_gai' || d === 'em_trai') ? 1.06 : (d === 'ba' || d === 'ong') ? .92 : (d === 'me' || d === 'bo') ? .97 : 1 }; } return ten; };
   const canh = (mo, tieu) => { const [a0, b] = mo.split('|'), [a, a2] = a0.split(/\s+\+\s+/); khung = null; const nen = timNen(a), doi = a2 ? timNen(a2) : null; const x = bo(a); sc = { nhan: kb.nhan ? { ...kb.nhan } : null, mo: a.trim(), tieu: tieu || '', nen, doi, gio: /dem|toi/.test(x) ? 'dem' : /chieu|hoang hon/.test(x) ? 'chieu' : '', mua: has(x, 'mua') && !/hoa anh dao|mua (dong|thu|xuan|he)|dau mua/.test(x) ? 1 : 0, tuyet: has(x, 'tuyet') ? 1 : 0, ban: has(x, 'ban an|mam com') ? 1 : 0, den: has(x, 'den roi|ngon den|den vang|den dau') ? 1 : 0, cat: has(x, 'cat thang|cat') ? 1 : 0, co: [], y: [] }; if (b) b.split(/[,+]/).map(s => s.trim()).filter(Boolean).forEach(t => sc.co.push(vai(t))); sc.khai = b ? sc.co.slice() : null; kb.canh.push(sc); datPhan(); };
   const can = () => { if (!sc) canh('', ''); };
@@ -349,7 +350,10 @@ function parse(src) {
   const tenTrong = t => { const r = []; for (const n of Object.keys(kb.vai)) if (new RegExp('(^|[^\\p{L}])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}])', 'iu').test(t)) r.push(n); return r; };
   const day = o => { can(); datPhan(); if (hai) hai.snap(sc,o); o.truoc = cho; cho = []; for (const d of o.truoc) if (d.ai && !sc.co.includes(d.ai)) sc.co.push(d.ai); if (o.ai && !sc.co.includes(o.ai)) sc.co.push(o.ai); sc.y.push(o); };
   // lượt 1: tìm vai có lời hoặc khai báo
-  for (const l of L) { let m = l.match(/^VAI\s*:\s*(.+)$/i); if (m) m[1].split(/[;|]/).forEach(p => { const [t, r] = p.split('='); if (!t.trim()) return; vai(t); if (r) { const g = r.match(/giọng\s+([^,]+)/i); const d = r.replace(/giọng\s+[^,]+/i, '').replace(/,/g, ' ').trim(); if (d) { kb.vai[t.trim()].dang = DANG[bo(d).replace(/ /g, '_')] ? bo(d).replace(/ /g, '_') : dangCua(d); kb.vai[t.trim()].giong = DANG[kb.vai[t.trim()].dang].giong; } if (g) { kb.vai[t.trim()].giong = g[1].trim(); kb.vai[t.trim()].rieng = 1; } } }); }
+  for (const l of L) { let m = l.match(/^VAI\s*:\s*(.+)$/i); if (m) m[1].split(/[;|]/).forEach(p => { const [t, r] = p.split('='); if (!t.trim()) return; vai(t); if (r) { const g = r.match(/giọng\s+([^,]+)/i); const d = r.replace(/giọng\s+[^,]+/i, '').replace(/,/g, ' ').trim(); if (d) { kb.vai[t.trim()].dang = DANG[bo(d).replace(/ /g, '_')] ? bo(d).replace(/ /g, '_') : dangCua(d); { const tt = t.trim(), dd = kb.vai[tt].dang; let gg = {'hương':'Hương clone','mít':'Mít clone','khánh':'Khánh clone','tuấn':'Tuấn clone','thoa':'Thoa clone','ú':'Bà Ú clone'}[tt.normalize('NFC').toLowerCase().split(' ').pop()] || DANG[dd].giong;
+        const daG = new Set(Object.entries(kb.vai).filter(([k]) => k !== tt).map(([, v]) => v.giong));
+        if (daG.has(gg)) { const poolG = dd === 'bac_si' ? POOL_KC.bacSi : dd === 'me' ? POOL_KC.me : dd === 'bo' ? POOL_KC.bo : dd === 'em_gai' ? POOL_KC.beNu : dd === 'em_trai' ? POOL_KC.beNam : dd === 'ba' ? POOL_KC.giaNu : dd === 'ong' ? POOL_KC.giaNam : dd === 'co' ? POOL_KC.trungNu : (dd === 'thay' || dd === 'chu') ? POOL_KC.trungNam : DANG[dd].nu ? POOL_KC.nu : POOL_KC.nam; gg = poolG.find(x => !daG.has(x)) || gg; }
+        kb.vai[tt].giong = gg; } } if (g) { kb.vai[t.trim()].giong = g[1].trim(); kb.vai[t.trim()].rieng = 1; } } }); }
   const RN = /^([\p{Lu}][\p{L} ]{0,24}?)\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/u;
   const CAM_TU = /^(RƠI|NHÃN|LEO|ĐÁ RƠI|HẤT ĐÁ|LỊCH|NGÃ RẼ|CHỌN|BẬC THANG|HÓA ĐƠN|HOÁ ĐƠN|SO SÁNH|DANH SÁCH|BIỂU ĐỒ|MỐC|THẺ|DẤU|SỐ|NGHĨ|ĐẾM|KẾT|HẾT BẢNG|KIỂU|TÊN|TIÊU ĐỀ|CẢNH|KỂ|KE|DẪN|LỜI KỂ|NGƯỜI KỂ|BẢNG|CHỮ|CẬN|VAI|NHẠC|GIỌNG KỂ|NGUỒN|KIỂM TRA|GHI CHÚ|THỂ LOẠI|KỊCH BẢN.*|THỜI LƯỢNG|THÔNG ĐIỆP|LỜI MỜI|PHẦN)$/iu;
   const daC = L.findIndex(l => /^#?\s*Cảnh\s+\d+(\s*[–—:.-]|\s*$)/i.test(l)); if (daC > 0) { for (let i = 0; i < daC; i++) { const q = L[i].match(/^#?\s*(?:kịch bản|tập)[^:]*:\s*(.+)/i) || L[i].match(/^(?:TÊN|TIÊU ĐỀ)\s*:\s*(.+)$/i); if (q) kb.ten = q[1].trim(); L[i] = ''; } }

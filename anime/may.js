@@ -133,9 +133,27 @@ function docKB(s,o={}){
  const coCanh=/^\s*CẢNH\s*(\d+)?\s*[:.]/im.test(s);if(!coCanh)s=tuChia(s,kb);
  const vai=kb.vai,giong={};let c=null,cho=null,ke=null,gKe=o.giongKe||null,n=0;const bao=(x)=>kb.bao.push(`Dòng ${n+1}: ${x}`);
  const giongMeta={};kb.giongVai=giongMeta;
- const giongCua=t=>{if(giong[t])return giong[t];const v=VAI[vai[t]],tuoi=tuoiVai(t,vai[t]),pool=G_POOL[v.nu?'nu':'nam'][tuoi],da=new Set(Object.values(giong));
-  const mac={'hương':'Hương clone','mít':'Mít clone','khánh':'Khánh clone','tuấn':'Tuấn clone','thoa':'Thoa clone','ú':'Bà Ú clone'}[bo(t).split(' ').pop()]||(v.giong&&pool.includes(v.giong)?v.giong:null); // ten nhan vat tu nhan giong clone tuong unglet h=0;for(const ch of bo(t))h=(h*31+ch.codePointAt(0))>>>0;
-  const thuTu=[...(mac?[mac]:[]),...pool]; // giong dau pool la giong chuan cua vai/tuoi, khong xoay hash
+ const giongCua=t=>{if(giong[t])return giong[t];const v=VAI[vai[t]],id=vai[t],tuoi=tuoiVai(t,id),pool=G_POOL[v.nu?'nu':'nam'][tuoi],da=new Set(Object.values(giong));
+  // Giong clone dung nam/nu/tuoi/vai theo kich ban (Tom 30/12): be gai Mit, be trai Khanh,
+  // nam thanh nien Nam thanh nien clone, nu thanh nien Quynh Anh, Huong/co em nu truong thanh tre,
+  // me Thoa, bo Tuan, bac si Bac si clone, ong Ong clone, ba Ba U clone. Clone danh rieng dung vai,
+  // vai chung (chu/co) khong lay clone cua bo/bac si/me de khong trung/sai vai.
+  const tenG={'hương':'Hương clone','mít':'Mít clone','khánh':'Khánh clone','tuấn':'Tuấn clone','thoa':'Thoa clone','ú':'Bà Ú clone'}[bo(t).split(' ').pop()];
+  const vaiG=id==='bac_si'?['Bác sĩ clone','Bác sĩ clone 2','Quốc Tuấn','Minh Đức']
+   :/^(me|me_ngheo|ba_chu)$/.test(id)?(tuoi==='gia'?['Bà Ú clone','Ngọc Linh','Mai Anh']:['Thoa clone','Mai Anh','Hương clone','Ngọc Linh'])
+   :/^(bo|bo_teo)$/.test(id)?['Tuấn clone','Xuân Vĩnh','Thiện Minh','Minh Đức']
+   :/^(ong|ong_noi)$/.test(id)||tuoi==='gia'&&!v.nu?['Ông clone','Thanh Bình','Phạm Tuyên','Thiền Tâm Đức','Xuân Vĩnh']
+   :/^(ba|ba_tu)$/.test(id)||tuoi==='gia'&&v.nu?['Bà Ú clone','Ngọc Linh','Mai Anh','Đoan Trang']
+   :tuoi==='be'&&v.nu?['Mít clone','Trúc Ly','Quỳnh Anh','Đoan Trang']
+   :tuoi==='be'?['Khánh clone','Adam bựa','Quốc Tuấn','Minh Đức']
+   :tuoi==='thieu'&&v.nu?['Đoan Trang','Cô em clone','Quỳnh Anh']
+   :tuoi==='thieu'?['Adam bựa','Khánh clone','Quốc Tuấn','Minh Đức']
+   :tuoi==='thanh'&&!v.nu?['Nam thanh niên clone','Hải Đăng','Minh Đức','Xuân Vĩnh']
+   :tuoi==='thanh'&&v.nu?['Quỳnh Anh','Hương clone','Cô em clone','Trúc Ly']
+   :tuoi==='trung'&&!v.nu?['Thiện Minh','Quốc Tuấn','Xuân Vĩnh','Phạm Tuyên']
+   :tuoi==='trung'&&v.nu?['Hương clone','Mai Anh','Cô em clone','Ngọc Linh','Đoan Trang']
+   :pool;
+  const thuTu=[...(tenG?[tenG]:[]),...vaiG,...pool.filter(x=>!vaiG.includes(x))];
   const chon=thuTu.find(x=>!da.has(x)&&!G_KE.includes(x))||thuTu[0];giong[t]=chon;
   giongMeta[t]={giong:chon,nu:!!v.nu,tuoi,cao:{be:2,thieu:1,thanh:0,trung:-1,gia:-2}[tuoi],toc:{be:1.06,thieu:1.03,thanh:1,trung:.97,gia:.92}[tuoi]};return chon;};
  const THAY=[['nam','ban_nam','ban_nam2','tong_tai','tu_van'],['nu','ban_nu','ban_nu2','y_ta','co_giao'],['bo','chu_hang_xom','thay_giao'],['me','co_hang_xom','ba_chu'],['trai_ngheo','hoang_tu','linh'],['co_tam','co_cam','cong_chua']],doiKieu=(m,t)=>{const da=Object.entries(vai).filter(([k])=>k!==t).map(x=>x[1]);if(!da.includes(m))return m;const L=THAY.find(L=>L.includes(m));return L&&L.find(x=>!da.includes(x))||m;};
@@ -155,7 +173,7 @@ function docKB(s,o={}){
   else if(m=l.match(/^KHUNG\s*:\s*(.+)/i))kb.khung=m[1].split('|').map(x=>x.trim()).filter(Boolean).slice(0,2);
   else if(m=l.match(/^NHẠC\s*:\s*(.+)/i)){const x=bo(m[1]);kb.nhac=/tươi|vui|sáng/.test(x)?'tuoi_sang':/nhẹ/.test(x)?'nhe_nhang':/trầm|buồn|kịch/.test(x)?'tram_lang':/^[a-z0-9_]+$/.test(x)?x:'tram_lang';}
   else if(m=l.match(/^NGUỒN\s*:\s*(.+)/i))kb.nguon=m[1].trim();
-  else if(m=l.match(/^VAI\s*:\s*(.+)/i))m[1].split(/;/).forEach(p=>{const[a,b=a]=p.split('=').map(x=>x.trim());if(!a)return;const g=b.match(/giọng\s+([^,]+)/i),v=timVai(b)||timVai(a);if(!v)bao(`chưa có kiểu nhân vật "${b}", tạm dùng Bạn nam`);vai[a]=doiKieu(v||'ban_nam',a);if(g)giong[a]=g[1].trim();if(c)c.doi=1;});
+  else if(m=l.match(/^VAI\s*:\s*(.+)/i))m[1].split(/;/).forEach(p=>{const[a,b=a]=p.split('=').map(x=>x.trim());if(!a)return;const g=b.match(/giọng\s+([^,]+)/i),v=timVai(b)||timVai(a);if(!v)bao(`chưa có kiểu nhân vật "${b}", tạm dùng Bạn nam`);vai[a]=doiKieu(v||'ban_nam',a);if(g&&['Hải Đăng','Quốc Tuấn','Minh Đức','Thiện Minh','Thanh Bình','Xuân Vĩnh','Phạm Tuyên','Thiền Tâm Đức','Adam bựa','Trúc Ly','Ngọc Huyền','Ngọc Linh','Mai Anh','Quỳnh Anh','Đoan Trang','Ông clone','Nam thanh niên clone','Bác sĩ clone','Bác sĩ clone 2','Bà Ú clone','Hương clone','Cô em clone','Mít clone','Khánh clone','Tuấn clone','Thoa clone'].includes(g[1].trim()))giong[a]=g[1].trim();if(c)c.doi=1;});
   else if(m=l.match(/^NGƯỜI KỂ\s*:\s*(.+)/i)){const g=m[1].match(/giọng\s+([^,)]+)/i);if(g)gKe=g[1].trim();const t=m[1].replace(/,?\s*\(?giọng.*/i,'').trim();if(t&&!/^(lời dẫn|dẫn chuyện)$/i.test(t))ke=t;}
   else if(m=l.match(/^CẢNH\s*(?:\d+)?\s*[:.]\s*(.+)/i)){const[noi_,nguoi]=m[1].split('|');let q=timNoi(noi_.split('+')[0]);if(!q){q={id:c?c.id:o.kieu==='cotich'?'lang_da':'phong_tro'};bao(`chưa có cảnh "${noi_.trim()}", tạm dùng ${KHO[q.id].ten}`);thieu('canh',noi_.split('+')[0]);}else if(q.gan)thieu('canh',noi_.split('+')[0]),bao(`chưa có cảnh "${q.gan}", tạm dùng cảnh gần giống: ${KHO[q.id].ten}`);
    c={id:q.id,b:timBuoi(noi_,q.id),ds:[],muc:[],hai:/\+/.test(noi_)?timNoi(noi_.split('+')[1]):null};kb.canh.push(c);cho=null;if(nguoi)tach(nguoi).forEach(p=>{c.ds.push(p.ten);if(p.e||p.cu.length||p.do||p.kinh)c.muc.push({k:'lam',...p});});}

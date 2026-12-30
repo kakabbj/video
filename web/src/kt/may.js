@@ -312,8 +312,24 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
     const pool = POOL_GIONG[nu ? 'nu' : 'nam'][tuoi];
     const da = new Set(Object.values(giong));
     // giọng mặc định của kiểu chỉ dùng khi đúng giới/tuổi của nhân vật này
-    const mac = {'hương':'Hương clone','mít':'Mít clone','khánh':'Khánh clone','tuấn':'Tuấn clone','thoa':'Thoa clone','ú':'Bà Ú clone'}[ten.normalize('NFC').toLowerCase().trim().split(' ').pop()] || (GIONG[ma] && pool.includes(GIONG[ma]) ? GIONG[ma] : null);
-    const thuTu = [...(mac ? [mac] : []), ...pool]; // giọng đầu pool là giọng chuẩn vai/tuổi
+    const tenG = {'hương':'Hương clone','mít':'Mít clone','khánh':'Khánh clone','tuấn':'Tuấn clone','thoa':'Thoa clone','ú':'Bà Ú clone'}[ten.normalize('NFC').toLowerCase().trim().split(' ').pop()];
+    const gop = (ten + ' ' + (moTa || moTaVai[ten] || '')).normalize('NFC').toLowerCase();
+    // Clone dung nam/nu/tuoi/vai theo kich ban, danh rieng dung vai (Tom 30/12)
+    const vaiG = /bac_si|than_y/.test(ma || '') || /bác sĩ|thần y/.test(gop) ? ['Bác sĩ clone', 'Bác sĩ clone 2', 'Quốc Tuấn', 'Minh Đức']
+      : /^me_|^me$/.test(ma || '') || /(^|\s)(mẹ|má)(\s|$)/.test(gop) ? (tuoi === 'gia' ? ['Bà Ú clone', 'Ngọc Linh', 'Mai Anh'] : ['Thoa clone', 'Mai Anh', 'Hương clone', 'Ngọc Linh'])
+      : /bo_que|^bo$/.test(ma || '') || /(^|\s)(bố|cha)(\s|$)/.test(gop) ? ['Tuấn clone', 'Xuân Vĩnh', 'Thiện Minh', 'Minh Đức']
+      : tuoi === 'gia' && !nu ? ['Ông clone', 'Thanh Bình', 'Phạm Tuyên', 'Thiền Tâm Đức', 'Xuân Vĩnh']
+      : tuoi === 'gia' && nu ? ['Bà Ú clone', 'Ngọc Linh', 'Mai Anh', 'Đoan Trang']
+      : tuoi === 'be' && nu ? ['Mít clone', 'Trúc Ly', 'Quỳnh Anh', 'Đoan Trang']
+      : tuoi === 'be' ? ['Khánh clone', 'Adam bựa', 'Quốc Tuấn', 'Minh Đức']
+      : tuoi === 'thieu' && nu ? ['Đoan Trang', 'Cô em clone', 'Quỳnh Anh']
+      : tuoi === 'thieu' ? ['Adam bựa', 'Khánh clone', 'Quốc Tuấn', 'Minh Đức']
+      : tuoi === 'thanh' && !nu ? ['Nam thanh niên clone', 'Hải Đăng', 'Minh Đức', 'Xuân Vĩnh']
+      : tuoi === 'thanh' && nu ? ['Quỳnh Anh', 'Hương clone', 'Cô em clone', 'Trúc Ly']
+      : tuoi === 'trung' && !nu ? ['Thiện Minh', 'Quốc Tuấn', 'Xuân Vĩnh', 'Phạm Tuyên']
+      : tuoi === 'trung' && nu ? ['Hương clone', 'Mai Anh', 'Cô em clone', 'Ngọc Linh', 'Đoan Trang']
+      : pool;
+    const thuTu = [...(tenG ? [tenG] : []), ...vaiG, ...pool.filter(x => !vaiG.includes(x))];
     const chon = thuTu.find(x => !da.has(x) && !GIONG_KE.includes(x)) || thuTu[0];
     giong[ten] = chon; const hach = ['quan','tong_tai','dai_ca'].includes(ma); giongMeta[ten] = { giong: chon, nu: !!nu, tuoi, cao: 0, toc: 1 }; // quan/tổng tài hách dịch bằng nét mặt/lời thoại, không hạ cao độ (ồm)
     return chon; }; // mỗi nhân vật một giọng cố định suốt phim, đúng giới/tuổi/vai
@@ -336,7 +352,7 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
       else if (z = h.match(/^XOÁY\s*:\s*(.+)$/i)) o.xoay = z[1]; else if (z = h.match(/^NỔI BẬT\s*:\s*(.+)$/i)) { o.nguoi = nguoi_(z[1]).slice(0, 1); o.tia = 1; }
       else if (z = h.match(/^VÀO\s*:\s*(.+)$/i)) { o.nguoi = nguoi_(z[1]); o.vao = 1; } else if (z = h.match(/^\*?\s*(.+?)\s+tát\s+(.+)$/i)) { o.nguoi = [...nguoi_(z[1]), ...nguoi_(z[2])]; o.tat = 1; } else if (h) o.nguoi = nguoi_(h);
       tachCauDai(m[1], 20).forEach((p, j) => { const q = j ? { ...o } : o; q.i = kb.loi.length; kb.loi.push({ ai: nguoiKe || 'ke', ke: 1, giong: giongKe || (nguoiKe ? giongCua(nguoiKe, vai[nguoiKe]) : 'Ngọc Huyền'), loi: p.replace(/\.\.\./g, ',').trim(), hien: p }); them(q); }); }
-    else if (m = l.match(/^VAI\s*:\s*(.+)/i)) m[1].split(';').forEach(p => { const [a, b = a] = p.split('=').map(x => x.trim()); if (!a) return; const gi = b.match(/giọng\s+([^,]+)/i), k = maVai(b.replace(/,?\s*giọng.*/i, '')); vai[a] = k; moTaVai[a] = b; if (gi) giong[a] = gi[1].trim(); });
+    else if (m = l.match(/^VAI\s*:\s*(.+)/i)) m[1].split(';').forEach(p => { const [a, b = a] = p.split('=').map(x => x.trim()); if (!a) return; const gi = b.match(/giọng\s+([^,]+)/i), k = maVai(b.replace(/,?\s*giọng.*/i, '')); vai[a] = k; moTaVai[a] = b; if (gi && ['Hải Đăng','Quốc Tuấn','Minh Đức','Thiện Minh','Thanh Bình','Xuân Vĩnh','Phạm Tuyên','Thiền Tâm Đức','Adam bựa','Trúc Ly','Ngọc Huyền','Ngọc Linh','Mai Anh','Quỳnh Anh','Đoan Trang','Ông clone','Nam thanh niên clone','Bác sĩ clone','Bác sĩ clone 2','Bà Ú clone','Hương clone','Cô em clone','Mít clone','Khánh clone','Tuấn clone','Thoa clone'].includes(gi[1].trim())) giong[a] = gi[1].trim(); });
     else if (m = l.match(/^CẢNH\s*:\s*(.+)/i)) { const q = maNoi(m[1]); if (!q) kb.bao.push(`Dòng ${n + 1}: chưa có bối cảnh "${m[1]}" (có khoá API thì app tự vẽ nền bằng code khi dựng)`); c = { nen: q || 'biet_thu_trong', muc: cho, vai: { ...vai }, co: {} }; cho = []; kb.canh.push(c); }
     else if (m = l.match(/^CÓ\s*:\s*(.+)/i)) m[1].split(/;|,(?![^(]*\))/).forEach(p => { const z = p.match(/^\s*([^(]+?)\s*(?:\((.+)\))?\s*$/); if (z && c) { c.co[tim(z[1])] = ngoac(z[2]); c.vai[z[1].trim()] = vai[z[1].trim()]; } });
     else if (m = l.match(/^(VÀO|RA)\s*:\s*(.+)/i)) m[2].split(',').forEach(p => them({ k: bo(m[1]) === 'ra' ? 'ra' : 'vao', ai: tim(p) }));

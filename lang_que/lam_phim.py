@@ -12,24 +12,36 @@ FF = 'ffmpeg'
 # Ngọc Huyền chỉ đọc lời kể; nhân vật gán theo giới tính + tuổi trong mô tả NHÂN VẬT
 # Bo giong theo vai (mau Tom gui 30/12/2026): ong Thanh Binh, nam thanh Hai Dang,
 # nu thanh Quynh Anh, bac si/trung Quoc Tuan dau; chu Thien Minh, me Mai Anh, ba Ngoc Linh rieng.
-POOL = {'nam_thanh': ['Hải Đăng', 'Nam thanh niên clone', 'Tuấn clone', 'Minh Đức', 'Xuân Vĩnh'],
-        'nu_thanh': ['Quỳnh Anh', 'Hương clone', 'Cô em clone', 'Trúc Ly', 'Ngọc Huyền'],
-        'nam_trung': ['Quốc Tuấn', 'Bác sĩ clone', 'Bác sĩ clone 2', 'Thiện Minh', 'Xuân Vĩnh', 'Phạm Tuyên'],
-        'nu_trung': ['Mai Anh', 'Thoa clone', 'Hương clone', 'Ngọc Linh', 'Đoan Trang'],
-        'nam_gia': ['Thanh Bình', 'Ông clone', 'Phạm Tuyên', 'Thiền Tâm Đức', 'Xuân Vĩnh'],
-        'nu_gia': ['Ngọc Linh', 'Bà Ú clone', 'Mai Anh', 'Đoan Trang'],
-        'nam_be': ['Adam bựa', 'Khánh clone', 'Quốc Tuấn', 'Minh Đức'], 'nu_be': ['Trúc Ly', 'Mít clone', 'Quỳnh Anh', 'Đoan Trang']}  # VieNeu khong co preset be trai: dung giong nam Bac tre nhat, khong dung giong nu
+# Clone dung nam/nu/tuoi/vai dau pool, danh rieng dung vai (Tom 30/12/2026):
+# be gai Mit, be trai Khanh, nam thanh Nam thanh nien clone, nu thanh Quynh Anh,
+# Huong/co em nu truong thanh tre, me Thoa, bo Tuan, bac si Bac si clone, ong Ong, ba Ba U.
+POOL = {'nam_thanh': ['Nam thanh niên clone', 'Hải Đăng', 'Minh Đức', 'Xuân Vĩnh'],
+        'nu_thanh': ['Quỳnh Anh', 'Hương clone', 'Cô em clone', 'Trúc Ly'],
+        'nam_trung': ['Thiện Minh', 'Quốc Tuấn', 'Xuân Vĩnh', 'Phạm Tuyên'],
+        'nu_trung': ['Hương clone', 'Mai Anh', 'Cô em clone', 'Ngọc Linh', 'Đoan Trang'],
+        'nam_gia': ['Ông clone', 'Thanh Bình', 'Phạm Tuyên', 'Thiền Tâm Đức', 'Xuân Vĩnh'],
+        'nu_gia': ['Bà Ú clone', 'Ngọc Linh', 'Mai Anh', 'Đoan Trang'],
+        'nam_be': ['Khánh clone', 'Adam bựa', 'Quốc Tuấn', 'Minh Đức'], 'nu_be': ['Mít clone', 'Trúc Ly', 'Quỳnh Anh', 'Đoan Trang'],
+        'bac_si': ['Bác sĩ clone', 'Bác sĩ clone 2', 'Quốc Tuấn', 'Minh Đức'],
+        'me': ['Thoa clone', 'Mai Anh', 'Hương clone', 'Ngọc Linh'],
+        'bo': ['Tuấn clone', 'Xuân Vĩnh', 'Thiện Minh', 'Minh Đức']}
 def _pool_cua(ten, desc):
     t = (ten + ' ' + desc).lower()
     nu = bool(re.search(r'(^|\s)(bà|cô|chị|mẹ|dì|thím|nữ|gái|vợ|dâu)(\s|$)', t)) or ten.split()[-1].lower() in ('lan','hoa','mai','hương','thảo','trang','huyền','hà','thu','ngọc','linh','phương','yến','quỳnh','bích','uyên','hoài')
-    if re.search(r'(bé|nhóc|con nít)', t): tuoi = 'be'
-    elif re.search(r'(bác sĩ|thần y)', t): tuoi = 'trung'  # bac si Quoc Tuan dau pool nam_trung
-    elif re.search(r'(cụ|ông|bà nội|bà ngoại|bà lão|già)', t): tuoi = 'gia'
-    elif re.search(r'(^|\s)(anh|chị|em|cô gái|chàng)(\s|$)', t): tuoi = 'thanh'
-    elif re.search(r'(^|\s)(bà|mẹ|bố|cha|bác|chú|dì|thím)(\s|$)', t): tuoi = 'trung'
-    else: tuoi = 'thanh'
-    pool = POOL[('nu_' if nu else 'nam_') + tuoi]
-    if re.search(r'(^|\s)chú(\s|$)', t): pool = pool[1:] + pool[:1]  # chu hang xom Thien Minh, Quoc Tuan danh bac si
+    m_tuoi = re.search(r'(\d{1,3})\s*tuổi', t)
+    if re.search(r'(bác sĩ|thần y)', t): vai = 'bac_si'; tuoi = 'trung'
+    elif re.search(r'(^|\s)(mẹ|má)(\s|$)', t): vai = 'me'; tuoi = 'gia' if m_tuoi and int(m_tuoi.group(1)) >= 60 else 'trung'
+    elif re.search(r'(^|\s)(bố|cha)(\s|$)', t) or re.match(r'ba(\s|$)', desc.strip().lower()): vai = 'bo'; tuoi = 'trung'  # 'Chu Ba' la chu, khong phai ba
+    elif m_tuoi:
+        a = int(m_tuoi.group(1)); tuoi = 'be' if a <= 11 else 'thanh' if a <= 39 else 'trung' if a <= 59 else 'gia'; vai = None
+    elif re.search(r'(bé|nhóc|con nít)', t): tuoi = 'be'; vai = None
+    elif re.search(r'(cụ|ông|bà|già)', t): tuoi = 'gia'; vai = None
+    elif re.search(r'(^|\s)(anh|chị|em|cô gái|chàng)(\s|$)', t): tuoi = 'thanh'; vai = None
+    elif re.search(r'(^|\s)(bác|chú|dì|thím)(\s|$)', t): tuoi = 'trung'; vai = None
+    else: tuoi = 'thanh'; vai = None
+    if vai == 'me' and tuoi == 'gia': pool = POOL['nu_gia']
+    elif vai: pool = POOL[vai]
+    else: pool = POOL[('nu_' if nu else 'nam_') + tuoi]
     return pool, {'be': (2, 1.06), 'thanh': (0, 1), 'trung': (-1, .97), 'gia': (-2, .92)}[tuoi]
 
 def parse(script):
@@ -67,10 +79,11 @@ def parse(script):
             if ten_nv in _giong_da:
                 giong, cao, toc = _giong_da[ten_nv]
             elif not giong:
-                giong = {'hương':'Hương clone','mít':'Mít clone','khánh':'Khánh clone','tuấn':'Tuấn clone','thoa':'Thoa clone','ú':'Bà Ú clone'}.get(ten_nv.strip().lower().split()[-1])
+                ten_g = {'hương':'Hương clone','mít':'Mít clone','khánh':'Khánh clone','tuấn':'Tuấn clone','thoa':'Thoa clone','ú':'Bà Ú clone'}.get(ten_nv.strip().lower().split()[-1])
                 pool, (cao, toc) = _pool_cua(ten_nv, desc)
                 da = {v[0] for v in _giong_da.values()}
-                giong = next((x for x in pool if x not in da), pool[0])
+                thu_tu = ([ten_g] if ten_g else []) + [x for x in pool if x != ten_g]
+                giong = next((x for x in thu_tu if x not in da), thu_tu[0])
                 _giong_da[ten_nv] = (giong, cao, toc)
             cur['loi'].append({'ten': ten_nv, 'loi': m.group(2).strip(), 'giong': giong, 'cao': cao, 'toc': toc})
     canh = [c for c in canh if c['loi']]
