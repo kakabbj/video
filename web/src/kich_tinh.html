@@ -207,7 +207,7 @@ const NHOBANG=()=>soTap()>1?' Trước khi viết, đối chiếu BẢNG BÍ M�
 const DUNGDUOC=`KIỂM TRA DỰNG ĐƯỢC HÌNH, làm trước khi trả lời
 - Mọi kiểu nhân vật, bối cảnh, nét mặt, cử chỉ, đồ vật phải có trong danh sách. Không tự thêm, không viết gần giống.
 - Hình phải khớp với câu đang nói. Nếu câu tả một việc không có cử chỉ hay đồ vật tương ứng (bóc bánh, lái xe, rửa bát) thì đổi sang việc dựng được, hoặc cho xem nét mặt người đang nghe, đang nhìn.
-- Mỗi hình tối đa 3 người. Ai xuất hiện cũng phải khai ở dòng VAI.`
+- Mỗi hình ghi đủ người theo kịch bản. Ai xuất hiện cũng phải khai ở dòng VAI.`
 const lenhHoc=()=>{const g=$('hotloi').value.trim(),u=$('hotlink').value.trim();return `Bạn là biên kịch phim ngắn. Hãy học CÁCH LÀM CHO CUỐN của video dưới đây để tôi làm một phim KHÁC HẲN.
 
 ${g?'LỜI CỦA VIDEO:\n\"\"\"\n'+(g.length>24000?g.slice(0,15000)+'\n[... lược bớt đoạn giữa ...]\n'+g.slice(-9000):g)+'\n\"\"\"':'VIDEO: '+(u||'(dán link hoặc lời video vào đây)')+'\nHãy xem video ở link này. Nếu không xem được thì nói thẳng, đừng đoán nội dung.'}
@@ -531,7 +531,7 @@ TIẾNG: cả sảnh ồ lên     ← máy phát tiếng thật, không ai đọ
 KẾT: câu hỏi gay cấn | ${dai_?'Xem tiếp tập sau':'Xem trọn bộ ở kênh'}
 
 HÌNH ĐI KÈM (sau dấu |) là một trong các dạng:
-- Tên (nét mặt, cử chỉ); Tên (nét mặt, cử chỉ)      ← tối đa 3 người đang diễn. Thêm chữ "nói" vào ngoặc nếu người đó đang nói
+- Tên (nét mặt, cử chỉ); Tên (nét mặt, cử chỉ)      ← người theo kịch bản, cảnh đông ghi đủ mọi người. Thêm chữ "nói" vào ngoặc nếu người đó đang nói
 - Tên tát Tên
 - VÀO: Tên (nét mặt, cử chỉ)                          ← nhân vật bước vào
 - NỔI BẬT: Tên (nét mặt, cử chỉ)                      ← một mình trên nền rực rỡ, dùng cho câu mở đầu
@@ -600,7 +600,7 @@ KỂ: câu kể | hình
 KẾT: câu hỏi mời kể chuyện của mình | dòng nhỏ
 
 HÌNH là một trong các dạng:
-- Tên (nét mặt, cử chỉ); Tên (nét mặt, cử chỉ)      tối đa 3 người, thêm chữ "nói" nếu người đó đang nói
+- Tên (nét mặt, cử chỉ); Tên (nét mặt, cử chỉ)      người theo kịch bản, thêm chữ "nói" nếu người đó đang nói
 - VAO_: Tên (nét mặt, cử chỉ)      người đó bước vào
 - NỔI BẬT: Tên (nét mặt, cử chỉ)      một mình trên nền rực rỡ, hợp với câu mở đầu
 - HÌNH: đồ vật (CHỮ NGẮN)

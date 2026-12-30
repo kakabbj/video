@@ -165,14 +165,14 @@ async function cachedRaw(env, path, ct) {
   const key = new Request('https://cache.local/' + path);
   const hit = await caches.default.match(key).catch(() => null);
   if (hit) return new Response(hit.body, { headers: { 'content-type': ct,
-    'cache-control': 'private, max-age=3600, stale-while-revalidate=86400' } });
+    'cache-control': 'private, max-age=60, stale-while-revalidate=300' } });
   const r = await rawFile(env, path);
   if (!r.ok) return null;
   const body = await r.arrayBuffer();
   const res = new Response(body, { headers: { 'content-type': ct,
-    'cache-control': 'private, max-age=3600, stale-while-revalidate=86400' } });
+    'cache-control': 'private, max-age=60, stale-while-revalidate=300' } });
   await caches.default.put(key, new Response(body, { headers: {
-    'content-type': ct, 'cache-control': 'public, max-age=3600' } })).catch(() => {});
+    'content-type': ct, 'cache-control': 'public, max-age=300' } })).catch(() => {});
   return res;
 }
 async function assetFile(env, path, ct, age) {
@@ -181,7 +181,7 @@ async function assetFile(env, path, ct, age) {
   if (!r || !r.ok) return null;
   const h = new Headers(r.headers);
   h.set('content-type', ct);
-  h.set('cache-control', 'private, max-age=' + age + ', stale-while-revalidate=86400');
+  h.set('cache-control', 'private, max-age=' + age + ', stale-while-revalidate=' + (age > 3600 ? 86400 : 300));
   return new Response(r.body, { status: 200, headers: h });
 }
 
@@ -790,6 +790,7 @@ const trang = (h, nd) => {
     out = out.replace(/<body[^>]*>/i, m => m + menu);
     if (!out.includes('menuThb')) out = menu + out;
   }
+  out = out.replace(/(\/(?:kt|kc|am)\/[a-z0-9_]+\.js)(\?v=[a-z0-9]+)?/g, '$1?v=' + Math.floor(Date.now() / 300000)); // JS moi toi may trong toi da 5 phut, khong ket cache 1 gio
   return new Response(out, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 };
 
@@ -1151,13 +1152,13 @@ export default {
       // ---------- PHIM KỊCH TÍNH ----------
       let kt = p.match(/^\/kt\/(nhan_vat|kho|do_vat|may|tieng_data)\.js$/);
       if (kt) {
-        const a = await assetFile(env, `kt/${kt[1]}.js`, 'text/javascript; charset=utf-8', 3600);
+        const a = await assetFile(env, `kt/${kt[1]}.js`, 'text/javascript; charset=utf-8', 60);
         if (a) return a;
       }
       if (kt || p === '/kt/mau.txt' || p === '/kt/mau_ke.txt' || p === '/kt/mau_du_hoc.txt') {
         const r = await rawFile(env, kt ? `web/src/kt/${kt[1]}.js` : p === '/kt/mau_du_hoc.txt' ? 'tong_tai/phim/du_hoc_mot_nguoi_ke.txt' : p === '/kt/mau_ke.txt' ? 'tong_tai/phim/hon_le_mot_nguoi_ke.txt' : 'tong_tai/phim/trong_sinh_thu.txt');
         if (!r.ok) return new Response('Không có', { status: 404 });
-        return new Response(r.body, { headers: { 'content-type': (kt ? 'text/javascript' : 'text/plain') + '; charset=utf-8', 'cache-control': 'private, max-age=3600, stale-while-revalidate=86400' } });
+        return new Response(r.body, { headers: { 'content-type': (kt ? 'text/javascript' : 'text/plain') + '; charset=utf-8', 'cache-control': 'private, max-age=60, stale-while-revalidate=300' } });
       }
       kt = p.match(/^\/kt\/nen-nho\/(cu\/)?([a-z0-9_]+\.jpg)$/);
       if (kt) {

@@ -412,6 +412,7 @@ function parse(src) {
   kb.canh.forEach(c => c.y = c.y.filter(y => ['chu', 'ket'].includes(y.loai) || /[\p{L}\d]/u.test(y.loi)));
   kb.canh.forEach(c => c.y.forEach(y => { if (y.loi && y.loi.includes('*')) { y.nhan = [...y.loi.matchAll(/\*([^*]+)\*/g)].map(m => m[1].trim()).filter(Boolean); y.loi = y.loi.replace(/\*/g, '').replace(/\s{2,}/g, ' '); } })); // *từ khoá* để tô màu phụ đề
   kb.canh = kb.canh.filter(c => c.y.length);
+  { const tach=(l,toi)=>{const R=[];let s=String(l).trim();while(s.split(/\s+/).length>toi){const w=s.split(/\s+/);let cat=-1,diem=1e9;for(let i=8;i<w.length-6;i++){if(/[,;:]$/.test(w[i])||/^(và|nhưng|rồi|thì|nên|vì|khi|mà)$/i.test(w[i+1]||'')){const d=Math.abs(i-w.length/2);if(d<diem){diem=d;cat=i;}}}if(cat<0)cat=Math.floor(w.length/2);let a=w.slice(0,cat+1).join(' ').replace(/[,;:]$/,'').trim(),b=w.slice(cat+1).join(' ').trim();if(!/[.!?…]$/.test(a))a+='.';b=b.charAt(0).toUpperCase()+b.slice(1);R.push(a);s=b;}if(s)R.push(s);return R;}; kb.canh.forEach(c=>{c.y=c.y.flatMap(y=>{if(!y.loi||!['ke','noi'].includes(y.loai))return[y];return tach(y.loi,26).map(p=>({...y,loi:p}));});}); } // câu dài tự tách ngay khi đọc, không cảnh báo
   { // câu mời ở màn kết: đọc sau câu hỏi, lúc thẻ thương hiệu hiện ra
     const k = kb.canh.flatMap(c => c.y).filter(y => y.loai === 'ket').pop(), tat = kb.moi && /^(tắt|tat|không|khong|bỏ|bo)$/i.test(kb.moi);
     if (k && !tat && !/theo dõi|follow|lưu lại/i.test(k.loi)) { k.cta = kb.moi || (kb.con ? 'Nếu thấy hay, nhớ lưu lại và theo dõi để nghe phần tiếp theo nhé.' : 'Nếu thấy hay, nhớ lưu lại và theo dõi để nghe chuyện tiếp nhé.'); k.loi = k.loi.replace(/[^?!.…]$/, '$&.') + ' ' + k.cta; } }
@@ -433,7 +434,7 @@ function parse(src) {
     truoc = c.nen;
     c.y.forEach(y => { if (y.loai === 'ke') { const t = tenTrong(y.loi); if (!coCanh) t.slice(0, 3).forEach(n => { if (!c.co.includes(n) && c.co.length < 3) c.co.push(n); }); y.chu = t[0] || ((/(^|\s)(tôi|em|mình)(\s|,|$)/i.test(y.loi)) ? chinh : null); if (y.chu === chinh && !c.co.includes(chinh) && c.co.length < 3 && !coCanh) c.co.push(chinh); } });
     if (!c.co.length) c.co.push(chinh);
-    c.co = c.co.slice(0, 4);
+    // người theo kịch bản: giữ đủ mọi người trong cảnh, không cắt còn 3-4
     let daVat = 0;
     c.y.forEach(y => {
       const ai = y.ai || y.chu;
