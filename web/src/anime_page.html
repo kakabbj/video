@@ -14,7 +14,7 @@ button,.nut{border:1.5px solid var(--den);background:#fff;border-radius:13px;pad
 .chinh{background:var(--do);border-color:var(--do);color:#fff}.toi{background:var(--den);color:var(--vang)}button:disabled{opacity:.45;cursor:default}#go:not(:disabled){background:#c8202c;border-color:#a8151f;color:#fff;opacity:1;box-shadow:0 6px 18px rgba(200,32,44,.35)}#go:disabled{background:#e8b7b0;border-color:#e8b7b0;color:#fff;opacity:1}.rong{width:100%}.to{min-height:56px;font-size:17px}.hang{display:flex;gap:8px;flex-wrap:wrap}.hang>*{flex:1}
 .nho{padding:7px 12px;min-height:44px;font-size:14px}.ds button{display:block;width:100%;text-align:left;margin-top:9px;padding:13px 15px}.ds small{display:block;font-weight:500;color:var(--phu);font-size:13px;line-height:1.4}.ds .chinh small{color:#ffdcd8}
 .mo3{margin-top:14px}.mo3 .nut{font-size:14px;border-color:var(--vien)}
-#kb{height:320px;font-size:15px}#dem{font-size:14px;font-weight:700;margin:10px 0}#thieu{background:#c8202f;color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.45;font-weight:600}#bao{margin:8px 0 0;padding:0;list-style:none;font-size:14px}#bao button{background:#ffeccd;border:0;border-radius:10px;padding:9px 12px;margin-top:6px;width:100%;justify-content:flex-start;text-align:left;font-weight:600;min-height:44px;font-size:14px}
+.giongrow{display:grid;grid-template-columns:1fr 1.2fr auto;gap:8px;align-items:center;margin:6px 0;font-size:14px}.giongrow select{margin:0;min-height:44px;padding:8px}.giongrow small{color:var(--phu)}#giongvai{margin:10px 0}#kb{height:320px;font-size:15px}#dem{font-size:14px;font-weight:700;margin:10px 0}#thieu{background:#c8202f;color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.45;font-weight:600}#bao{margin:8px 0 0;padding:0;list-style:none;font-size:14px}#bao button{background:#ffeccd;border:0;border-radius:10px;padding:9px 12px;margin-top:6px;width:100%;justify-content:flex-start;text-align:left;font-weight:600;min-height:44px;font-size:14px}
 #khungxem{background:var(--den);border-radius:16px;overflow:hidden;display:grid;place-items:center;position:relative;cursor:pointer}canvas#c{display:block;max-width:100%;max-height:60vh}
 #play{position:absolute;width:74px;height:74px;border-radius:50%;background:rgba(200,32,44,.94);border:0;padding:0 0 0 6px;pointer-events:none}#play svg{width:30px;fill:#fff}
 #thanh{width:100%;accent-color:var(--do);margin:12px 0 4px;padding:0;border:0;background:none;height:34px}.gio{display:flex;justify-content:space-between;font-size:13px;color:var(--phu);font-weight:600;margin-bottom:10px}
@@ -57,7 +57,7 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 <div class="hang mo3"><a class="nut nho" href="https://chatgpt.com/" target=_blank rel=noopener>Mở ChatGPT</a><a class="nut nho" href="https://gemini.google.com/app" target=_blank rel=noopener>Gemini</a><a class="nut nho" href="https://claude.ai/new" target=_blank rel=noopener>Claude</a></div></section>
 <section data-b=2 id=sec2><h2>Dán kịch bản</h2><p>Dán kịch bản AI viết, kịch bản cũ, hoặc cả một truyện viết thường cũng được. Truyện viết thường thì máy tự chọn cảnh. Đồ vật hay bối cảnh nào chưa có, máy tự vẽ thêm.</p>
 <div class=hang style="margin-bottom:8px"><button id=dan class=chinh>Dán</button><button id=xoa>Xóa hết</button><button id=mau>Kịch bản mẫu</button></div>
-<textarea id=kb spellcheck=false aria-label="Kịch bản" placeholder="Dán kịch bản hoặc truyện vào đây"></textarea><div id=dem></div><div id=tuve hidden></div><ul id=bao></ul><button id=suabao class=rong hidden style="margin-top:10px">AI sửa luôn</button><button class="toi rong to chidt" id=sang3 style="margin-top:14px">Xem thử hình</button></section>
+<textarea id=kb spellcheck=false aria-label="Kịch bản" placeholder="Dán kịch bản hoặc truyện vào đây"></textarea><div id=dem></div><div id=giongvai></div><div id=tuve hidden></div><ul id=bao></ul><button id=suabao class=rong hidden style="margin-top:10px">AI sửa luôn</button><button class="toi rong to chidt" id=sang3 style="margin-top:14px">Xem thử hình</button></section>
 <section data-b=2 id=seckho><details id=kho><summary>Cảnh, nhân vật, cử chỉ đang có</summary><p>Bấm vào cảnh, nhân vật, cử chỉ để xem hình trước, rồi chèn vào kịch bản nếu ưng.</p><div id=khoc></div></details></section>
 </div><div class=cot>
 <section data-b=3><h2>Xem thử rồi dựng phim</h2><p>Bấm nút dưới để máy vẽ mỗi góc quay một hình. Hình đứng yên, chưa có tiếng.</p>
@@ -191,9 +191,43 @@ for(const g of['Hải Đăng','Quốc Tuấn','Minh Đức','Thiện Minh','Than
 let kbo=null,hen=0,vong=0,_tlSan=0;const dungNgay=()=>{if(_tlSan||!kbo)return;_tlSan=1;try{dungKB(kbo,kbo.loi.map(l=>Math.max(.7,l.loi.split(/\s+/).length/(kbo.kieu==='ke'?4.6:4.2))));ENV_=[.5]}catch(e){}};const ph=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),tuy=()=>({kieu:che,giongKe:$('giongke').value||null})
 const luu=()=>nho('amweb',JSON.stringify({kb:$('kb').value,y:$('ytuong').value,dai:$('dai').value,che,nhac:$('nhac').value,g:$('giongke').value}))
 const lyDo=t=>{const o=$('lydo');if(o)o.textContent=t};
-let _docCu='';function doclai(){const _khoa=$('kb').value+'|'+che+'|'+($('giongke').value||'');if(_khoa===_docCu&&kbo)return;_docCu=_khoa;luu();vong++;$('anhs').replaceChildren();$('khungxem').hidden=true;$('vethu').textContent='Vẽ thử các cảnh';const s=$('kb').value;kbo=null;$('bao').replaceChildren();$('suabao').hidden=true;$('go').disabled=true;if(!s.trim()){$('dem').textContent='Chưa có kịch bản';lyDo('Nút chưa sáng vì chưa có kịch bản. Dán kịch bản vào ô bước 2, hoặc bấm kịch bản mẫu / AI viết kịch bản.');return}
+
+// ---- loc nhan vat ra gan giong tung nguoi: doi giong ghi thang vao dong VAI trong kich ban,
+// luu theo kich ban/phim, load lai van giu, dung phim ap ngay.
+const DS_GIONG=['Hải Đăng','Quốc Tuấn','Minh Đức','Thiện Minh','Thanh Bình','Xuân Vĩnh','Phạm Tuyên','Thiền Tâm Đức','Adam bựa','Trúc Ly','Ngọc Huyền','Ngọc Linh','Mai Anh','Quỳnh Anh','Đoan Trang','Ông clone','Nam thanh niên clone','Bác sĩ clone','Bác sĩ clone 2','Bà Ú clone','Hương clone','Cô em clone','Mít clone','Khánh clone','Tuấn clone','Thoa clone'];let _mauGiong=null;
+async function ngheThuGiong(g){try{if(!_mauGiong)_mauGiong=(await api('/api/nghethu')).items||[];
+ const it=_mauGiong.find(x=>x.label.toLowerCase().includes(g.toLowerCase()));
+ if(!it)return noi('Chưa có đoạn nghe thử cho giọng '+g);new Audio('/a/giong/'+it.id).play()}catch(e){noi(e.message)}}
+function ghiGiongVai(ten,g,kieu){const esc=ten.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');let xong=0;
+ const dong=$('kb').value.split('\n').map(l=>{if(xong||!/^\s*VAI\s*:/i.test(l))return l;
+  const seg=l.replace(/^\s*VAI\s*:\s*/i,'').split(';');let doi=0;
+  const seg2=seg.map(p=>{if(!new RegExp('^\\s*'+esc+'\\s*=').test(p))return p;doi=1;
+   return /giọng\s+[^,]+/i.test(p)?p.replace(/giọng\s+[^,]+/i,'giọng '+g):p.trimEnd()+', giọng '+g});
+  if(doi){xong=1;return 'VAI: '+seg2.join(';')}return l});
+ if(!xong){const moi='VAI: '+ten+' = '+(kieu||ten)+', giọng '+g;const i=dong.findIndex(l=>/^\s*TÊN\s*:/i.test(l));
+  if(i>=0)dong.splice(i+1,0,moi);else dong.unshift(moi)}
+ $('kb').value=dong.join('\n');noi(ten+' → giọng '+g)}
+function hienGiongVai(k,kieuCua){const box=$('giongvai');if(!box)return;const ds=Object.entries(k.giongVai||{});
+ if(!ds.length){box.replaceChildren();return}
+ const tuoiTen={be:'bé',thieu:'thiếu niên',thanh:'thanh niên',trung:'trung niên',gia:'già'};
+ box.replaceChildren();const h=document.createElement('b');h.textContent='Nhân vật & giọng ('+ds.length+' người)';
+ const p=document.createElement('p');p.textContent='Mỗi nhân vật một giọng, đổi là áp ngay khi dựng và lưu theo kịch bản.';p.style.margin='2px 0 6px';
+ box.append(h,p);
+ for(const[ten,m]of ds){const so=(k.loi||[]).filter(l=>l.ai===ten).length;
+  const d=document.createElement('div');d.className='giongrow';
+  const t=document.createElement('span');t.innerHTML='';const bn=document.createElement('b');bn.textContent=ten;
+  const sm=document.createElement('small');sm.textContent=(m.nu?'nữ':'nam')+' · '+(tuoiTen[m.tuoi]||m.tuoi)+' · '+so+' câu';
+  t.append(bn,document.createElement('br'),sm);
+  const sel=document.createElement('select');sel.setAttribute('aria-label','Giọng '+ten);
+  for(const g of DS_GIONG)sel.add(new Option(g,g,false,g===m.giong));
+  sel.onchange=()=>{ghiGiongVai(ten,sel.value,kieuCua&&kieuCua(ten));sauDoiGiong()};
+  const b=document.createElement('button');b.type='button';b.className='nho';b.textContent='▶ Nghe thử';
+  b.onclick=()=>ngheThuGiong(sel.value);
+  d.append(t,sel,b);box.append(d)}}
+function sauDoiGiong(){_docCu='';doclai()}
+let _docCu='';function doclai(){const _khoa=$('kb').value+'|'+che+'|'+($('giongke').value||'');if(_khoa===_docCu&&kbo)return;_docCu=_khoa;luu();vong++;$('anhs').replaceChildren();$('khungxem').hidden=true;$('vethu').textContent='Vẽ thử các cảnh';const s=$('kb').value;kbo=null;$('giongvai').replaceChildren();$('bao').replaceChildren();$('suabao').hidden=true;$('go').disabled=true;if(!s.trim()){$('dem').textContent='Chưa có kịch bản';lyDo('Nút chưa sáng vì chưa có kịch bản. Dán kịch bản vào ô bước 2, hoặc bấm kịch bản mẫu / AI viết kịch bản.');return}
  let k;try{k=docKB(s,tuy());if(!k.loi.length){$('dem').textContent='Chưa thấy câu nào để đọc';lyDo('Nút chưa sáng vì chưa có câu nào được đọc. Viết thoại dạng "Tên: lời thoại", hoặc chuyển sang "Một người kể" nếu chỉ có dòng KỂ:.');return}_tlSan=0}catch(e){$('dem').textContent='Máy bị kẹt ở kịch bản này.';lyDo('Nút chưa sáng vì kịch bản lỗi: '+e.message+'. Sửa chỗ đó rồi nút tự sáng.');return}
- k.bao=chuanBao(k.bao);kbo=k;const chu=k.loi.reduce((a,l)=>a+l.loi.split(/\s+/).length,0);$('dem').textContent=`${k.doan?'Truyện viết thường, máy tự chọn cảnh · ':k.kieu==='ke'?'Một người kể · ':'Nhiều vai · '}${chu} chữ · ${k.canh.length} cảnh · khoảng ${ph(k.loi.reduce((a,l)=>a+Math.max(.7,l.loi.split(/\s+/).length/(k.kieu==='ke'?4.6:4.2)),0))}`+(k.bao.length?` · ${k.bao.length} chỗ cần xem lại`:'')
+ k.bao=chuanBao(k.bao);kbo=k;hienGiongVai(k,ten=>(VAI[k.vai[ten]]||{}).ten||ten);const chu=k.loi.reduce((a,l)=>a+l.loi.split(/\s+/).length,0);$('dem').textContent=`${k.doan?'Truyện viết thường, máy tự chọn cảnh · ':k.kieu==='ke'?'Một người kể · ':'Nhiều vai · '}${chu} chữ · ${k.canh.length} cảnh · khoảng ${ph(k.loi.reduce((a,l)=>a+Math.max(.7,l.loi.split(/\s+/).length/(k.kieu==='ke'?4.6:4.2)),0))}`+(k.bao.length?` · ${k.bao.length} chỗ cần xem lại`:'')
  k.bao.slice(0,14).forEach(b=>{const li=document.createElement('li'),n=document.createElement('button');n.textContent=b;const d=!k.doan&&b.match(/^Dòng (\d+)/);n.onclick=()=>{if(!d)return;const o=$('kb'),L=o.value.split('\n'),i=+d[1]-1,p=L.slice(0,i).join('\n').length+(i?1:0);o.focus();o.setSelectionRange(p,p+(L[i]||'').length)};li.append(n);$('bao').append(li)})
  $('suabao').hidden=!k.bao.length;$('suabao').onclick=()=>window.aiSuaLoi({nut:$('suabao'),kb:$('kb'),doclai,demLoi:()=>kbo?kbo.bao.length:null,prompt:`Kịch bản dưới đây có ${k.bao.length} chỗ phần mềm làm phim không dựng được:\n${k.bao.map(b=>'- '+b).join('\n')}\n\nSửa đúng những chỗ đó, giữ nguyên nội dung và lời thoại gốc tối đa, không tự thêm tình tiết.\n- Nhân vật chưa biết: thêm dòng VAI: Tên = kiểu nhân vật trong danh sách, đúng nam/nữ và tuổi (bé trai/bé gái/thiếu niên/trưởng thành/già), giọng miền Bắc đúng giới tính/tuổi nếu ghi giọng.\n- Dòng mô tả không phải thoại (TẬP, Thể loại, Thời lượng, Bối cảnh, Đạo cụ chính, tuổi nhân vật...): chuyển thành đúng định dạng app (TÊN:/VAI:/CẢNH:) hoặc bỏ, đừng để thành nhân vật nói.\n- Câu dài quá: tách làm hai câu ngắn.\n- Kịch bản tự do có mô tả cảnh/hành động viết thường: chuyển thành dòng CẢNH: nơi | nhân vật có mặt mỗi khi đổi địa điểm/thời gian, và dòng [Tên: hành động] cho mọi hành động trong mô tả (đi tới đâu, cầm/đưa/bưng/nấu/ăn/ngồi/chạy/đóng cửa...), đúng người diễn, đạo cụ đúng tay, giữ nguyên thoại và ý gốc. Nhân vật chỉ đứng nói khi kịch bản không có hành động nào, khi đó tự suy cử chỉ hợp nội dung câu.\nChỉ dùng các mục sau:\nNƠI: ${canhDs(che)}.\nKIỂU NHÂN VẬT: ${vaiDs(che)}.\nNÉT MẶT: ${NETDS}.\nCỬ CHỈ: ${cuDs()}.\n\nKỊCH BẢN:\n${s.trim()}\n\nTrả về toàn bộ kịch bản đã sửa trong một khối mã, không giải thích.`})
  {const v=vong;setTimeout(()=>{if(v===vong)(window.requestIdleCallback||(f=>setTimeout(f,50)))(()=>{if(v===vong)dungNgay()},{timeout:3000})},900)}$('go').disabled=dangdung;lyDo(dangdung?'Đang dựng một phim, xong nút tự sáng lại.':'Sẵn sàng dựng phim. Bấm Dựng là máy tự sửa lỗi, tự vẽ thứ còn thiếu rồi dựng luôn.');hienVe()}

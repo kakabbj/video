@@ -181,7 +181,7 @@ function docKB(s,o={}){
  const coCanh=/^\s*CẢNH\s*(\d+)?\s*[:.]/im.test(s);if(!coCanh)s=tuChia(s,kb);
  const vai=kb.vai,giong={};let c=null,cho=null,ke=null,gKe=o.giongKe||null,n=0;const bao=(x)=>kb.bao.push(`Dòng ${n+1}: ${x}`);
  const giongMeta={};kb.giongVai=giongMeta;
- const giongCua=t=>{if(giong[t])return giong[t];const v=VAI[vai[t]],id=vai[t],tuoi=tuoiVai(t,id),pool=G_POOL[v.nu?'nu':'nam'][tuoi],da=new Set(Object.values(giong));
+ const giongCua=t=>{if(giong[t]){if(!giongMeta[t]&&VAI[vai[t]]){const v=VAI[vai[t]],tuoi=tuoiVai(t,vai[t]);giongMeta[t]={giong:giong[t],nu:!!v.nu,tuoi,cao:{be:2,thieu:1,thanh:0,trung:-1,gia:-2}[tuoi],toc:{be:1.06,thieu:1.03,thanh:1,trung:.97,gia:.92}[tuoi]};}return giong[t];}const v=VAI[vai[t]],id=vai[t],tuoi=tuoiVai(t,id),pool=G_POOL[v.nu?'nu':'nam'][tuoi],da=new Set(Object.values(giong));
   // Giong clone dung nam/nu/tuoi/vai theo kich ban (Tom 30/12): be gai Mit, be trai Khanh,
   // nam thanh nien Nam thanh nien clone, nu thanh nien Quynh Anh, Huong/co em nu truong thanh tre,
   // me Thoa, bo Tuan, bac si Bac si clone, ong Ong clone, ba Ba U clone. Clone danh rieng dung vai,
@@ -252,7 +252,7 @@ function docKB(s,o={}){
  for(const c of kb.canh)for(const x of c.muc)if(x.i!==undefined){const L=kb.loi[x.i];L.giong=x.k==='ke'?(x.ai?giongCua(x.ai):gKe):giongCua(x.ai);const gm=giongMeta[x.ai];L.e=x.e||doanE(x.hien)||'n';if(gm&&x.k!=='ke'){L.cao=gm.cao;L.toc=gm.toc;}}
  for(const c of kb.canh){const d=new Set(c.ds);for(const x of c.muc){for(const a of[x.k==='noi'?x.ai:null,x.k==='bang'?null:x.ten,...(x.nguoi||[]).map(p=>p.ten)])if(a)d.add(a);}if(!d.size&&ke)d.add(ke);if(!d.size&&Object.keys(vai).length)d.add(Object.keys(vai)[0]);c.ds=[...d];}
  kb.canh=kb.canh.filter(c=>c.muc.length);if(kb.doan)kb.canh=kb.canh.reduce((R,c)=>{const q=R[R.length-1];if(q&&q.id===c.id&&q.b===c.b){q.muc.push(...c.muc);q.ds=[...new Set([...q.ds,...c.ds])];}else R.push(c);return R;},[]);const kiem={};for(const[a,v]of Object.entries(vai)){if((VAI[v]||{}).thu)continue;if(kiem[v])kb.bao.push(`${a} và ${kiem[v]} cùng một kiểu nhân vật nên trông giống hệt nhau`);kiem[v]=a;}
- for(const c of kb.canh)if(c.dat)c.id=canhCoDo(c.id,c.dat);tachDauDay(kb);if(!kb.ten)kb.ten=(kb.loi[0]?kb.loi[0].hien.split(/\s+/).slice(0,8).join(' '):'Phim');kb.bao=[...new Set(kb.bao)];return kb;}
+ for(const c of kb.canh)if(c.dat)c.id=canhCoDo(c.id,c.dat);tachDauDay(kb);if(!kb.ten)kb.ten=(kb.loi[0]?kb.loi[0].hien.split(/\s+/).slice(0,8).join(' '):'Phim');for(const a of Object.keys(vai))if(!(VAI[vai[a]]||{}).thu)giongCua(a);kb.bao=[...new Set(kb.bao)];return kb;}
 
 // Gọi điện: người ở đầu dây bên kia phải ở nơi của họ, không đứng chung phòng với người gọi.
 const NHA={me:'nha_que_trong',bo:'nha_que_trong',ba:'nha_que_trong',ong:'nha_que_trong',me_ngheo:'nha_que_trong',ba_chu:'nha_ba_chu',chu_quan:'quan_mi',co_giao:'van_phong',thay_giao:'van_phong',tu_van:'van_phong',bac_si:'van_phong',tong_tai:'van_phong'};

@@ -14,7 +14,7 @@ button,.nut{border:1.5px solid var(--den);background:#fff;border-radius:13px;pad
 .chinh{background:var(--do);border-color:var(--do);color:#fff}.toi{background:var(--den);color:var(--vang)}button:disabled{opacity:.45;cursor:default}#go:not(:disabled){background:#c8202c;border-color:#a8151f;color:#fff;opacity:1;box-shadow:0 6px 18px rgba(200,32,44,.35)}#go:disabled{background:#e8b7b0;border-color:#e8b7b0;color:#fff;opacity:1}.rong{width:100%}.to{min-height:56px;font-size:17px}.hang{display:flex;gap:8px;flex-wrap:wrap}.hang>*{flex:1}
 .nho{padding:7px 12px;min-height:44px;font-size:14px}.ds button{display:block;width:100%;text-align:left;margin-top:9px;padding:13px 15px}.ds small{display:block;font-weight:500;color:var(--phu);font-size:13px;line-height:1.4}.ds .chinh small{color:#ffdcd8}
 .mo3{margin-top:14px}.mo3 .nut{font-size:14px;border-color:var(--vien)}
-#kb{height:300px;font-size:15px}#dem{font-size:14px;font-weight:700;margin:10px 0}#thieu{background:#c8202f;color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.45;font-weight:600}#bao{margin:8px 0 0;padding:0;list-style:none;font-size:14px}#bao button{background:#ffeccd;border:0;border-radius:10px;padding:9px 12px;margin-top:6px;width:100%;justify-content:flex-start;text-align:left;font-weight:600;min-height:44px;font-size:14px}
+.giongrow{display:grid;grid-template-columns:1fr 1.2fr auto;gap:8px;align-items:center;margin:6px 0;font-size:14px}.giongrow select{margin:0;min-height:44px;padding:8px}.giongrow small{opacity:.7}#kb{height:300px;font-size:15px}#dem{font-size:14px;font-weight:700;margin:10px 0}#thieu{background:#c8202f;color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.45;font-weight:600}#bao{margin:8px 0 0;padding:0;list-style:none;font-size:14px}#bao button{background:#ffeccd;border:0;border-radius:10px;padding:9px 12px;margin-top:6px;width:100%;justify-content:flex-start;text-align:left;font-weight:600;min-height:44px;font-size:14px}
 #khungxem{background:var(--den);border-radius:16px;overflow:hidden;display:grid;place-items:center;position:relative;cursor:pointer}canvas#c{display:block;max-width:100%;max-height:60vh}
 #play{position:absolute;width:74px;height:74px;border-radius:50%;background:rgba(200,32,44,.94);border:0;padding:0 0 0 6px;pointer-events:none}#play svg{width:30px;fill:#fff}
 #thanh{width:100%;accent-color:var(--do);margin:12px 0 4px;padding:0;border:0;background:none;height:34px}.gio{display:flex;justify-content:space-between;font-size:13px;color:var(--phu);font-weight:600;margin-bottom:10px}
@@ -728,19 +728,39 @@ $('dvlưu').onclick=()=>{if(!dvCho)return;const canh=dvCho.loai==='canh',kho=can
 DUONG=n=>'/kt/nen/'+n+'.jpg'
 let kbo=null,t=0,chayid=0,ng=0,hen=0
 const luu=()=>{try{localStorage.setItem(NS+'ktweb',JSON.stringify({kb:$('kb').value,dong:$('dong').value,y:$('ytuong').value,dai:$('dai').value,tap:$('tap').value,kieu,cheDo,khung:$('khung').value,nhac:$('nhac').value}))}catch{}}
-let _mauGiong=null;
-async function hienGiongVai(k){const box=$('giongvai');if(!box)return;const ds=Object.entries(k.giongVai||{});
+// ---- loc nhan vat ra gan giong tung nguoi: doi giong ghi thang vao dong VAI trong kich ban,
+// luu theo kich ban/phim, load lai van giu, dung phim ap ngay.
+const DS_GIONG=['Hải Đăng','Quốc Tuấn','Minh Đức','Thiện Minh','Thanh Bình','Xuân Vĩnh','Phạm Tuyên','Thiền Tâm Đức','Adam bựa','Trúc Ly','Ngọc Huyền','Ngọc Linh','Mai Anh','Quỳnh Anh','Đoan Trang','Ông clone','Nam thanh niên clone','Bác sĩ clone','Bác sĩ clone 2','Bà Ú clone','Hương clone','Cô em clone','Mít clone','Khánh clone','Tuấn clone','Thoa clone'];let _mauGiong=null;
+async function ngheThuGiong(g){try{if(!_mauGiong)_mauGiong=(await api('/api/nghethu')).items||[];
+ const it=_mauGiong.find(x=>x.label.toLowerCase().includes(g.toLowerCase()));
+ if(!it)return noi('Chưa có đoạn nghe thử cho giọng '+g);new Audio('/a/giong/'+it.id).play()}catch(e){noi(e.message)}}
+function ghiGiongVai(ten,g,kieu){const esc=ten.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');let xong=0;
+ const dong=$('kb').value.split('\n').map(l=>{if(xong||!/^\s*VAI\s*:/i.test(l))return l;
+  const seg=l.replace(/^\s*VAI\s*:\s*/i,'').split(';');let doi=0;
+  const seg2=seg.map(p=>{if(!new RegExp('^\\s*'+esc+'\\s*=').test(p))return p;doi=1;
+   return /giọng\s+[^,]+/i.test(p)?p.replace(/giọng\s+[^,]+/i,'giọng '+g):p.trimEnd()+', giọng '+g});
+  if(doi){xong=1;return 'VAI: '+seg2.join(';')}return l});
+ if(!xong){const moi='VAI: '+ten+' = '+(kieu||ten)+', giọng '+g;const i=dong.findIndex(l=>/^\s*TÊN\s*:/i.test(l));
+  if(i>=0)dong.splice(i+1,0,moi);else dong.unshift(moi)}
+ $('kb').value=dong.join('\n');noi(ten+' → giọng '+g)}
+function hienGiongVai(k,kieuCua){const box=$('giongvai');if(!box)return;const ds=Object.entries(k.giongVai||{});
  if(!ds.length){box.replaceChildren();return}
  const tuoiTen={be:'bé',thieu:'thiếu niên',thanh:'thanh niên',trung:'trung niên',gia:'già'};
- box.innerHTML='<b>Giọng nhân vật</b> <small>(bấm ▶ nghe thử, đổi giọng ghi trong dòng VAI: Tên = kiểu, giọng X)</small>';
- for(const[ten,m]of ds){const d=document.createElement('div');d.style.cssText='display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px';
-  const b=document.createElement('button');b.textContent='▶';b.title='Nghe thử giọng '+m.giong;
-  b.onclick=async()=>{try{if(!_mauGiong)_mauGiong=(await api('/api/nghethu')).items||[];
-   const it=_mauGiong.find(x=>x.label.toLowerCase().includes(m.giong.toLowerCase()));
-   if(!it){noi('Chưa có đoạn nghe thử cho giọng '+m.giong);return}
-   const a=new Audio('/a/giong/'+it.id);a.play()}catch(e){noi(e.message)}};
-  const t=document.createElement('span');t.textContent=`${ten}: ${m.giong} (${m.nu?'nữ':'nam'} · ${tuoiTen[m.tuoi]||m.tuoi})`;
-  d.append(b,t);box.append(d)}}
+ box.replaceChildren();const h=document.createElement('b');h.textContent='Nhân vật & giọng ('+ds.length+' người)';
+ const p=document.createElement('p');p.textContent='Mỗi nhân vật một giọng, đổi là áp ngay khi dựng và lưu theo kịch bản.';p.style.margin='2px 0 6px';
+ box.append(h,p);
+ for(const[ten,m]of ds){const so=(k.loi||[]).filter(l=>l.ai===ten).length;
+  const d=document.createElement('div');d.className='giongrow';
+  const t=document.createElement('span');t.innerHTML='';const bn=document.createElement('b');bn.textContent=ten;
+  const sm=document.createElement('small');sm.textContent=(m.nu?'nữ':'nam')+' · '+(tuoiTen[m.tuoi]||m.tuoi)+' · '+so+' câu';
+  t.append(bn,document.createElement('br'),sm);
+  const sel=document.createElement('select');sel.setAttribute('aria-label','Giọng '+ten);
+  for(const g of DS_GIONG)sel.add(new Option(g,g,false,g===m.giong));
+  sel.onchange=()=>{ghiGiongVai(ten,sel.value,kieuCua&&kieuCua(ten));sauDoiGiong()};
+  const b=document.createElement('button');b.type='button';b.className='nho';b.textContent='▶ Nghe thử';
+  b.onclick=()=>ngheThuGiong(sel.value);
+  d.append(t,sel,b);box.append(d)}}
+function sauDoiGiong(){doclai()}
 const lyDo=t=>{const o=$('lydo');if(o)o.textContent=t};
 async function doclai(){luu();const s=$('kb').value;kbo=null;$('bao').replaceChildren();$('suabao').hidden=true;$('thieu').hidden=true
  if(!s.trim()){$('dem').textContent='Chưa có kịch bản';$('go').disabled=true;lyDo('Nút chưa sáng vì chưa có kịch bản. Dán kịch bản vào ô bước 2, hoặc bấm Kịch bản mẫu / AI viết kịch bản.');return}
