@@ -96,7 +96,8 @@ window.aiDungDuoc=x=>!x.bad&&!(x.cool>Date.now());
 window.aiModels=p=>{let pref='';try{pref=(localStorage.getItem('ai_model_'+p)||'').trim()}catch{}
  const tuGhi=[...new Set(pref.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))];
  if(p==='muse')return tuGhi; // Muse: model = danh sách tên tài khoản
- return[...new Set([...tuGhi,...window.AI_MODELS[p]])].filter(m=>!(window.AI_MODEL_CU||[]).includes(m))};
+ if(tuGhi.length)return tuGhi.filter(m=>!(window.AI_MODEL_CU||[]).includes(m)); // người dùng đã chọn model: chỉ dùng đúng model đó, không tự đổi
+ return[...window.AI_MODELS[p]]};
 window.aiCoKhoa=()=>Object.keys(window.AI_TEN).some(p=>window.aiKeys(p).length&&window.aiModels(p).length);
 const aiClassify=(status,msg)=>{const m=String(msg||'').toLowerCase();
  if(/api_key_invalid|api key not valid|invalid api key|incorrect api key|invalid x-api-key|authentication_error|invalid authentication|unauthorized/.test(m)||status===401)return'auth';
@@ -112,15 +113,16 @@ async function aiOnce(provider,key,model,prompt){
  if(r.status===401&&!d.provider_status){const e=Error('Cần đăng nhập lại.');e.status=0;e.login=1;throw e}
  if(!r.ok){const e=Error(d.error||('Lỗi '+r.status));e.status=d.provider_status||r.status;throw e}
  return{text:String(d.text||''),model:d.model||model}}
+window.aiChon=()=>{let c='auto';try{c=localStorage.getItem('ai_provider')||'auto'}catch{};return c==='auto'||window.AI_TEN[c]?c:'auto'}; // auto = app tự xoay AI khi lỗi/hết quota; chọn cụ thể = chỉ dùng AI đó
 window.aiCall=async prompt=>{ // dùng chung: viết kịch bản mọi dạng phim, vẽ đạo cụ, tự bổ sung đạo cụ
- const tb0=document.getElementById('aithongbao'),t0=Date.now();
- const baoCho=()=>{if(tb0){tb0.hidden=false;tb0.textContent='Đang gọi AI... model quá tải thì app tự thử lại và xoay model/khoá, chờ chút ('+Math.round((Date.now()-t0)/1000)+' giây)'}};
+ const tb0=document.getElementById('aithongbao'),t0=Date.now(),chon=window.aiChon();
+ const baoCho=()=>{if(tb0){tb0.hidden=false;tb0.textContent=(chon==='auto'?'Đang gọi AI (Auto)... AI nào lỗi/hết quota app tự xoay AI khác':'Đang gọi '+window.AI_TEN[chon]+' (AI bạn đã chọn trong Cài đặt)')+', chờ chút ('+Math.round((Date.now()-t0)/1000)+' giây)'}};
  baoCho();const dongHo=setInterval(baoCho,5000);
  try{return await window.aiCallTrong(prompt)}finally{clearInterval(dongHo)}};
 window.aiCallTrong=async prompt=>{
- let chon='gemini';try{chon=localStorage.getItem('ai_provider')||'gemini'}catch{}
- if(!window.AI_TEN[chon])chon='gemini';
- const thuTu=[chon,...Object.keys(window.AI_TEN).filter(p=>p!==chon)].filter(p=>!(window.AI_CHI_ANH||[]).includes(p)),vet=[];let coKhoa=false;
+ const chon=window.aiChon();
+ if(chon!=='auto'&&(window.AI_CHI_ANH||[]).includes(chon))throw Error(window.AI_TEN[chon]+' chỉ vẽ ảnh, không viết/sửa kịch bản được. Vào Cài đặt chọn AI viết chữ (Gemini/ChatGPT/Claude/Muse/Coarena/Agnes) hoặc chọn Auto để app tự xoay.');
+ const thuTu=(chon==='auto'?Object.keys(window.AI_TEN):[chon]).filter(p=>!(window.AI_CHI_ANH||[]).includes(p)),vet=[];let coKhoa=false;
  for(const p of thuTu){
   const ds=window.aiKeys(p),models=window.aiModels(p);
   if(!ds.length)continue;coKhoa=true;
@@ -148,11 +150,14 @@ window.aiCallTrong=async prompt=>{
    if(hetHan&&hetHan+modelHong>=models.length){x.cool=Date.now()+AI_NGHI;window.aiSaveKeys(p,ds)}
    else if(tamLoi&&tamLoi+modelHong>=models.length){x.cool=Date.now()+120e3;window.aiSaveKeys(p,ds)}
    if(sangAI)break}}
- if(!coKhoa)throw Error('Chưa có khoá API nào. Vào mục Cài đặt ở cột trái để thêm khoá.');
- throw Error('Tất cả khoá AI đều không dùng được lúc này, đã thử lại và xoay model/khoá. Chờ vài phút rồi bấm lại, hoặc thêm khoá/AI khác trong Cài đặt. '+vet.join(' · '))};
-window.aiAnh=async(prompt,ref)=>{ // vẽ ảnh (làng quê): xoay khoá Gemini/ChatGPT, máy chủ xoay model ảnh
+ if(!coKhoa)throw Error(chon==='auto'?'Chưa kết nối AI nào. Vào Cài đặt thêm khoá API rồi bấm Lưu.':'Chưa có khoá '+window.AI_TEN[chon]+'. Vào Cài đặt thêm khoá cho '+window.AI_TEN[chon]+' rồi bấm Lưu, hoặc chọn Auto để app tự xoay AI khác.');
+ throw Error(chon==='auto'?'Tất cả AI đều không dùng được lúc này (Auto đã xoay hết). Chờ vài phút rồi bấm lại, hoặc thêm khoá trong Cài đặt. '+vet.join(' · ')
+  :window.AI_TEN[chon]+' không dùng được lúc này. App không tự đổi AI vì bạn đã chọn '+window.AI_TEN[chon]+' trong Cài đặt. Chờ vài phút bấm lại, hoặc vào Cài đặt đổi AI / chọn Auto để app tự xoay. '+vet.join(' · '))};
+window.aiAnh=async(prompt,ref)=>{ // vẽ ảnh: chọn AI cụ thể thì chỉ dùng AI đó, Auto mới xoay AI vẽ
+ const chon=window.aiChon(),veDuoc=['agnes','cloudflare','pollinations','gemini','openai'];
+ if(chon!=='auto'&&!veDuoc.includes(chon))throw Error(window.AI_TEN[chon]+' không vẽ ảnh được. Vào Cài đặt chọn AI vẽ ảnh (Agnes/Cloudflare/Pollinations/Gemini/ChatGPT) hoặc chọn Auto để app tự xoay.');
  let loiCuoi=null,coKhoa=false;
- for(const prov of[...new Set([localStorage.getItem('ai_provider'),'agnes','cloudflare','pollinations','gemini','openai'].filter(x=>['agnes','cloudflare','pollinations','gemini','openai'].includes(x)))]){
+ for(const prov of(chon==='auto'?veDuoc:[chon])){
   const ds=window.aiKeys(prov);
   for(const k of [...ds.filter(window.aiDungDuoc),...ds.filter(x=>!window.aiDungDuoc(x))]){ // khoa nghi/hong cu thu lai sau cung, dung duoc thi tu xoa trang thai
    coKhoa=true;
@@ -165,9 +170,29 @@ window.aiAnh=async(prompt,ref)=>{ // vẽ ảnh (làng quê): xoay khoá Gemini/
     if(e.status===429||/hết lượt/.test(e.message)){k.cool=Date.now()+3600e3;window.aiSaveKeys(prov,ds);continue}
     if(/không có model vẽ ảnh/.test(e.message)){k.cool=Date.now()+3600e3;window.aiSaveKeys(prov,ds);continue}
     throw e}}}
- if(!coKhoa&&!loiCuoi)throw Error('Chưa có khoá vẽ ảnh nào (Agnes/Cloudflare/Pollinations/Gemini/ChatGPT) trong Cài đặt. Phim sẽ dùng nền vẽ sẵn.');
+ if(!coKhoa&&!loiCuoi)throw Error(chon==='auto'?'Chưa có khoá vẽ ảnh nào (Agnes/Cloudflare/Pollinations/Gemini/ChatGPT) trong Cài đặt. Phim sẽ dùng nền vẽ sẵn.':'Chưa có khoá '+window.AI_TEN[chon]+' trong Cài đặt. Thêm khoá rồi bấm Lưu, hoặc chọn Auto. Phim sẽ dùng nền vẽ sẵn.');
  throw loiCuoi||Error('Không vẽ được ảnh. Phim sẽ dùng nền vẽ sẵn.')};
 for(const p of Object.keys(window.AI_TEN))window.aiKeys(p); // chuyển khoá đơn cũ vào danh sách
+// Nút "AI sửa luôn": AI đã kết nối trong Cài đặt tự sửa kịch bản tại chỗ, không chép đi đâu.
+window.aiSuaLoi=async({nut,kb,prompt,doclai,demLoi})=>{
+ const truoc=kb.value;
+ let tb=document.getElementById('aithongbao');
+ if(!tb){tb=document.createElement('p');tb.id='aithongbao';tb.setAttribute('role','status');tb.style.cssText='margin:8px 0 0;font-size:14px;font-weight:700';nut.after(tb)}
+ let hoan=document.getElementById('hoantacai');
+ if(!hoan){hoan=document.createElement('button');hoan.id='hoantacai';hoan.type='button';hoan.className='rong';hoan.style.marginTop='8px';hoan.textContent='Hoàn tác về bản trước khi AI sửa';hoan.hidden=true;tb.after(hoan)}
+ const noi=t=>{tb.hidden=false;tb.textContent=t};
+ nut.disabled=true;const nhanCu=nut.textContent;nut.textContent='AI đang sửa…';
+ try{
+  const d=await window.aiCall(prompt);
+  let moi=String(d.text||'').trim();
+  const khoi=moi.match(/```(?:[a-z]*)?\n([\s\S]*?)```/);if(khoi)moi=khoi[1].trim();
+  if(!moi||!moi.includes(':'))throw Error('AI trả về không đúng dạng kịch bản nên giữ nguyên bản cũ. Bấm AI sửa luôn lại nhé.');
+  kb.value=moi;await doclai();
+  const con=demLoi?demLoi():null;
+  hoan.hidden=false;hoan.onclick=async()=>{kb.value=truoc;hoan.hidden=true;await doclai();noi('Đã hoàn tác về bản trước khi AI sửa.')};
+  noi('AI đã sửa xong'+(d.note?' ('+d.note+')':'')+(con===null?'.':con?'. Còn '+con+' chỗ cần xem lại — bấm AI sửa luôn tiếp được.':'. Hết lỗi, sẵn sàng dựng phim.'));
+ }catch(e){noi(e.message||String(e))}
+ finally{nut.disabled=false;nut.textContent=nhanCu}};
 })();
 
 // ---- Dán kịch bản điện ảnh (LOGLINE/NỘI./NGOẠI./CUT TO/TÊN HOA): tự chuyển thành dạng app, mọi thể loại ----
