@@ -10,13 +10,13 @@ sys.path.insert(0, os.path.join(GOC, 'ke_chuyen'))
 import dung_phim as D
 FF = 'ffmpeg'
 # Ngọc Huyền chỉ đọc lời kể; nhân vật gán theo giới tính + tuổi trong mô tả NHÂN VẬT
-POOL = {'nam_thanh': ['Quốc Tuấn', 'Thanh Niên Nam Hiken', 'Thiện Minh', 'Minh Đức', 'Xuân Vĩnh'],
-        'nu_thanh': ['Trúc Ly', 'Thanh Niên Nữ Khánh Vy', 'Quỳnh Anh', 'Ngọc Linh', 'Mai Anh'],
-        'nam_trung': ['Trung Niên Nam Quyền Linh', 'Trung Niên Nam Thành Trung', 'Phạm Tuyên', 'Thanh Bình'],
-        'nu_trung': ['Trung Niên Nữ Hà Phương', 'Trung Niên Nữ Thảo Vân', 'Đoan Trang', 'Mai Anh'],
-        'nam_gia': ['Già Nam Ông Gát Chim', 'Già Nam Tư Cang', 'Già Nam Bảy Núi', 'Thanh Bình'],
-        'nu_gia': ['Già Nữ Bà Ngoại', 'Già Nữ Bà 80', 'Già Nữ Bà Âm Phủ', 'Đoan Trang'],
-        'nam_be': ['Bé Nam Minh Quang', 'Bé Nam Xuân Trường'], 'nu_be': ['Bé Nữ Bảo Ngọc', 'Bé Nữ Khánh Ly']}
+POOL = {'nam_thanh': ['Quốc Tuấn', 'Quốc Tuấn', 'Thiện Minh', 'Minh Đức', 'Xuân Vĩnh'],
+        'nu_thanh': ['Trúc Ly', 'Mai Anh', 'Quỳnh Anh', 'Ngọc Linh', 'Mai Anh'],
+        'nam_trung': ['Phạm Tuyên', 'Thiện Minh', 'Phạm Tuyên', 'Thanh Bình'],
+        'nu_trung': ['Ngọc Linh', 'Mai Anh', 'Đoan Trang', 'Mai Anh'],
+        'nam_gia': ['Phạm Tuyên', 'Thiền Tâm Đức', 'Xuân Vĩnh', 'Thanh Bình'],
+        'nu_gia': ['Ngọc Linh', 'Mai Anh', 'Đoan Trang', 'Đoan Trang'],
+        'nam_be': ['Trúc Ly', 'Quỳnh Anh'], 'nu_be': ['Trúc Ly', 'Quỳnh Anh']}
 def _pool_cua(ten, desc):
     t = (ten + ' ' + desc).lower()
     nu = bool(re.search(r'(^|\s)(bà|cô|chị|mẹ|dì|thím|nữ|gái|vợ|dâu)(\s|$)', t)) or ten.split()[-1].lower() in ('lan','hoa','mai','hương','thảo','trang','huyền','hà','thu','ngọc','linh','phương','yến','quỳnh','bích','uyên','hoài')

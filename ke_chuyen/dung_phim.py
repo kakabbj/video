@@ -37,20 +37,28 @@ def so_chu(s): return ' '.join(_SO.get(w, w) for w in s.split())
 
 # Chỉ dùng giọng miền Bắc: giọng Nam/Trung đổi sang giọng Bắc cùng giới
 GIONG_BAC = ['Hải Đăng', 'Quốc Tuấn', 'Phạm Tuyên', 'Xuân Vĩnh', 'Thiện Minh', 'Thanh Bình', 'Minh Đức', 'Thiền Tâm Đức', 'Adam bựa',
-             'Đoan Trang', 'Ngọc Huyền', 'Trúc Ly', 'Ngọc Linh', 'Quỳnh Anh', 'Mai Anh',
-             # giọng theo tuổi (bé/thiếu niên/thanh niên/trung niên/già) cho nhân vật
-             'Bé Nam Minh Quang', 'Bé Nam Xuân Trường', 'Bé Nam Mỏ Cày', 'Bé Nam Áo Nâu',
-             'Bé Nữ Bảo Ngọc', 'Bé Nữ Khánh Ly', 'Bé Nữ Quỳnh Yến', 'Bé Nữ Gia Hân',
-             'Thiếu Niên Nam Thành An', 'Thiếu Niên Nam Anh Khôi', 'Thiếu Niên Nam Việt Anh', 'Thiếu Niên Nam Đức Hiếu',
-             'Thiếu Niên Nữ Minh Thư', 'Thiếu Niên Nữ Thanh Huyền', 'Thiếu Niên Nữ Hà Vy', 'Thiếu Niên Nữ Bình An',
-             'Thanh Niên Nam Hiken', 'Thanh Niên Nam Đình Duy', 'Thanh Niên Nữ Khánh Vy', 'Thanh Niên Nữ Thuần',
-             'Thanh Niên Nữ Anh Thư', 'Thanh Niên Nữ Giang Ơi', 'Thanh Niên Nữ Sunhuyn',
-             'Trung Niên Nam Thành Trung', 'Trung Niên Nam Quang Minh', 'Trung Niên Nam Quyền Linh', 'Trung Niên Nam Trần Ngọc San',
-             'Trung Niên Nữ Thảo Vân', 'Trung Niên Nữ Hà Phương', 'Trung Niên Nữ Kim Cúc', 'Trung Niên Nữ Mỹ Linh',
-             'Già Nam Ông Gát Chim', 'Già Nam Tư Cang', 'Già Nam Bảy Núi', 'Già Nam Núi Cấm', 'Già Nam Ông Út',
-             'Già Nữ Bà Ngoại', 'Già Nữ Bà 80', 'Già Nữ Bà Âm Phủ', 'Già Nữ Bà 90']
+             'Đoan Trang', 'Ngọc Huyền', 'Trúc Ly', 'Ngọc Linh', 'Quỳnh Anh', 'Mai Anh']
+# Tên giọng theo tuổi cũ KHÔNG tồn tại trong VieNeu (chỉ có 25 preset thật) nên
+# trước đây mọi vai bé/thiếu niên/già rơi về 1 giọng dự phòng. Đổi sang preset
+# Bắc thật gần cao độ mục tiêu nhất (đo 30/12/2026: Trúc Ly 250-267Hz bé,
+# Đoan Trang 229-246Hz thiếu niên nữ, Mai Anh 205-212Hz mẹ, Ngọc Linh
+# 200-203Hz bà, Thiện Minh 106-117Hz chú trung niên), không resample đổi cao độ.
 DOI_BAC = {'Quang Sơn': 'Phạm Tuyên', 'Thái Sơn': 'Thiện Minh', 'Minh Triết': 'Minh Đức', 'Đức Trí': 'Thanh Bình', 'Adam': 'Hải Đăng',
-           'Ngọc Trân': 'Trúc Ly', 'Thùy Dung': 'Mai Anh', 'Thục Đoan': 'Ngọc Linh', 'Mỹ Duyên': 'Quỳnh Anh', 'Kim Thanh': 'Đoan Trang'}
+           'Ngọc Trân': 'Trúc Ly', 'Thùy Dung': 'Mai Anh', 'Thục Đoan': 'Ngọc Linh', 'Mỹ Duyên': 'Quỳnh Anh', 'Kim Thanh': 'Đoan Trang',
+           'Bé Nam Minh Quang': 'Trúc Ly', 'Bé Nam Xuân Trường': 'Quỳnh Anh', 'Bé Nam Mỏ Cày': 'Đoan Trang', 'Bé Nam Áo Nâu': 'Mai Anh',
+           'Bé Nữ Bảo Ngọc': 'Trúc Ly', 'Bé Nữ Khánh Ly': 'Quỳnh Anh', 'Bé Nữ Quỳnh Yến': 'Đoan Trang', 'Bé Nữ Gia Hân': 'Mai Anh',
+           'Thiếu Niên Nam Thành An': 'Adam bựa', 'Thiếu Niên Nam Anh Khôi': 'Minh Đức', 'Thiếu Niên Nam Việt Anh': 'Thanh Bình', 'Thiếu Niên Nam Đức Hiếu': 'Quốc Tuấn',
+           'Thiếu Niên Nữ Minh Thư': 'Đoan Trang', 'Thiếu Niên Nữ Thanh Huyền': 'Quỳnh Anh', 'Thiếu Niên Nữ Hà Vy': 'Mai Anh', 'Thiếu Niên Nữ Bình An': 'Ngọc Linh',
+           'Thanh Niên Nam Hiken': 'Quốc Tuấn', 'Thanh Niên Nam Đình Duy': 'Minh Đức',
+           'Thanh Niên Nữ Khánh Vy': 'Mai Anh', 'Thanh Niên Nữ Thuần': 'Ngọc Linh', 'Thanh Niên Nữ Anh Thư': 'Trúc Ly',
+           'Thanh Niên Nữ Giang Ơi': 'Quỳnh Anh', 'Thanh Niên Nữ Sunhuyn': 'Đoan Trang',
+           'Trung Niên Nam Thành Trung': 'Thiện Minh', 'Trung Niên Nam Quang Minh': 'Xuân Vĩnh',
+           'Trung Niên Nam Quyền Linh': 'Phạm Tuyên', 'Trung Niên Nam Trần Ngọc San': 'Quốc Tuấn',
+           'Trung Niên Nữ Thảo Vân': 'Mai Anh', 'Trung Niên Nữ Hà Phương': 'Ngọc Linh',
+           'Trung Niên Nữ Kim Cúc': 'Đoan Trang', 'Trung Niên Nữ Mỹ Linh': 'Quỳnh Anh',
+           'Già Nam Ông Gát Chim': 'Phạm Tuyên', 'Già Nam Tư Cang': 'Thiền Tâm Đức', 'Già Nam Bảy Núi': 'Xuân Vĩnh',
+           'Già Nam Núi Cấm': 'Thanh Bình', 'Già Nam Ông Út': 'Thiện Minh',
+           'Già Nữ Bà Ngoại': 'Ngọc Linh', 'Già Nữ Bà 80': 'Mai Anh', 'Già Nữ Bà Âm Phủ': 'Đoan Trang', 'Già Nữ Bà 90': 'Quỳnh Anh'}
 def giong_bac(g):
     g = (g or '').strip()
     if g in GIONG_BAC: return g
@@ -67,20 +75,24 @@ def doi_cao_toc(x, cao=0, toc=1):
                        input=x.astype(np.float32).tobytes(), capture_output=True)
     return np.frombuffer(r.stdout, np.float32).copy() if r.stdout else x
 
-# Nhịp cảm xúc: buồn chậm nhỏ, mừng nhanh sáng, giận gọn, thương dịu. Không đọc đều đều như máy.
+# Nhịp cảm xúc theo số đo 10 tập gần nhất kênh mẫu (30/12/2026): tốc độ đều
+# 3,1-3,6 chữ/giây mọi cảm xúc, âm lượng phẳng, nghỉ ngắn (trung vị 0,30s),
+# cuối câu hạ giọng kể cả câu hỏi; buồn bằng biến thiên cao độ rộng chứ không
+# chậm/nhỏ, hầu như không thở dài/nấc/cười thành tiếng.
 CAM_XUC = {  # e: (hệ số nhịp, hệ số âm lượng, nghỉ trước giây, cue VieNeu)
-    'buon': (.93, .88, .22, '[thở dài] '), 'khoc': (.90, .85, .28, '[thở dài] '),
-    'het': (1.06, 1.05, .04, '[cười] '), 'cuoi': (1.03, 1.02, .06, '[cười] '),
-    'gian': (1.05, 1.04, .05, ''), 'ngac': (1.02, 1.03, .10, ''),
-    'vua': (1.02, 1.0, .06, ''), 'lanh': (.97, .95, .12, ''), 'n': (.99, .98, .10, ''),
+    'buon': (.97, .96, .12, ''), 'khoc': (.94, .94, .18, '[thở dài] '),
+    'het': (1.03, 1.01, .06, ''), 'cuoi': (1.03, 1.01, .06, ''),
+    'gian': (1.03, 1.01, .05, ''), 'ngac': (1.02, 1.03, .10, ''),
+    'vua': (1.02, 1.0, .06, ''), 'lanh': (.97, .95, .12, ''), 'n': (1.00, 1.00, .06, ''),
 }
+_CUOI_THAT = re.compile(r'\b(cười|haha|ha ha|hihi|hi hi|khì khì|khúc khích)\b', re.I)
 def chu_cam_xuc(chu, e):
-    """Chèn cue cảm xúc + dấu nghỉ tự nhiên vào câu đọc (không đổi chữ để Whisper chấm)."""
+    """Chèn cue cảm xúc vào câu đọc (không đổi chữ để Whisper chấm).
+    [thở dài] chỉ ở khóc; [cười] chỉ khi nhân vật cười thật trong lời kịch bản,
+    mừng/vui thường không cười thành tiếng như kênh mẫu."""
     _, _, _, cue = CAM_XUC.get(e or 'n', CAM_XUC['n'])
-    if e in ('buon', 'khoc'):
-        chu = chu.replace(', ', ', ... ', 1)          # nghỉ giữa câu khi buồn/thương
-        if not chu.endswith(('.', '!', '?')): chu += '...'
-    elif e == 'het' and not chu.endswith('!'):
+    if e in ('cuoi', 'het') and _CUOI_THAT.search(chu): cue = '[cười] '
+    if e == 'het' and not chu.endswith('!'):
         chu = chu.rstrip('.') + '!'
     elif e == 'ngac' and not chu.endswith(('?', '!')):
         chu = chu.rstrip('.') + '?!' if '?' not in chu else chu
