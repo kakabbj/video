@@ -179,6 +179,13 @@ function docKB(s,o={}){
  const doiThoai=o.kieu!=='cotich'&&!/^\s*NGƯỜI KỂ\s*:/im.test(s)&&!/^\s*KIỂU\s*:.*(một|1)\s*người/im.test(s)&&/^[^:\n]{1,30}(\([^)]*\))?\s*:\s*\S/m.test(s.replace(/^\s*(TÊN|KIỂU|KHUNG|NHẠC|VAI|CẢNH|KỂ|TIẾNG|ĐẠO CỤ|VÀO|RA|CHỮ|KẾT|BÀI ĐĂNG)[^\n]*$/gim,''));
  if(doiThoai){let boKe=0;s=s.split(/\r?\n/).filter(l=>{if(/^\s*KỂ\s*(\([^)]*\))?\s*:/i.test(l)){boKe++;return false}return true}).join('\n');if(boKe)kb.bao.push(`Đối thoại nhiều vai: đã bỏ ${boKe} dòng lời dẫn KỂ, không đọc`);}
  const coCanh=/^\s*CẢNH\s*(\d+)?\s*[:.]/im.test(s);if(!coCanh)s=tuChia(s,kb);
+{ const L=s.split(/\r?\n/),R=[];for(let i=0;i<L.length;i++){const l=L[i];
+   const ng=x=>x&&x.trim().match(/^(?:Ngoại|Nội)\s*[-–—.]\s*(.+?)\s*[-–—]\s*(.+)$/i);
+   if(/^\s*CẢNH\s*(?:\d+)?\s*[:.]/i.test(l)){let j=i+1;while(j<L.length&&!L[j].trim())j++;const m=ng(L[j]);
+    if(m){R.push('CẢNH: '+m[1].trim()+', '+m[2].trim());i=j;continue}
+    if(L[j]&&/^\s*CẢNH\s*(?:\d+)?\s*[:.]/i.test(L[j]))continue}
+   const m2=ng(l);if(m2){R.push('CẢNH: '+m2[1].trim()+', '+m2[2].trim());continue}
+   R.push(l)}s=R.join('\n'); }
  const vai=kb.vai,giong={};let c=null,cho=null,ke=null,gKe=o.giongKe||null,n=0;const bao=(x)=>kb.bao.push(`Dòng ${n+1}: ${x}`);
  const giongMeta={};kb.giongVai=giongMeta;
  const giongCua=t=>{if(giong[t]){if(!giongMeta[t]&&VAI[vai[t]]){const v=VAI[vai[t]],tuoi=tuoiVai(t,vai[t]);giongMeta[t]={giong:giong[t],nu:!!v.nu,tuoi,cao:{be:2,thieu:1,thanh:0,trung:-1,gia:-2}[tuoi],toc:{be:1.06,thieu:1.03,thanh:1,trung:.97,gia:.92}[tuoi]};}return giong[t];}const v=VAI[vai[t]],id=vai[t],tuoi=tuoiVai(t,id),pool=G_POOL[v.nu?'nu':'nam'][tuoi],da=new Set(Object.values(giong));

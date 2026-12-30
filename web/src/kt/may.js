@@ -329,6 +329,13 @@ function doc(s) { // kịch bản chữ -> danh sách cảnh
   TU_THEM = [];
   const _ch = chuyenDienAnh(s); if (_ch.doi) s = _ch.text; s = chuanTuDoKT(s);
   s = s.normalize('NFC').replace(/\*\*|__|`{3}\w*|`/g, '').replace(/[“”]/g, '"'); const bd = s.search(/^\s*BÀI ĐĂNG\s*:/im); let bai = ''; if (bd >= 0) { bai = s.slice(bd).replace(/^\s*BÀI ĐĂNG\s*:\s*/i, '').trim(); s = s.slice(0, bd); }
+{ const L=s.split(/\r?\n/),R=[];for(let i=0;i<L.length;i++){const l=L[i];
+   const ng=x=>x&&x.trim().match(/^(?:Ngoại|Nội)\s*[-–—.]\s*(.+?)\s*[-–—]\s*(.+)$/i);
+   if(/^\s*CẢNH\s*(?:\d+)?\s*[:.]/i.test(l)){let j=i+1;while(j<L.length&&!L[j].trim())j++;const m=ng(L[j]);
+    if(m){R.push('CẢNH: '+m[1].trim()+', '+m[2].trim());i=j;continue}
+    if(L[j]&&/^\s*CẢNH\s*(?:\d+)?\s*[:.]/i.test(L[j]))continue}
+   const m2=ng(l);if(m2){R.push('CẢNH: '+m2[1].trim()+', '+m2[2].trim());continue}
+   R.push(l)}s=R.join('\n'); }
   const giongMeta = {};
   const giongCua = (ten, ma, moTa) => { if (giong[ten]) { if (!giongMeta[ten]) { const gt = doanGioiTuoi(ten, ma, moTa || moTaVai[ten]); giongMeta[ten] = { giong: giong[ten], nu: !!gt.nu, tuoi: gt.tuoi, cao: 0, toc: 1 }; } return giong[ten]; }
     const { nu, tuoi } = doanGioiTuoi(ten, ma, moTa || moTaVai[ten]);
