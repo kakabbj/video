@@ -27,10 +27,10 @@ V('nu_tong_tai','Quý cô',['quý cô','tiểu thư','cô dâu','cô chủ','bà
 V('bac_si','Bác sĩ',['bác sĩ','thần y','thần y xuống núi'],{toc:5,ao:m('#fbfdff','#a4acd8'),aoK:'so_mi',taydai:1,vay:.42,quan:m('#5a7a9a'),giong:'Minh Đức',mat:{kinh:1}});
 V('y_ta','Y tá',['y tá','bảo mẫu'],{toc:1,nu:1,ao:m('#c8e8f0','#7a90c0'),aoK:'so_mi',quan:m('#c8e8f0','#7a90c0'),giay:m('#ffffff','#a8a4cc'),giong:'Quỳnh Anh',sc:.95,mat:{nu:1}});
 V('bao_ve','Bảo vệ',['bảo vệ','công an','cảnh sát','vệ sĩ','sát thủ','chiến thần','đại ca xã hội','đại ca','nhân viên sân bay','hải quan'],{toc:5,ao:m('#4a6a9a'),aoK:'so_mi',taydai:1,quan:m('#2a3448'),giay:m('#20202c'),giong:'Phạm Tuyên',sc:1.05});
-V('be_trai','Bé trai',['bé trai','cậu bé','em bé','thằng bé','bé trai thiên tài','cháu trai'],{toc:0,ao:m('#5fb8e8'),aoK:'nam',quan:m('#c8803c'),giay:m('#ed4033'),giong:'Trúc Ly',sc:.70});
+V('be_trai','Bé trai',['bé trai','cậu bé','em bé','thằng bé','bé trai thiên tài','cháu trai'],{toc:0,ao:m('#5fb8e8'),aoK:'nam',quan:m('#c8803c'),giay:m('#ed4033'),giong:'Adam bựa',sc:.70});
 // ---- seri làng quê ngày xưa (Tèo Con Và Ngõ Nhỏ Ngày Xưa) ----
-V('be_trai_que','Bé trai quê áo xanh',['bé trai quê','bé trai áo xanh','cậu bé quê','thằng bé quê'],{toc:0,ao:m('#2f8fd0'),aoK:'tron',quan:m('#6a4a34'),giay:m('#8a5a3a'),giong:'Trúc Ly',sc:.70});
-V('be_sun','Bé trai gầy áo vàng răng sún',['bé trai áo vàng','bé gầy','bạn gầy','bé răng sún','cậu bé gầy'],{toc:0,toc_:['#6a4226','#3a2418'],da:daNau,ao:m('#f2c93c'),aoK:'tron',quan:m('#4a7a4a'),giay:m('#5a4632'),giong:'Quỳnh Anh',sc:.69,bung:-.05,mat:{sun:1}});
+V('be_trai_que','Bé trai quê áo xanh',['bé trai quê','bé trai áo xanh','cậu bé quê','thằng bé quê'],{toc:0,ao:m('#2f8fd0'),aoK:'tron',quan:m('#6a4a34'),giay:m('#8a5a3a'),giong:'Adam bựa',sc:.70});
+V('be_sun','Bé trai gầy áo vàng răng sún',['bé trai áo vàng','bé gầy','bạn gầy','bé răng sún','cậu bé gầy'],{toc:0,toc_:['#6a4226','#3a2418'],da:daNau,ao:m('#f2c93c'),aoK:'tron',quan:m('#4a7a4a'),giay:m('#5a4632'),giong:'Quốc Tuấn',sc:.69,bung:-.05,mat:{sun:1}});
 V('chi_gai_que','Chị gái quê tóc dài áo hồng',['chị gái quê','chị gái tóc dài','chị cả','cô chị'],{toc:3,nu:1,ao:m('#f28bb4'),aoK:'tron',quan:m('#3a4a8a'),giay:m('#f5f2ea'),giong:'Đoan Trang',sc:.82,mat:{nu:1}});
 V('ba_tu','Bà Tư tóc bạc lưng còng',['bà tư','bà tóc bạc','bà lưng còng','bà nội quê'],{toc:1,nu:1,toc_:bac,da:daGia,taydai:1,ao:m('#6a4a6a'),aoK:'cai_giua',quan:m('#2c2a3c'),giong:'Ngọc Linh',sc:.86,cong:.20,mat:{gia:1,nu:1}});
 V('heo_con','Heo con hồng đốm đen',['heo con','lợn con','heo đốm','lợn đốm','thú nuôi heo'],{thu:'heo',sc:.34});
