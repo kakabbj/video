@@ -161,8 +161,8 @@ async function rawFile(env, path) {
 // File lay tu GitHub (JS anime, mau kich ban): cache o bien 1 gio de
 // khong goi GitHub API tung file moi lan mo trang. Da kiem dang nhap
 // truoc khi vao route nen cache khong lo cho nguoi chua dang nhap.
-async function cachedRaw(env, path, ct) {
-  const key = new Request('https://cache.local/' + path);
+async function cachedRaw(env, path, ct, ver) {
+  const key = new Request('https://cache.local/' + path + '?v=' + (ver || Math.floor(Date.now() / 300000))); // khoa cache theo bucket 5 phut: ban JS moi khong ket ban cu o bien
   const hit = await caches.default.match(key).catch(() => null);
   if (hit) return new Response(hit.body, { headers: { 'content-type': ct,
     'cache-control': 'private, max-age=60, stale-while-revalidate=300' } });
@@ -1104,7 +1104,7 @@ export default {
       let am = p.match(/^\/am\/(?:([a-z0-9_]+)\.js|mau\/([a-z_]+)\.txt)$/);
       if (am) {
         const r = await cachedRaw(env, am[1] ? `anime/${am[1]}.js` : `anime/mau/${am[2]}.txt`,
-          (am[1] ? 'text/javascript' : 'text/plain') + '; charset=utf-8');
+          (am[1] ? 'text/javascript' : 'text/plain') + '; charset=utf-8', url.searchParams.get('v'));
         if (!r) return new Response('Không có', { status: 404 });
         return r;
       }
