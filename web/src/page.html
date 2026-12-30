@@ -806,7 +806,7 @@ function giongMacDinhVT(ten){const s=ten.toLowerCase();
  return'auto:nam';}
 function vePanelNV(blocks){
  const dem={}; for(const b of blocks){for(const m of (b.say||'').matchAll(/(?:^|\s)([A-ZÀ-Ỹ][\wÀ-ỹ]{0,15}(?: [A-ZÀ-Ỹa-zà-ỹ][\wÀ-ỹ]{0,15}){0,3})\s*:\s*/g))dem[m[1].trim()]=(dem[m[1].trim()]||0)+1;}
- const ds=Object.entries(dem); const host=$('nvGiong'); if(!host)return;
+ const ds=Object.entries(dem).filter(([ten])=>!/^(?:tập|chương|phần|hồi)\s*\d*$/i.test(ten)); const host=$('nvGiong'); if(!host)return;
  window._giongVaiVT=window._giongVaiVT||JSON.parse(localStorage.getItem('vt_giong_vai')||'{}');
  if(!ds.length){host.innerHTML='';return;}
  host.innerHTML='<div class="ok"><b>Nhân vật &amp; giọng</b>'+ds.map(([ten,n])=>{

@@ -770,15 +770,18 @@ async function veSheetKT(x,khoa){
  const cv=document.createElement('canvas');cv.width=1200;cv.height=780;const g=cv.getContext('2d');
  g.fillStyle='#fff';g.fillRect(0,0,1200,780);
  const nhan=['Chính diện','Nghiêng','Đi bộ','Cận mặt'];
- const veDo=(cx)=>{const ma=khoa.doCu&&typeof maDo==='function'?maDo(khoa.doCu):null;if(ma&&DO[ma]){g.save();g.translate(cx+92,596);g.scale(.34,.34);try{DO[ma](g,'',1)}catch{}g.restore()}};
+ const doiNon=/nón lá|chiếc nón|^nón$/i.test((khoa.doCu||'').trim());
+ const maVe=doiNon?'__nonla_'+ma:ma;if(doiNon)AI[maVe]={...AI[ma],toc:'nonla'}; // nón lá đội trên đầu mọi khung như Anime, không cầm tay
+ const veDo=(cx)=>{if(doiNon)return;const ma=khoa.doCu&&typeof maDo==='function'?maDo(khoa.doCu):null;if(ma&&DO[ma]){g.save();g.translate(cx+72,600);g.scale(.3,.3);try{DO[ma](g,'',1)}catch{}g.restore()}};
  for(let i=0;i<4;i++){
   const cx=150+i*300;
   g.strokeStyle='#e2d5c0';g.lineWidth=2;g.strokeRect(8+i*300,8,284,700);
   g.save();g.beginPath();g.rect(8+i*300,8,284,700);g.clip();
-  if(i===3)nguoi(g,ma,{x:cx,y:800,s:2.6,e:'thuong',t:1,bay:1});
-  else if(i===2){nguoi(g,ma,{x:cx,y:685,s:1.6,e:'thuong',t:.7,di:9,bay:1});veDo(cx)}
-  else if(i===1)nguoi(g,ma,{x:cx,y:685,s:1.6,e:'thuong',t:1,nghieng:.16,dau:.3,lat:1,bay:1});
-  else{nguoi(g,ma,{x:cx,y:685,s:1.6,e:'thuong',t:1,bay:1});veDo(cx)}
+  const sN=doiNon?1.15:1.6,yN=doiNon?675:685; // đội nón thì thu nhỏ chút cho chóp nón lọt khung
+  if(i===3){nguoi(g,maVe,{x:cx,y:doiNon?740:800,s:doiNon?1.45:2.6,e:'thuong',t:1,bay:1});veDo(cx)}
+  else if(i===2){nguoi(g,maVe,{x:cx,y:yN,s:sN,e:'thuong',t:.7,di:9,bay:1});veDo(cx)}
+  else if(i===1){nguoi(g,maVe,{x:cx,y:yN,s:sN,e:'thuong',t:1,nghieng:.16,dau:.3,lat:1,bay:1});veDo(cx)}
+  else{nguoi(g,maVe,{x:cx,y:yN,s:sN,e:'thuong',t:1,bay:1});veDo(cx)}
   g.restore();
   g.fillStyle='#17130f';g.font='700 30px sans-serif';g.textAlign='center';g.fillText(nhan[i],cx,752);
  }
@@ -821,7 +824,7 @@ $('khungxem').onclick=()=>{if(chayid)return dungchay();if(!kbo)return noi('Chưa
 $('thanh').oninput=()=>{if(!kbo)return;dungchay();t=$('thanh').value/1000*(TL.T-.05);hinh()}
 for(const x of $('chonk').children)x.onclick=()=>{ng=+x.dataset.n;for(const y of $('chonk').children)y.setAttribute('aria-pressed',String(y===x));hinh()}
 $('sang3').onclick=()=>sang(3);$('sangam').onclick=()=>{try{localStorage.setItem('amchuyen',JSON.stringify({kb:$('kb').value,che:DH||kieu==='ke'?'ke':'duhoc'}))}catch{}location.href='/anime'}
-$('kb').oninput=()=>{clearTimeout(hen);hen=setTimeout(doclai,600)};for(const i of['dong','ytuong','dai','tap','khung','nhac'])$(i).oninput=()=>{nhanTap();luu();if(i==='dai'&&$('kb').value.trim())doclai()}
+$('kb').oninput=()=>{clearTimeout(hen);hen=setTimeout(doclai,350)};$('kb').addEventListener('paste',()=>setTimeout(()=>{clearTimeout(hen);doclai()},0)); // dán xong panel cập nhật ngayfor(const i of['dong','ytuong','dai','tap','khung','nhac'])$(i).oninput=()=>{nhanTap();luu();if(i==='dai'&&$('kb').value.trim())doclai()}
 $('mau').onclick=async()=>{if($('kb').value.trim()&&!confirm('Thay kịch bản đang có bằng kịch bản mẫu?'))return;$('kb').value=TRANG==='lichsu'?MAU_LICHSU:TRANG==='langque'?MAU_LANGQUE:await(await fetch(DH?'/kt/mau_du_hoc.txt':kieu==='ke'?'/kt/mau_ke.txt':'/kt/mau.txt')).text();t=0;doclai()}
 $('dan').onclick=async()=>{try{const s=await navigator.clipboard.readText();$('kb').value=($('kb').value.trimEnd()+'\n\n'+s).trimStart();doclai()}catch{noi('Máy không cho dán tự động. Bấm giữ trong ô rồi chọn Dán')}}
 $('xoa').onclick=()=>{if(confirm('Xóa hết kịch bản trong ô?')){$('kb').value='';doclai()}}

@@ -225,12 +225,14 @@ function chuyenDienAnh(s0) {
 
   // Tên rác từ dòng meta kịch bản điện ảnh: TUYỆT ĐỐI không tạo vai/kiểu nhân vật từ các dòng này.
   const bo = s => String(s||'').normalize('NFC').toLowerCase().trim();
-  const TEN_RAC = /^(nhân vật( chính)?|ảnh|thể loại|thời lượng( dự kiến)?|bối cảnh|logline|tóm tắt|giới thiệu|tiêu đề|tên phim|đạo diễn|tác giả|biên kịch|ghi chú|chú thích|kết thúc|hết|the end|super|title card|cắt sang|cut to|chuyển cảnh|mở cảnh|fade( in| out| to black)?|màn hình( đen| tối| tối dần| sáng dần| trắng)?|dòng chữ( trên màn hình)?|chữ( trắng| đen| vàng| đỏ)?( hiện lên| hiện| trên màn hình)?|hàng (nghìn|ngàn) (nghĩa quân|quân|người)|nghĩa quân|đám đông|dân chúng|mọi người|máy quay|camera|góc máy|crane|drone|nội|ngoại|int|ext|cảnh|kiểu|người kể|kể|tiếng|đạo cụ|có|vai|tên)$|^cảnh\s*\d+(\s*[—\-–:]\s*[\d:]+)?$|^\d{1,3}$|^\d{1,2}:\d{2}(:\d{2})?$/;
+  const TEN_RAC = /^(nhân vật( chính)?|ảnh|thể loại|thời lượng( dự kiến)?|bối cảnh|logline|tóm tắt|giới thiệu|tiêu đề|tên phim|đạo diễn|tác giả|biên kịch|ghi chú|chú thích|kết thúc|hết|the end|super|title card|cắt sang|cut to|chuyển cảnh|mở cảnh|fade( in| out| to black)?|màn hình( đen| tối| tối dần| sáng dần| trắng)?|dòng chữ( trên màn hình)?|chữ( trắng| đen| vàng| đỏ)?( hiện lên| hiện| trên màn hình)?|hàng (nghìn|ngàn) (nghĩa quân|quân|người)|nghĩa quân|đám đông|dân chúng|mọi người|máy quay|camera|góc máy|crane|drone|nội|ngoại|int|ext|cảnh|kiểu|người kể|kể|tiếng|đạo cụ|có|vai|tên)$|^cảnh\s*\d+(\s*[—\-–:]\s*[\d:]+)?$|^(tập|chương|phần|hồi)\s*\d*$|^\d{1,3}$|^\d{1,2}:\d{2}(:\d{2})?$/;
   const laTenRac = ten => TEN_RAC.test(bo(String(ten||'')).replace(/\s+/g,' ').replace(/[:.]+$/,''));
   const KIEU_TEN_THAT = {'trưng trắc':'dan_ba','trưng nhị':'dan_ba','lê chân':'dan_ba','bà man thiện':'me_que','man thiện':'me_que','thi sách':'quan','tô định':'quan','dân phu':'dan_thuong'};
   
   if (!dau && soApp >= 1) { // dạng app: chỉ dọn tại chỗ (meta/máy quay/fade, KỂ chồng, thoại bị bọc KỂ), không chuyển lại
+    const coTen = /^\s*TÊN\s*:/im.test(s);
     const sach = s.split(/\r?\n/).map(l0 => { const l = l0.trim();
+        const td = l.match(/^(?:TẬP|CHƯƠNG|PHẦN|HỒI)\s*\d*\s*[:\-–]\s*(.+)$/i); if (td) return coTen ? null : 'TÊN: ' + td[1].trim();
         const ke = l.match(/^(?:KỂ\s*:\s*)+(.+)$/i), noi = ke ? ke[1].trim() : l;
         if (ke && /^(CẢNH|ẢNH|TIẾNG|CHỮ|ĐẠO CỤ|CÓ)\s*:/i.test(noi)) return noi.replace(/^Cảnh\s*:/i, 'CẢNH:').replace(/^Ảnh\s*:/i, 'ẢNH:');
         if (ke && /^[^:(]{1,30}?(\s*\([^)]*\))?\s*:\s*.+$/.test(noi) && !/^(thể loại|thời lượng|bối cảnh|logline|tóm tắt|cảnh \d|màn hình)\b/i.test(noi)) return noi; // KỂ: Mẹ (ngạc nhiên): ... -> thoại thật
@@ -244,7 +246,10 @@ function chuyenDienAnh(s0) {
           .replace(/;?\s*(Dòng Chữ Trên Màn Hình|Chữ Trắng Hiện Lên|Chữ Hiện Lên|Hàng Nghìn Nghĩa Quân|Đám Đông|Nghĩa Quân) = [^;]+/g, ''); })
       .filter(l => l !== null).join('\n');
     if (sach !== s) return { text: sach, doi: 1, tomTat: 'Đã dọn dòng máy quay/màn hình tối/giới thiệu thừa, chữ trên màn hình thành dòng CHỮ.' }; }
-  if (!dau) return { text: s0, doi: 0, tomTat: '' };
+  if (!dau) { if (/^\s*(?:TẬP|CHƯƠNG|PHẦN|HỒI)\s*\d*\s*[:\-–]/im.test(s)) { const coTen = /^\s*TÊN\s*:/im.test(s);
+      const sach = s.split(/\r?\n/).map(l0 => { const td = l0.trim().match(/^(?:TẬP|CHƯƠNG|PHẦN|HỒI)\s*\d*\s*[:\-–]\s*(.+)$/i); return td ? (coTen ? null : 'TÊN: ' + td[1].trim()) : l0; }).filter(l => l !== null).join('\n');
+      if (sach !== s) return { text: sach, doi: 1, tomTat: 'Dòng tiêu đề tập đã thành dòng TÊN, không thành nhân vật.' }; }
+    return { text: s0, doi: 0, tomTat: '' }; }
   const hoa = t => t.trim().split(/\s+/).map(w => w.charAt(0) + w.slice(1).toLowerCase()).join(' ');
   const laHoa = t => { const c = t.replace(/[^A-Za-zÀ-ỹ]/g, ''); return c.length >= 3 && c === c.toUpperCase() && c !== c.toLowerCase(); };
   const kieuVai = (ten, mo) => { const x = (ten + ' ' + (mo || '')).toLowerCase();
@@ -257,6 +262,8 @@ function chuyenDienAnh(s0) {
     if (/bộ đội|chiến sĩ/.test(x)) return 'bộ đội';
     if (/hoàng hậu/.test(x)) return 'hoàng hậu';
     if (/dân|nông|lão|phu\b|bà con/.test(x)) return 'dân thường';
+    if (/^(mẹ|má)(\s|$)/.test(ten.toLowerCase()) && !/chồng/.test(x)) return 'mẹ quê';
+    if (/^(bố|ba|cha)(\s|$)/.test(ten.toLowerCase())) return 'bố quê';
     if (/bà|mẹ|cô|chị|nàng|tiểu thư|phu nhân|gái|nữ/.test(x)) return 'dân bà';
     return 'dân thường'; };
   const nenGan = noi => { const x = noi.toLowerCase();
@@ -298,7 +305,7 @@ function chuyenDienAnh(s0) {
     if (laMayQuay(l) || laFade(l)) { const tn = tiengCua(l); if (tn) { canCanh().dong.push('TIẾNG: ' + tn); soTieng++; } boMeta++; continue; }
     if (/^MÀN HÌNH ĐEN\b/i.test(l)) { const tn = tiengCua(l); if (tn) { canCanh().dong.push('TIẾNG: ' + tn); soTieng++; } boMeta++; continue; }
     if (/^NHÂN VẬT( CHÍNH)?\s*:?\s*$/i.test(l)) { dangCast = 1; boMeta++; continue; }
-    if (m = l.match(/^(?:TÊN PHIM|TIÊU ĐỀ|TÊN)\s*:\s*(.+)/i)) { tenPhim = m[1].trim(); continue; }
+    if (m = l.match(/^(?:TÊN PHIM|TIÊU ĐỀ|TÊN|(?:TẬP|CHƯƠNG|PHẦN|HỒI)\s*\d*)\s*[:\-–]\s*(.+)/i)) { tenPhim = m[1].trim(); continue; }
     if (!tenPhim && !canh && laHoa(l) && l.split(/\s+/).length <= 8 && !l.includes(':')) { tenPhim = hoa(l); boMeta++; continue; }
     if (m = l.match(/^(?:CẮT SANG\s*\(CUT TO\)|CUT TO|CHUYỂN CẢNH|Mở cảnh\s*\(Fade in\)|FADE IN|MỞ CẢNH)\s*[:.]?\s*(.*)$/i)) {
       dangCast = 0; const rest = m[1].trim();
@@ -351,7 +358,7 @@ window.chuanBao = b => [...new Set((Array.isArray(b)?b:b?[b]:[]).filter(x=>x!=nu
     const pre = document.createElement('pre'); pre.style.cssText = 'white-space:pre-wrap;font-weight:500;max-height:300px;overflow:auto'; pre.textContent = r.text;
     d.append(sm, pre); o.append(p, d);
     ta.dispatchEvent(new Event('input', { bubbles: true })); dangChuyen = 0; };
-  addEventListener('input', e => { if (e.target && /^(kb|script)$/.test(e.target.id || '')) { clearTimeout(hen); const ta = e.target; hen = setTimeout(() => xuLy(ta), 700); } }, true);
+  addEventListener('input', e => { if (e.target && /^(kb|script)$/.test(e.target.id || '')) { clearTimeout(hen); const ta = e.target; hen = setTimeout(() => xuLy(ta), 350); } }, true);
   addEventListener('DOMContentLoaded', () => document.querySelectorAll('#kb,#script').forEach(xuLy));
   [800, 2500].forEach(ms => setTimeout(() => document.querySelectorAll('#kb,#script').forEach(xuLy), ms)); // kịch bản cũ nạp từ bộ nhớ sau khi trang mở, chi kiem 2 lan
 })();
@@ -386,7 +393,7 @@ window.khoaNV=(()=>{
  const moTa=(trang,ds)=>{const kho=doc(trang);return (ds||[]).map(x=>{const k=kho[x.ten]||{};
    return 'Đóng vai: '+x.ten+(k.vaiTro||x.kieu?' — '+(k.vaiTro||x.kieu):'')+(k.doCu?', đạo cụ riêng: '+k.doCu:'')+(x.giong?', giọng '+x.giong:'')+', giữ nguyên mặt, tóc, trang phục'+(k.doCu?' và đạo cụ':'')+' ở mọi cảnh';}).join('\n')};
  function gan(host,ds,opts={}){
-  ds=(ds||[]).filter(x=>x&&x.ten&&!/^[-•*]\s/.test(x.ten)&&!/^(thể loại|thời lượng|bối cảnh|đạo cụ chính|nhân vật|tóm tắt|giới thiệu|phong cách)(\s|:|$)/i.test(x.ten));
+  ds=(ds||[]).filter(x=>x&&x.ten&&!/^[-•*]\s/.test(x.ten)&&!/^(thể loại|thời lượng|bối cảnh|đạo cụ chính|nhân vật|tóm tắt|giới thiệu|phong cách|tiêu đề|tên phim|(?:tập|chương|phần|hồi)\s*\d*)(\s|:|$)/i.test(x.ten));
   if(!host||!ds.length)return;
   const trang=opts.trang||location.pathname.replace(/^\/lam-phim\//,'').replace(/\W+/g,'_')||'chung';
   const kho=doc(trang);
@@ -398,6 +405,7 @@ window.khoaNV=(()=>{
   const tenCo=new Set(ds.map(x=>x.ten));
   const the=(x,ke)=>{
    const k=kho[x.ten]||(kho[x.ten]={loai:ke?'thuong':'tap',vaiTro:x.kieu||'',doCu:''});
+   if(k.vaiTro==='Mẹ chồng phu nhân'&&/^(mẹ|má)(\s|$)/i.test(x.ten)&&x.kieu&&x.kieu!==k.vaiTro)k.vaiTro=x.kieu; // ban cu gan nham me chong cho Me, tu sua
    if(ke)k.loai='thuong';
    const d=document.createElement('div');d.className='knv-the';
    const dau=document.createElement('div');dau.className='knv-dau';
@@ -417,7 +425,7 @@ window.khoaNV=(()=>{
    const oDo=document.createElement('label');oDo.textContent='Đạo cụ riêng';
    const iDo=document.createElement('input');iDo.value=k.doCu||'';iDo.placeholder='vd: gậy, vợt, mũ bảo hiểm';
    let nutBang=null,imgBang=null;
-   iDo.onchange=()=>{k.doCu=iDo.value.trim();ghi(trang,kho);
+   iDo.oninput=iDo.onchange=()=>{k.doCu=iDo.value.trim();ghi(trang,kho);
     for(const kk of[...cache.keys()])if(kk.startsWith(trang+'|'+x.ten+'|'))cache.delete(kk);
     if(imgBang){imgBang.hidden=true;imgBang.removeAttribute('src')}
     if(nutBang)nutBang.textContent='Bảng tạo hình 4 hình'};
@@ -426,12 +434,12 @@ window.khoaNV=(()=>{
     const nut=document.createElement('button');nut.type='button';nut.className='knv-nut';nut.textContent='Bảng tạo hình 4 hình';
     const img=document.createElement('img');img.className='knv-anh';img.alt='Bảng tạo hình '+x.ten;img.hidden=true;
     nutBang=nut;imgBang=img;
-    const daCo=cache.get(trang+'|'+x.ten+'|'+(k.doCu||''));
+    const daCo=cache.get(trang+'|'+x.ten+'|'+(x.kieu||'')+'|'+(k.doCu||''));
     if(daCo){img.src=daCo;img.hidden=false;nut.textContent='Ẩn bảng tạo hình'}
     img.onclick=()=>window.xemTo&&window.xemTo(img.src);
     nut.onclick=async()=>{
      if(!img.hidden){img.hidden=true;nut.textContent='Bảng tạo hình 4 hình';return}
-     const khoa=trang+'|'+x.ten+'|'+(k.doCu||'');
+     const khoa=trang+'|'+x.ten+'|'+(x.kieu||'')+'|'+(k.doCu||'');
      nut.disabled=true;nut.textContent='Đang dựng bảng…';
      try{
       let src=cache.get(khoa);
