@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""HD Vẽ Tay – dựng video vẽ tay du học từ kịch bản.
+"""Vẽ tay by thb.id.vn – dựng video vẽ tay du học từ kịch bản.
 
 Cách chạy:  python engine/lam_video.py job.json out/
 job.json:   {"id": "...", "script": "<kịch bản>", "voice": "auto:nam"}
@@ -112,6 +112,7 @@ VOICES, USED_VOICE = [], ['']
 
 def tts_all(texts, voice, work):
     """Đọc từng ô bằng VieNeu-TTS (chạy tiến trình riêng). FAKE_TTS=1: tạo im lặng để thử."""
+    os.makedirs(work, exist_ok=True)
     outs = [os.path.join(work, f'say_{i:03d}.wav') for i in range(len(texts))]
     if os.environ.get('FAKE_TTS'):
         for t, o in zip(texts, outs):
@@ -1087,7 +1088,19 @@ def make(job, outdir):
         if 'theo dõi' not in low and 'thả tim' not in low:
             last['say'] = last['say'].rstrip() + ' Thả tim, lưu video và theo dõi kênh để biết thêm nhiều thông tin hữu ích nhé.'
     say_txt = [clean_say(b['say']) for b in blocks]
-    wavs = tts_all(say_txt, job.get('voice') or d.get('voice') or 'auto:nam', work)
+    gv = job.get('giong_vai') or {}
+    def _giong_cau(txt):
+        m = re.match(r'^\s*([A-ZÀ-Ỹ][\wÀ-ỹ ]{0,24}?)\s*:\s*', txt or '')
+        return gv.get(m.group(1).strip()) if m else None
+    _voices = [_giong_cau(x) or job.get('voice') or d.get('voice') or 'auto:nam' for x in say_txt]
+    if len(set(_voices)) <= 1:
+        wavs = tts_all(say_txt, _voices[0] if _voices else 'auto:nam', work)
+    else:
+        wavs = [None] * len(say_txt)
+        for _v in sorted(set(_voices)):
+            _idx = [i for i, x in enumerate(_voices) if x == _v]
+            _sub = tts_all([say_txt[i] for i in _idx], _v, os.path.join(work, 'gv_' + re.sub(r'[^a-z0-9]+', '_', _v.lower())))
+            for i, w in zip(_idx, _sub): wavs[i] = w
     clips = [trim(read_wav(w)) for w in wavs]
     # ---- chia chương
     main = blocks[:-1]
@@ -1224,6 +1237,14 @@ def make(job, outdir):
         if fi % 300 == 0:
             log(f'Khung {fi}/{n}')
     ff.stdin.close(); ff.wait()
+    khung = job.get('khung') or 'ca_hai'
+    file_ngang = ''
+    if khung in ('ngang', 'ca_hai') and not only:
+        _ng = os.path.join(outdir, 'video_ngang.mp4')
+        subprocess.run([FF, '-v', 'error', '-y', '-i', out_mp4, '-filter_complex',
+                        '[0:v]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,gblur=sigma=40[bg];[0:v]scale=-2:1080[fg];[bg][fg]overlay=(W-w)/2:0[v]',
+                        '-map', '[v]', '-map', '0:a?', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', _ng], check=False)
+        if os.path.exists(_ng): file_ngang = 'video_ngang.mp4'
     title = d.get('title') or blocks[0]['big']
     try:
         make_cover(blocks[0], title, os.path.join(outdir, 'bia.jpg'))
@@ -1236,7 +1257,7 @@ def make(job, outdir):
     info = {'ok': True, 'file': f'{slug}.mp4', 'title': title, 'source': d.get('source', ''),
             'seconds': round(total, 1), 'cells': len(blocks), 'images': [b['image'] for b in blocks],
             'warnings': d['warnings'], 'voice': USED_VOICE[0] or job.get('voice') or 'auto:nam', 'voices': VOICES,
-            'script': job.get('script', '')[:60000], 'kiem_tra': kiem_tra, 'nhac': job.get('nhac', 'nhe_nhang')}
+            'script': job.get('script', '')[:60000], 'khung': khung, 'file_ngang': file_ngang, 'co_doc': True, 'kiem_tra': kiem_tra, 'nhac': job.get('nhac', 'nhe_nhang')}
     json.dump(info, open(os.path.join(outdir, 'info.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     log('Xong', info)
     return info

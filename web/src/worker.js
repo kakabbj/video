@@ -1,4 +1,4 @@
-// HD Vẽ Tay – by thb.id.vn.
+// Xưởng video by thb.id.vn.
 // Trang web chỉ nhận kịch bản và chuyển lệnh; video được dựng trên GitHub Actions và lưu ở mục Releases.
 import PAGE from './page.html';
 import KC_PAGE from './ke_chuyen.html';
@@ -697,7 +697,7 @@ async function videoProxy(req, env, id, dl, loai = 'job') {
 
 const trang = (h, nd) => {
   const u = nd ? nd.u : CHU;
-  const dau = `<script>window.TK=${JSON.stringify(u)};window.TK_ADMIN=${nd && nd.admin ? 'true' : 'false'};window.TK_TRANG_THAI=${JSON.stringify(nd ? nd.trang_thai : 'duyet')};
+  const dau = `<link rel=icon type=image/png href=/icon-180.png><link rel=apple-touch-icon href=/apple-touch-icon.png><meta name=author content="Xưởng video by thb.id.vn"><script>window.TK=${JSON.stringify(u)};window.TK_ADMIN=${nd && nd.admin ? 'true' : 'false'};window.TK_TRANG_THAI=${JSON.stringify(nd ? nd.trang_thai : 'duyet')};
   if(window.TK!=='${CHU}'){const g=localStorage.getItem.bind(localStorage),st=localStorage.setItem.bind(localStorage),rm=localStorage.removeItem.bind(localStorage);
   const khoa=k=>/^(ai_|do_vat_them|canh_them)/.test(k)?window.TK+':'+k:k;
   localStorage.getItem=k=>g(khoa(k));localStorage.setItem=(k,v)=>st(khoa(k),v);localStorage.removeItem=k=>rm(khoa(k));}</script>`;
@@ -933,11 +933,11 @@ export default {
     // ---------- biểu tượng ứng dụng (thêm vào màn hình chính) ----------
     if (p === '/apple-touch-icon.png' || p === '/apple-touch-icon-precomposed.png' || p === '/icon-180.png' || p === '/icon-512.png' || p === '/favicon.ico') {
       const r = await rawFile(env, `engine/assets/app_icon_${p === '/icon-512.png' ? 512 : 180}.png`);
-      return new Response(r.body, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } });
+      return new Response(r.body, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=3600' } });
     }
     if (p === '/manifest.webmanifest') {
       return new Response(JSON.stringify({
-        name: 'HD Vẽ Tay – by thb.id.vn', short_name: 'Vẽ Tay', start_url: '/', scope: '/', display: 'standalone',
+        name: 'Xưởng video by thb.id.vn', short_name: 'Xưởng video', start_url: '/', scope: '/', display: 'standalone',
         background_color: '#f7f3e9', theme_color: '#2046aa', lang: 'vi',
         icons: [{ src: '/icon-180.png', sizes: '180x180', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }],
       }), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
@@ -1532,13 +1532,13 @@ export default {
         return json({ ok: true, map });
       }
       if (p === '/api/tao' && req.method === 'POST') {
-        const { script, voice, phone, cta, nhac, nhac_vol, mau } = await req.json();
+        const { script, voice, phone, cta, nhac, nhac_vol, mau, khung, giong_vai } = await req.json();
         if (!script || script.trim().length < 20) return err('Kịch bản quá ngắn.');
         if (script.length > 60000) return err('Kịch bản quá dài (tối đa khoảng 15 phút).');
         const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         const job = JSON.stringify({ id, script, voice: voice || 'auto:nam', phone: String(phone || '').slice(0, 60), cta: cta !== false,
           nhac: String(nhac ?? 'nhe_nhang').replace(/[^a-z0-9_]/g, '').slice(0, 50) || 'tat', nhac_vol: Math.max(0, Math.min(100, Number(nhac_vol ?? 50) || 0)),
-          mau: mau === 'het' ? 'het' : 'it' });
+          mau: mau === 'het' ? 'het' : 'it', khung: ['doc','ngang','ca_hai'].includes(khung)?khung:'ca_hai', giong_vai: (giong_vai&&typeof giong_vai==='object')?Object.fromEntries(Object.entries(giong_vai).slice(0,30).map(([k,v])=>[String(k).slice(0,40),String(v).slice(0,60)])):{} });
         const r = await gh(env, `/actions/workflows/${WF}/dispatches`, {
           method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }),
         });

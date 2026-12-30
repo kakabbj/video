@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>HD Vẽ Tay – by thb.id.vn</title>
+<title>Vẽ tay — Xưởng video by thb.id.vn</title>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/icon-180.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -102,7 +102,7 @@
 <body>
 <div id="app" class="hide">
 <header>
-  <b>HD Vẽ Tay</b>
+  <b>Vẽ tay</b>
   <nav>
     <button data-tab="lam" class="on">Làm video</button>
     <button data-tab="ds">Đã làm</button>
@@ -203,13 +203,13 @@
       <textarea id="script" spellcheck="false" oninput="preview()"></textarea>
       <div class="stat" id="stat"></div>
       <div id="warns"></div><button class="btn" id="suabaoVT" hidden style="margin-top:10px;width:100%">AI sửa luôn các lỗi trên</button>
-      <div id="missing"></div>
+      <div id="missing"></div><div id="nvGiong"></div>
       <div class="cells" id="cells"></div>
     </div>
 
     <div class="card">
       <h2><span>3</span>Tạo video</h2>
-      <label>Giọng đọc</label>
+      <label>Xuất khung</label><select id="khungVT"><option value="ca_hai">Dọc và ngang</option><option value="ngang">Ngang (YouTube)</option><option value="doc">Dọc (TikTok)</option></select><label>Giọng đọc</label>
       <select id="voice" onchange="localStorage.setItem('hdvt_voice', this.value)"><option value="auto:nam">Nam (tự chọn giọng Bắc)</option><option value="auto:nu">Nữ (tự chọn giọng Bắc)</option></select>
       <div id="voiceNote" class="muted"></div>
       <details id="ntBox" style="margin-top:8px" ontoggle="if(this.open) loadNt()">
@@ -780,6 +780,33 @@ function buildPaRx() {
 }
 
 let USED = [];
+
+// ---- lọc nhân vật & gắn giọng từng người (đúng nam/nữ/tuổi) ----
+const GIONG_VT=[['auto:nam','Nam tự chọn Bắc'],['auto:nu','Nữ tự chọn Bắc'],['clone:khanh_clone.wav','Khánh clone (bé trai)'],['clone:mit_clone.wav','Mít clone (bé gái)'],['clone:nam_thanh_nien_clone.wav','Nam thanh niên clone'],['Quỳnh Anh','Quỳnh Anh (nữ thanh niên)'],['clone:huong_clone.wav','Hương clone'],['clone:co_em_clone.wav','Cô em clone'],['clone:thoa_clone.wav','Thoa clone (mẹ)'],['clone:tuan_clone.wav','Tuấn clone (bố)'],['clone:bac_si_clone.wav','Bác sĩ clone'],['clone:ong_clone.wav','Ông clone'],['clone:ba_u_clone.wav','Bà Ú clone'],['Đoan Trang','Đoan Trang (thiếu niên nữ)'],['Mai Anh','Mai Anh (mẹ)'],['Ngọc Linh','Ngọc Linh (bà)'],['Thiện Minh','Thiện Minh (chú)'],['Ngọc Huyền','Ngọc Huyền (kể)']];
+function giongMacDinhVT(ten){const s=ten.toLowerCase();
+ if(/^(mít|bé gái|em gái)/.test(s))return'clone:mit_clone.wav';
+ if(/^(khánh|cu tèo|tèo|bé trai|sún)/.test(s))return'clone:khanh_clone.wav';
+ if(/(bà|ú|ngoại|nội)/.test(s)&&!/(mẹ|bố|chị|anh)/.test(s))return'clone:ba_u_clone.wav';
+ if(/^(ông|ông nội|ông ngoại|cụ)/.test(s))return'clone:ong_clone.wav';
+ if(/^(mẹ|thoa|u tèo|má)/.test(s))return'clone:thoa_clone.wav';
+ if(/^(bố|tuấn|ba|cha|thầy)/.test(s))return'clone:tuan_clone.wav';
+ if(/bác sĩ/.test(s))return'clone:bac_si_clone.wav';
+ if(/^hương/.test(s))return'clone:huong_clone.wav';
+ if(/^(chị|lụa)/.test(s))return'Đoan Trang';
+ if(/^(cô|dì)/.test(s))return'clone:co_em_clone.wav';
+ if(/^(chú|bác)/.test(s))return'Thiện Minh';
+ if(/^(anh|chàng|nam)/.test(s))return'clone:nam_thanh_nien_clone.wav';
+ return'auto:nam';}
+function vePanelNV(blocks){
+ const dem={}; for(const b of blocks){const m=(b.say||'').match(/^\s*([A-ZÀ-Ỹ][\wÀ-ỹ ]{0,24}?)\s*:\s*/); if(m)dem[m[1].trim()]=(dem[m[1].trim()]||0)+1;}
+ const ds=Object.entries(dem); const host=$('nvGiong'); if(!host)return;
+ window._giongVaiVT=window._giongVaiVT||JSON.parse(localStorage.getItem('vt_giong_vai')||'{}');
+ if(!ds.length){host.innerHTML='';return;}
+ host.innerHTML='<div class="ok"><b>Nhân vật &amp; giọng</b>'+ds.map(([ten,n])=>{
+   const cur=window._giongVaiVT[ten]||giongMacDinhVT(ten); window._giongVaiVT[ten]=cur;
+   return `<p class="row" style="align-items:center;margin:6px 0"><span style="flex:1"><b>${escH(ten)}</b> · ${n} câu</span><select data-nv="${escH(ten)}" style="flex:1">${GIONG_VT.map(([v,l])=>`<option value="${escH(v)}"${v===cur?' selected':''}>${escH(l)}</option>`).join('')}</select></p>`;}).join('')+'</div>';
+ host.querySelectorAll('select[data-nv]').forEach(s=>s.onchange=()=>{window._giongVaiVT[s.dataset.nv]=s.value;localStorage.setItem('vt_giong_vai',JSON.stringify(window._giongVaiVT));});
+}
 function preview() {
   const txt = $('script').value;
   localStorage.setItem('hdvt_script', txt);
@@ -804,7 +831,7 @@ function preview() {
     else copyWarn = `<div class="ok">Đã so với video gốc: giống ${sc.pct}%, đủ khác để đăng.</div>`;
   }
   $('warns').innerHTML = copyWarn + lenWarn + d.warnings.map(w => `<div class="warn">${w}</div>`).join(''); window._vtBao=d.warnings; const _sb=$('suabaoVT'); if(_sb){_sb.hidden=!d.warnings.length; if(window.ganAiSua)window.ganAiSua({nut:_sb,kb:$('script'),doclai:()=>preview(),demLoi:()=>window._vtBao?window._vtBao.length:null,loi:()=>window._vtBao||[],dinhDang:'Định dạng Vẽ tay: mỗi Ô cách nhau 1 dòng trống, dòng đầu chữ to | chữ nhỏ, các dòng sau lời đọc, đánh số ý 1. 2., Ô cuối thêm @logo.'});}
-  const miss = missingWords(blocks.map(b => b.say).join(' '));
+  vePanelNV(blocks); const miss = missingWords(blocks.map(b => b.say).join(' '));
   $('missing').innerHTML = miss.length ? `<div class="warn">Từ nước ngoài chưa có cách đọc (bấm để thêm vào từ điển): <br>${miss.map(w => `<a href="#" class="missing" onclick="quickAdd('${w.replace(/'/g, '')}');return false">+ ${w}</a>`).join('')}</div>` : (blocks.length ? '<div class="ok">Từ nước ngoài trong lời đọc đều đã có cách đọc.</div>' : '');
   if (!KIDX) return;
   const used = [];
@@ -881,7 +908,7 @@ async function make() {
   $('go').disabled = true;
   missRecord(script);
   try {
-    const j = await api('/api/tao', { method: 'POST', body: JSON.stringify({ script, voice: $('voice').value, phone: $('phone').value.trim(), cta: $('cta').checked, nhac: $('nhac').value, nhac_vol: +$('nhacVol').value, mau: MAU }) });
+    const j = await api('/api/tao', { method: 'POST', body: JSON.stringify({ script, voice: $('voice').value, phone: $('phone').value.trim(), cta: $('cta').checked, nhac: $('nhac').value, nhac_vol: +$('nhacVol').value, mau: MAU, khung: $('khungVT').value, giong_vai: window._giongVaiVT||{} }) });
     localStorage.setItem('hdvt_job', j.id);
     watch(j.id);
   } catch (e) { $('job').innerHTML = `<div class="warn">${e.message}</div>`; $('go').disabled = false; }
