@@ -2,7 +2,7 @@
 // docKB(chữ, {kieu, giongKe}) -> kb;  dungKB(kb, độ dài từng câu) -> TL;  veKB(giây) vẽ khung hình lên canvas C.
 const bo=s=>s.normalize('NFC').toLowerCase().trim(),coTu=(()=>{const C=new Map();return(s,w)=>{let r=C.get(w);if(!r){r=new RegExp('(^|[^\\p{L}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}])','u');if(C.size>4000)C.clear();C.set(w,r)}return r.test(s)}})();
 const NOI_={ // tên gọi trong kịch bản
- san_nha_que:['sân nhà quê','sân nhà','nhà quê','ngoài sân','sân nhà ở quê','quê nhà','ở quê','về quê','vào sân','ra sân','giữa sân'],nha_que_trong:['trong nhà','nhà quê, trong nhà','mâm cơm','bữa cơm','trong nhà quê','nhà mẹ'],san_que_mua:['sân nhà quê mưa','sân mưa','sân nhà mưa','ngoài sân mưa'],nha_que_mat_dien:['trong nhà mất điện','nhà mất điện','mất điện','đêm mất điện'],bep_que:['bếp nhà quê','bếp quê','bếp lửa nhà quê'],van_phong:['văn phòng','phòng tư vấn','trung tâm tư vấn','trung tâm du học','công ty','phòng họp','phòng phỏng vấn','phòng làm việc'],san_bay:['sân bay','nhà ga sân bay'],may_bay:['máy bay','trên máy bay'],pho_dem:['phố đêm','phố đài loan','chợ đêm','đường phố','phố','ngoài đường','đài bắc'],cua_hang:['cửa hàng tiện lợi','cửa hàng','siêu thị','quán trà sữa'],ga_tau:['ga tàu','sân ga','ga tàu điện','tàu điện','chuyến tàu','bến xe'],lop_hoc:['lớp học','phòng học','thư viện','giảng đường'],cong_truong:['cổng trường','trường đại học','sân trường','trường học','khuôn viên trường'],xuong:['xưởng','nhà máy','kho hàng','xưởng làm việc','xưởng đài loan'],
+ san_nha_que:['sân nhà quê','sân nhà','nhà quê','ngoài sân','sân nhà ở quê','quê nhà','ở quê','về quê','vào sân','ra sân','giữa sân'],nha_que_trong:['trong nhà','nhà quê, trong nhà','mâm cơm','bữa cơm','trong nhà quê','nhà mẹ'],san_que_mua:['sân nhà quê mưa','sân mưa','sân nhà mưa','ngoài sân mưa'],nha_que_mat_dien:['trong nhà mất điện','nhà mất điện','mất điện','đêm mất điện'],bep_que:['bếp nhà quê','bếp quê','bếp lửa nhà quê','gian bếp củi','gian bếp','bếp củi','bếp lửa'],van_phong:['văn phòng','phòng tư vấn','trung tâm tư vấn','trung tâm du học','công ty','phòng họp','phòng phỏng vấn','phòng làm việc'],san_bay:['sân bay','nhà ga sân bay'],may_bay:['máy bay','trên máy bay'],pho_dem:['phố đêm','phố đài loan','chợ đêm','đường phố','phố','ngoài đường','đài bắc'],cua_hang:['cửa hàng tiện lợi','cửa hàng','siêu thị','quán trà sữa'],ga_tau:['ga tàu','sân ga','ga tàu điện','tàu điện','chuyến tàu','bến xe'],lop_hoc:['lớp học','phòng học','thư viện','giảng đường'],cong_truong:['cổng trường','trường đại học','sân trường','trường học','khuôn viên trường'],xuong:['xưởng','nhà máy','kho hàng','xưởng làm việc','xưởng đài loan'],
  phong_giat:['phòng giặt','máy giặt','tiệm giặt','chỗ giặt đồ','nhà giặt'],nha_ba_chu:['nhà bà chủ','nhà bà chủ nhà','nhà chủ nhà','phòng khách','nhà cô chủ'],
  canh_dong:['cánh đồng','ruộng lúa','đồng lúa','ngoài đồng','đường làng'],phong_tro:['phòng trọ','ký túc xá','phòng ngủ','căn phòng','nhà trọ'],quan_mi:['quán mì','quán ăn','bếp quán','nhà hàng','quán mì bò','quán cơm','quán cà phê','quán'],
  lang_da:['làng cổ','đầu làng','cổng làng','làng quê','trong làng','ngôi làng'],ngo_lang:['ngõ làng','ngõ nhỏ','trong ngõ','đầu ngõ','ngoài ngõ','ngõ'],truong_lang:['trường làng','trường quê','sân trường làng'],bo_de:['bờ đê','trên đê','đê làng'],gieng_nuoc:['giếng nước','bên giếng','giếng làng'],ruong_lua:['ruộng lúa','bờ ruộng','ngoài ruộng'],goc_da:['gốc đa','cây đa','dưới gốc đa'],cau_ao:['cầu ao','bờ ao làng'],nha_tranh:['nhà tranh','túp lều','căn nhà tranh','sân nhà tranh','lều tranh'],trong_nha_tranh:['trong nhà tranh','bếp lửa','trong lều','trong túp lều','bếp xưa'],rung_than:['rừng thần','rừng','khu rừng','rừng sâu','trong rừng'],ao_sen:['ao sen','đầm sen','bờ ao','ao'],ben_song:['bến sông','bờ sông','dòng sông','sông'],cho_que:['chợ quê','phiên chợ','chợ'],cung_vua:['cung vua','ngai vàng','trong cung','đại điện','hoàng cung'],san_rong:['sân rồng','trước cung điện','cung điện','sân đình','kinh thành','lễ hội'],hang_kho_bau:['hang kho báu','hang đá','hang động','hang','kho báu'],thuy_cung:['thủy cung','long cung','dưới biển','dưới nước','đáy biển'],nui_tien:['núi tiên','trên núi','cõi tiên','thiên đình','trên mây','đỉnh núi','tiên giới']};
@@ -19,7 +19,7 @@ const doanE=s=>{s=bo(s);const m=DOAN_E.find(([,r])=>r.test(s));return m&&m[0];},
 const G_POOL={nam:{be:['Adam bựa','Khánh clone','Quốc Tuấn','Minh Đức'],thieu:['Adam bựa','Quốc Tuấn','Minh Đức'],thanh:['Hải Đăng','Nam thanh niên clone','Tuấn clone','Minh Đức','Xuân Vĩnh'],trung:['Quốc Tuấn','Bác sĩ clone','Bác sĩ clone 2','Thiện Minh','Xuân Vĩnh','Phạm Tuyên'],gia:['Thanh Bình','Ông clone','Phạm Tuyên','Thiền Tâm Đức','Xuân Vĩnh']},nu:{be:['Trúc Ly','Mít clone','Quỳnh Anh','Đoan Trang'],thieu:['Đoan Trang','Cô em clone','Quỳnh Anh'],thanh:['Quỳnh Anh','Hương clone','Cô em clone','Trúc Ly','Ngọc Huyền'],trung:['Mai Anh','Thoa clone','Hương clone','Ngọc Linh','Đoan Trang'],gia:['Ngọc Linh','Bà Ú clone','Mai Anh','Đoan Trang']}};
 const G_NAM=G_POOL.nam.thanh,G_NU=G_POOL.nu.thanh,G_KE=['Ngọc Huyền'];
 const tuoiVai=(t,id)=>{const s=bo(t);if(/^(be_)/.test(id)||/(^|\s)(bé|nhóc)(\s|$)/.test(s))return'be';if(/^(ba|ba_tu|ong|ong_noi|but)$/.test(id)||/(cụ|ông lão|bà lão|lão)/.test(s))return'gia';if(/^(me|bo|bo_teo|ba_chu|di_ghe|me_ngheo|chu_quan|chu_hang_xom|co_hang_xom|thay_giao|vua|hoang_hau|phu_ong|bac_si)$/.test(id)||/(^|\s)(bà|mẹ|bố|bác|chú|dì|quan|vua)(\s|$)/.test(s))return'trung';if(/^(cong_chua|hoang_tu|chi_gai_que|ban_lua)$/.test(id)||/(thiếu niên|học sinh|sinh viên)/.test(s))return'thieu';return'thanh';};
-const LENH=/^\s*(TÊN|KIỂU|KHUNG|NHẠC|VAI|NGƯỜI KỂ|CẢNH|KỂ|VÀO|RA|CHỮ|XOÁY|KẾT|BẢNG|NGUỒN|DẤU|NGHĨ|BÀI ĐĂNG)\s*(\([^)]*\))?\s*:/i;
+const LENH=/^\s*(TÊN|KIỂU|KHUNG|NHẠC|VAI|NGƯỜI KỂ|CẢNH|KỂ|TIẾNG|ĐẠO CỤ|VÀO|RA|CHỮ|XOÁY|KẾT|BẢNG|NGUỒN|DẤU|NGHĨ|BÀI ĐĂNG)\s*(\([^)]*\))?\s*:/i;
 
 // Kịch bản tự do người dùng tự dán (TẬP/Thể loại/Bối cảnh/Nhân vật: tên - tuổi,
 // mô tả cảnh/hành động viết thường, thoại "Tên: ...") -> định dạng máy hiểu:
@@ -31,7 +31,7 @@ function loaiTuMoTa(ten,mo){
  const s=bo(ten+' '+(mo||'')),tuoi=(s.match(/(\d{1,3})\s*tuổi/)||[])[1]*1||null;
  const nu=/bé gái|con gái|cô bé|chị gái|thiếu nữ|phụ nữ|nữ/.test(s)||/^(mẹ|bà|chị|cô|dì|thím|vợ|má)(?=\s|$)/.test(bo(ten));
  const que=/quê|làng|ngõ|sân nhà|bếp lửa|đèn dầu/.test(s);
- if(/heo con|lợn con/.test(s))return'heo_con';if(/chó con|cún/.test(s))return'cho_con';if(/mèo/.test(s))return'meo_con';
+ if(/heo con|lợn con/.test(s))return'heo_con';if(/chó mực|chó nhà|con chó/.test(s))return'cho_vang';if(/chó con|cún/.test(s))return'cho_con';if(/mèo/.test(s))return'meo_con';
  if(/^(bà|bà nội|bà ngoại|cụ bà)(?=\s|$)/.test(bo(ten))||tuoi>=60&&nu)return /lưng còng|tóc bạc/.test(s)?'ba_tu':'ba';
  if(/^(ông|ông nội|ông ngoại|cụ ông)(?=\s|$)/.test(bo(ten))||tuoi>=60)return /râu bạc/.test(s)?'ong_noi':'ong';
  if(/^(mẹ|má)(?=\s|$)/.test(bo(ten)))return'me';
@@ -57,9 +57,9 @@ function chuanTuDo(s){
  const khai={},speakers=[];
  let trongNV=false;
  for(const raw of D){const l=raw.trim();if(!l)continue;
-  if(/^(nhân vật|dàn nhân vật|danh sách nhân vật)\s*:?\s*$/i.test(l)){trongNV=true;continue;}
+  if(/^(tuyến nhân vật|nhân vật|dàn nhân vật|danh sách nhân vật|nhân vật chính)\s*:?\s*$/i.test(l)){trongNV=true;continue;}
   const mKhai=l.match(/^(?:[-•*]\s*)?([A-ZÀ-Ỹ][^:(\-–—]{0,28}?)\s*(?:\(([^)]*)\)|[-–—:]\s*(.+))$/);
-  if(mKhai&&(trongNV||/\d+\s*tuổi/.test(l))&&!META_TD.test(l)&&!/^(cảnh|phân cảnh)\b/i.test(l)){
+  if(mKhai&&(trongNV||/\d+\s*tuổi/.test(l))&&!META_TD.test(l)&&!/^(cảnh|phân cảnh|ngoại|nội|int|ext)\b/i.test(l)){
     const ten=mKhai[1].trim(),mo=(mKhai[2]||mKhai[3]||'').trim();
     if(ten.split(/\s+/).length<=4&&!khai[ten])khai[ten]=loaiTuMoTa(ten,mo);continue;}
   if(/^(cảnh|phân cảnh)\b/i.test(l)||laThoai(l))trongNV=false;
@@ -92,16 +92,16 @@ function chuanTuDo(s){
    const q=timNoi(dau.split(/,|\./)[0])||timNoi(dau);return q&&!q.gan?q.id:null;};
  trongNV=false;
  for(const raw of D){const l=raw.trim().replace(/^(?:[-•–]\s+|\d+[.)]\s+)/,'');if(!l){continue;}
-  if(/^(nhân vật|dàn nhân vật|danh sách nhân vật)\s*:?\s*$/i.test(l)){trongNV=true;continue;}
+  if(/^(tuyến nhân vật|nhân vật|dàn nhân vật|danh sách nhân vật|nhân vật chính)\s*:?\s*$/i.test(l)){trongNV=true;continue;}
   if(trongNV){const mKhai=l.match(/^(?:[-•*]\s*)?([A-ZÀ-Ỹ][^:(\-–—]{0,28}?)\s*(?:\(([^)]*)\)|[-–—:]\s*(.+))$/);
-    if(mKhai&&khai[mKhai[1].trim()])continue;trongNV=false;}
+    if(mKhai&&khai[mKhai[1].trim()]&&!/^(ngoại|nội|cảnh|phân cảnh)\b/i.test(l))continue;trongNV=false;}
   let m;
   if(m=l.match(/^(?:tập\s*\d+|tiêu đề|tên phim)\s*[:\-–]\s*(.+)/i)){R.push('TÊN: '+m[1].trim());continue;}
   if(m=l.match(/^bối cảnh\s*[:\-–]\s*(.+)/i)){const q=timNoi(m[1]);if(q&&!q.gan)boiCanh=q.id;continue;}
   if(META_TD.test(l))continue;
   if(LENH.test(l)&&!/^cảnh\s*\d+\s*[:.]/i.test(l)){R.push(l);if(/^cảnh\s*:/i.test(l))daCanh=true;continue;}
   if(/^\[.*\]$/.test(l)){R.push(l);continue;}
-  if(m=l.match(/^(?:cảnh|phân cảnh)\s*(?:\d+)?\s*[:\-–.]\s*(.+)/i)){
+  if(m=l.match(/^(?:cảnh|phân cảnh)\s*(?:\d+)?\s*[:\-–.]\s*(.+)/i)||l.match(/^(?:ngoại|nội|int|ext)(?:\s*\/\s*(?:ngoại|nội))?\s*[.\-–—:]\s*(.+)$/i)){
     const desc=m[1],q=timNoi(desc),id=q&&!q.gan?q.id:boiCanh||'san_nha_que';
     const nguoi=/cả nhà|mọi người/.test(bo(desc))?tenDs:nguoiTrong(desc);
     if(nguoi.length)nguoiCanh=nguoi;
@@ -112,6 +112,11 @@ function chuanTuDo(s){
     R.push(l);continue;}
   if(m=l.match(/^([^:"]{1,30}?)\s+(?:nói|hỏi|bảo|đáp|kêu|thì thầm|quát)\s*:\s*"?(.+?)"?$/i)&&khai[m[1].trim()]){
     if(!daCanh&&boiCanh)moCanh(boiCanh,'',tenDs);chuCu=m[1].trim();R.push(`${chuCu}: ${m[2]}`);continue;}
+  if(/^\[?\s*(hết|kết thúc|the end)\b/i.test(l))continue;
+  if(m=l.match(/^\((.+)\)\.?$/)){const t=m[1].trim();
+    if(/^(âm thanh|tiếng)/i.test(t))R.push('TIẾNG: '+t.replace(/^(âm thanh|tiếng động)\s*:\s*/i,''));
+    else{const nguoi=/cả nhà|mọi người/.test(bo(t))?tenDs:nguoiTrong(t);if(nguoi.length)nguoiCanh=[...new Set([...nguoiCanh,...nguoi])];if(!daCanh&&boiCanh)moCanh(boiCanh,t,nguoiCanh);if(/chó|mèo|heo|lợn|gà|chim/.test(bo(t))){const ten=/chó mực/.test(bo(t))?'Chó mực':/con chó|chó/.test(bo(t))?'Chó nhà':/mèo/.test(bo(t))?'Mèo nhà':'Thú nuôi';if(!khai[ten]){khai[ten]=loaiTuMoTa(ten,t);tenDs.push(ten);}R.push('['+ten+': '+t+']');}else hanhDong(t);}continue;}
+  if(m=l.match(/^(?:âm thanh|tiếng động|sfx)\s*:\s*(.+)$/i)){R.push('TIẾNG: '+m[1]);continue;}
   if(!coThoai){R.push(l);continue;} // truyện kể: giữ nguyên cho tuChia
   // dòng mô tả tự do: đổi cảnh nếu mở đầu bằng địa điểm/thời gian, còn lại diễn hành động
   const loc=locDauCau(l),nguoi=/cả nhà|mọi người/.test(bo(l))?tenDs:nguoiTrong(l);
@@ -171,7 +176,7 @@ function biDanhVai(s){
 function docKB(s,o={}){
  s=s.normalize('NFC').replace(/`{3}\w*|`|\*\*|__/g,'').replace(/[“”]/g,'"');const V_=docVe(s),kb={thieu:[],tuVe:V_.ten,ten:'',kieu:null,khung:[],nhac:'tram_lang',nguon:'',canh:[],loi:[],bao:[],bai:'',vai:{},doan:0};
  s=chuanTuDo(chuanNetMat(V_.con));const BI=biDanhVai(s);kb.bao.push(...V_.loi);const bd=s.search(/^\s*BÀI ĐĂNG\s*:/im);if(bd>=0){kb.bai=s.slice(bd).replace(/^\s*BÀI ĐĂNG\s*:\s*/i,'').trim();s=s.slice(0,bd);}
- const doiThoai=o.kieu!=='cotich'&&!/^\s*NGƯỜI KỂ\s*:/im.test(s)&&!/^\s*KIỂU\s*:.*(một|1)\s*người/im.test(s)&&/^[^:\n]{1,30}(\([^)]*\))?\s*:\s*\S/m.test(s.replace(/^\s*(TÊN|KIỂU|KHUNG|NHẠC|VAI|CẢNH|KỂ|VÀO|RA|CHỮ|KẾT|BÀI ĐĂNG)[^\n]*$/gim,''));
+ const doiThoai=o.kieu!=='cotich'&&!/^\s*NGƯỜI KỂ\s*:/im.test(s)&&!/^\s*KIỂU\s*:.*(một|1)\s*người/im.test(s)&&/^[^:\n]{1,30}(\([^)]*\))?\s*:\s*\S/m.test(s.replace(/^\s*(TÊN|KIỂU|KHUNG|NHẠC|VAI|CẢNH|KỂ|TIẾNG|ĐẠO CỤ|VÀO|RA|CHỮ|KẾT|BÀI ĐĂNG)[^\n]*$/gim,''));
  if(doiThoai){let boKe=0;s=s.split(/\r?\n/).filter(l=>{if(/^\s*KỂ\s*(\([^)]*\))?\s*:/i.test(l)){boKe++;return false}return true}).join('\n');if(boKe)kb.bao.push(`Đối thoại nhiều vai: đã bỏ ${boKe} dòng lời dẫn KỂ, không đọc`);}
  const coCanh=/^\s*CẢNH\s*(\d+)?\s*[:.]/im.test(s);if(!coCanh)s=tuChia(s,kb);
  const vai=kb.vai,giong={};let c=null,cho=null,ke=null,gKe=o.giongKe||null,n=0;const bao=(x)=>kb.bao.push(`Dòng ${n+1}: ${x}`);
@@ -200,7 +205,7 @@ function docKB(s,o={}){
   const chon=thuTu.find(x=>!da.has(x)&&!G_KE.includes(x))||thuTu[0];giong[t]=chon;
   giongMeta[t]={giong:chon,nu:!!v.nu,tuoi,cao:{be:2,thieu:1,thanh:0,trung:-1,gia:-2}[tuoi],toc:{be:1.06,thieu:1.03,thanh:1,trung:.97,gia:.92}[tuoi]};return chon;};
  const THAY=[['nam','ban_nam','ban_nam2','tong_tai','tu_van'],['nu','ban_nu','ban_nu2','y_ta','co_giao'],['be_trai','be_trai_que','be_sun'],['be_gai','em_be_hang_xom'],['ba','ba_tu'],['ong','ong_noi'],['bo','bo_teo','chu_hang_xom','thay_giao'],['me','me_ngheo','co_hang_xom','ba_chu'],['chi_gai_que','ban_lua','ban_nu'],['trai_ngheo','hoang_tu','linh'],['co_tam','co_cam','cong_chua']],doiKieu=(m,t)=>{const da=Object.entries(vai).filter(([k])=>k!==t).map(x=>x[1]);if(!da.includes(m))return m;const L=THAY.find(L=>L.includes(m));return L&&L.find(x=>!da.includes(x))||m;};
- const thieu=(loai,ten)=>{ten=ten.normalize('NFC').toLowerCase().trim();const bu=loai==='canh'?(/đêm|tối/.test(ten)?'đêm':/chiều|hoàng hôn/.test(ten)?'chiều':'sáng'):'';ten=ten.replace(/[,.]?\s*(ban )?(sáng|trưa|chiều|tối|đêm|đêm mưa|ban ngày|hoàng hôn)(?=$|,).*$/,'').replace(/[(),"]/g,' ').replace(/\s+/g,' ').trim().slice(0,40);if(ten.length>1&&!kb.thieu.some(x=>x.ten===ten&&x.loai===loai))kb.thieu.push({loai,ten,bu});},gan=(o,g)=>{for(const k of['do','doc','kinh','non'])if(g[k]!==undefined)o[k]=g[k];(g.thieu||[]).forEach(t=>thieu('do',t));return o;};
+ const thieu=(loai,ten)=>{ten=ten.normalize('NFC').toLowerCase().trim();const bu=loai==='canh'?(/đêm|tối/.test(ten)?'đêm':/chiều|hoàng hôn/.test(ten)?'chiều':'sáng'):'';ten=ten.replace(/[,.]?\s*(ban )?(sáng|trưa|chiều|tối|đêm|đêm mưa|ban ngày|hoàng hôn)(?=$|,).*$/,'').replace(/[(),"]/g,' ').replace(/\s+/g,' ').trim().slice(0,40);if(ten.length>1&&!kb.thieu.some(x=>x.ten===ten&&x.loai===loai))kb.thieu.push({loai,ten,bu});},gan=(o,g)=>{for(const k of['do','doc','kinh','non','sac','tuoi','nhac','thu'])if(g[k]!==undefined)o[k]=g[k];(g.thieu||[]).forEach(t=>thieu('do',t));return o;};
  const lay=t=>{t=sachTen(t);t=BI[bo(t)]||t;const k=Object.keys(vai).find(x=>bo(x)===bo(t));if(k)return k;let m=timVai(t);if(!m){bao(`chưa biết "${t}" là ai, tạm dùng Bạn nam. Thêm dòng VAI: ${t} = kiểu nhân vật`);m='ban_nam';}vai[t]=doiKieu(m,t);return t;};
  const tach=t=>t.split(/;|,(?![^(]*\))/).map(p=>p.match(/^\s*([^(]+?)\s*(?:\((.*)\))?\s*$/)).filter(Boolean).map(z=>{const g=docNgoac(z[2]);if(g.la.length)bao(`chưa có cử chỉ "${g.la.join(', ')}", bỏ qua`);return gan({ten:lay(z[1]),e:g.e,cu:g.cu,tx:z[2]||''},g);});
  const laThu=t=>!!(VAI[vai[t]]||{}).thu,loaiThu=t=>(VAI[vai[t]]||{}).thu;
@@ -209,7 +214,7 @@ function docKB(s,o={}){
   return{k:'thu',ten,hd,neo,tx:txt,keu:/kêu|ủn|sủa|gâu|meo/.test(x)};};
  const canh=()=>{if(!c){c={id:o.kieu==='cotich'?'lang_da':'phong_tro',ds:[],muc:[]};c.b=KHO[c.id].buoi[0];kb.canh.push(c);}return c;},them=x=>canh().muc.push(x);
  const tachCauDai=l=>{const R=[];let s=l.trim();while(s.split(/\s+/).length>34){const w=s.split(/\s+/);let cat=-1,diem=1e9;for(let i=12;i<w.length-8;i++){const t=w[i];if(/[,;:]$/.test(t)||/^(và|nhưng|rồi|thì|nên|vì|khi|mà)$/i.test(w[i+1]||'')){const d=Math.abs(i-w.length/2);if(d<diem){diem=d;cat=i;}}}if(cat<0)cat=Math.floor(w.length/2);let a=w.slice(0,cat+1).join(' ').replace(/[,;:]$/,'').trim(),b=w.slice(cat+1).join(' ').trim();if(!/[.!?…]$/.test(a))a+='.';b=b.charAt(0).toUpperCase()+b.slice(1);R.push(a);s=b;}if(s)R.push(s);return R;};
- const noi=(x,l)=>{l=l.trim().replace(/^"(.*)"$/,'$1').trim();const phan=tachCauDai(l);phan.forEach((p,j)=>{const y=j?{...x}:x;y.i=kb.loi.length;const hien=p.replace(/\*/g,'');kb.loi.push({ai:y.ai||'ke',ke:y.k==='ke'?1:0,loi:hien.replace(/…|\.\.\./g,',').replace(/^\s*,/,'').trim(),hien});y.hien=hien;them(y);});};
+ const noi=(x,l)=>{l=l.trim().replace(/^"(.*)"$/,'$1').trim();const phan=tachCauDai(l);phan.forEach((p,j)=>{const y=j?{...x}:x;y.i=kb.loi.length;const hien=p.replace(/\*/g,'');kb.loi.push({ai:y.ai||'ke',ke:y.k==='ke'?1:0,sac:y.sac||null,e:y.e||null,loi:hien.replace(/…|\.\.\./g,',').replace(/^\s*,/,'').trim(),hien});y.hien=hien;them(y);});};
  const D=s.split(/\r?\n/);for(n=0;n<D.length;n++){let l=D[n].trim().replace(/^(?:[-•–]\s+|\d+[.)]\s+)/,''),m;if(!l||l.startsWith('#')||/^[-=_*]{3,}$/.test(l))continue;
   if(m=l.match(/^TÊN(?: PHIM)?\s*:\s*(.+)/i))kb.ten=m[1].trim();
   else if(m=l.match(/^KIỂU\s*:\s*(.+)/i)){if(/người/i.test(m[1])&&/một|1/i.test(m[1]))kb.kieu='ke';}
@@ -222,6 +227,7 @@ function docKB(s,o={}){
    c={id:q.id,b:timBuoi(noi_,q.id),ds:[],muc:[],hai:/\+/.test(noi_)?timNoi(noi_.split('+')[1]):null};kb.canh.push(c);cho=null;if(nguoi)tach(nguoi).forEach(p=>{c.ds.push(p.ten);if(p.e||p.cu.length||p.do||p.kinh)c.muc.push({k:'lam',...p});});}
   else if(m=l.match(/^CÓ\s*:\s*(.+)/i))tach(m[1]).forEach(p=>{canh().ds.push(p.ten);if(p.e||p.cu.length)c.muc.push({k:'lam',...p});});
   else if(m=l.match(/^(VÀO|RA)\s*:\s*(.+)/i))tach(m[2]).forEach(p=>them({k:bo(m[1])==='ra'?'ra':'vao',...p}));
+  else if(m=l.match(/^TIẾNG\s*:\s*(.+)/i)){if(/nhạc|bếp lửa/.test(bo(m[1])))kb.nhac='nhe_nhang';them({k:'tieng',s:m[1]});}
   else if(m=l.match(/^(?:CHỮ|DẤU)\s*:\s*(.+)/i))them({k:'chu',s:m[1]});else if(m=l.match(/^XOÁY\s*:\s*(.+)/i))them({k:'xoay',s:m[1]});
   else if(m=l.match(/^KẾT\s*:\s*(.+)/i))them({k:'ket',s:m[1].split('|').map(x=>x.trim()).filter(Boolean)});
   else if(m=l.match(/^NGHĨ\s*(?:\(([^)]*)\))?\s*:\s*(.+)/i))them({k:'nghi',ten:m[1]?lay(m[1]):null,s:m[2]});

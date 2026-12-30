@@ -20,7 +20,7 @@ const has = (t, w) => new RegExp('(^|[^a-z0-9])(' + w + ')(?![a-z0-9])').test(t)
 /* ================= BỐI CẢNH ================= */
 // fx: giữa sân khấu, gy: mặt đất, s: cỡ người, tint: ánh sáng phủ lên người, amb: tiếng nền
 const NEN = {
-  nha_que: { ten: 'Sân nhà quê', k: 'nhà quê|sân nhà|quê nhà|ở nhà|về nhà|ở quê|gia đình|bố mẹ|làm ruộng|giấc mơ', fx: 1120, gy: 1225, s: 1.5, amb: 'que' },
+  nha_que: { ten: 'Sân nhà quê', k: 'nhà quê|hiên nhà|sân nhà|gian bếp|bếp củi|quê nhà|ở nhà|về nhà|ở quê|gia đình|bố mẹ|làm ruộng|giấc mơ', fx: 1120, gy: 1225, s: 1.5, amb: 'que' },
   nha_que_tet: { ten: 'Nhà quê ngày Tết', k: 'tết|giao thừa|năm mới|hoa đào', fx: 960, gy: 1235, s: 1.5, amb: 'que' },
   san_khau: { ten: 'Sân khấu tối', k: 'sân khấu|sân khấu tối|ánh đèn sân khấu|đèn rọi', fx: 1210, gy: 1180, s: 1.5, amb: 'phong' },
   lang_que: { ten: 'Cổng làng chiều', k: 'đầu ngõ|cổng làng|làng quê|cánh đồng|đường làng|làng|rời quê|lên đường|lời nhắn gửi', fx: 1180, gy: 1225, s: 1.45, tint: 'rgba(255,170,60,.10)', amb: 'que' },
@@ -324,6 +324,18 @@ function parse(src) {
   let khung = null; const kb = { hinh, sk: SKC ? 1 : 0, kieu: CP ? 'phim' : 'que', ten: '', nhac: '', ke: '', vai: {}, canh: [], bao: [...loiHinh] };
   // dọn rác khi chép từ ChatGPT / Gemini: dấu \ cuối dòng, \[ \], khung ```, ký tự vô hình, dấu hai chấm kiểu Trung
   const L = String(src || '').normalize('NFC').replace(/\r/g, '').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').replace(/\u00a0/g, ' ').replace(/：/g, ':').split('\n').map(l => l.replace(/\\+\s*$/, '').replace(/\\(?=[^\p{L}\d\s])/gu, '').replace(/^\s*```.*$/, '').replace(/<br\s*\/?>/gi, '').replace(/^\s*>\s?/, '')).map(l => l.replace(/\*\*|__/g, '').replace(/^\s*#{1,6}\s+/, '# ').replace(/^\s*[-•]\s+/, '').trim());
+  { // kịch bản tự do: TUYẾN NHÂN VẬT, Ngoại/Nội - nơi - lúc, (Âm thanh:), (mô tả), [Hết Tập]
+    let cast = 0; const R = [];
+    for (const l of L) { let m;
+      if (/^(TUYẾN NHÂN VẬT|NHÂN VẬT CHÍNH|DANH SÁCH NHÂN VẬT|NHÂN VẬT)\s*:?\s*$/i.test(l)) { cast = 1; continue; }
+      if (cast && (m = l.match(/^([^:(\-–]{1,30}?)\s*(?:\(([^)]*)\))?\s*[-–:]\s*(.+)$/)) && !/^(cảnh|ngoại|nội)\b/i.test(l)) { R.push('VAI: ' + m[1].trim() + ' = ' + ((m[2] ? m[2] + ', ' : '') + m[3]).trim()); continue; }
+      if (!l) { cast = 0; R.push(l); continue; } cast = 0;
+      if (/^\[?\s*(Hết|Kết thúc|THE END)\b[^\]]*\]?\.?$/i.test(l)) continue;
+      if (m = l.match(/^(?:NGOẠI|NỘI|INT|EXT)(?:\s*\/\s*(?:NGOẠI|NỘI))?\s*[.\-–—:]\s*(.+)$/i)) { R.push('CẢNH: ' + m[1].replace(/\s*[-–—]\s*/g, ', ')); continue; }
+      if (m = l.match(/^\(?\s*(?:Âm thanh|Tiếng động|SFX)\s*:\s*([^)]+)\)?\.?$/i)) { R.push('TIẾNG: ' + m[1].trim()); continue; }
+      if (m = l.match(/^\((.+)\)\.?$/)) { const t = m[1].trim(); R.push(/^(âm thanh|tiếng)/i.test(t) ? 'TIẾNG: ' + t.replace(/^(âm thanh|tiếng động)\s*:\s*/i, '') : 'KỂ: ' + t); continue; }
+      R.push(l); }
+    L.length = 0; L.push(...R); }
   kb.dang = {}; // phần bài đăng AI viết kèm: CHỮ BÌA, BÀI FACEBOOK, BÀI TIKTOK, BÀI YOUTUBE, BÌNH LUẬN GHIM
   { const D = /^(?:#\s*)?(CHỮ BÌA|BÀI FACEBOOK|BÀI FB|BÀI TIKTOK|BÀI YOUTUBE|BÀI YT|BÌNH LUẬN GHIM)\s*:?\s*(.*)$/i, TEN = { 'chu bia': 'bia', 'bai facebook': 'fb', 'bai fb': 'fb', 'bai tiktok': 'tt', 'bai youtube': 'yt', 'bai yt': 'yt', 'binh luan ghim': 'ghim' };
     let o = null; for (let i = 0; i < L.length; i++) { const m = L[i].match(D); if (m) { const k = TEN[bo(m[1])]; kb.dang[k] = m[2]; o = k === 'bia' ? null : k; L[i] = ''; continue; } if (o) { if (/^(CẢNH|KỂ|TÊN)\s*:/i.test(L[i])) { o = null; continue; } kb.dang[o] += '\n' + L[i]; L[i] = ''; } } for (const k in kb.dang) kb.dang[k] = kb.dang[k].replace(/\n{3,}/g, '\n\n').trim(); }
@@ -344,7 +356,7 @@ function parse(src) {
       else if (/^can /.test(b)) { const v = tv(m); if (v) { o.co = 'vat'; o.vat = v; } else kb.bao.push(`Chưa có hình đồ vật "${m.trim()}", phim bỏ qua cảnh cận này. Nhờ AI viết thêm phần HÌNH cho món đó là có.`); } else if (/^(lang|im lang|ngung|dung hinh)/.test(b)) o.lang = 1.3; else if (/^chot( cau| hai| cau hai)?$/.test(b)) o.chot = 1; else if (/^(mo di|mo dan|bi quen|vo hinh|bi lang quen)$/.test(b)) o.mo = 1; else if (/^(ro lai|ro dan|hien lai|hien ro)$/.test(b)) o.mo = 0;
       else if (/^(di ngang|sang ngang|ngang)$/.test(b)) { o.huong = 'ngang'; if (b === 'di ngang') o.hanh = 'dibo'; }
       else { const H = /(^|\s)(ra xa|di xa|xa dan|quay lung)(\s|$)/.test(b) ? 'xa' : /(^|\s)(lai gan|di toi|ve phia may|tien lai)(\s|$)/.test(b) ? 'lai' : /(^|\s)(sang ngang|di ngang|ngang qua)(\s|$)/.test(b) ? 'ngang' : null; if (H) { o.huong = H; const con = m.replace(/(ra xa|đi xa|xa dần|quay lưng|lại gần|đi tới|về phía máy|tiến lại|sang ngang|đi ngang|ngang qua)/iu, '').trim(); if (!con || !tim(HANH, con)) { o.hanh = o.hanh || 'dibo'; return; } m = con; }
-        const h = tim(HANH, m), c = tim(CAM, m); if (h && kb.kieu === 'phim' && o.hanh && h === 'giatminh') o.cam = 'ngac'; else if (h && !(o.hanh && h === 'khoc')) o.hanh = h; if (c && o.cam !== 'khoc') o.cam = c; if (!h && !c) kb.bao.push('Chưa hiểu chỉ dẫn "' + m + '" (bỏ qua)'); } });
+        if (/^\d{1,3}\s*tuoi$/.test(b) || /giong vang|vang ren|nho xiu|giong nho|ha giong|giong tram|nhac dao|khuc nhac|bep lua|cho muc|cuon tron ngu|ngu kho|ngoai|bien sac|xiu xuong|nhan mat|nhan tit|hit.*co ao|phi toi/.test(b)) { o.hanh = o.hanh || (/ngoai/.test(b) ? 'nhinxa' : /phi toi/.test(b) ? 'dibo' : /hit/.test(b) ? 'ngoi' : o.hanh); o.cam = o.cam || (/bien sac/.test(b) ? 'ngac' : /xiu|nhan/.test(b) ? 'buon' : o.cam); return; } const h = tim(HANH, m), c = tim(CAM, m); if (h && kb.kieu === 'phim' && o.hanh && h === 'giatminh') o.cam = 'ngac'; else if (h && !(o.hanh && h === 'khoc')) o.hanh = h; if (c && o.cam !== 'khoc') o.cam = c; if (!h && !c) kb.bao.push('Chưa hiểu chỉ dẫn "' + m + '" (bỏ qua)'); } });
     return o; };
   const hangK = x => { const k = x.lastIndexOf('='), a0 = (k < 0 ? x : x.slice(0, k)).trim(), b = k < 0 ? '' : x.slice(k + 1).trim(), m = a0.match(/^(.*\S)\s*\(([^)]+)\)$/), a = (m ? m[1] : a0); return { a: a.replace(/^\*/, ''), sub: m ? m[2] : '', b: b.replace(/^-/, '−'), dam: /^\*/.test(a) || /^(còn lại|tổng|kết quả|thực nhận)/i.test(a) }; };
   const tenTrong = t => { const r = []; for (const n of Object.keys(kb.vai)) if (new RegExp('(^|[^\\p{L}])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}])', 'iu').test(t)) r.push(n); return r; };
@@ -355,7 +367,7 @@ function parse(src) {
         if (daG.has(gg)) { const poolG = dd === 'bac_si' ? POOL_KC.bacSi : dd === 'me' ? POOL_KC.me : dd === 'bo' ? POOL_KC.bo : dd === 'em_gai' ? POOL_KC.beNu : dd === 'em_trai' ? POOL_KC.beNam : dd === 'ba' ? POOL_KC.giaNu : dd === 'ong' ? POOL_KC.giaNam : dd === 'co' ? POOL_KC.trungNu : (dd === 'thay' || dd === 'chu') ? POOL_KC.trungNam : DANG[dd].nu ? POOL_KC.nu : POOL_KC.nam; gg = poolG.find(x => !daG.has(x)) || gg; }
         kb.vai[tt].giong = gg; } } if (g) { kb.vai[t.trim()].giong = g[1].trim(); kb.vai[t.trim()].rieng = 1; } } }); }
   const RN = /^([\p{Lu}][\p{L} ]{0,24}?)\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/u;
-  const CAM_TU = /^(RƠI|NHÃN|LEO|ĐÁ RƠI|HẤT ĐÁ|LỊCH|NGÃ RẼ|CHỌN|BẬC THANG|HÓA ĐƠN|HOÁ ĐƠN|SO SÁNH|DANH SÁCH|BIỂU ĐỒ|MỐC|THẺ|DẤU|SỐ|NGHĨ|ĐẾM|KẾT|HẾT BẢNG|KIỂU|TÊN|TIÊU ĐỀ|CẢNH|KỂ|KE|DẪN|LỜI KỂ|NGƯỜI KỂ|BẢNG|CHỮ|CẬN|VAI|NHẠC|GIỌNG KỂ|NGUỒN|KIỂM TRA|GHI CHÚ|THỂ LOẠI|KỊCH BẢN.*|THỜI LƯỢNG|THÔNG ĐIỆP|LỜI MỜI|PHẦN)$/iu;
+  const CAM_TU = /^(RƠI|NHÃN|LEO|ĐÁ RƠI|HẤT ĐÁ|LỊCH|NGÃ RẼ|CHỌN|BẬC THANG|HÓA ĐƠN|HOÁ ĐƠN|SO SÁNH|DANH SÁCH|BIỂU ĐỒ|MỐC|THẺ|DẤU|SỐ|NGHĨ|ĐẾM|KẾT|HẾT BẢNG|KIỂU|TÊN|TIÊU ĐỀ|CẢNH|KỂ|KE|DẪN|LỜI KỂ|NGƯỜI KỂ|BẢNG|CHỮ|CẬN|TIẾNG|VAI|NHẠC|GIỌNG KỂ|NGUỒN|KIỂM TRA|GHI CHÚ|THỂ LOẠI|KỊCH BẢN.*|THỜI LƯỢNG|THÔNG ĐIỆP|LỜI MỜI|PHẦN)$/iu;
   const daC = L.findIndex(l => /^#?\s*Cảnh\s+\d+(\s*[–—:.-]|\s*$)/i.test(l)); if (daC > 0) { for (let i = 0; i < daC; i++) { const q = L[i].match(/^#?\s*(?:kịch bản|tập)[^:]*:\s*(.+)/i) || L[i].match(/^(?:TÊN|TIÊU ĐỀ)\s*:\s*(.+)$/i); if (q) kb.ten = q[1].trim(); L[i] = ''; } }
   const coCanh = L.some(l => /^CẢNH\s*:/i.test(l)), coVai = L.some(l => DAU.test(l) || /^VAI\s*:/i.test(l));
   if (!coVai) { const t = L.join('\n'); for (const n of ['Nam', 'Mẹ', 'Bố', 'Lan', 'Tuấn']) if (new RegExp('(^|[^\\p{L}])' + n + '(?![\\p{L}])', 'u').test(t)) vai(n); }
@@ -395,6 +407,7 @@ function parse(src) {
       const k = { 'bang': 'bang', 'hoa don': 'hoadon', 'so sanh': 'sosanh', 'danh sach': 'ds', 'bieu do': 'cot', 'moc': 'moc' }[bo(m[1])], p = m[2].split('|').map(x => x.trim()).filter(Boolean); khung = { kieu: k, ten: '', ghichu: '', d: [], dau: [], moc: [] };
       p.forEach((x, q) => { const gc = x.match(/^ghi chú\s*:?\s*(.+)$/i); if (gc) khung.ghichu = gc[1]; else if (q === 0 && !/=/.test(x)) khung.ten = x; else khung.d.push(hangK(x)); }); can(); cho.khMoi = khung; cho.hang = khung.d.map((_, q) => q); continue; }
     if ((m = l.match(/^CHỮ\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/i))) { const ai = m[1] && m[1].trim(); const d = mods(''); if (ai && !kb.vai[ai]) vai(ai); day({ loai: 'chu', chu: m[2], loi: ai ? m[2] : '', doc: ai || null, d }); noiTiep = null; continue; }
+    if (/^TIẾNG\s*:/i.test(l)) { cho.push(mods('lặng')); continue; } // tiếng động: khoảng lặng + ambience cảnh
     if ((m = l.match(/^CẬN\s*:\s*(.+)$/i))) { cho.vat = tv(m[1]); if (!cho.vat) { delete cho.vat; kb.bao.push(`Chưa có hình đồ vật "${m[1].trim()}", phim bỏ qua cảnh cận này. Nhờ AI viết thêm phần HÌNH cho món đó là có.`); } continue; }
     const nhan = (o) => { for (const k of ['the', 'so', 'dem', 'nghi', 'roi']) if (cho[k]) o[k] = cho[k]; if (o.nghi && !o.nghi.ai) o.nghi.ai = o.ai || sc && sc.co[0];
       const giuK = cho.hang || cho.dau || cho.hat || cho.chon; if (cho.vat || o.the || cho.length && !cho.khMoi && !giuK) khung = cho.khMoi || null; if (o.loai === 'noi') { if (!giuK) khung = null; } if (khung) { o.khung = khung; o.hang = cho.hang || []; o.dau = cho.dau || null; o.hat = cho.hat; o.chon = cho.chon; } if (cho.vat) { o.d.co = 'vat'; o.d.vat = cho.vat; } day(o); noiTiep = o; };

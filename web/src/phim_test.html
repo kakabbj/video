@@ -88,7 +88,7 @@ TIẾNG: cả sảnh ồ lên
 Linh (sốc): Thật sao anh, em không tin nổi!
 KẾT: Đối thoại xong | Xem tiếp tập sau`]];
 const ds=document.getElementById('ds'),bao=document.getElementById('bao');
-async function api(p,b){const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Lỗi '+r.status);return d}
+async function api(p,b){const r=await fetch(p,{signal:AbortSignal.timeout(30000),...(b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Lỗi '+r.status);return d}
 async function dung(i,btn){btn.disabled=true;bao.textContent='Đang gửi dựng: '+MAU[i][0]+'…';
  try{const d=await api('/api/kt/tao',{script:MAU[i][2],khung:'ca',nhac:'tram_lang'});
   bao.textContent='Đang dựng '+MAU[i][0]+' (mã '+d.id+'), chờ máy dựng…';theo(d.id,MAU[i][0]);
@@ -112,6 +112,6 @@ async function taiPhim(){try{const d=await api('/api/kt/ds');const L=(d.phim||d.
   const a=document.createElement('a');a.href='/kt/v/'+id+'/xem';a.textContent='▶ Xem phim';
   const a2=document.createElement('a');a2.href='/kt/v/'+id+'/tai';a2.textContent='Tải về';
   div.append(t,a,a2);return div}));
-}catch(e){document.getElementById('phim').textContent='Chưa tải được danh sách: '+e.message}}
+}catch(e){const h=document.getElementById('phim');h.innerHTML='';const p=document.createElement('p');p.textContent='Chưa tải được danh sách: '+e.message;h.append(p);const b=document.createElement('button');b.textContent='Thử lại';b.onclick=()=>{h.textContent='Đang tải…';taiPhim()};h.append(b)}}
 taiPhim();
 </script></body></html>

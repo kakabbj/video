@@ -126,7 +126,7 @@ GIONG_VAI = {
     'Quỳnh Anh': {'nhip_mac': .97, 'nghi_mac': .15, 'tram': 2.0, 'tram_f': 200, 'hien': 2.0, 'choi': -3.0},
     'Quốc Tuấn': {'nhip_mac': .90, 'nghi_mac': .22, 'tram': 3.0, 'tram_f': 200, 'hien': 1.5, 'choi': -2.5},
 }
-def nhip_cam_xuc(x, e, toc=1, giong=None):
+def nhip_cam_xuc(x, e, toc=1, giong=None, sac=None):
     he, am, nghi, _ = CAM_XUC.get(e or 'n', CAM_XUC['n'])
     pf = GIONG_VAI.get(giong_bac(giong) if giong else '', {})
     if (e or 'n') in pf.get('nhip', {}):
@@ -135,6 +135,9 @@ def nhip_cam_xuc(x, e, toc=1, giong=None):
         tong = pf['nhip_mac'] * he; nghi = pf.get('nghi_mac', nghi)
     else:
         tong = (toc or 1) * he
+    if sac == 'vang': tong *= 1.02; am *= 1.18
+    elif sac == 'nho': tong *= .96; am *= .72
+    elif sac == 'tram': tong *= .95; am *= .92
     x = doi_cao_toc(x, 0, max(.86, min(1.10, tong)))
     x = (x * am).astype(np.float32)
     if nghi: x = np.concatenate([np.zeros(int(SR * nghi), np.float32), x])
@@ -212,7 +215,7 @@ def doc_giong(loi, work):
                         else: break
                     except Exception: break
         if m: log(f'  nghe lại {i + 1}: {tot:.2f} | {nghe}')
-        kt.append({'cau': loi[i]['loi'], 'nghe': nghe, 'diem': 0 if loi[i]['loi'] in cam else round(tot, 2) if tot >= 0 else 1, 'mat_tieng': loi[i]['loi'] in cam, 'chua_kiem': tot < 0 and loi[i]['loi'] not in cam}); ra.append(nhip_cam_xuc(doc_wav(best, loi[i].get('giong')), loi[i].get('e'), loi[i].get('toc', 1), loi[i].get('giong')))
+        kt.append({'cau': loi[i]['loi'], 'nghe': nghe, 'diem': 0 if loi[i]['loi'] in cam else round(tot, 2) if tot >= 0 else 1, 'mat_tieng': loi[i]['loi'] in cam, 'chua_kiem': tot < 0 and loi[i]['loi'] not in cam}); ra.append(nhip_cam_xuc(doc_wav(best, loi[i].get('giong')), loi[i].get('e'), loi[i].get('toc', 1), loi[i].get('giong'), loi[i].get('sac')))
     return ra, kt
 
 def co_tieng(p):

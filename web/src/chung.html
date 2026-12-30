@@ -199,6 +199,7 @@ window.aiSuaLoi=async({nut,kb,prompt,doclai,demLoi})=>{
   noi('AI đã sửa xong'+(d.note?' ('+d.note+')':'')+(con===null?'.':con?'. Còn '+con+' chỗ cần xem lại — bấm AI sửa luôn tiếp được.':'. Hết lỗi, sẵn sàng dựng phim.'));
  }catch(e){noi(e.message||String(e))}
  finally{nut.disabled=false;nut.textContent=nhanCu}};
+window.ganAiSua=({nut,kb,doclai,demLoi,dinhDang,loi})=>{nut.onclick=()=>window.aiSuaLoi({nut,kb,doclai,demLoi,prompt:`Sửa kịch bản dưới đây về đúng định dạng tab này hiểu, giữ nguyên nội dung và lời thoại gốc tối đa, không tự thêm tình tiết. Chuyển dòng mô tả/tuyến nhân vật/Ngoại-Nội/âm thanh/ngoặc đơn thành cảnh/hành động/tiếng động đúng định dạng, nhân vật đúng nam/nữ/tuổi, giọng miền Bắc đúng giới tính/tuổi. Câu dài tách làm hai. KHÔNG bỏ qua ý nào: tuổi nhân vật giữ để chọn giọng/chiều cao, thú nuôi (chó mực ngủ cuộn tròn cạnh tro) thành nhân vật thú nằm ngủ trong cảnh, ngoái đầu/biến sắc/xịu xuống/nhăn mặt/hít cổ áo/phi tới thành hành động/nét mặt, giọng vang rền/nhỏ xíu/hạ giọng trầm ghi trong ngoặc cạnh tên vai, nhạc dạo bếp lửa thành NHẠC:/TIẾNG: + cảnh bếp.\n${dinhDang||''}\n${loi&&loi().length?'Các chỗ máy báo:\n'+loi().map(x=>'- '+x).join('\n')+'\n':''}KỊCH BẢN:\n${kb.value.trim()}\n\nTrả về toàn bộ kịch bản đã sửa trong một khối mã, không giải thích.`})};
 })();
 
 // ---- Dán kịch bản điện ảnh (LOGLINE/NỘI./NGOẠI./CUT TO/TÊN HOA): tự chuyển thành dạng app, mọi thể loại ----

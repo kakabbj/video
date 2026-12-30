@@ -49,7 +49,7 @@ footer{background:#fffdf8;color:#241d16;border-top:1px solid #e3d9c6;box-shadow:
 <nav><label>Kiểu phim<select id=cheDo><option value=thoai>Nhiều vai đối thoại</option><option value=ke>Một người kể (Ngọc Huyền)</option></select></label></nav>
 <article><div class=row><h2>Kịch bản</h2><div><button class=soft id=sample>Nạp mẫu</button><button id=clear>Xóa</button></div></div>
 <textarea id=script placeholder="Dán kịch bản từ ChatGPT vào đây…" spellcheck=false></textarea>
-<div class=row><button class=soft id=autoFix>✨ Tự động hoàn thiện cảnh/vai/giọng</button><small id=count></small><small>Tự lưu trên thiết bị</small></div>
+<button class=green id=suabaoPH style="width:100%;margin-top:8px">AI sửa luôn</button><div class=row><button class=soft id=autoFix>✨ Tự động hoàn thiện cảnh/vai/giọng</button><small id=count></small><small>Tự lưu trên thiết bị</small></div>
 <nav><label>Khung phim<select id=khung><option value=doc>Dọc · 9:16</option><option value=ngang>Ngang · 16:9</option><option value=ca_hai>Cả hai</option></select></label><label>Độ phân giải<select id=quality><option>1080p</option><option>720p</option></select></label></nav>
 <p>Mỗi câu thoại một dòng, ví dụ “Mẹ (cười): Con ăn cơm chưa?”. “CẢNH: Sân bay” để chuyển cảnh. Đối thoại thuần, không lời dẫn (dòng KỂ tự bỏ). Tiếng động ghi dòng riêng “TIẾNG: cả sảnh ồ lên”, đạo cụ trong cảnh ghi “ĐẠO CỤ: thẻ đen, điện thoại” — máy tự thêm tiếng và hiện đạo cụ. Phần mềm tự chọn góc máy; muốn ép thì viết “Mẹ (cận cảnh, lo lắng): …”.</p><div id=choCanh></div></article>
 <article><div class=row><h2>Nhân vật</h2><small>Chọn ảnh để soạn lời</small></div><div class=cast id=cast></div>
@@ -170,7 +170,7 @@ async function render(){
 async function films(){
  try{
   if(!window.dsUrl)await new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}));
-  const {items,an}=await api(window.dsUrl('/api/ph/ds'));$('films').replaceChildren();window.nutCu($('films'),an,films)
+  const {items,an}=await Promise.race([api(window.dsUrl('/api/ph/ds')),new Promise((_,rj)=>setTimeout(()=>rj(Error('Tải danh sách phim quá 25 giây chưa xong.')),25000))]);$('films').replaceChildren();window.nutCu($('films'),an,films)
   if(!items.length)$('films').innerHTML='<small>Chưa có phim nào trong 2 ngày gần đây.</small>'
   for(const it of items){
    const row=document.createElement('div'),a=document.createElement('button'),x=document.createElement('button')
@@ -179,7 +179,7 @@ async function films(){
    x.onclick=async()=>{if(confirm('Xóa phim '+(it.title||'')+'?')){await api('/api/ph/xoa',{id:it.id});films()}}
    const g=document.createElement('span');g.append(a,' ',x);row.append(g);$('films').append(row)
   }
- }catch(e){$('films').textContent=e.message}
+ }catch(e){$('films').innerHTML='';const p=document.createElement('p');p.textContent=e.message;$('films').append(p);const b=document.createElement('button');b.textContent='Thử lại';b.onclick=()=>{$('films').innerHTML='<small>Đang tải…</small>';films()};$('films').append(b)}
 }
 // ---------- câu lệnh ChatGPT ----------
 function gptPrompt(){
@@ -365,7 +365,7 @@ async function init(){
  $('walk').onclick=()=>insert(catalog.actor[actor]+' [kéo vali]\n')
  $('addScene').onclick=()=>insert('CẢNH: '+$('scene').value+'\n')
  $('go').onclick=render;$('listen').onclick=listen
- refresh();films()
+ if(window.ganAiSua)window.ganAiSua({nut:$('suabaoPH'),kb:scriptBox,doclai:()=>refresh(),demLoi:()=>$('go').disabled?1:0,loi:()=>[$('lydo').textContent],dinhDang:'Định dạng Phim hay: CẢNH: bối cảnh có sẵn; Tên (biểu cảm, chuyển động): lời thoại mỗi câu một dòng tối đa 20 chữ; TIẾNG: tiếng động; ĐẠO CỤ: đồ vật. Đối thoại thuần không KỂ.'}); refresh();films()
  const job=localStorage.getItem('phjob')
  if(job){$('go').disabled=true;poll(job)}else{$('go').disabled=false;say('Sẵn sàng')}
 }

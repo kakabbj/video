@@ -202,7 +202,7 @@
       <p class="row"><button class="chip" onclick="useSample()">Dùng kịch bản mẫu</button> <button class="chip" onclick="useSampleSchool()">Mẫu giới thiệu trường</button></p>
       <textarea id="script" spellcheck="false" oninput="preview()"></textarea>
       <div class="stat" id="stat"></div>
-      <div id="warns"></div>
+      <div id="warns"></div><button class="btn" id="suabaoVT" hidden style="margin-top:10px;width:100%">AI sửa luôn</button>
       <div id="missing"></div>
       <div class="cells" id="cells"></div>
     </div>
@@ -803,7 +803,7 @@ function preview() {
     if (sc.pct >= 15 || sc.longest >= 10) copyWarn = `<div class="warn">Kịch bản còn <b>giống video gốc ${sc.pct}%</b> (đoạn giống dài nhất ${sc.longest} chữ). Nên viết lại cho khác hẳn để không bị TikTok coi là nội dung sao chép.</div>`;
     else copyWarn = `<div class="ok">Đã so với video gốc: giống ${sc.pct}%, đủ khác để đăng.</div>`;
   }
-  $('warns').innerHTML = copyWarn + lenWarn + d.warnings.map(w => `<div class="warn">${w}</div>`).join('');
+  $('warns').innerHTML = copyWarn + lenWarn + d.warnings.map(w => `<div class="warn">${w}</div>`).join(''); window._vtBao=d.warnings; const _sb=$('suabaoVT'); if(_sb){_sb.hidden=!d.warnings.length; if(window.ganAiSua)window.ganAiSua({nut:_sb,kb:$('script'),doclai:()=>preview(),demLoi:()=>window._vtBao?window._vtBao.length:null,loi:()=>window._vtBao||[],dinhDang:'Định dạng Vẽ tay: mỗi Ô cách nhau 1 dòng trống, dòng đầu chữ to | chữ nhỏ, các dòng sau lời đọc, đánh số ý 1. 2., Ô cuối thêm @logo.'});}
   const miss = missingWords(blocks.map(b => b.say).join(' '));
   $('missing').innerHTML = miss.length ? `<div class="warn">Từ nước ngoài chưa có cách đọc (bấm để thêm vào từ điển): <br>${miss.map(w => `<a href="#" class="missing" onclick="quickAdd('${w.replace(/'/g, '')}');return false">+ ${w}</a>`).join('')}</div>` : (blocks.length ? '<div class="ok">Từ nước ngoài trong lời đọc đều đã có cách đọc.</div>' : '');
   if (!KIDX) return;
