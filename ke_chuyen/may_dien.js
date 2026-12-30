@@ -1705,5 +1705,34 @@ function baiDang(kb, kenh, chuong) { // chuong: [{t, so, ten}] lấy từ video 
 const tuDien = () => ({ canh: Object.values(NEN).filter(n => CP || !n.moi).map(n => n.ten), cam: CAM.map(c => c[0].split('|')[0]), hanh: HANH.map(c => c[0].split('|')[0]), vat: VAT.map(c => c[0].split('|')[0]) });
 // nơi do anh tự thêm trên trang web: [{ id, ten, k, amb }]
 function themNen(ds) { (ds || []).forEach(n => { if (!n || !/^[a-z0-9_]+$/.test(n.id || '') || !n.ten || NEN[n.id] && !NEN[n.id].tu) return; NEN[n.id] = { moi: 1, tu: 1, gan: 'pho_viet', ten: n.ten, k: [n.ten, ...String(n.k || '').split(/[,|]/)].map(x => x.trim().toLowerCase()).filter(Boolean).join('|'), fx: 1210, gy: 1250, s: 1.5, amb: ['que', 'pho', 'phong', 'xuong', 'bep', 'dem'].includes(n.amb) ? n.amb : 'phong', tam: [{ que: 'canh', pho: 'pho', dem: 'canh' }[n.amb] || 'phong', { troi: n.amb === 'dem' ? 'dem' : 'ngay', lop: ['nui', 'cay'] }] }; }); }
-window.KC = { khop, themNen, veHinh, tuDien, bia, dsBia, chuBia, baiDang, parse, build, load, draw, loiCua, NEN, DANG, VE_VAT, HD, uoc, W, H, dat: o => { if (o.che != null) { CHE = o.che === 'yt' ? 'yt' : 'duhoc'; SKC = o.che === 'sankhau' ? 1 : 0; CP = o.che === 'phim' ? 1 : 0; if (CHE === 'yt' && o.kenh == null && /by thb\.id\.vn/.test(CH)) CH = 'Chuyện Đời'; } if (o.nhan != null) NHAN = o.nhan; if (o.kenh != null) CH = o.kenh; if (o.ghichu != null) GC = o.ghichu; }, KHO };
+/* bang tao hinh 4 hinh nen trang cho 1 nhan vat: chinh dien, nghieng, di bo, can mat */
+const bangNV = (dangId, doCu) => {
+  if (!DANG[dangId]) dangId = 'nam';
+  const cv = document.createElement('canvas'); cv.width = 1200; cv.height = 780;
+  g = cv.getContext('2d'); boil = 0; sd = 0; HALO = 0; T = 1.2;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, 1200, 780);
+  const nhan = ['Chính diện', 'Nghiêng', 'Đi bộ', 'Cận mặt'];
+  const tuThe = [
+    { ...GOC },
+    { ...GOC, tilt: 9, lean: 5, look: .35, aF: [30, 60] },
+    { ...GOC, lean: 7, l1: [30, -18], l2: [-30, 22], aF: [-24, 2], aB: [24, 36] },
+    { ...GOC },
+  ];
+  const veDo = cx => { if (!doCu) return; const n = doCu.toLowerCase().trim();
+    const id = Object.keys(VE_VAT).find(k => k === n || n.includes(k.replace(/_/g, ' ')));
+    if (id) { g.save(); g.translate(cx + 88, 612); g.scale(.3, .3); try { VE_VAT[id]() } catch {} g.restore(); } };
+  for (let i = 0; i < 4; i++) {
+    const cx = 150 + i * 300;
+    g.strokeStyle = '#e2d5c0'; g.lineWidth = 2; g.strokeRect(8 + i * 300, 8, 284, 700);
+    g.save(); g.beginPath(); g.rect(8 + i * 300, 8, 284, 700); g.clip();
+    if (i === 3) { g.translate(cx - 40, 1042); g.scale(2, 2); }
+    else { g.translate(cx, 692); g.scale(1.45, 1.45); }
+    nguoi({ dang: dangId, f: 1, p: tuThe[i], cam: 'thuong', ph: i });
+    g.restore();
+    if (i === 0 || i === 2) veDo(cx);
+    g.fillStyle = '#17130f'; g.font = '700 30px sans-serif'; g.textAlign = 'center'; g.fillText(nhan[i], cx, 752);
+  }
+  return cv.toDataURL('image/png');
+};
+window.KC = { bangNV, khop, themNen, veHinh, tuDien, bia, dsBia, chuBia, baiDang, parse, build, load, draw, loiCua, NEN, DANG, VE_VAT, HD, uoc, W, H, dat: o => { if (o.che != null) { CHE = o.che === 'yt' ? 'yt' : 'duhoc'; SKC = o.che === 'sankhau' ? 1 : 0; CP = o.che === 'phim' ? 1 : 0; if (CHE === 'yt' && o.kenh == null && /by thb\.id\.vn/.test(CH)) CH = 'Chuyện Đời'; } if (o.nhan != null) NHAN = o.nhan; if (o.kenh != null) CH = o.kenh; if (o.ghichu != null) GC = o.ghichu; }, KHO };
 })();

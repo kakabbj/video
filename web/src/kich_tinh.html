@@ -759,7 +759,45 @@ function hienGiongVai(k,kieuCua){const box=$('giongvai');if(!box)return;const ds
   sel.onchange=()=>{ghiGiongVai(ten,sel.value,kieuCua&&kieuCua(ten));sauDoiGiong()};
   const b=document.createElement('button');b.type='button';b.className='nho';b.textContent='▶ Nghe thử';
   b.onclick=()=>ngheThuGiong(sel.value);
-  d.append(t,sel,b);box.append(d)}}
+  d.append(t,sel,b);box.append(d)}ganKhoaKT(k,box)}
+
+// ---- Khóa nhân vật: bảng tạo hình 4 hình nền trắng, thường trực/theo tập ----
+async function veSheetKT(x,khoa){
+ if(kieu==='langque'&&window.cachVe&&window.cachVe()==='anh'){
+  return window.aiAnh('Bảng tạo hình nhân vật nền trắng trơn, đúng 4 hình của cùng một nhân vật: 3 toàn thân (chính diện, nghiêng ba phần tư, đi bộ nghiêng) và 1 cận mặt lớn. Mặt, tóc, trang phục nhất quán cả 4 hình, không chữ, không watermark. Nhân vật: '+x.ten+(khoa.vaiTro?', đóng vai '+khoa.vaiTro:'')+(khoa.doCu?', đạo cụ riêng luôn đi cùng: '+khoa.doCu:''),'');
+ }
+ const ma=AI[x.ma]?x.ma:Object.keys(AI)[0];
+ const cv=document.createElement('canvas');cv.width=1200;cv.height=780;const g=cv.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,1200,780);
+ const nhan=['Chính diện','Nghiêng','Đi bộ','Cận mặt'];
+ const veDo=(cx)=>{const ma=khoa.doCu&&typeof maDo==='function'?maDo(khoa.doCu):null;if(ma&&DO[ma]){g.save();g.translate(cx+92,596);g.scale(.34,.34);try{DO[ma](g,'',1)}catch{}g.restore()}};
+ for(let i=0;i<4;i++){
+  const cx=150+i*300;
+  g.strokeStyle='#e2d5c0';g.lineWidth=2;g.strokeRect(8+i*300,8,284,700);
+  g.save();g.beginPath();g.rect(8+i*300,8,284,700);g.clip();
+  if(i===3)nguoi(g,ma,{x:cx,y:1080,s:2.3,e:'thuong',t:1,bay:1});
+  else if(i===2){nguoi(g,ma,{x:cx,y:668,s:1.02,e:'thuong',t:.7,di:9,bay:1});veDo(cx)}
+  else if(i===1)nguoi(g,ma,{x:cx,y:668,s:1.02,e:'thuong',t:1,nghieng:.16,dau:.3,lat:1,bay:1});
+  else{nguoi(g,ma,{x:cx,y:668,s:1.02,e:'thuong',t:1,bay:1});veDo(cx)}
+  g.restore();
+  g.fillStyle='#17130f';g.font='700 30px sans-serif';g.textAlign='center';g.fillText(nhan[i],cx,752);
+ }
+ return cv.toDataURL('image/png');
+}
+function ganKhoaKT(k,box){
+ if(!window.khoaNV)return;
+ const tenKieu=ma=>{for(const[,L]of KHO)for(const[m,t]of L)if(m===ma)return t;return ''};
+ const ds=Object.entries(k.giongVai||{}).map(([ten,m])=>{
+  let ma=null;for(const c of k.canh||[])if(c.vai&&c.vai[ten]){ma=c.vai[ten];break}
+  if(!ma)try{ma=maVai(ten)}catch{}
+  return{ten,ma:ma||'dan_thuong',kieu:tenKieu(ma)||ten,giong:m.giong,soCau:(k.loi||[]).filter(l=>l.ai===ten).length};
+ });
+ const ke=ds.find(x=>/^(người kể|kể|người dẫn)/i.test(x.ten));
+ window.khoaNV.gan(box,ds,{trang:TRANG||(DH?'duhoc':'kich_tinh'),ke:ke?{ten:ke.ten,giong:ke.giong,vaiTro:'người dẫn chuyện'}:null,veSheet:veSheetKT,noi,
+  themVai:(ten,vaiTro)=>{const dong=$('kb').value.split('\n');const moi='VAI: '+ten+' = '+(vaiTro||ten);
+   const i=dong.findIndex(l=>/^\s*TÊN\s*:/i.test(l));if(i>=0)dong.splice(i+1,0,moi);else dong.unshift(moi);
+   $('kb').value=dong.join('\n');doclai();noi('Đã đưa '+ten+' vào tập')}});
+}
 function sauDoiGiong(){doclai()}
 const lyDo=t=>{const o=$('lydo');if(o)o.textContent=t};
 async function doclai(){luu();const s=$('kb').value;kbo=null;$('bao').replaceChildren();$('suabao').hidden=true;$('thieu').hidden=true
@@ -825,12 +863,14 @@ const lqVeAnh=async(script)=>{
   const nv=(script.match(/^NHÂN VẬT\s*:\s*(.+)$/im)||[])[1]||'';
   const phong='Tranh vẽ AI phong cách anime ấm áp, làng quê Việt Nam xưa, màu nắng vàng hoài niệm, chi tiết, không chữ, không watermark. ';
   const thu=(prompt,ref)=>window.aiAnh(prompt,ref);
-  let ref='';
-  try{noi('Đang vẽ tranh nhân vật mẫu…');ref=await thu(phong+'Bảng nhân vật đứng cạnh nhau, toàn thân, nền sân nhà quê: '+nv,'')}catch(e){noi(e.message);if(/hết lượt|không có model|Chưa có khoá/.test(e.message))return canh.map(()=> '');noi('Vẽ từng cảnh không tham chiếu.')}
+  let ref='',khoaMo='';
+  try{const kk=doc(script);const dsK=Object.entries(kk.giongVai||{}).map(([ten,m])=>({ten,kieu:ten,giong:m.giong}));
+   khoaMo=window.khoaNV?window.khoaNV.moTa('langque',dsK):''}catch{}
+  try{noi('Đang vẽ bảng tạo hình khóa nhân vật…');ref=await thu('Bảng tạo hình khóa nhân vật nền trắng trơn, mỗi nhân vật đúng 4 hình: 3 toàn thân (chính diện, nghiêng ba phần tư, đi bộ nghiêng) và 1 cận mặt lớn; mặt, tóc, trang phục, đạo cụ riêng nhất quán cả 4 hình, không chữ, không watermark. '+phong+'Nhân vật: '+nv+(khoaMo?'\n'+khoaMo:''),'')}catch(e){noi(e.message);if(/hết lượt|không có model|Chưa có khoá/.test(e.message))return canh.map(()=> '');noi('Vẽ từng cảnh không tham chiếu.')}
   const anh=[];
   for(let i=0;i<canh.length;i++){
     noi('Đang vẽ ảnh cảnh '+(i+1)+'/'+canh.length+'…');
-    try{anh.push(await thu(phong+canh[i],ref))}
+    try{anh.push(await thu(phong+canh[i]+(khoaMo?' Giữ đúng nhân vật đã khóa trong ảnh tham chiếu: '+khoaMo.replace(/\n/g,'; '):''),ref))}
     catch(e){anh.push('');noi(e.message);if(/hết lượt|không có model|Chưa có khoá/.test(e.message)){while(anh.length<canh.length)anh.push('');break}}
   }
   return anh;

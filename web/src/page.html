@@ -813,6 +813,9 @@ function vePanelNV(blocks){
    const cur=window._giongVaiVT[ten]||giongMacDinhVT(ten); window._giongVaiVT[ten]=cur;
    return `<p class="row" style="align-items:center;margin:6px 0"><span style="flex:1"><b>${escH(ten)}</b> · ${n} câu</span><select data-nv="${escH(ten)}" style="flex:1">${GIONG_VT.map(([v,l])=>`<option value="${escH(v)}"${v===cur?' selected':''}>${escH(l)}</option>`).join('')}</select></p>`;}).join('')+'</div>';
  host.querySelectorAll('select[data-nv]').forEach(s=>s.onchange=()=>{window._giongVaiVT[s.dataset.nv]=s.value;localStorage.setItem('vt_giong_vai',JSON.stringify(window._giongVaiVT));});
+ if(window.khoaNV&&host.firstChild)window.khoaNV.gan(host.firstChild,ds.map(([ten,n])=>({ten,kieu:ten,giong:window._giongVaiVT[ten],soCau:n})),{trang:'ve_tay',
+  veSheet:(x,khoa)=>{if(!window.cachVe||window.cachVe()!=='anh')throw Error('Vẽ tay khóa vai trò, đạo cụ và giọng. Muốn bảng tạo hình AI thì vào Cài đặt chọn cách vẽ AI tạo ảnh rồi bấm lại.');
+   return window.aiAnh('Bảng tạo hình nhân vật nền trắng trơn, đúng 4 hình của cùng một nhân vật: 3 toàn thân (chính diện, nghiêng ba phần tư, đi bộ nghiêng) và 1 cận mặt lớn. Mặt, tóc, trang phục nhất quán cả 4 hình, không chữ, không watermark. Nhân vật: '+x.ten+(khoa.vaiTro?', đóng vai '+khoa.vaiTro:'')+(khoa.doCu?', đạo cụ riêng luôn đi cùng: '+khoa.doCu:''),'')}});
 }
 function preview() {
   const txt = $('script').value;

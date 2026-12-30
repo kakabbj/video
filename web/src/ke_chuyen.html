@@ -239,13 +239,23 @@ async function mo() {
   if (CHE === 'phim') await xemNen(); doc(); const v = L('viec'); if (v) theo(v);
   $('loat').oninput = () => { clearTimeout(hen2); hen2 = setTimeout(xemLoat, 400); }; const lo = JSON.parse(L('loat') || '[]'); if (lo.length) { $('loatHop').open = true; veLoat(lo); theoLoat(); }
 }
+function ganKhoaKC(kb,demCau){
+  if(!window.khoaNV||!KC.bangNV)return;
+  const ds=[{ten:'Người kể',dang:'nam',kieu:'người dẫn chuyện',giong:kb.ke},
+    ...Object.keys(kb.vai).map(t=>({ten:t,dang:kb.vai[t].dang,kieu:t,giong:kb.vai[t].giong,soCau:demCau[t]||0}))];
+  window.khoaNV.gan($('vai'),ds,{trang:'ke_chuyen',ke:{ten:'Người kể',giong:kb.ke,vaiTro:'người dẫn chuyện'},
+    veSheet:(x,khoa)=>KC.bangNV(x.dang||'nam',khoa.doCu),
+    themVai:(ten,vaiTro)=>{const dong=$('kb').value.split('\n');const moi='VAI: '+ten+' = '+(vaiTro||ten);
+      const i=dong.findIndex(l=>/^\s*TÊN\s*:/i.test(l));if(i>=0)dong.splice(i+1,0,moi);else dong.unshift(moi);
+      $('kb').value=dong.join('\n');doc();}});
+}
 async function doc() {
   LM('kb', $('kb').value); const kb = KC.parse($('kb').value); if (!kb.canh.length) { $('tt').textContent = 'Chưa có cảnh nào.'; $('bao').innerHTML = ''; phim = null; return; }
   KC.dat({ kenh: $('kenh').value, ghichu: $('ghichu').value, che: CHE }); const tl = KC.build(kb), n = KC.loiCua(kb).length; $('tt').innerHTML = `<b>${thoat(kb.ten)}</b>: ${kb.canh.length} cảnh, ${n} câu đọc, khoảng ${Math.round(tl.T)} giây.`;
   const b = [...(Array.isArray(kb.bao)?kb.bao:kb.bao?[String(kb.bao)]:[])]; if (!/^\s*CẢNH(?: TRÁI| PHẢI)?\s*:/im.test($('kb').value)) b.unshift('Đây là văn xuôi, máy tự đoán cảnh nên diễn còn đơn giản. Muốn hay hơn, nhờ ChatGPT viết lại bằng câu lệnh ở bước 1.');
   $('bao').innerHTML = [...new Set(b)].slice(0, 6).map(x => `<div class="bao">${thoat(x)}</div>`).join(''); window._kcBao=[...new Set(b)]; const _sb=$('suabao'); if(_sb){_sb.hidden=!window._kcBao.length; if(window.ganAiSua)window.ganAiSua({nut:_sb,kb:$('kb'),doclai:()=>doc(),demLoi:()=>window._kcBao?window._kcBao.length:null,loi:()=>window._kcBao||[],dinhDang:'Định dạng: TÊN:, VAI: Tên = kiểu, giọng; CẢNH: nơi, lúc | ai có mặt; KỂ: lời kể; Tên (cảm xúc, hành động): thoại; [Tên: hành động]; TIẾNG: tiếng động; KẾT: câu chốt.'});}
   { const demCau = {}; kb.canh.forEach(c => c.y.forEach(y => { if (y.ai) demCau[y.ai] = (demCau[y.ai] || 0) + 1; }));
-    $('vai').innerHTML = '<p class="mo" style="margin:4px 0">Mỗi nhân vật một giọng, đổi là áp ngay khi dựng và lưu theo kịch bản.</p>' + ['Người kể', ...Object.keys(kb.vai)].map((t, i) => { const g = i ? kb.vai[t].giong : kb.ke, D = i ? (KC.DANG[kb.vai[t].dang] || {}) : {}, tuoi = !i ? 'người kể' : D.be ? 'bé' : D.gia ? 'già/trung niên' : 'thanh niên'; return `<div class="vai"><span><b>${thoat(t)}</b><br><small>${i ? (D.nu ? 'nữ' : 'nam') + ' · ' + tuoi + ' · ' + (demCau[t] || 0) + ' câu' : tuoi}</small></span><select data-t="${i ? thoat(t) : ''}" aria-label="Giọng ${thoat(t)}">${GIONG.map(x => `<option${x === g ? ' selected' : ''}>${x}</option>`).join('')}</select><button type="button" data-nghe="${thoat(g)}">▶ Nghe thử</button></div>`; }).join(''); }
+    $('vai').innerHTML = '<p class="mo" style="margin:4px 0">Mỗi nhân vật một giọng, đổi là áp ngay khi dựng và lưu theo kịch bản.</p>' + ['Người kể', ...Object.keys(kb.vai)].map((t, i) => { const g = i ? kb.vai[t].giong : kb.ke, D = i ? (KC.DANG[kb.vai[t].dang] || {}) : {}, tuoi = !i ? 'người kể' : D.be ? 'bé' : D.gia ? 'già/trung niên' : 'thanh niên'; return `<div class="vai"><span><b>${thoat(t)}</b><br><small>${i ? (D.nu ? 'nữ' : 'nam') + ' · ' + tuoi + ' · ' + (demCau[t] || 0) + ' câu' : tuoi}</small></span><select data-t="${i ? thoat(t) : ''}" aria-label="Giọng ${thoat(t)}">${GIONG.map(x => `<option${x === g ? ' selected' : ''}>${x}</option>`).join('')}</select><button type="button" data-nghe="${thoat(g)}">▶ Nghe thử</button></div>`; }).join(''); ganKhoaKC(kb,demCau); }
   $('hinhAI').innerHTML = kb.hinh.length ? '<span class="mo" style="width:100%">Hình AI vẽ kèm (xấu thì bảo AI vẽ lại đơn giản hơn):</span>' + kb.hinh.map((h, i) => `<figure style="margin:0;text-align:center"><canvas width="240" height="240" data-h="${i}" style="width:110px;border:2px solid var(--ink);border-radius:10px"></canvas><figcaption class="mo">${thoat(h.ten)}</figcaption></figure>`).join('') : ''; document.querySelectorAll('#hinhAI canvas').forEach(c => KC.veHinh(c.getContext('2d'), kb.hinh[+c.dataset.h].id, 240));
   try { await KC.load([tl], '/kc/nen/'); } catch (e) { $('bao').innerHTML += '<div class="loi">Không tải được hình nền, thử mở lại trang.</div>'; return; }
   phim = tl; veKhop(tl); gio = Math.min(gio, tl.T - .1); ve(); moBia(tl, '', $('kb').value); window.capCanh && capCanh();

@@ -223,7 +223,50 @@ function hienGiongVai(k,kieuCua){const box=$('giongvai');if(!box)return;const ds
   sel.onchange=()=>{ghiGiongVai(ten,sel.value,kieuCua&&kieuCua(ten));sauDoiGiong()};
   const b=document.createElement('button');b.type='button';b.className='nho';b.textContent='▶ Nghe thử';
   b.onclick=()=>ngheThuGiong(sel.value);
-  d.append(t,sel,b);box.append(d)}}
+  d.append(t,sel,b);box.append(d)}ganKhoaAnime(k,box)}
+
+// ---- Khóa nhân vật: bảng tạo hình 4 hình từ máy vẽ Anime ----
+async function veSheetAnime(x,khoa){
+ const kieu=x.kieu||x.ten;
+ const dong=[
+  x.ten+': Xin chào.',
+  '['+x.ten+': nhìn xa]\nKỂ: '+x.ten+' nhìn xa.',
+  '['+x.ten+': đi]\nKỂ: '+x.ten+' bước đi.',
+ ];
+ const khung=[];
+ try{
+  await Promise.all([700,800,900].map(w=>document.fonts.load(w+' 60px T','Đậuởệ')));
+  for(const d of dong){
+   const script='TÊN: Bảng tạo hình\nVAI: '+x.ten+' = '+kieu+(khoa.doCu?', cầm '+khoa.doCu:'')+'\n\nCẢNH: phòng trọ | '+x.ten+'\n'+d+'\n';
+   const k=docKB(script,tuy());dungKB(k,k.loi.map(()=>2));ENV_=[.5];
+   veKB(Math.min(1.2,TL_.T*.45));
+   const n=document.createElement('canvas');n.width=540;n.height=960;
+   n.getContext('2d').drawImage(C,0,0,540,960);khung.push(n);
+  }
+ }finally{_docCu='';doclai()}
+ if(khung.length<3)throw Error('Chưa dựng được bảng tạo hình cho '+x.ten);
+ const cv=document.createElement('canvas');cv.width=1200;cv.height=780;const g=cv.getContext('2d');
+ g.fillStyle='#fff';g.fillRect(0,0,1200,780);
+ const nhan=['Chính diện','Nghiêng','Đi bộ','Cận mặt'];
+ for(let i=0;i<4;i++){
+  g.strokeStyle='#e2d5c0';g.lineWidth=2;g.strokeRect(8+i*300,8,284,700);
+  g.save();g.beginPath();g.rect(8+i*300,8,284,700);g.clip();
+  if(i<3)g.drawImage(khung[i],128,60,284,700,8+i*300,8,284,700);
+  else g.drawImage(khung[0],150,40,240,300,8+i*300,8,284,700);
+  g.restore();
+  g.fillStyle='#17130f';g.font='700 30px sans-serif';g.textAlign='center';g.fillText(nhan[i],150+i*300,752);
+ }
+ return cv.toDataURL('image/png');
+}
+function ganKhoaAnime(k,box){
+ if(!window.khoaNV)return;
+ const ds=Object.entries(k.giongVai||{}).map(([ten,m])=>({ten,kieu:(VAI[k.vai[ten]]||{}).ten||ten,giong:m.giong,soCau:(k.loi||[]).filter(l=>l.ai===ten).length}));
+ const ke=ds.find(x=>/^(người kể|kể|người dẫn)/i.test(x.ten));
+ window.khoaNV.gan(box,ds,{trang:'anime',ke:ke?{ten:ke.ten,giong:ke.giong,vaiTro:'người dẫn chuyện'}:null,veSheet:veSheetAnime,noi,
+  themVai:(ten,vaiTro)=>{const dong=$('kb').value.split('\n');const moi='VAI: '+ten+' = '+(vaiTro||ten);
+   const i=dong.findIndex(l=>/^\s*TÊN\s*:/i.test(l));if(i>=0)dong.splice(i+1,0,moi);else dong.unshift(moi);
+   $('kb').value=dong.join('\n');_docCu='';doclai();noi('Đã đưa '+ten+' vào tập')}});
+}
 function sauDoiGiong(){_docCu='';doclai()}
 let _docCu='';function doclai(){const _khoa=$('kb').value+'|'+che+'|'+($('giongke').value||'');if(_khoa===_docCu&&kbo)return;_docCu=_khoa;luu();vong++;$('anhs').replaceChildren();$('khungxem').hidden=true;$('vethu').textContent='Vẽ thử các cảnh';const s=$('kb').value;kbo=null;$('giongvai').replaceChildren();$('bao').replaceChildren();$('suabao').hidden=true;$('go').disabled=true;if(!s.trim()){$('dem').textContent='Chưa có kịch bản';lyDo('Nút chưa sáng vì chưa có kịch bản. Dán kịch bản vào ô bước 2, hoặc bấm kịch bản mẫu / AI viết kịch bản.');return}
  let k;try{k=docKB(s,tuy());if(!k.loi.length){$('dem').textContent='Chưa thấy câu nào để đọc';lyDo('Nút chưa sáng vì chưa có câu nào được đọc. Viết thoại dạng "Tên: lời thoại", hoặc chuyển sang "Một người kể" nếu chỉ có dòng KỂ:.');return}_tlSan=0}catch(e){$('dem').textContent='Máy bị kẹt ở kịch bản này.';lyDo('Nút chưa sáng vì kịch bản lỗi: '+e.message+'. Sửa chỗ đó rồi nút tự sáng.');return}

@@ -356,3 +356,114 @@ window.chuanBao = b => [...new Set((Array.isArray(b)?b:b?[b]:[]).filter(x=>x!=nu
   [800, 2500].forEach(ms => setTimeout(() => document.querySelectorAll('#kb,#script').forEach(xuLy), ms)); // kịch bản cũ nạp từ bộ nhớ sau khi trang mở, chi kiem 2 lan
 })();
 </script>
+<style>
+.khoanv{margin-top:14px;border-top:1.5px dashed #d8c9ae;padding-top:10px}
+.khoanv>h4{margin:0 0 2px;font-size:15px;font-weight:900}
+.khoanv>p{margin:0 0 8px;font-size:13px;color:#62584e;line-height:1.45}
+.knv-the{background:#fff;border:1.5px solid #e2d5c0;border-radius:14px;padding:10px 12px;margin:8px 0}
+.knv-dau{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.knv-dau b{font-size:15px}
+.knv-nhan{border:0;border-radius:999px;padding:5px 11px;font:700 12.5px inherit;cursor:pointer;background:#efe3ce;color:#5a4a10;min-height:32px}
+.knv-nhan.thuong{background:#2f7d4f;color:#fff}
+.knv-phu{font-size:12.5px;color:#62584e}
+.knv-hang{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+@media(max-width:560px){.knv-hang{grid-template-columns:1fr}}
+.knv-hang label{font-size:12.5px;font-weight:700;margin:0}
+.knv-hang input{width:100%;border:1.5px solid #e2d5c0;border-radius:10px;padding:8px 10px;margin-top:3px;font:500 14px inherit;background:#fffaf1;box-sizing:border-box}
+.knv-nut{margin-top:9px;border:1.5px solid #17130f;background:#ffd93b;color:#17130f;border-radius:11px;padding:8px 14px;min-height:42px;font:700 14px inherit;cursor:pointer}
+.knv-nut:disabled{opacity:.5}
+.knv-anh[hidden]{display:none}
+.knv-anh{display:block;width:100%;margin-top:9px;border-radius:12px;border:1.5px solid #e2d5c0;background:#fff;cursor:zoom-in}
+.knv-them{margin-top:10px;border:1.5px dashed #b9a77f;background:none;border-radius:11px;padding:9px 14px;min-height:44px;font:700 14px inherit;cursor:pointer;color:inherit}
+</style>
+<script>
+// ---- Khóa nhân vật kiểu bảng tạo hình: thường trực/theo tập, vai trò "Đóng vai", đạo cụ riêng, bảng 4 hình ----
+// Bảng tạo hình chỉ dựng khi bấm xem (lazy), không tải ngầm lúc mở trang.
+window.khoaNV=(()=>{
+ const cache=new Map();
+ const doc=trang=>{try{return JSON.parse(localStorage.getItem('khoa_nv_'+trang)||'{}')}catch{return{}}};
+ const ghi=(trang,o)=>{try{localStorage.setItem('khoa_nv_'+trang,JSON.stringify(o))}catch{}};
+ const moTa=(trang,ds)=>{const kho=doc(trang);return (ds||[]).map(x=>{const k=kho[x.ten]||{};
+   return 'Đóng vai: '+x.ten+(k.vaiTro||x.kieu?' — '+(k.vaiTro||x.kieu):'')+(k.doCu?', đạo cụ riêng: '+k.doCu:'')+(x.giong?', giọng '+x.giong:'')+', giữ nguyên mặt, tóc, trang phục'+(k.doCu?' và đạo cụ':'')+' ở mọi cảnh';}).join('\n')};
+ function gan(host,ds,opts={}){
+  if(!host||!ds||!ds.length)return;
+  const trang=opts.trang||location.pathname.replace(/^\/lam-phim\//,'').replace(/\W+/g,'_')||'chung';
+  const kho=doc(trang);
+  const cu=host.querySelector(':scope > .khoanv');if(cu)cu.remove();
+  const sec=document.createElement('div');sec.className='khoanv';
+  const h=document.createElement('h4');h.textContent='Khóa nhân vật';
+  const p=document.createElement('p');p.textContent='Mỗi nhân vật khóa tạo hình, giọng và vai trò. Thường trực dùng lại mọi tập, theo tập chỉ tập này. Bấm Bảng tạo hình để xem 4 hình: chính diện, nghiêng, đi bộ, cận mặt.';
+  sec.append(h,p);
+  const tenCo=new Set(ds.map(x=>x.ten));
+  const the=(x,ke)=>{
+   const k=kho[x.ten]||(kho[x.ten]={loai:ke?'thuong':'tap',vaiTro:x.kieu||'',doCu:''});
+   if(ke)k.loai='thuong';
+   const d=document.createElement('div');d.className='knv-the';
+   const dau=document.createElement('div');dau.className='knv-dau';
+   const b=document.createElement('b');b.textContent=x.ten;
+   const nhan=document.createElement('button');nhan.type='button';nhan.className='knv-nhan'+(k.loai==='thuong'?' thuong':'');
+   nhan.textContent=k.loai==='thuong'?'Thường trực':'Theo tập';
+   nhan.title='Bấm để đổi thường trực / theo tập';
+   nhan.onclick=()=>{k.loai=k.loai==='thuong'?'tap':'thuong';ghi(trang,kho);gan(host,ds,opts)};
+   const phu=document.createElement('span');phu.className='knv-phu';
+   phu.textContent=[x.kieu,x.giong?'giọng '+x.giong:'',x.soCau!=null?x.soCau+' câu':''].filter(Boolean).join(' · ');
+   dau.append(b,nhan,phu);d.append(dau);
+   const hang=document.createElement('div');hang.className='knv-hang';
+   const oVai=document.createElement('label');oVai.textContent='Đóng vai';
+   const iVai=document.createElement('input');iVai.value=k.vaiTro||'';iVai.placeholder=x.kieu||'vai trò của nhân vật';
+   iVai.onchange=()=>{k.vaiTro=iVai.value.trim();ghi(trang,kho)};
+   oVai.append(iVai);
+   const oDo=document.createElement('label');oDo.textContent='Đạo cụ riêng';
+   const iDo=document.createElement('input');iDo.value=k.doCu||'';iDo.placeholder='vd: gậy, vợt, mũ bảo hiểm';
+   iDo.onchange=()=>{k.doCu=iDo.value.trim();ghi(trang,kho);cache.delete(trang+'|'+x.ten)};
+   oDo.append(iDo);hang.append(oVai,oDo);d.append(hang);
+   if(opts.veSheet){
+    const nut=document.createElement('button');nut.type='button';nut.className='knv-nut';nut.textContent='Bảng tạo hình 4 hình';
+    const img=document.createElement('img');img.className='knv-anh';img.alt='Bảng tạo hình '+x.ten;img.hidden=true;
+    const daCo=cache.get(trang+'|'+x.ten+'|'+(k.doCu||''));
+    if(daCo){img.src=daCo;img.hidden=false;nut.textContent='Ẩn bảng tạo hình'}
+    img.onclick=()=>window.xemTo&&window.xemTo(img.src);
+    nut.onclick=async()=>{
+     if(!img.hidden){img.hidden=true;nut.textContent='Bảng tạo hình 4 hình';return}
+     const khoa=trang+'|'+x.ten+'|'+(k.doCu||'');
+     nut.disabled=true;nut.textContent='Đang dựng bảng…';
+     try{
+      let src=cache.get(khoa);
+      if(!src){src=await opts.veSheet(x,{...k});if(src)cache.set(khoa,src)}
+      if(!src)throw Error('Chưa dựng được bảng tạo hình cho '+x.ten);
+      img.src=src;img.hidden=false;nut.textContent='Ẩn bảng tạo hình';
+     }catch(e){if(opts.noi)opts.noi(e.message||String(e));else alert(e.message||String(e));nut.textContent='Bảng tạo hình 4 hình'}
+     nut.disabled=false;
+    };
+    d.append(nut,img);
+   }
+   return d;
+  };
+  if(opts.ke&&opts.ke.ten&&!tenCo.has(opts.ke.ten))sec.append(the({ten:opts.ke.ten,kieu:opts.ke.vaiTro||'người dẫn chuyện',giong:opts.ke.giong},true));
+  for(const x of ds)sec.append(the(x,!!(opts.ke&&x.ten===opts.ke.ten)));
+  const vang=Object.entries(kho).filter(([ten,k])=>k.loai==='thuong'&&!tenCo.has(ten)&&!(opts.ke&&ten===opts.ke.ten));
+  if(vang.length){
+   const p2=document.createElement('p');p2.textContent='Thường trực chưa có trong tập này: '+vang.map(([t])=>t).join(', ')+'.';
+   sec.append(p2);
+   if(opts.themVai)for(const[ten,k]of vang){
+    const nut=document.createElement('button');nut.type='button';nut.className='knv-them';nut.textContent='Đưa '+ten+' vào tập';
+    nut.onclick=()=>opts.themVai(ten,k.vaiTro||ten);
+    sec.append(nut);
+   }
+  }
+  if(opts.themVai){
+   const nut=document.createElement('button');nut.type='button';nut.className='knv-them';nut.textContent='+ Tạo nhân vật';
+   nut.onclick=()=>{
+    const ten=(prompt('Tên nhân vật mới:')||'').trim();if(!ten)return;
+    const vaiTro=(prompt('Đóng vai (kiểu nhân vật):',ten)||ten).trim();
+    kho[ten]={loai:'tap',vaiTro,doCu:''};ghi(trang,kho);
+    opts.themVai(ten,vaiTro);
+   };
+   sec.append(nut);
+  }
+  ghi(trang,kho);
+  host.append(sec);
+ }
+ return{doc,ghi,moTa,gan};
+})();
+</script>
