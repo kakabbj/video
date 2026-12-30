@@ -48,7 +48,7 @@ for(const a of document.querySelectorAll('#dayApp a'))if(a.getAttribute('href').
 const go=e=>e&&/^(TEXTAREA|INPUT)$/.test(e.tagName)&&!/^(range|checkbox|radio|file)$/.test(e.type)
 addEventListener('focusin',e=>{if(go(e.target))document.body.classList.add('dango')});addEventListener('focusout',()=>setTimeout(()=>{if(!go(document.activeElement))document.body.classList.remove('dango')},120))
 // ---- danh sách video: video quá 2 ngày tự ẩn, có nút hiện lại
-window.dsUrl=u=>u+(window.HIEN_CU?'?het=1':'')
+window.dsUrl=u=>u+(window.HIEN_CU?(u.includes('?')?'&':'?')+'het=1':'')
 window.nutCu=(host,an,lai)=>{let o=host.parentNode.querySelector('.phimcu');if(!o){o=document.createElement('p');o.className='phimcu';o.style.cssText='margin:12px 0 0;font-size:15px;line-height:1.5';host.after(o)}o.replaceChildren();o.hidden=!an&&!window.HIEN_CU;if(o.hidden)return
  const b=document.createElement('button');b.type='button';b.style.cssText='display:block;margin-top:8px;min-height:44px;padding:8px 16px;border:1.5px solid currentColor;border-radius:12px;background:none;color:inherit;font:inherit;font-weight:600'
  o.append(window.HIEN_CU?'Đang hiện cả video cũ.':'Video tự ẩn sau 2 ngày, chưa bị xóa. Đang ẩn '+an+' video.',b);b.textContent=window.HIEN_CU?'Ẩn video cũ':'Hiện video cũ';b.onclick=()=>{window.HIEN_CU=!window.HIEN_CU;b.disabled=true;lai()}}
