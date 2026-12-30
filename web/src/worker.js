@@ -501,24 +501,38 @@ async function claudeWrite(env, system, user) {
 // ---------- danh sách video: lấy từ GitHub Releases phía máy chủ, mọi trình duyệt đăng nhập đều thấy đủ phim đã dựng ----------
 // Không ẩn phim cũ theo ngày nữa (chủ app vào máy khác không thấy phim). Quét tối đa 5 trang Releases, mới nhất trước.
 // Dùng published_at (lúc dựng xong). created_at của GitHub là ngày của bản mã nguồn, không phải ngày làm video.
+// Cache danh sach Releases 5 phut trong worker: mo phan Phim nhieu lan khong goi GitHub lai.
+// Chi lam moi khi co phim moi xong (client gui ?moi=1) hoac bam nut Lam moi.
+let DS_MEMO = null;
+async function dsReleases(env, moi) {
+  if (!moi && DS_MEMO && Date.now() - DS_MEMO.t < 300000) return DS_MEMO.rels;
+  const rels = [];
+  for (let trang = 1; trang <= 5; trang++) {
+    const d = await ghJson(env, `/releases?per_page=100&page=${trang}`) || [];
+    rels.push(...d);
+    if (d.length < 100) break;
+  }
+  DS_MEMO = { t: Date.now(), rels };
+  return rels;
+}
 async function dsPhim(env, url, dau, mon, nd) {
   const items = []; const an = 0;
   const chuMap = nd && !nd.admin ? await acc(env, { op: 'chu_phim' }) : null;
-  for (let trang = 1; trang <= 5; trang++) {
-    const rels = await ghJson(env, `/releases?per_page=100&page=${trang}`) || [];
-    for (const r of rels) {
-      if (!r.tag_name.startsWith(dau)) continue;
-      let info = {}; try { info = JSON.parse(r.body || '{}'); } catch (e) { /* bỏ qua */ }
-      if (!info.ok) continue;
-      const at = r.published_at || r.created_at;
-      const pid = r.tag_name.slice(dau.length);
-      if (chuMap && chuMap[pid] !== nd.u) continue;
-      items.push({ id: pid, title: info.title, seconds: info.seconds, at, script: info.script || '', ...mon(info) });
-    }
-    if (rels.length < 100) break;
+  const rels = await dsReleases(env, url.searchParams.get('moi') === '1');
+  for (const r of rels) {
+    if (!r.tag_name.startsWith(dau)) continue;
+    let info = {}; try { info = JSON.parse(r.body || '{}'); } catch (e) { /* bỏ qua */ }
+    if (!info.ok) continue;
+    const at = r.published_at || r.created_at;
+    const pid = r.tag_name.slice(dau.length);
+    if (chuMap && chuMap[pid] !== nd.u) continue;
+    // Khong gui kem kich ban trong danh sach (nang): bam Mo kich ban moi lay rieng 1 phim.
+    items.push({ id: pid, title: info.title, seconds: info.seconds, at, ...(dau === 'job-' ? { script: info.script || '' } : {}), ...mon(info) });
   }
   items.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-  return { items, an };
+  const tu = Math.max(0, +url.searchParams.get('tu') || 0);
+  const so = Math.min(100, Math.max(0, +url.searchParams.get('so') || 0));
+  return so ? { items: items.slice(tu, tu + so), an, tong: items.length } : { items, an, tong: items.length };
 }
 
 // ---------- chép lời video (TikTok / Facebook / YouTube) qua Supadata (cần SUPADATA_KEY) ----------
@@ -662,7 +676,7 @@ async function videoProxy(req, env, id, dl, loai = 'job') {
   const loc = r.headers.get('location');
   const range = req.headers.get('range');
   const src = loc ? await fetch(loc, { headers: range ? { range } : {} }) : r;
-  const h = new Headers({ 'content-type': String(dl).startsWith('bia') ? 'image/jpeg' : 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=86400' });
+  const h = new Headers({ 'content-type': String(dl).startsWith('bia') ? 'image/jpeg' : 'video/mp4', 'accept-ranges': 'bytes', 'cache-control': String(dl).startsWith('bia') ? 'public, max-age=604800, immutable' : 'private, max-age=86400' });
   for (const k of ['content-length', 'content-range', 'etag', 'last-modified']) { const v = src.headers.get(k); if (v) h.set(k, v); }
   if (dl === '1' || dl === 'ngang_tai') h.set('content-disposition', `attachment; filename="${asset.name.replace(/[^A-Za-z0-9_.-]/g, '_')}"`);
   else if (!String(dl).startsWith('bia')) h.set('content-disposition', 'inline');
