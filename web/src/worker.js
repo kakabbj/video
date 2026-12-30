@@ -236,9 +236,11 @@ const AI_MAC_DINH = {
   claude: ['claude-sonnet-4-5', 'claude-haiku-4-5'],
   coarena: ['deepseek-v4-1-flash-1017', 'gpt-6-luna', 'gpt-6-1-terra', 'gpt-6-1-sol', 'gpt-6-2-sol'],
   agnes: ['agnes-3.0-flash', 'agnes-2.5-flash'],
+  cloudflare: ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct-fast', '@cf/meta/llama-3.1-8b-instruct'],
+  pollinations: ['openai', 'openai-fast', 'mistral', 'deepseek'],
 };
-const AI_CHAT_URL = { openai: 'https://api.openai.com/v1/chat/completions', muse: 'https://tom.thb.id.vn/v1/chat/completions', coarena: 'https://coarena.ai/api/v1/chat/completions', agnes: 'https://apihub.agnes-ai.com/v1/chat/completions' };
-const AI_TEN_SV = { openai: 'ChatGPT (OpenAI)', muse: 'cổng Muse', coarena: 'Coarena', agnes: 'Agnes AI' };
+const AI_CHAT_URL = { openai: 'https://api.openai.com/v1/chat/completions', muse: 'https://tom.thb.id.vn/v1/chat/completions', coarena: 'https://coarena.ai/api/v1/chat/completions', agnes: 'https://apihub.agnes-ai.com/v1/chat/completions', pollinations: 'https://gen.pollinations.ai/v1/chat/completions' };
+const AI_TEN_SV = { openai: 'ChatGPT (OpenAI)', muse: 'cổng Muse', coarena: 'Coarena', agnes: 'Agnes AI', cloudflare: 'Cloudflare Workers AI', pollinations: 'Pollinations' };
 const aiCho = ms => new Promise(r => setTimeout(r, ms));
 // Loi tam thoi: qua tai/het luot tam/524... thu lai + xoay model, khong bo cuoc ngay.
 const aiLoiTam = (status, msg) => [429, 500, 502, 503, 504, 524].includes(status) ||
@@ -266,6 +268,12 @@ async function aiListModels(provider, key, env) {
   else if (provider === 'muse') r = await fetch('https://tom.thb.id.vn/v1/models', { headers: { authorization: 'Bearer ' + key } });
   else if (provider === 'coarena') r = await aiFetch(env, 'https://coarena.ai/api/v1/models', { headers: key ? { authorization: 'Bearer ' + key } : {} });
   else if (provider === 'agnes') r = await aiFetch(env, 'https://apihub.agnes-ai.com/v1/models', { headers: { authorization: 'Bearer ' + key } });
+  else if (provider === 'pollinations') r = await aiFetch(env, 'https://gen.pollinations.ai/text/models', { headers: key ? { authorization: 'Bearer ' + key } : {} });
+  else if (provider === 'cloudflare') {
+    const i = key.indexOf(':');
+    if (i < 1) { const e = new Error('Khoá Cloudflare phải dán dạng account_id:api_token.'); e.status = 401; throw e; }
+    r = await fetch('https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(key.slice(0, i).trim()) + '/ai/models/search?task=Text%20Generation&per_page=100', { headers: { authorization: 'Bearer ' + key.slice(i + 1).trim() } });
+  }
   else throw new Error('AI không rõ.');
   const d = await r.json().catch(() => ({}));
   if (!r.ok) {
@@ -277,6 +285,12 @@ async function aiListModels(provider, key, env) {
       .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
       .map(m => String(m.name || '').replace(/^models\//, ''))
       .filter(id => id && !/image|tts|audio|embedding|live|veo|imagen/i.test(id));
+  if (provider === 'cloudflare') return (d.result || []).map(x => x.name).filter(Boolean);
+  if (provider === 'pollinations') {
+    const ds = Array.isArray(d) ? d : (d.data || d.models || []);
+    const ids2 = ds.map(x => typeof x === 'string' ? x : (x.id || x.name)).filter(Boolean);
+    return ids2.length ? ids2 : [...AI_MAC_DINH.pollinations];
+  }
   const ids = (d.data || []).map(x => x.id).filter(Boolean);
   if (provider === 'openai') return ids.filter(id => /^gpt-/.test(id) && !/image|audio|realtime|transcribe|tts|embedding|search/i.test(id));
   if (provider === 'claude') return ids.filter(id => /^claude-/.test(id));
@@ -403,6 +417,22 @@ async function aiWrite(env, provider, key, model, prompt) {
     }
     const d = await r.json();
     return { text: (d.content || []).filter(b => b.type === 'text').map(b => b.text).join(''), model: body.model };
+  }
+  if (provider === 'cloudflare') {
+    const i = key.indexOf(':');
+    if (i < 1) { const e = new Error('Khoá Cloudflare phải dán dạng account_id:api_token.'); e.status = 401; throw e; }
+    const m = model && model.startsWith('@cf/') ? model : AI_MAC_DINH.cloudflare[0];
+    const r = await fetch('https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(key.slice(0, i).trim()) + '/ai/run/' + m, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key.slice(i + 1).trim() },
+      body: JSON.stringify({ messages: [{ role: 'user', content: prompt }], max_tokens: 8192 }),
+    });
+    if (!r.ok) return loi(r);
+    const d = await r.json().catch(() => ({}));
+    const kq = d.result || d;
+    const text = kq.response || (((kq.choices || [])[0] || {}).message || {}).content || '';
+    if (!text) { const e = new Error('Cloudflare AI không trả chữ.'); e.status = 502; throw e; }
+    return { text: String(text), model: m };
   }
   if (AI_CHAT_URL[provider]) {
     if (!key) throw new Error('Chưa có khoá ' + AI_TEN_SV[provider] + '.');
@@ -1339,14 +1369,7 @@ export default {
         const k = String(key || '').trim(), prov = String(provider || '');
         if (!k) return json({ ok: false, error: 'Chưa có khoá.' });
         try {
-          if (prov === 'cloudflare' || prov === 'pollinations') {
-            if (prov === 'cloudflare' && !key.includes(':')) return json({ ok: false, status: 401, error: 'Khoá Cloudflare phải dán dạng account_id:api_token.' });
-            const r = prov === 'cloudflare'
-              ? await fetch('https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(key.split(':')[0].trim()) + '/ai/models/search?per_page=5', { headers: { authorization: 'Bearer ' + key.split(':').slice(1).join(':').trim() } })
-              : await fetch('https://gen.pollinations.ai/account/balance', { headers: { authorization: 'Bearer ' + key } });
-            if (!r.ok) return json({ ok: false, status: r.status, error: (prov === 'cloudflare' ? 'Cloudflare' : 'Pollinations') + ' lỗi ' + r.status + ' — kiểm tra lại khoá.' });
-            return json({ ok: true, status: 200, model: prov === 'cloudflare' ? '@cf/black-forest-labs/flux-1-schnell' : 'flux', models: prov === 'cloudflare' ? ['@cf/black-forest-labs/flux-1-schnell'] : ['flux', 'turbo'] });
-          }
+          if (prov === 'cloudflare' && !k.includes(':')) return json({ ok: false, status: 401, error: 'Khoá Cloudflare phải dán dạng account_id:api_token.' });
           // Khong chi hoi khoá song: phai co model viet dung duoc, bao model se dung.
           const { model: m, soModel, models } = await aiModelDungDuoc(prov, k, String(model || '').trim(), env);
           return json({ ok: true, status: 200, model: m, so_model: soModel, models: (models || []).slice(0, 30) });

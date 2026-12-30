@@ -77,9 +77,11 @@ addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]
 // ---- Kho khoá AI dùng chung mọi trang/chức năng (Cài đặt nhập, mọi nơi đọc) ----
 // Khoá nằm ở localStorage trình duyệt này (worker tự tách theo tài khoản thb), gửi kèm từng lần gọi.
 window.AI_TEN={gemini:'Gemini',openai:'ChatGPT',claude:'Claude',muse:'Muse',coarena:'Coarena',agnes:'Agnes AI',cloudflare:'Cloudflare AI',pollinations:'Pollinations'};
-window.AI_MAC={gemini:'gemini-3.8-flash',openai:'gpt-4o-mini',claude:'claude-sonnet-4-5',muse:'',coarena:'deepseek-v4-1-flash-1017',agnes:'agnes-3.0-flash',cloudflare:'@cf/black-forest-labs/flux-1-schnell',pollinations:'flux'};
-window.AI_MODELS={gemini:['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.5-flash'],openai:['gpt-4o-mini','gpt-4.1-mini'],claude:['claude-sonnet-4-5','claude-haiku-4-5'],muse:[],coarena:['deepseek-v4-1-flash-1017','gpt-6-luna','gpt-6-1-terra','gpt-6-1-sol','gpt-6-2-sol'],agnes:['agnes-3.0-flash','agnes-2.5-flash'],cloudflare:['@cf/black-forest-labs/flux-1-schnell'],pollinations:['flux','turbo']};
-window.AI_CHI_ANH=['cloudflare','pollinations']; // chi ve anh, khong viet kich ban
+window.AI_MAC={gemini:'gemini-3.8-flash',openai:'gpt-4o-mini',claude:'claude-sonnet-4-5',muse:'',coarena:'deepseek-v4-1-flash-1017',agnes:'agnes-3.0-flash',cloudflare:'@cf/meta/llama-3.3-70b-instruct-fp8-fast',pollinations:'openai'}; // model CHU mac dinh
+window.AI_MAC_ANH={agnes:'agnes-image-2.5-flash',cloudflare:'@cf/black-forest-labs/flux-1-schnell',pollinations:'flux',gemini:'gemini-3.1-flash-image',openai:'gpt-image-1'};
+window.AI_MODELS={gemini:['gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.5-flash'],openai:['gpt-4o-mini','gpt-4.1-mini'],claude:['claude-sonnet-4-5','claude-haiku-4-5'],muse:[],coarena:['deepseek-v4-1-flash-1017','gpt-6-luna','gpt-6-1-terra','gpt-6-1-sol','gpt-6-2-sol'],agnes:['agnes-3.0-flash','agnes-2.5-flash'],cloudflare:['@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/meta/llama-3.1-8b-instruct-fast','@cf/meta/llama-3.1-8b-instruct'],pollinations:['openai','openai-fast','mistral','deepseek']}; // model viet chu
+window.AI_MODELS_ANH={agnes:['agnes-image-2.5-flash','agnes-image-2.1-flash'],cloudflare:['@cf/black-forest-labs/flux-1-schnell'],pollinations:['flux','turbo'],gemini:['gemini-3.1-flash-image','gemini-2.5-flash-image'],openai:['gpt-image-1','gpt-image-1-mini']}; // model ve anh
+window.AI_VE_DUOC=['agnes','cloudflare','pollinations','gemini','openai'];
 window.AI_MODEL_CU=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash']; // Google gỡ cho khoá mới
 window.aiLastNote='';
 window.cachVe=()=>{try{const v=localStorage.getItem('ai_cach_ve');return['anh','code','kho'].includes(v)?v:'anh'}catch{return'anh'}}; // anh=AI tạo ảnh, code=AI đang chọn viết code app vẽ, kho=chỉ kho có sẵn
@@ -93,11 +95,16 @@ window.aiKeys=p=>{let ds=null;try{ds=JSON.parse(localStorage.getItem('ai_keys_'+
 window.aiSaveKeys=(p,ds)=>{try{localStorage.setItem('ai_keys_'+p,JSON.stringify(ds));
  if(ds.length)localStorage.setItem('ai_key_'+p,ds[0].k);else localStorage.removeItem('ai_key_'+p)}catch{}};
 window.aiDungDuoc=x=>!x.bad&&!(x.cool>Date.now());
-window.aiModels=p=>{let pref='';try{pref=(localStorage.getItem('ai_model_'+p)||'').trim()}catch{}
+window.aiModels=(p,loai)=>{ // loai: 'chu' (mac dinh) | 'anh' - model chu/anh tach rieng
+ const dsMac=loai==='anh'?(window.AI_MODELS_ANH[p]||[]):(window.AI_MODELS[p]||[]);
+ let pref='';try{pref=(localStorage.getItem(loai==='anh'?'ai_model_anh_'+p:'ai_model_'+p)||'').trim()}catch{}
+ if(!pref&&loai==='anh'){try{const cu=(localStorage.getItem('ai_model_'+p)||'').trim();if(cu&&dsMac.includes(cu))pref=cu}catch{}} // model anh cu nam o o model chung
  const tuGhi=[...new Set(pref.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean))];
- if(p==='muse')return tuGhi; // Muse: model = danh sách tên tài khoản
- if(tuGhi.length)return tuGhi.filter(m=>!(window.AI_MODEL_CU||[]).includes(m)); // người dùng đã chọn model: chỉ dùng đúng model đó, không tự đổi
- return[...window.AI_MODELS[p]]};
+ if(p==='muse')return loai==='anh'?[]:tuGhi; // Muse: model = danh sách tên tài khoản
+ const dsKia=loai==='anh'?(window.AI_MODELS[p]||[]):(window.AI_MODELS_ANH[p]||[]);
+ const loc=tuGhi.filter(m=>!(window.AI_MODEL_CU||[]).includes(m)&&!dsKia.includes(m)); // bo model cua viec kia (vd flux khong phai model chu)
+ if(loc.length)return loc; // người dùng đã chọn model: chỉ dùng đúng model đó, không tự đổi
+ return[...dsMac]};
 window.aiCoKhoa=()=>Object.keys(window.AI_TEN).some(p=>window.aiKeys(p).length&&window.aiModels(p).length);
 const aiClassify=(status,msg)=>{const m=String(msg||'').toLowerCase();
  if(/api_key_invalid|api key not valid|invalid api key|incorrect api key|invalid x-api-key|authentication_error|invalid authentication|unauthorized/.test(m)||status===401)return'auth';
@@ -113,18 +120,17 @@ async function aiOnce(provider,key,model,prompt){
  if(r.status===401&&!d.provider_status){const e=Error('Cần đăng nhập lại.');e.status=0;e.login=1;throw e}
  if(!r.ok){const e=Error(d.error||('Lỗi '+r.status));e.status=d.provider_status||r.status;throw e}
  return{text:String(d.text||''),model:d.model||model}}
-window.aiChon=()=>{let c='auto';try{c=localStorage.getItem('ai_provider')||'auto'}catch{};return c==='auto'||window.AI_TEN[c]?c:'auto'}; // auto = app tự xoay AI khi lỗi/hết quota; chọn cụ thể = chỉ dùng AI đó
+window.aiChon=loai=>{let c='auto';try{c=localStorage.getItem(loai==='anh'?'ai_provider_anh':'ai_provider_chu')||localStorage.getItem('ai_provider')||'auto'}catch{};return c==='auto'||window.AI_TEN[c]?c:'auto'}; // chon rieng AI viet ('chu') / AI ve anh ('anh'); auto = app tự xoay khi lỗi/hết quota; chọn cụ thể = chỉ dùng AI đó
 window.aiCall=async prompt=>{ // dùng chung: viết kịch bản mọi dạng phim, vẽ đạo cụ, tự bổ sung đạo cụ
- const tb0=document.getElementById('aithongbao'),t0=Date.now(),chon=window.aiChon();
+ const tb0=document.getElementById('aithongbao'),t0=Date.now(),chon=window.aiChon('chu');
  const baoCho=()=>{if(tb0){tb0.hidden=false;tb0.textContent=(chon==='auto'?'Đang gọi AI (Auto)... AI nào lỗi/hết quota app tự xoay AI khác':'Đang gọi '+window.AI_TEN[chon]+' (AI bạn đã chọn trong Cài đặt)')+', chờ chút ('+Math.round((Date.now()-t0)/1000)+' giây)'}};
  baoCho();const dongHo=setInterval(baoCho,5000);
  try{return await window.aiCallTrong(prompt)}finally{clearInterval(dongHo)}};
 window.aiCallTrong=async prompt=>{
- const chon=window.aiChon();
- if(chon!=='auto'&&(window.AI_CHI_ANH||[]).includes(chon))throw Error(window.AI_TEN[chon]+' chỉ vẽ ảnh, không viết/sửa kịch bản được. Vào Cài đặt chọn AI viết chữ (Gemini/ChatGPT/Claude/Muse/Coarena/Agnes) hoặc chọn Auto để app tự xoay.');
- const thuTu=(chon==='auto'?Object.keys(window.AI_TEN):[chon]).filter(p=>!(window.AI_CHI_ANH||[]).includes(p)),vet=[];let coKhoa=false;
+ const chon=window.aiChon('chu');
+ const thuTu=(chon==='auto'?Object.keys(window.AI_TEN):[chon]),vet=[];let coKhoa=false; // moi AI deu viet chu duoc (ke ca Cloudflare/Pollinations)
  for(const p of thuTu){
-  const ds=window.aiKeys(p),models=window.aiModels(p);
+  const ds=window.aiKeys(p),models=window.aiModels(p,'chu');
   if(!ds.length)continue;coKhoa=true;
   if(!models.length){vet.push(window.AI_TEN[p]+': chưa điền tên tài khoản Muse trong Cài đặt');continue}
   const dung=ds.filter(window.aiDungDuoc);
@@ -154,14 +160,14 @@ window.aiCallTrong=async prompt=>{
  throw Error(chon==='auto'?'Tất cả AI đều không dùng được lúc này (Auto đã xoay hết). Chờ vài phút rồi bấm lại, hoặc thêm khoá trong Cài đặt. '+vet.join(' · ')
   :window.AI_TEN[chon]+' không dùng được lúc này. App không tự đổi AI vì bạn đã chọn '+window.AI_TEN[chon]+' trong Cài đặt. Chờ vài phút bấm lại, hoặc vào Cài đặt đổi AI / chọn Auto để app tự xoay. '+vet.join(' · '))};
 window.aiAnh=async(prompt,ref)=>{ // vẽ ảnh: chọn AI cụ thể thì chỉ dùng AI đó, Auto mới xoay AI vẽ
- const chon=window.aiChon(),veDuoc=['agnes','cloudflare','pollinations','gemini','openai'];
+ const chon=window.aiChon('anh'),veDuoc=window.AI_VE_DUOC;
  if(chon!=='auto'&&!veDuoc.includes(chon))throw Error(window.AI_TEN[chon]+' không vẽ ảnh được. Vào Cài đặt chọn AI vẽ ảnh (Agnes/Cloudflare/Pollinations/Gemini/ChatGPT) hoặc chọn Auto để app tự xoay.');
  let loiCuoi=null,coKhoa=false;
  for(const prov of(chon==='auto'?veDuoc:[chon])){
   const ds=window.aiKeys(prov);
   for(const k of [...ds.filter(window.aiDungDuoc),...ds.filter(x=>!window.aiDungDuoc(x))]){ // khoa nghi/hong cu thu lai sau cung, dung duoc thi tu xoa trang thai
    coKhoa=true;
-   try{const r=await fetch('/api/ai/anh',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({provider:prov,key:k.k,model:'',prompt,ref:ref||''})});
+   try{const r=await fetch('/api/ai/anh',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({provider:prov,key:k.k,model:(window.aiModels(prov,'anh')[0]||''),prompt,ref:ref||''})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok){const e=Error(String(d.error||('Lỗi '+r.status)).slice(0,220));e.status=d.provider_status||r.status;throw e}
     k.bad=0;k.cool=0;window.aiSaveKeys(prov,ds);return d.anh}
@@ -323,7 +329,7 @@ function chuyenDienAnh(s0) {
 window.chuyenDienAnh = chuyenDienAnh;
 window.chuanBao = b => [...new Set((Array.isArray(b)?b:b?[b]:[]).filter(x=>x!=null&&String(x).trim()).map(String))];
 (() => { let hen = 0, dangChuyen = 0;
-  const xuLy = ta => { if (dangChuyen || !ta || !/^(kb|script)$/.test(ta.id)) return;
+  const xuLy = ta => { if (dangChuyen || !ta || !/^(kb|script)$/.test(ta.id)) return; if (ta._daXuLy === ta.value) return; ta._daXuLy = ta.value;
     const r = chuyenDienAnh(ta.value); if (!r.doi) return;
     dangChuyen = 1; ta.value = r.text;
     let o = ta.parentNode.querySelector('.chuyen-dien-anh');
@@ -338,6 +344,6 @@ window.chuanBao = b => [...new Set((Array.isArray(b)?b:b?[b]:[]).filter(x=>x!=nu
     ta.dispatchEvent(new Event('input', { bubbles: true })); dangChuyen = 0; };
   addEventListener('input', e => { if (e.target && /^(kb|script)$/.test(e.target.id || '')) { clearTimeout(hen); const ta = e.target; hen = setTimeout(() => xuLy(ta), 700); } }, true);
   addEventListener('DOMContentLoaded', () => document.querySelectorAll('#kb,#script').forEach(xuLy));
-  let lan = 0; const lap = setInterval(() => { document.querySelectorAll('#kb,#script').forEach(xuLy); if (++lan > 10) clearInterval(lap); }, 1000); // kịch bản cũ nạp từ bộ nhớ sau khi trang mở
+  [800, 2500].forEach(ms => setTimeout(() => document.querySelectorAll('#kb,#script').forEach(xuLy), ms)); // kịch bản cũ nạp từ bộ nhớ sau khi trang mở, chi kiem 2 lan
 })();
 </script>

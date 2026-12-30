@@ -56,7 +56,8 @@ const khoi=(ten,ds)=>{if(!ds.length)return null;const s=document.createElement('
   const g=document.createElement('div');g.className='grid';ds.forEach(x=>g.append(x));s.append(g);return s};
 let _dot=0,_hang=[],_sentinel=null;
 const quanSatDot=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)themDot()},{rootMargin:'700px'});
-function themDot(){
+let _dangThem=0;function themDot(){if(_dangThem)return;_dangThem=1;try{themDotTrong()}finally{_dangThem=0}}
+function themDotTrong(){
   const ra=$('ds');let con=24;
   while(con>0&&_hang.length){
     const [ten,items]=_hang[0];
@@ -68,7 +69,7 @@ function themDot(){
     while(con>0&&items.length){grid.append(items.shift()());con--}
     if(!items.length)_hang.shift();
   }
-  ganNut(ra);
+  ganNut(ra); // chi gan nut chua gan (data-gan) - the cu da gan thi bo qua nhanh
   if(_sentinel){if(_hang.length){_sentinel.textContent='Đang tải thêm khi cuộn…';quanSatDot.observe(_sentinel);
       // Man hinh cao: dot dau chua day man thi nap tiep cho den khi sentinel
       // ra khoi vung gan man hinh, khong thi dung o 24 the dau.
@@ -76,17 +77,19 @@ function themDot(){
     else{_sentinel.remove();_sentinel=null}}
 }
 function ganNut(ra){
-  ra.querySelectorAll('[data-cu]:not([data-gan])').forEach(b=>{b.dataset.gan=1;b.onclick=()=>{const cv=b.closest('.card').querySelector('canvas');let t0=performance.now();
+  ra.querySelectorAll('[data-cu]:not([data-gan])').forEach(b=>{b.dataset.gan=1;b.onclick=()=>{const cv=b.closest('.card').querySelector('canvas');if(cv._raf)cancelAnimationFrame(cv._raf);let t0=performance.now();
     const chay=n=>{veNV(cv,'bo_doi','kien_quyet',b.dataset.cu);const g=cv.getContext('2d');
       try{const d=CU[b.dataset.cu]((n-t0)/1000);g.fillStyle='#efe6d2';g.fillRect(0,0,cv.width,cv.height);
       nguoi(g,'bo_doi',{x:cv.width/2,y:cv.height-14,s:.34,e:'kien_quyet',t:(n-t0)/1000,...d})}catch(e){}
-      if(n-t0<2600)requestAnimationFrame(chay)};requestAnimationFrame(chay)}});
+      if(n-t0<2600&&!document.hidden&&cv.isConnected)cv._raf=requestAnimationFrame(chay);else cv._raf=0};cv._raf=requestAnimationFrame(chay)}});
   ra.querySelectorAll('[data-tieng]:not([data-gan])').forEach(b=>{b.dataset.gan=1;b.onclick=()=>ngheThu(b.dataset.tieng)});
   ra.querySelectorAll('[data-xoa]:not([data-gan])').forEach(b=>{b.dataset.gan=1;b.onclick=()=>{const[k,ten]=b.dataset.xoa.split('|');const o=docLS(k);delete o[ten];
     localStorage.setItem(k,JSON.stringify(o));hien()}});
 }
 function hien(){
-  const ra=$('ds');ra.replaceChildren();_hang=[];_sentinel=null;
+  const ra=$('ds');quanSatVe.disconnect();quanSatDot.disconnect();
+  ra.querySelectorAll('canvas').forEach(cv=>{cv.width=0;cv.height=0}); // giai phong bo nho canvas cu
+  ra.replaceChildren();_hang=[];_sentinel=null;
   // loc theo chu tim truoc, chi tao the khi den dot hien (cuon toi moi tao)
   const loc=ds=>{const f=ds.filter(x=>!tu||x[0].includes(tu));const items=f.map(x=>x[1]);items.tong=f.length;return items};
   const them=(ten,items)=>{if(items.length)_hang.push([ten,items])};
