@@ -1,4 +1,5 @@
 // DÀN NHÂN VẬT. Mỗi vai một dòng: tóc, quần áo, màu, giọng đọc. Thêm vai mới chỉ cần thêm một dòng.
+// CHIỀU CAO sc theo tuổi (người lớn nam = 1.0): em bé ~.55, bé 8-10 tuổi ~.68-.70 (cùng tuổi chênh tối đa .02, gầy thấp hơn chút), thiếu niên 13 ~.82, nữ trưởng thành .94-.98, nam trưởng thành 1.0-1.05, già .86-.94 kèm cong lưng. Bằng tuổi phải cao gần bằng nhau.
 // toc: 0 tóc xù, 1 búi sau, 2 khăn đầu bếp, 3 tóc dài, 4 búi tó, 5 tóc chải, 6 hói, tóc hai bên
 {const da=['#fac299','#b87075'],daNau=['#e6ab7c','#9c5a60'],daGia=['#efb890','#a8686c'],den=['#281d24','#110d18'],bac=['#d8d8e0','#8a88a8'],nau=['#5a3828','#2c1a1c'];
 const m=(a,b)=>[a,b||mix(a,'#2a1a5a',.42)];
@@ -20,16 +21,16 @@ V('chu_hang_xom','Chú hàng xóm',['chú hàng xóm','ông hàng xóm','chú ba
 V('ba_chu','Bà chủ nhà',['bà chủ','chủ nhà','bà chủ nhà','bà chủ quán','mẹ chồng','mẹ chồng phu nhân','phu nhân'],{toc:1,nu:1,toc_:nau,ao:m('#5a8a8a'),aoK:'hoa',taydai:1,quan:m('#2c2a3c'),vay:.40,giong:'Đoan Trang',sc:.98,mat:{gia:1,nu:1}});
 V('tu_van','Anh tư vấn',['anh tư vấn','tư vấn viên','tư vấn','anh bắc','trợ lý','quản gia','quản lý'],{toc:5,ao:m('#f4f6fa','#9aa0cc'),aoK:'ca_vat',taydai:1,quan:m('#2a3a5a'),giay:m('#3a2a2a'),giong:'Minh Đức'});
 V('co_giao','Cô giáo',['cô giáo','giáo viên','nữ tổng tài','cô nhân viên','lễ tân'],{toc:3,nu:1,toc_:nau,ao:m('#5a6ab0'),aoK:'vest',taydai:1,quan:m('#3a3f6a'),vay:.42,giong:'Mai Anh',sc:.98,mat:{nu:1,kinh:1}});
-V('thay_giao','Thầy giáo',['thầy giáo','thầy','giáo sư','hiệu trưởng'],{toc:6,toc_:bac,ao:m('#8a6a4a'),aoK:'vest',taydai:1,quan:m('#4a4238'),giong:'Xuân Vĩnh',mat:{gia:1,kinh:1}});
+V('thay_giao','Thầy giáo',['thầy giáo','thầy','giáo sư','hiệu trưởng'],{toc:6,toc_:bac,ao:m('#8a6a4a'),aoK:'vest',taydai:1,quan:m('#4a4238'),giong:'Xuân Vĩnh',sc:.97,mat:{gia:1,kinh:1}});
 V('tong_tai','Tổng tài',['tổng tài','giám đốc','sếp','chủ tịch','chú rể','chàng rể','chàng rể bị khinh'],{toc:5,ao:m('#2f3350','#14152c'),aoK:'vest',taydai:1,quan:m('#2a2d48','#12132a'),giay:m('#2a2030'),giong:'Thiện Minh',sc:1.05});
-V('nu_tong_tai','Quý cô',['quý cô','tiểu thư','cô dâu','cô chủ','bà hoàng'],{toc:3,nu:1,ao:m('#c23a5a'),aoK:'tron',vay:.14,taydai:1,quan:m('#c23a5a'),giay:m('#8a1f3a'),giong:'Thanh Niên Nữ Khánh Vy',mat:{nu:1}});
+V('nu_tong_tai','Quý cô',['quý cô','tiểu thư','cô dâu','cô chủ','bà hoàng'],{toc:3,nu:1,ao:m('#c23a5a'),aoK:'tron',vay:.14,taydai:1,quan:m('#c23a5a'),giay:m('#8a1f3a'),giong:'Thanh Niên Nữ Khánh Vy',sc:.96,mat:{nu:1}});
 V('bac_si','Bác sĩ',['bác sĩ','thần y','thần y xuống núi'],{toc:5,ao:m('#fbfdff','#a4acd8'),aoK:'so_mi',taydai:1,vay:.42,quan:m('#5a7a9a'),giong:'Minh Đức',mat:{kinh:1}});
 V('y_ta','Y tá',['y tá','bảo mẫu'],{toc:1,nu:1,ao:m('#c8e8f0','#7a90c0'),aoK:'so_mi',quan:m('#c8e8f0','#7a90c0'),giay:m('#ffffff','#a8a4cc'),giong:'Quỳnh Anh',sc:.95,mat:{nu:1}});
 V('bao_ve','Bảo vệ',['bảo vệ','công an','cảnh sát','vệ sĩ','sát thủ','chiến thần','đại ca xã hội','đại ca','nhân viên sân bay','hải quan'],{toc:5,ao:m('#4a6a9a'),aoK:'so_mi',taydai:1,quan:m('#2a3448'),giay:m('#20202c'),giong:'Phạm Tuyên',sc:1.05});
 V('be_trai','Bé trai',['bé trai','cậu bé','em bé','thằng bé','bé trai thiên tài','cháu trai'],{toc:0,ao:m('#5fb8e8'),aoK:'nam',quan:m('#c8803c'),giay:m('#ed4033'),giong:'Bé Nam Minh Quang',sc:.70});
 // ---- seri làng quê ngày xưa (Tèo Con Và Ngõ Nhỏ Ngày Xưa) ----
 V('be_trai_que','Bé trai quê áo xanh',['bé trai quê','bé trai áo xanh','cậu bé quê','thằng bé quê'],{toc:0,ao:m('#2f8fd0'),aoK:'tron',quan:m('#6a4a34'),giay:m('#8a5a3a'),giong:'Bé Nam Minh Quang',sc:.70});
-V('be_sun','Bé trai gầy áo vàng răng sún',['bé trai áo vàng','bé gầy','bạn gầy','bé răng sún','cậu bé gầy'],{toc:0,toc_:['#6a4226','#3a2418'],da:daNau,ao:m('#f2c93c'),aoK:'tron',quan:m('#4a7a4a'),giay:m('#5a4632'),giong:'Bé Nam Xuân Trường',sc:.66,bung:-.05,mat:{sun:1}});
+V('be_sun','Bé trai gầy áo vàng răng sún',['bé trai áo vàng','bé gầy','bạn gầy','bé răng sún','cậu bé gầy'],{toc:0,toc_:['#6a4226','#3a2418'],da:daNau,ao:m('#f2c93c'),aoK:'tron',quan:m('#4a7a4a'),giay:m('#5a4632'),giong:'Bé Nam Xuân Trường',sc:.69,bung:-.05,mat:{sun:1}});
 V('chi_gai_que','Chị gái quê tóc dài áo hồng',['chị gái quê','chị gái tóc dài','chị cả','cô chị'],{toc:3,nu:1,ao:m('#f28bb4'),aoK:'tron',quan:m('#3a4a8a'),giay:m('#f5f2ea'),giong:'Thiếu Niên Nữ Minh Thư',sc:.82,mat:{nu:1}});
 V('ba_tu','Bà Tư tóc bạc lưng còng',['bà tư','bà tóc bạc','bà lưng còng','bà nội quê'],{toc:1,nu:1,toc_:bac,da:daGia,taydai:1,ao:m('#6a4a6a'),aoK:'cai_giua',quan:m('#2c2a3c'),giong:'Già Nữ Bà Ngoại',sc:.86,cong:.20,mat:{gia:1,nu:1}});
 V('heo_con','Heo con hồng đốm đen',['heo con','lợn con','heo đốm','lợn đốm','thú nuôi heo'],{thu:'heo',sc:.34});
@@ -50,10 +51,10 @@ V('be_gai','Bé gái',['bé gái','cô bé con','cháu gái','con bé'],{toc:3,n
 V('trai_ngheo','Chàng trai nghèo',['chàng trai nghèo','thạch sanh','tiều phu','chàng tiều phu','anh nông dân','nông dân','người em','khoai','anh khoai','chử đồng tử'],{toc:4,da:daNau,khan:m('#8a5a34'),ao:m('#a8703f'),aoK:'co_trang',quan:m('#6a4a34'),giay:m('#8a6a44'),giong:'Quốc Tuấn'});
 V('co_tam','Cô Tấm',['tấm','cô tấm','cô gái nghèo','thiếu nữ','nàng'],{toc:3,nu:1,taydai:1,ao:m('#b87a5a'),aoK:'co_trang',vay:.16,quan:m('#5a3a3a'),giay:m('#8a5a44'),khan:m('#4a7a5a'),bang:0,giong:'Trúc Ly',sc:.95,mat:{nu:1}});
 V('co_cam','Cô Cám',['cám','cô cám','người chị','cô em'],{toc:1,nu:1,taydai:1,ao:m('#d8b03a','#9a5a3a'),aoK:'co_trang',vay:.16,quan:m('#6a3a4a'),giay:m('#8a3a44'),giong:'Ngọc Linh',sc:.95,mat:{nu:1}});
-V('di_ghe','Dì ghẻ',['dì ghẻ','mụ dì ghẻ','mẹ ghẻ','mụ phù thủy','mụ'],{toc:1,nu:1,taydai:1,ao:m('#6a2f5a'),aoK:'co_trang',vay:.14,quan:m('#3a1f3a'),giong:'Đoan Trang',mat:{gia:1,nu:1}});
+V('di_ghe','Dì ghẻ',['dì ghẻ','mụ dì ghẻ','mẹ ghẻ','mụ phù thủy','mụ'],{toc:1,nu:1,taydai:1,ao:m('#6a2f5a'),aoK:'co_trang',vay:.14,quan:m('#3a1f3a'),giong:'Đoan Trang',sc:.96,mat:{gia:1,nu:1}});
 V('but','Ông Bụt',['bụt','ông bụt','ông tiên','thần','thần tiên','tiên ông','lão tiên'],{toc:4,toc_:['#f4f4fa','#a8a8d0'],da:daGia,rau:.30,taydai:1,khan:m('#e8c25a'),ao:m('#fbf4dc','#b0a4d0'),aoK:'co_trang',vay:.12,quan:m('#e8dcc0'),giay:m('#a8864c'),giong:'Thanh Bình',mat:{gia:1,mep:'#eeeef6'}});
 V('vua','Nhà vua',['vua','nhà vua','hoàng đế','đức vua','ngọc hoàng','diêm vương','long vương'],{toc:4,bang:1,khan:m('#f0c03a','#a86a2a'),rau:.14,taydai:1,ao:m('#f0b83a','#b0662a'),aoK:'long_bao',vay:.12,quan:m('#c8362c'),giay:m('#5a2a24'),giong:'Phạm Tuyên',sc:1.04,mat:{mep:'#281d24'}});
-V('hoang_hau','Hoàng hậu',['hoàng hậu','quý phi','quý phi độc ác','công nương'],{toc:1,nu:1,bang:1,khan:m('#f0c03a','#a86a2a'),taydai:1,ao:m('#c8362c'),aoK:'long_bao',vay:.12,quan:m('#c8362c'),giong:'Mai Anh',mat:{nu:1}});
+V('hoang_hau','Hoàng hậu',['hoàng hậu','quý phi','quý phi độc ác','công nương'],{toc:1,nu:1,bang:1,khan:m('#f0c03a','#a86a2a'),taydai:1,ao:m('#c8362c'),aoK:'long_bao',vay:.12,quan:m('#c8362c'),giong:'Mai Anh',sc:.97,mat:{nu:1}});
 V('hoang_tu','Hoàng tử',['hoàng tử','thái tử','vương gia','vương gia lạnh lùng','chàng hoàng tử'],{toc:4,khan:m('#f0c03a','#a86a2a'),taydai:1,ao:m('#3f7fc0'),aoK:'long_bao',vay:.16,quan:m('#2a4a7a'),giay:m('#3a2a2a'),giong:'Thiện Minh'});
 V('cong_chua','Công chúa',['công chúa','tiên nữ','nàng tiên','cô tiên','tiểu thư xuyên không','cung nữ'],{toc:3,nu:1,bang:1,khan:m('#ffd76a','#b0803a'),taydai:1,ao:m('#f5a8c8','#a8629a'),aoK:'co_trang',vay:.12,quan:m('#f5a8c8'),giong:'Thanh Niên Nữ Khánh Vy',sc:.95,mat:{nu:1}});
 V('linh','Lính hầu',['lính','lính hầu','quan','quan lại','tướng quân','thái giám','lính canh'],{toc:5,bang:1,khan:m('#c8362c'),taydai:1,ao:m('#a8402f'),aoK:'co_trang',vay:.36,quan:m('#3a3f5a'),giay:m('#2a2030'),giong:'Xuân Vĩnh'});
