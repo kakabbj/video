@@ -1113,7 +1113,7 @@ export default {
         if (script.trim().length < 20) return err('Kịch bản quá ngắn.');
         if (script.length > 40000 || script.split(/^VẼ (?:ĐỒ|CẢNH)/m)[0].length > 16000) return err('Kịch bản quá dài. Kiểu này dựng tối đa khoảng 8 phút, hãy chia thành nhiều phần.');
         const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        const job = JSON.stringify({ id, script, che: ['ke', 'duhoc', 'cotich'].includes(d.che) ? d.che : 'ke', nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50, giong_ke: String(d.giong_ke || '').slice(0, 30) });
+        const job = JSON.stringify({ id, script, che: ['ke', 'duhoc', 'cotich'].includes(d.che) ? d.che : 'ke', nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50, khung: ['doc','ngang','ca'].includes(d.khung) ? d.khung : 'ca', giong_ke: String(d.giong_ke || '').slice(0, 30) });
         const r = await gh(env, `/actions/workflows/${AM_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });
@@ -1136,9 +1136,9 @@ export default {
       }
       am = p.match(/^\/api\/am\/trangthai\/([a-z0-9]+)$/);
       if (am) return json(await status(env, am[1], 'am', AM_WF));
-      am = p.match(/^\/am\/v\/([a-z0-9]+)(?:\/(tai|bia|xem))?$/);
+      am = p.match(/^\/am\/v\/([a-z0-9]+)(?:\/(tai|bia|xem|ngang_tai|ngang_xem|bia_ngang))?$/);
       if (am) return videoProxy(req, env, am[1], am[2] === 'tai' ? '1' : am[2] || '', 'am');
-      if (p === '/api/am/ds') return json(await dsPhim(env, new URL(req.url), 'am-', i => ({ che: i.che, bai: i.bai || '', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong }), nd));
+      if (p === '/api/am/ds') return json(await dsPhim(env, new URL(req.url), 'am-', i => ({ che: i.che, file_ngang: i.file_ngang || '', khung: i.khung || 'doc', co_doc: i.co_doc !== false, bai: i.bai || '', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong }), nd));
       if (p === '/api/am/xoa' && req.method === 'POST') {
         const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
         if (!nd.admin && (await acc(env, { op: 'chu_phim' }))[id] !== nd.u) return err('Phim này không phải của bạn.', 403);

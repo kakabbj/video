@@ -35,12 +35,23 @@ def giong(job, tam):
         N = int(round(tl['T'] * FPS)); n = max(1, min(20, -(-N // int(KHUC * FPS)))); moc = [N * i // n for i in range(n + 1)]
         json.dump({'job': job, 'dai': dai, 'env': env, 'moc': moc, 'T': tl['T'], 'kb': {k: kb[k] for k in ('ten', 'kieu', 'bao', 'bai')}, 't0': t0,
                    'doc_chua_ro': [k['cau'] for k in kt if k['diem'] < .8][:20], 'cau_mat_tieng': [k['cau'] for k in kt if k.get('mat_tieng')][:20], 'chua_kiem_giong': any(k.get('chua_kiem') for k in kt)}, open(f'{tam}/du_lieu.json', 'w', encoding='utf-8'), ensure_ascii=False)
-        json.dump(list(range(n)), open(f'{tam}/viec.json', 'w')); open(f'{tam}/bia_doc.jpg', 'wb').write(base64.b64decode(pg.evaluate("()=>biaKB().toDataURL('image/jpeg',.92)").split(',')[1])); b.close(); assert not loi, loi
+        ban=[('doc',0)] if job.get('khung')=='doc' else [('ngang',1)] if job.get('khung')=='ngang' else [('doc',0),('ngang',1)]
+        json.dump([f'{k}_{b}' for b,_ in ban for k in range(n)], open(f'{tam}/viec.json', 'w'))
+        bia={}
+        for b,ng in ban:
+            pg.evaluate(f'datKhung({ng});dungKB(kb,{dai})')
+            bia[b]=pg.evaluate("()=>biaKB().toDataURL('image/jpeg',.92)").split(',')[1]
+            open(f'{tam}/bia_{b}.jpg', 'wb').write(base64.b64decode(bia[b]))
+        if 'doc' not in bia: open(f'{tam}/bia_doc.jpg','wb').write(base64.b64decode(bia['ngang']))
+        d0=json.load(open(f'{tam}/du_lieu.json',encoding='utf-8'));d0['bia_ngang']=bia.get('ngang','');json.dump(d0,open(f'{tam}/du_lieu.json','w',encoding='utf-8'),ensure_ascii=False)
+        b.close(); assert not loi, loi
     log(f"Tiếng xong sau {time.time() - t0:.0f}s, phim {tl['T']:.1f}s, chia {n} khúc"); return n
 def phan(tam, k):
-    d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); a, c = d['moc'][k], d['moc'][k + 1]; ra = f'{tam}/hinh_{k:03d}.mp4'; t0 = time.time()
+    ban = 'doc'
+    if isinstance(k, str) and '_' in k: k, ban = int(k.split('_')[0]), k.split('_')[1]
+    d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); a, c = d['moc'][k], d['moc'][k + 1]; ra = f'{tam}/hinh_{ban}_{k:03d}.mp4'; t0 = time.time()
     with sync_playwright() as p:
-        b, pg, loi = mo(p); pg.evaluate(DOC, [d['job']['script'], tuy(d['job'])]); pg.evaluate('([d,e])=>{dungKB(kb,d);ENV_=e}', [d['dai'], d['env']])
+        b, pg, loi = mo(p); pg.evaluate(DOC, [d['job']['script'], tuy(d['job'])]); pg.evaluate('([d,e,ng])=>{datKhung(ng);dungKB(kb,d);ENV_=e}', [d['dai'], d['env'], 1 if ban=='ngang' else 0])
         f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', ra + '.t.mp4'], stdin=subprocess.PIPE)
         for i in range(a, c):
             f.stdin.write(base64.b64decode(pg.evaluate("t=>veKB(t).toDataURL('image/jpeg',.93)", i / FPS).split(',')[1]))
@@ -48,22 +59,29 @@ def phan(tam, k):
         f.stdin.close(); assert f.wait() == 0 and not loi, loi
     os.rename(ra + '.t.mp4', ra)
 def ghep(tam, out):
-    d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); os.makedirs(out, exist_ok=True); n = len(d['moc']) - 1; thieu = [k for k in range(n) if not os.path.exists(f'{tam}/hinh_{k:03d}.mp4')]
+    d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); os.makedirs(out, exist_ok=True); n = len(d['moc']) - 1
+    khung = d['job'].get('khung') or 'ca'; ban = ['doc'] if khung=='doc' else ['ngang'] if khung=='ngang' else ['doc','ngang']
+    thieu = [f'{b}_{k}' for b in ban for k in range(n) if not os.path.exists(f'{tam}/hinh_{b}_{k:03d}.mp4')]
     if thieu: raise RuntimeError(f'Thiếu {len(thieu)} khúc hình, hãy bấm dựng lại.')
     ten = re.sub(r'[^a-z0-9]+', '_', unicodedata.normalize('NFD', d['kb']['ten'].lower().replace('đ', 'd')).encode('ascii', 'ignore').decode()).strip('_')[:50] or 'phim'
-    open(f'{tam}/ds.txt', 'w').write(''.join(f"file 'hinh_{k:03d}.mp4'\n" for k in range(n))); subprocess.run([FF, '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tam}/ds.txt', '-i', f'{tam}/tieng.m4a', '-map', '0:v', '-map', '1:a', '-c', 'copy', '-shortest', '-movflags', '+faststart', f'{out}/{ten}.mp4'], check=True)
-    os.replace(f'{tam}/bia_doc.jpg', f'{out}/bia_doc.jpg')
-    return {'ok': True, 'loai': 'anime', 'che': d['job'].get('che', ''), 'kieu': d['kb']['kieu'], 'title': d['kb']['ten'], 'seconds': round(d['T'], 1), 'file': ten + '.mp4', 'co_doc': True, 'canh_bao': d['kb']['bao'][:30], 'bai': d['kb']['bai'][:3000], 'doc_chua_ro': d['doc_chua_ro'], 'cau_mat_tieng': d['cau_mat_tieng'], 'chua_kiem_giong': d['chua_kiem_giong'], 'phut_dung': round((time.time() - d['t0']) / 60, 1), 'script': d['job']['script']}
+    for b in ban:
+        open(f'{tam}/ds_{b}.txt', 'w').write(''.join(f"file 'hinh_{b}_{k:03d}.mp4'\n" for k in range(n)))
+        ra = f'{out}/{ten}.mp4' if b=='doc' else f'{out}/{ten}_ngang_16x9.mp4'
+        subprocess.run([FF, '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tam}/ds_{b}.txt', '-i', f'{tam}/tieng.m4a', '-map', '0:v', '-map', '1:a', '-c', 'copy', '-shortest', '-movflags', '+faststart', ra], check=True)
+        if os.path.exists(f'{tam}/bia_{b}.jpg'): os.replace(f'{tam}/bia_{b}.jpg', f'{out}/bia_{b}.jpg')
+        elif b=='ngang' and d.get('bia_ngang'): open(f'{out}/bia_ngang.jpg','wb').write(base64.b64decode(d['bia_ngang']))
+    return {'ok': True, 'loai': 'anime', 'che': d['job'].get('che', ''), 'kieu': d['kb']['kieu'], 'title': d['kb']['ten'], 'seconds': round(d['T'], 1), 'file': ten + '.mp4' if 'doc' in ban else ten + '_ngang_16x9.mp4', 'file_ngang': ten + '_ngang_16x9.mp4' if 'ngang' in ban and 'doc' in ban else '', 'khung': khung, 'co_doc': 'doc' in ban, 'canh_bao': d['kb']['bao'][:30], 'bai': d['kb']['bai'][:3000], 'doc_chua_ro': d['doc_chua_ro'], 'cau_mat_tieng': d['cau_mat_tieng'], 'chua_kiem_giong': d['chua_kiem_giong'], 'phut_dung': round((time.time() - d['t0']) / 60, 1), 'script': d['job']['script']}
 def ghi(out, info): os.makedirs(out, exist_ok=True); json.dump(info, open(f'{out}/info.json', 'w', encoding='utf-8'), ensure_ascii=False)
 def loi_(e): traceback.print_exc(); return {'ok': False, 'loai': 'anime', 'error': ('' if isinstance(e, RuntimeError) else 'Máy dựng gặp lỗi, hãy gửi dòng này cho Claude: ') + str(e)[:400]}
 if __name__ == '__main__':
     A = sys.argv[1:]
-    if A[0] == '--phan': phan(A[1], int(A[2])); sys.exit()
+    if A[0] == '--phan': phan(A[1], A[2] if '_' in A[2] else int(A[2])); sys.exit()
     try:
         if A[0] == '--giong': giong(json.load(open(A[1], encoding='utf-8')), A[2]); sys.exit()
         if A[0] == '--ghep': ghi(A[2], ghep(A[1], A[2])); sys.exit()
         job = json.load(open(A[0], encoding='utf-8')) if A[0].endswith('.json') else {'script': open(A[0], encoding='utf-8').read(), 'che': A[2] if len(A) > 2 else ''}; out = A[1]; tam = f'{out}/_tam'
-        for k in range(giong(job, tam)): phan(tam, k)
+        viec=json.load(open(f'{tam}/viec.json')) if giong(job, tam) else []
+        for k in viec: phan(tam, k)
         ghi(out, ghep(tam, out))
     except Exception as e:
         ghi(A[2] if A[0].startswith('--') else A[1], loi_(e)); sys.exit(1)

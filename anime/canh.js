@@ -1,5 +1,5 @@
 // CẢNH: trời, mây, núi, tre, mái ngói, cỏ: vẽ bằng nét cọ code. Khung dọc 1080x1920.
-const W=1080,H=1920;const sr=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+let W=1080,H=1920;const datKhung=ng=>{W=ng?1920:1080;H=ng?1080:1920;if(typeof C!=='undefined'){C.width=W;C.height=H}if(typeof CANH_!=='undefined')for(const k in CANH_)delete CANH_[k];if(typeof KN!=='undefined'&&KN&&KN.N.c.width!==W)KN=null};const sr=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};const kep=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mem=x=>{x=kep(x);return x*x*(3-2*x);},tr=(a,b,k)=>a+(b-a)*k;
 const mix=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return'#'+A.map((x,i)=>Math.round(tr(x,B[i],kep(k))).toString(16).padStart(2,'0')).join('');};
 const LW=2600,CT=1500; // mỗi lớp rộng 2600, chân trời của lớp ở CT
