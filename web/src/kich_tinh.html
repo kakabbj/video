@@ -828,7 +828,8 @@ $('khungxem').onclick=()=>{if(chayid)return dungchay();if(!kbo)return noi('Chưa
 $('thanh').oninput=()=>{if(!kbo)return;dungchay();t=$('thanh').value/1000*(TL.T-.05);hinh()}
 for(const x of $('chonk').children)x.onclick=()=>{ng=+x.dataset.n;for(const y of $('chonk').children)y.setAttribute('aria-pressed',String(y===x));hinh()}
 $('sang3').onclick=()=>sang(3);$('sangam').onclick=()=>{try{localStorage.setItem('amchuyen',JSON.stringify({kb:$('kb').value,che:DH||kieu==='ke'?'ke':'duhoc'}))}catch{}location.href='/anime'}
-$('kb').oninput=()=>{clearTimeout(hen);hen=setTimeout(doclai,350)};$('kb').addEventListener('paste',()=>setTimeout(()=>{clearTimeout(hen);doclai()},0)); // dán xong panel cập nhật ngayfor(const i of['dong','ytuong','dai','tap','khung','nhac'])$(i).oninput=()=>{nhanTap();luu();if(i==='dai'&&$('kb').value.trim())doclai()}
+$('kb').oninput=()=>{clearTimeout(hen);hen=setTimeout(doclai,350)};$('kb').addEventListener('paste',()=>setTimeout(()=>{doclai();clearTimeout(hen);hen=setTimeout(doclai,400)},0)); // dán xong panel cập nhật ngay, rồi đọc lại sau 400ms phòng nội dung dán vào chậm/chuyển dạng xong mới đủ dòng cuối, không hủy lượt đọc cuối
+for(const i of['dong','ytuong','dai','tap','khung','nhac'])$(i).oninput=()=>{nhanTap();luu();if(i==='dai'&&$('kb').value.trim())doclai()}
 $('mau').onclick=async()=>{if($('kb').value.trim()&&!confirm('Thay kịch bản đang có bằng kịch bản mẫu?'))return;$('kb').value=TRANG==='lichsu'?MAU_LICHSU:TRANG==='langque'?MAU_LANGQUE:await(await fetch(DH?'/kt/mau_du_hoc.txt':kieu==='ke'?'/kt/mau_ke.txt':'/kt/mau.txt')).text();t=0;doclai()}
 $('dan').onclick=async()=>{try{const s=await navigator.clipboard.readText();$('kb').value=($('kb').value.trimEnd()+'\n\n'+s).trimStart();doclai()}catch{noi('Máy không cho dán tự động. Bấm giữ trong ô rồi chọn Dán')}}
 $('xoa').onclick=()=>{if(confirm('Xóa hết kịch bản trong ô?')){$('kb').value='';doclai()}}
