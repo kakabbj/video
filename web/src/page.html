@@ -875,6 +875,7 @@ async function useSampleSchool() {
 // ---------------- tạo video ----------------
 let POLL = null;
 async function make() {
+  if(window._vtBao&&window._vtBao.length&&window.aiSuaTuDong){$('go').disabled=true;await window.aiSuaTuDong({nut:$('go'),kb:$('script'),doclai:()=>preview(),demLoi:()=>window._vtBao?window._vtBao.length:0,loi:()=>window._vtBao||[],dinhDang:'Định dạng Vẽ tay: mỗi Ô cách nhau dòng trống, chữ to | chữ nhỏ, lời đọc, @logo cuối.'});$('go').disabled=false}
   const script = $('script').value;
   if (parse(script).blocks.length < 2) { alert('Kịch bản cần ít nhất 2 Ô.'); return; }
   $('go').disabled = true;

@@ -146,7 +146,7 @@ function taoCu(p) { // cử chỉ lạ: sinh dáng tay theo băm tên, giữ yê
   luuKhoThem('cu_chi_them', p, 1);
   return p;
 }
-const DONG_TU_CU = /^(ngoái|hít|phi|hơ|đặt|vẫy|cầm|giơ|đưa|chỉ|ôm|cúi|ngẩng|gật|lắc|xua|vỗ|gãi|chống|khoanh|bắt|nắm|quỳ|lạy|chắp|phẩy|quạt|vuốt|che|bịt|nhún|dậm|đá|đấm|tát|hất|gõ|bưng|khuấy|múc|rót|gắp|xách|kéo|đẩy|ném|tung|hứng)/;
+const DONG_TU_CU = /^(chống nạnh|nạnh|chặt lấy chân|cầm ra vẻ|gáo nước|ngoái|hít|phi|hơ|đặt|vẫy|cầm|giơ|đưa|chỉ|ôm|cúi|ngẩng|gật|lắc|xua|vỗ|gãi|chống|khoanh|bắt|nắm|quỳ|lạy|chắp|phẩy|quạt|vuốt|che|bịt|nhún|dậm|đá|đấm|tát|hất|gõ|bưng|khuấy|múc|rót|gắp|xách|kéo|đẩy|ném|tung|hứng)/;
 (function napKhoThem() { try { if (typeof localStorage === 'undefined') return;
   const nv = JSON.parse(localStorage.getItem('nhan_vat_them') || '{}'); let donRac = 0; for (const [ten, v] of Object.entries(nv)) { if (laTenRac(ten) || KIEU_TEN_THAT[bo(ten)]) { delete nv[ten]; donRac++; continue; } if (v && v.ma && v.c) dangKyKieu(v.ma, ten, v.c, 'n'); } if (donRac) localStorage.setItem('nhan_vat_them', JSON.stringify(nv));
   const nm = JSON.parse(localStorage.getItem('net_mat_them') || '{}'); for (const [p, e] of Object.entries(nm)) { const muc = MAT.find(x => x[0] === e); if (muc && !muc[1].includes(p)) muc[1].push(p); }

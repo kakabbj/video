@@ -159,6 +159,7 @@ async function poll(id){
  timer=setTimeout(()=>poll(id),8000)
 }
 async function render(){
+ if(window.aiSuaTuDong&&!tuDongHoanThien()){const _loi=$('lydo').textContent;if(/chưa có|chưa sáng|lỗi/i.test(_loi))await window.aiSuaTuDong({nut:$('go'),kb:scriptBox,doclai:()=>refresh(),demLoi:()=>$('go').disabled?1:0,loi:()=>[_loi],dinhDang:'Định dạng Phim hay: CẢNH:/Tên (biểu cảm, chuyển động): thoại/TIẾNG:/ĐẠO CỤ:'})}
  const n=tuDongHoanThien();if(n)say('Đã tự hoàn thiện: '+n+'. Đang gửi dựng…')
  $('go').disabled=true
  try{
