@@ -40,12 +40,12 @@ GIONG_BAC = ['Hải Đăng', 'Quốc Tuấn', 'Phạm Tuyên', 'Xuân Vĩnh', 'T
              'Đoan Trang', 'Ngọc Huyền', 'Trúc Ly', 'Ngọc Linh', 'Quỳnh Anh', 'Mai Anh']
 # Tên giọng theo tuổi cũ KHÔNG tồn tại trong VieNeu (chỉ có 25 preset thật) nên
 # trước đây mọi vai bé/thiếu niên/già rơi về 1 giọng dự phòng. Đổi sang preset
-# Bắc thật gần cao độ mục tiêu nhất (đo 30/12/2026: Trúc Ly 250-267Hz bé,
+# Bắc thật đúng giới tính + gần cao độ mục tiêu nhất (đo 30/12/2026: VieNeu KHÔNG có preset bé trai/bé gái; bé trai dùng giọng NAM Bắc trẻ nhất Adam bựa 158Hz/Quốc Tuấn 146Hz, bé gái Trúc Ly 242Hz nữ Bắc,
 # Đoan Trang 229-246Hz thiếu niên nữ, Mai Anh 205-212Hz mẹ, Ngọc Linh
 # 200-203Hz bà, Thiện Minh 106-117Hz chú trung niên), không resample đổi cao độ.
 DOI_BAC = {'Quang Sơn': 'Phạm Tuyên', 'Thái Sơn': 'Thiện Minh', 'Minh Triết': 'Minh Đức', 'Đức Trí': 'Thanh Bình', 'Adam': 'Hải Đăng',
            'Ngọc Trân': 'Trúc Ly', 'Thùy Dung': 'Mai Anh', 'Thục Đoan': 'Ngọc Linh', 'Mỹ Duyên': 'Quỳnh Anh', 'Kim Thanh': 'Đoan Trang',
-           'Bé Nam Minh Quang': 'Trúc Ly', 'Bé Nam Xuân Trường': 'Quỳnh Anh', 'Bé Nam Mỏ Cày': 'Đoan Trang', 'Bé Nam Áo Nâu': 'Mai Anh',
+           'Bé Nam Minh Quang': 'Adam bựa', 'Bé Nam Xuân Trường': 'Quốc Tuấn', 'Bé Nam Mỏ Cày': 'Thanh Bình', 'Bé Nam Áo Nâu': 'Minh Đức',
            'Bé Nữ Bảo Ngọc': 'Trúc Ly', 'Bé Nữ Khánh Ly': 'Quỳnh Anh', 'Bé Nữ Quỳnh Yến': 'Đoan Trang', 'Bé Nữ Gia Hân': 'Mai Anh',
            'Thiếu Niên Nam Thành An': 'Adam bựa', 'Thiếu Niên Nam Anh Khôi': 'Minh Đức', 'Thiếu Niên Nam Việt Anh': 'Thanh Bình', 'Thiếu Niên Nam Đức Hiếu': 'Quốc Tuấn',
            'Thiếu Niên Nữ Minh Thư': 'Đoan Trang', 'Thiếu Niên Nữ Thanh Huyền': 'Quỳnh Anh', 'Thiếu Niên Nữ Hà Vy': 'Mai Anh', 'Thiếu Niên Nữ Bình An': 'Ngọc Linh',
