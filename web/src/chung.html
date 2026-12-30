@@ -390,13 +390,16 @@ window.khoaNV=(()=>{
  const cache=new Map();
  const doc=trang=>{try{return JSON.parse(localStorage.getItem('khoa_nv_'+trang)||'{}')}catch{return{}}};
  const ghi=(trang,o)=>{try{localStorage.setItem('khoa_nv_'+trang,JSON.stringify(o))}catch{}};
+ const vaiSai=(ten,v)=>/^(mẹ|má)(\s|$)/i.test(ten||'')&&!/chồng/i.test(ten||'')&&/mẹ chồng|phu nhân/i.test(v||'');
  const moTa=(trang,ds)=>{const kho=doc(trang);return (ds||[]).map(x=>{const k=kho[x.ten]||{};
-   return 'Đóng vai: '+x.ten+(k.vaiTro||x.kieu?' — '+(k.vaiTro||x.kieu):'')+(k.doCu?', đạo cụ riêng: '+k.doCu:'')+(x.giong?', giọng '+x.giong:'')+', giữ nguyên mặt, tóc, trang phục'+(k.doCu?' và đạo cụ':'')+' ở mọi cảnh';}).join('\n')};
+   const vt=vaiSai(x.ten,k.vaiTro)||vaiSai(x.ten,x.kieu)?'Mẹ quê':(k.vaiTro||x.kieu);
+   return 'Đóng vai: '+x.ten+(vt?' — '+vt:'')+(k.doCu?', đạo cụ riêng: '+k.doCu:'')+(x.giong?', giọng '+x.giong:'')+', giữ nguyên mặt, tóc, trang phục'+(k.doCu?' và đạo cụ':'')+' ở mọi cảnh';}).join('\n')};
  function gan(host,ds,opts={}){
   ds=(ds||[]).filter(x=>x&&x.ten&&!/^[-•*]\s/.test(x.ten)&&!/^(thể loại|thời lượng|bối cảnh|đạo cụ chính|nhân vật|tóm tắt|giới thiệu|phong cách|tiêu đề|tên phim|(?:tập|chương|phần|hồi)\s*\d*)(\s|:|$)/i.test(x.ten));
   if(!host||!ds.length)return;
   const trang=opts.trang||location.pathname.replace(/^\/lam-phim\//,'').replace(/\W+/g,'_')||'chung';
   const kho=doc(trang);
+  for(const[ten,k]of Object.entries(kho))if(k&&vaiSai(ten,k.vaiTro))k.vaiTro='Mẹ quê'; // don moi khoa cu sai (ke ca khoa viet hoa MẸ) truoc khi hien the
   const cu=host.querySelector(':scope > .khoanv');if(cu)cu.remove();
   const sec=document.createElement('div');sec.className='khoanv';
   const h=document.createElement('h4');h.textContent='Khóa nhân vật';
@@ -405,7 +408,7 @@ window.khoaNV=(()=>{
   const tenCo=new Set(ds.map(x=>x.ten));
   const the=(x,ke)=>{
    const k=kho[x.ten]||(kho[x.ten]={loai:ke?'thuong':'tap',vaiTro:x.kieu||'',doCu:''});
-   if(k.vaiTro==='Mẹ chồng phu nhân'&&/^(mẹ|má)(\s|$)/i.test(x.ten)&&x.kieu&&x.kieu!==k.vaiTro)k.vaiTro=x.kieu; // ban cu gan nham me chong cho Me, tu sua
+   if(vaiSai(x.ten,k.vaiTro)||vaiSai(x.ten,x.kieu)){k.vaiTro='Mẹ quê';if(vaiSai(x.ten,x.kieu))x={...x,kieu:'Mẹ quê',ma:'me_que'}} // khoa/kich ban cu gan nham me chong phu nhan cho Me: tu sua bat ke kieu cu, luu lai ban dung o ghi() cuoi gan()
    if(ke)k.loai='thuong';
    const d=document.createElement('div');d.className='knv-the';
    const dau=document.createElement('div');dau.className='knv-dau';
@@ -415,31 +418,33 @@ window.khoaNV=(()=>{
    nhan.title='Bấm để đổi thường trực / theo tập';
    nhan.onclick=()=>{k.loai=k.loai==='thuong'?'tap':'thuong';ghi(trang,kho);gan(host,ds,opts)};
    const phu=document.createElement('span');phu.className='knv-phu';
-   phu.textContent=[x.kieu,x.giong?'giọng '+x.giong:'',x.soCau!=null?x.soCau+' câu':''].filter(Boolean).join(' · ');
+   const vePhu=()=>{phu.textContent=[k.vaiTro||x.kieu,x.giong?'giọng '+x.giong:'',x.soCau!=null?x.soCau+' câu':''].filter(Boolean).join(' · ')};
+   vePhu();
    dau.append(b,nhan,phu);d.append(dau);
    const hang=document.createElement('div');hang.className='knv-hang';
    const oVai=document.createElement('label');oVai.textContent='Đóng vai';
    const iVai=document.createElement('input');iVai.value=k.vaiTro||'';iVai.placeholder=x.kieu||'vai trò của nhân vật';
-   iVai.onchange=()=>{k.vaiTro=iVai.value.trim();ghi(trang,kho)};
+   let nutBang=null,imgBang=null;
+   const xoaBang=()=>{for(const kk of[...cache.keys()])if(kk.startsWith('v3|'+trang+'|'+x.ten+'|'))cache.delete(kk);
+    if(imgBang){imgBang.hidden=true;imgBang.removeAttribute('src')}
+    if(nutBang)nutBang.textContent='Bảng tạo hình 4 hình'};
+   iVai.oninput=iVai.onchange=()=>{k.vaiTro=iVai.value.trim();ghi(trang,kho);vePhu();xoaBang()}; // sua Dong vai: tom tat doi ngay, bang cu bi xoa, bam lai dung bang moi
    oVai.append(iVai);
    const oDo=document.createElement('label');oDo.textContent='Đạo cụ riêng';
    const iDo=document.createElement('input');iDo.value=k.doCu||'';iDo.placeholder='vd: gậy, vợt, mũ bảo hiểm';
-   let nutBang=null,imgBang=null;
-   iDo.oninput=iDo.onchange=()=>{k.doCu=iDo.value.trim();ghi(trang,kho);
-    for(const kk of[...cache.keys()])if(kk.startsWith(trang+'|'+x.ten+'|'))cache.delete(kk);
-    if(imgBang){imgBang.hidden=true;imgBang.removeAttribute('src')}
-    if(nutBang)nutBang.textContent='Bảng tạo hình 4 hình'};
+   iDo.oninput=iDo.onchange=()=>{k.doCu=iDo.value.trim();ghi(trang,kho);xoaBang()};
    oDo.append(iDo);hang.append(oVai,oDo);d.append(hang);
    if(opts.veSheet){
     const nut=document.createElement('button');nut.type='button';nut.className='knv-nut';nut.textContent='Bảng tạo hình 4 hình';
     const img=document.createElement('img');img.className='knv-anh';img.alt='Bảng tạo hình '+x.ten;img.hidden=true;
     nutBang=nut;imgBang=img;
-    const daCo=cache.get(trang+'|'+x.ten+'|'+(x.kieu||'')+'|'+(k.doCu||''));
+    const khoaBang=()=>'v3|'+trang+'|'+x.ten+'|'+(x.ma||'')+'|'+(x.kieu||'')+'|'+(k.vaiTro||'')+'|'+(k.doCu||''); // v3: anh bang cu (ao tim phu nhan) khong bao gio hien lai
+    const daCo=cache.get(khoaBang());
     if(daCo){img.src=daCo;img.hidden=false;nut.textContent='Ẩn bảng tạo hình'}
     img.onclick=()=>window.xemTo&&window.xemTo(img.src);
     nut.onclick=async()=>{
      if(!img.hidden){img.hidden=true;nut.textContent='Bảng tạo hình 4 hình';return}
-     const khoa=trang+'|'+x.ten+'|'+(x.kieu||'')+'|'+(k.doCu||'');
+     const khoa=khoaBang();
      nut.disabled=true;nut.textContent='Đang dựng bảng…';
      try{
       let src=cache.get(khoa);

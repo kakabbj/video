@@ -766,7 +766,9 @@ async function veSheetKT(x,khoa){
  if(kieu==='langque'&&window.cachVe&&window.cachVe()==='anh'){
   return window.aiAnh('Bảng tạo hình nhân vật nền trắng trơn, đúng 4 hình của cùng một nhân vật: 3 toàn thân (chính diện, nghiêng ba phần tư, đi bộ nghiêng) và 1 cận mặt lớn. Mặt, tóc, trang phục nhất quán cả 4 hình, không chữ, không watermark. Nhân vật: '+x.ten+(khoa.vaiTro?', đóng vai '+khoa.vaiTro:'')+(khoa.doCu?', đạo cụ riêng luôn đi cùng: '+khoa.doCu:''),'');
  }
- const ma=AI[x.ma]?x.ma:Object.keys(AI)[0];
+ let ma=AI[x.ma]?x.ma:Object.keys(AI)[0];
+ try{const mv=khoa.vaiTro?maVai(khoa.vaiTro):null; // sua Dong vai xong bang ve dung kieu moi, khong giu ma cu
+  if(mv&&AI[mv]&&(mv!==ma)&&(/^(mẹ|má|bố|ba|cha|bà|ông)(\s|$)/i.test(khoa.vaiTro)||Object.values(KHO).flat().some(([,t])=>t.toLowerCase()===khoa.vaiTro.trim().toLowerCase())))ma=mv}catch{}
  const cv=document.createElement('canvas');cv.width=1200;cv.height=780;const g=cv.getContext('2d');
  g.fillStyle='#fff';g.fillRect(0,0,1200,780);
  const nhan=['Chính diện','Nghiêng','Đi bộ','Cận mặt'];
@@ -793,7 +795,9 @@ function ganKhoaKT(k,box){
  const ds=Object.entries(k.giongVai||{}).map(([ten,m])=>{
   let ma=null;for(const c of k.canh||[])if(c.vai&&c.vai[ten]){ma=c.vai[ten];break}
   if(!ma)try{ma=maVai(ten)}catch{}
-  return{ten,ma:ma||'dan_thuong',kieu:tenKieu(ma)||ten,giong:m.giong,soCau:(k.loi||[]).filter(l=>l.ai===ten).length};
+  let kieuNv=tenKieu(ma)||ten;
+  if(/^(mẹ|má)(\s|$)/i.test(ten)&&!/chồng/i.test(ten)&&/mẹ chồng|phu nhân/i.test(kieuNv)){ma='me_que';kieuNv='Mẹ quê'} // kich ban cu ghi VAI Me = me chong phu nhan: panel + bang dung me que
+  return{ten,ma:ma||'dan_thuong',kieu:kieuNv,giong:m.giong,soCau:(k.loi||[]).filter(l=>l.ai===ten).length};
  });
  const ke=ds.find(x=>/^(người kể|kể|người dẫn)/i.test(x.ten));
  window.khoaNV.gan(box,ds,{trang:TRANG||(DH?'duhoc':'kich_tinh'),ke:ke?{ten:ke.ten,giong:ke.giong,vaiTro:'người dẫn chuyện'}:null,veSheet:veSheetKT,noi,
