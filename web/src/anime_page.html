@@ -219,18 +219,21 @@ async function theo(id){clearTimeout(hentt);if(document.hidden){hentt=setTimeout
  const p=s.since?Math.max(0,Math.round((Date.now()-Date.parse(s.since))/60000)):0;$('viec').querySelector('i').hidden=false;viec(s.state==='cho'?'Đang chờ máy dựng':`Đang dựng phim, đã ${p} phút`,'Bạn có thể tắt trang, lát mở lại vẫn thấy.')}catch(e){viec('Đang dựng phim','Mạng chập chờn, sẽ thử lại.')}choPoll=Math.min(30000,choPoll+6000);hentt=setTimeout(()=>theo(id),choPoll)}
 $('go').onclick=async()=>{if(!kbo)return;kbo.bao=chuanBao(kbo.bao);if(!hoiBao(kbo.bao))return;$('go').disabled=true;try{const d=await api('/api/am/tao',{script:che==='duhoc'?$('kb').value.split('\n').filter(l=>!/^\s*(KỂ|NGƯỜI KỂ)\s*:/i.test(l)).join('\n'):$('kb').value,che,nhac:$('nhac').value,giong_ke:$('giongke').value});nho('amjob',d.id);viec('Đang gửi cho máy dựng','');sang(4);theo(d.id)}catch(e){noi(e.message);$('go').disabled=false}}
 let dsTu=0,dsTong=0;
-async function dsphim(moi){dsDaTai=1;const D=$('ds');try{
- if(!moi){try{const c=JSON.parse(localStorage.getItem('amds')||'null');if(c&&Date.now()-c.t<1800000&&c.items){dsTu=c.items.length;dsTong=c.tong;veDs(c.items,c.an,1);return}}catch(e){}}
- if(!window.dsUrl)await new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}));
- const{items,an,tong}=await api(window.dsUrl('/api/am/ds?so=12&tu=0')+(moi?'&moi=1':''));
+async function dsphim(moi){dsDaTai=1;const D=$('ds');D.innerHTML='<p>Đang tải danh sách phim…</p>';try{
+ if(!moi){try{const c=JSON.parse(localStorage.getItem('amds')||'null');if(c&&Date.now()-c.t<1800000&&c.items&&c.items.length){dsTu=c.items.length;dsTong=c.tong;veDs(c.items,c.an,1);return}}catch(e){}}
+ const u=(window.dsUrl?window.dsUrl('/api/am/ds?so=12&tu=0'):'/api/am/ds?so=12&tu=0')+(moi?'&moi=1':'');
+ const r=await fetch(u,{signal:AbortSignal.timeout(25000)}),d=await r.json().catch(()=>({}));
+ if(r.status===401){location.href='/dang-nhap?next='+encodeURIComponent(location.pathname);return}
+ if(!r.ok)throw Error(d.error||'Lỗi '+r.status);
+ const{items,an,tong}=d;
  dsTu=items.length;dsTong=tong==null?items.length:tong;
  try{localStorage.setItem('amds',JSON.stringify({t:Date.now(),items,an,tong:dsTong}))}catch(e){}
- veDs(items,an)}catch(e){D.textContent=e.message}}
+ veDs(items,an)}catch(e){dsDaTai=0;D.replaceChildren(el('p','',e.name==='TimeoutError'?'Tải danh sách phim quá 25 giây chưa xong. Mạng hoặc GitHub đang chậm.':e.message));const t=el('button','nho chinh','Thử lại');t.onclick=()=>dsphim(1);const l=el('button','nho','Làm mới danh sách');l.style.marginLeft='8px';l.onclick=()=>dsphim(1);D.append(t,l)}}
 function veDs(items,an,tuCache){const D=$('ds');DS=items.map(i=>i.title);window.nutCu(D,an,()=>dsphim(1));D.replaceChildren();
  const lm=el('button','nho','Làm mới danh sách');lm.style.marginBottom='8px';lm.onclick=()=>dsphim(1);D.append(lm);
  if(!items.length)D.insertAdjacentHTML('beforeend','<p>Chưa có phim nào. Dựng phim ở bước 3, phim xong sẽ nằm ở đây.</p>');
  veThe(items);
- if(dsTu<dsTong){const x=el('button','nho','Xem thêm phim cũ ('+(dsTong-dsTu)+' phim)');x.style.marginTop='10px';x.onclick=async()=>{x.disabled=true;x.textContent='Đang tải…';try{const d=await api(window.dsUrl('/api/am/ds?so=12&tu='+dsTu));dsTu+=d.items.length;DS.push(...d.items.map(i=>i.title));x.remove();veThe(d.items);if(dsTu<dsTong)D.append(x),x.disabled=false,x.textContent='Xem thêm phim cũ ('+(dsTong-dsTu)+' phim)'}catch(e){x.disabled=false;x.textContent='Tải lại'}};D.append(x)}}
+ if(dsTu<dsTong){const x=el('button','nho','Xem thêm phim cũ ('+(dsTong-dsTu)+' phim)');x.style.marginTop='10px';x.onclick=async()=>{x.disabled=true;x.textContent='Đang tải…';try{const _r=await fetch(window.dsUrl('/api/am/ds?so=12&tu='+dsTu),{signal:AbortSignal.timeout(25000)}),d=await _r.json().catch(()=>({}));if(!_r.ok)throw Error(d.error||'Lỗi '+_r.status);dsTu+=d.items.length;DS.push(...d.items.map(i=>i.title));x.remove();veThe(d.items);if(dsTu<dsTong)D.append(x),x.disabled=false,x.textContent='Xem thêm phim cũ ('+(dsTong-dsTu)+' phim)'}catch(e){x.disabled=false;x.textContent='Tải lại'}};D.append(x)}}
 function veThe(items){const D=$('ds');
  for(const i of items){const r=el('div','phim'),g='/am/v/'+i.id,b=el('button','bia');b.setAttribute('aria-label','Xem '+i.title);const m=new Image();m.loading='lazy';m.alt='';m.src=g+'/bia';b.append(m);b.insertAdjacentHTML('beforeend',PLAY);b.onclick=()=>xemTo(g)
  const t=el('div');t.append(el('h4','',i.title),el('small','',ph(i.seconds)+(i.at?' · '+new Date(i.at).toLocaleDateString('vi-VN'):'')));const h=el('div','hang'),x=el('a','nut chinh','Xem');x.href=g+'/xem';const a=el('a','nut','Lưu vào máy');a.href=g+'/tai';h.append(x,a);t.append(h);const mt=i.cau_mat_tieng||[],bao=x=>{const q=el('p','',x);q.style.cssText='color:#b3131f;font-weight:600;margin:8px 0 0';t.append(q)};if(mt.length)bao('Câu bị mất tiếng, cần dựng lại: '+mt.join(' / '));if(i.chua_kiem_giong)bao('Máy chưa kiểm tra được giọng đọc. Hãy nghe lại cả phim trước khi đăng.')

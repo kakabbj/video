@@ -503,17 +503,29 @@ async function claudeWrite(env, system, user) {
 // Dùng published_at (lúc dựng xong). created_at của GitHub là ngày của bản mã nguồn, không phải ngày làm video.
 // Cache danh sach Releases 5 phut trong worker: mo phan Phim nhieu lan khong goi GitHub lai.
 // Chi lam moi khi co phim moi xong (client gui ?moi=1) hoac bam nut Lam moi.
-let DS_MEMO = null;
+let DS_MEMO = null, DS_DANG = null;
 async function dsReleases(env, moi) {
   if (!moi && DS_MEMO && Date.now() - DS_MEMO.t < 300000) return DS_MEMO.rels;
-  const rels = [];
-  for (let trang = 1; trang <= 5; trang++) {
-    const d = await ghJson(env, `/releases?per_page=100&page=${trang}`) || [];
-    rels.push(...d);
-    if (d.length < 100) break;
-  }
-  DS_MEMO = { t: Date.now(), rels };
-  return rels;
+  if (DS_DANG) return DS_DANG; // nhieu nguoi mo cung luc chi quet GitHub 1 lan
+  DS_DANG = (async () => {
+    try {
+      // Quet 5 trang song song, moi trang han 12 giay: GitHub cham/treo thi bao loi,
+      // khong de trang Phim ket "Dang tai..." vo han nhu truoc (quet tuan tu khong timeout).
+      const trangs = await Promise.all([1, 2, 3, 4, 5].map(async trang => {
+        const r = await gh(env, `/releases?per_page=100&page=${trang}`,
+          { signal: AbortSignal.timeout(12000) });
+        if (!r.ok) throw new Error('GitHub tra loi ' + r.status);
+        return r.json();
+      }));
+      const rels = trangs.flat();
+      DS_MEMO = { t: Date.now(), rels };
+      return rels;
+    } catch (e) {
+      if (DS_MEMO) return DS_MEMO.rels; // co ban cu thi dung ban cu, khong ket
+      throw new Error('Chưa tải được danh sách phim từ GitHub (' + (e.name === 'TimeoutError' ? 'quá 12 giây' : e.message) + '). Bấm Thử lại.');
+    } finally { DS_DANG = null; }
+  })();
+  return DS_DANG;
 }
 async function dsPhim(env, url, dau, mon, nd) {
   const items = []; const an = 0;
