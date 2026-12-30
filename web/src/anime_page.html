@@ -68,13 +68,42 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 <section data-b=4><h2>Phim của bạn</h2><p class=maytinh>Phim dựng trên máy chủ, tắt trang vẫn chạy tiếp.</p><div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div><div id=ds><p>Đang tải…</p></div></section>
 </div></main><div id=nhac_ role=status></div>
 <script>
+// Phan Phim chay doc lap: bam buoc 4 la tai danh sach ngay, khong cho may ve (20 file JS).
+// May ve treo/cham thi danh sach phim van hien, loi co nut Thu lai.
+(()=>{let dang=0,xong=0;const D=()=>document.getElementById('ds');
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const ph=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+async function tai(moi){if(dang)return;dang=1;const d=D();if(!d){dang=0;return}
+ if(!moi){try{const c=JSON.parse(localStorage.getItem('amds')||'null');if(c&&Date.now()-c.t<1800000&&c.items&&c.items.length){ve(c.items);dang=0;return}}catch(e){}}
+ d.innerHTML='<p>Đang tải danh sách phim…</p>';
+ try{const r=await fetch('/api/am/ds?so=12&tu=0'+(moi?'&moi=1':''),{signal:AbortSignal.timeout(15000)}),j=await r.json().catch(()=>({}));
+  if(r.status===401){location.href='/dang-nhap?next='+encodeURIComponent(location.pathname);return}
+  if(!r.ok)throw Error(j.error||'Lỗi '+r.status);
+  try{localStorage.setItem('amds',JSON.stringify({t:Date.now(),items:j.items,an:j.an,tong:j.tong}))}catch(e){}
+  ve(j.items)}catch(e){d.replaceChildren(el('p','',e.name==='TimeoutError'?'Tải danh sách phim quá 15 giây chưa xong. Mạng hoặc GitHub đang chậm.':e.message));
+  const t=el('button','nho chinh','Thử lại');t.onclick=()=>tai(1);d.append(t)}
+ dang=0}
+function ve(items){xong=1;const d=D();d.replaceChildren();
+ const lm=el('button','nho','Làm mới danh sách');lm.style.marginBottom='8px';lm.onclick=()=>tai(1);d.append(lm);
+ if(!items.length)d.append(el('p','','Chưa có phim nào. Dựng phim ở bước 3, phim xong sẽ nằm ở đây.'));
+ for(const i of items){const r=el('div','phim'),g='/am/v/'+i.id,b=el('button','bia');b.setAttribute('aria-label','Xem '+i.title);
+  const m=new Image();m.loading='lazy';m.alt='';m.src=g+'/bia';b.append(m);b.onclick=()=>window.xemTo?window.xemTo(g):location.href=g+'/xem';
+  const t=el('div');t.append(el('h4','',i.title),el('small','',ph(i.seconds)+(i.at?' · '+new Date(i.at).toLocaleDateString('vi-VN'):'')));
+  const h=el('div','hang'),x=el('a','nut chinh','Xem');x.href=g+'/xem';const a=el('a','nut','Lưu vào máy');a.href=g+'/tai';h.append(x,a);t.append(h);r.append(b,t);d.append(r)}}
+window.__taiDsPhim=tai;
+for(const x of document.getElementById('buoc').children)x.addEventListener('click',()=>{document.body.dataset.b=x.dataset.b;try{sessionStorage.setItem('amb',x.dataset.b)}catch(e){}if(x.dataset.b==='4'&&!xong&&!window.__maySanSang)tai()});
+let bd='1';try{bd=sessionStorage.getItem('amb')||'1'}catch(e){}
+if(bd==='4'||matchMedia('(min-width:900px)').matches)(window.requestIdleCallback||(f=>setTimeout(f,400)))(()=>{if(!xong)tai()},{timeout:1500});
+})();
+</script>
+<script>
 // Mo cai nao load cai do: trang hien va bam duoc ngay, may ve nap tung file sau, nhuong luong giua cac file de dien thoai yeu khong dung hinh.
 window.__taiMay=(async()=>{const ds=['nguoi3d', 'mat', 'canh', 'phong', 'phongtro', 'nha', 'dien', 'vai', 'quanmi', 'do_vat', 'kho', 'canh_duhoc', 'canh_cotich', 'canh_cu', 'canh_them', 'cam_tay', 'hinh_do', 'dien_vien', 'may', 've_them'];const dem=document.getElementById('dem');if(dem)dem.textContent='Đang tải máy vẽ…';
-const ma=await Promise.all(ds.map(f=>fetch('/am/'+f+'.js').then(r=>{if(!r.ok)throw Error(f);return r.text()})));
+const layF=async f=>{for(let k=0;k<2;k++){try{const r=await fetch('/am/'+f+'.js',{signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(f);return await r.text()}catch(e){if(k)throw e}}};const ma=await Promise.all(ds.map(layF));
 for(const t of ma){const s=document.createElement('script');s.textContent=t;document.head.append(s);s.remove();await new Promise(r=>setTimeout(r,0))}})();
 </script>
 <script>
-__taiMay.then(()=>{
+__taiMay.catch(e=>{const d=document.getElementById('dem');if(d)d.textContent='Chưa tải được máy vẽ ('+String(e.message||e).slice(0,60)+'). Phần Phim vẫn xem được, bấm tải lại trang để dựng phim.'});__taiMay.then(()=>{window.__maySanSang=1;
 const $=i=>document.getElementById(i),noi=s=>{s=String(s==null?'':s);if(/is not a function|is not defined|Cannot read|Cannot set|undefined|null|TypeError|ReferenceError|SyntaxError/.test(s)){console.error(s);s='Máy bị kẹt một chút, kịch bản vẫn dựng được. Thử tải lại trang nếu còn lặp.'}const n=$('nhac_');n.textContent=s;n.classList.add('hien');clearTimeout(n.h);n.h=setTimeout(()=>n.classList.remove('hien'),3200)};
 const chuanBao=b=>[...new Set((Array.isArray(b)?b:b?[b]:[]).filter(x=>x!=null&&String(x).trim()).map(String))];
 const hoiBao=b=>{b=chuanBao(b);return !b.length||confirm('Còn '+b.length+' chỗ cần xem lại:\n- '+b.slice(0,8).join('\n- ')+(b.length>8?'\n… và '+(b.length-8)+' chỗ nữa':'')+'\n\nVẫn dựng phim?')}
@@ -95,7 +124,7 @@ const dang=(k,p)=>{const chu=Math.round(p*(k==='ke'?250:215)/10)*10;return `Đ�
 TÊN: tên phim, dưới 8 chữ
 ${k==='ke'?'KIỂU: một người kể\nKHUNG: DÒNG CHỮ TRÊN | DÒNG CHỮ DƯỚI      (mỗi dòng dưới 6 chữ, đọc là tò mò)\n':''}VAI: Tên = kiểu nhân vật; Tên = kiểu nhân vật
 ${k==='ke'?'NGƯỜI KỂ: Tôi\n':''}CẢNH: tên nơi, buổi | ${k==='ke'?'Tên người có mặt':'Tên, Tên'}
-${k==='ke'?`KỂ: câu kể | Tên (nét mặt, cử chỉ); Tên (nét mặt, cử chỉ)      (tối đa 3 người, thêm chữ "nói" nếu người đó đang nói)
+${k==='ke'?`KỂ: câu kể | Tên (nét mặt, cử chỉ); Tên (nét mặt, cử chỉ)      (người theo kịch bản, cảnh đông ghi đủ mọi người, thêm chữ "nói" nếu người đó đang nói)
 KỂ: câu kể | VÀO: Tên (nét mặt)                    (người đó bước vào)
 KỂ: câu kể | NỔI BẬT: Tên (nét mặt, cử chỉ)        (một mình trên nền rực rỡ, hợp câu mở đầu)
 KỂ: câu kể | HÌNH: đồ vật (CHỮ NGẮN)               (hiện một đồ vật)`:`[Tên: cử chỉ, nét mặt]                (hành động, viết TRƯỚC câu nói hoặc câu kể đi cùng)
