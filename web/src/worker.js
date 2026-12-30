@@ -738,7 +738,7 @@ const trang = (h, nd) => {
     b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;background:#b45309;color:#fff;border-radius:12px;padding:12px 18px;font:700 15px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.25)';
     b.textContent='Tài khoản chưa kích hoạt email hoặc đã bị thu hồi quyền — chưa dựng phim được.';document.body.append(b);}
   </script>`;
-  let out = h.replace(/(<\/body>\s*)?<\/html>\s*$/, () => CHUNG + SUA_CANH + thanh + '</body></html>');
+  let out = h.replace(/(<\/body>\s*)?<\/html>\s*$/, () => CHUNG + (h.includes('window.CANH') ? SUA_CANH : '') + thanh + '</body></html>');
   if (/<head[^>]*>/i.test(out)) out = out.replace(/<head[^>]*>/i, m => m + dau);
   else out = dau + out;
   if (nd && nd.thb) {
