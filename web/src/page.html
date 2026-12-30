@@ -678,6 +678,13 @@ function parse(text) {
     cur.push(line);
   }
   if (cur.length) groups.push(cur);
+  // Nhiều vai đối thoại: mỗi dòng "Tên: thoại" một Ô riêng, panel đủ từng người
+  const _spk=/^([A-ZÀ-Ỹ][\wÀ-ỹ]{0,15}(?: [A-ZÀ-Ỹa-zà-ỹ][\wÀ-ỹ]{0,15}){0,3})\s*:\s*(\S.*)$/;
+  const _exp=[];
+  for(const g of groups){const d=g.map(l=>l.match(_spk));
+    if(g.length>=2&&d.every(Boolean)&&new Set(d.map(m=>m[1].trim())).size>=2){for(const m of d)_exp.push([m[1].trim(),m[0].trim()]);}
+    else _exp.push(g);}
+  groups.length=0; groups.push(..._exp);
   groups.forEach((g, gi) => {
     let head = g[0];
     const mi = head.match(/^(.*?@[A-Za-z0-9_./-]+)\s+([^@].*)$/);
@@ -798,7 +805,7 @@ function giongMacDinhVT(ten){const s=ten.toLowerCase();
  if(/^(anh|chàng|nam)/.test(s))return'clone:nam_thanh_nien_clone.wav';
  return'auto:nam';}
 function vePanelNV(blocks){
- const dem={}; for(const b of blocks){const m=(b.say||'').match(/^\s*([A-ZÀ-Ỹ][\wÀ-ỹ ]{0,24}?)\s*:\s*/); if(m)dem[m[1].trim()]=(dem[m[1].trim()]||0)+1;}
+ const dem={}; for(const b of blocks){for(const m of (b.say||'').matchAll(/(?:^|\s)([A-ZÀ-Ỹ][\wÀ-ỹ]{0,15}(?: [A-ZÀ-Ỹa-zà-ỹ][\wÀ-ỹ]{0,15}){0,3})\s*:\s*/g))dem[m[1].trim()]=(dem[m[1].trim()]||0)+1;}
  const ds=Object.entries(dem); const host=$('nvGiong'); if(!host)return;
  window._giongVaiVT=window._giongVaiVT||JSON.parse(localStorage.getItem('vt_giong_vai')||'{}');
  if(!ds.length){host.innerHTML='';return;}

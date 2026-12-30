@@ -70,6 +70,17 @@ def parse(text):
         cur.append(line)
     if cur:
         groups.append(cur)
+    # Nhiều vai đối thoại: mỗi dòng "Tên: thoại" là một Ô riêng, không gộp cả nhà vào một ô đọc
+    _spk = re.compile(r'^([A-ZÀ-Ỹ][\wÀ-ỹ]{0,15}(?: [A-ZÀ-Ỹa-zà-ỹ][\wÀ-ỹ]{0,15}){0,3})\s*:\s*(\S.*)$')
+    _expanded = []
+    for g in groups:
+        _dlg = [_spk.match(l) for l in g]
+        if len(g) >= 2 and all(_dlg) and len({m.group(1).strip() for m in _dlg}) >= 2:
+            for m in _dlg:
+                _expanded.append([m.group(1).strip(), m.group(0).strip()])
+        else:
+            _expanded.append(g)
+    groups = _expanded
     for gi, g in enumerate(groups):
         head = g[0]
         g = list(g)

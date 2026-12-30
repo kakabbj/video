@@ -1092,6 +1092,8 @@ def make(job, outdir):
     def _giong_cau(txt):
         m = re.match(r'^\s*([A-ZÀ-Ỹ][\wÀ-ỹ ]{0,24}?)\s*:\s*', txt or '')
         return gv.get(m.group(1).strip()) if m else None
+    # bỏ tên người nói khỏi lời đọc, giọng đã gắn theo nhân vật
+    say_txt = [re.sub(r'^\s*[A-ZÀ-Ỹ][\wÀ-ỹ ]{0,24}?\s*:\s*', '', x) if _giong_cau(x) else x for x in say_txt]
     _voices = [_giong_cau(x) or job.get('voice') or d.get('voice') or 'auto:nam' for x in say_txt]
     if len(set(_voices)) <= 1:
         wavs = tts_all(say_txt, _voices[0] if _voices else 'auto:nam', work)
