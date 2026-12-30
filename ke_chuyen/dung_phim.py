@@ -194,8 +194,33 @@ def doc_wav(p):
     if len(x) < 2000 or np.abs(x).max() < 1e-4: return np.zeros(max(len(x), SR), np.float32)
     e = np.convolve(np.abs(x), np.ones(441) / 441, 'same'); w = np.nonzero(e > max(.003, .02 * e.max()))[0]
     x = x[max(0, w[0] - 1500): w[-1] + 3000].copy(); n = min(400, len(x) // 4); x[:n] *= np.linspace(0, 1, n); n = min(1500, len(x) // 3); x[-n:] *= np.linspace(1, 0, n)
-    b, a = butter(2, 80 / (SR / 2), 'high'); x = lfilter(b, a, x); act = np.abs(x) > .03 * np.abs(x).max(); x = x / (np.sqrt((x[act] ** 2).mean()) + 1e-9) * .17
-    return (np.tanh(x * 1.4) / 1.4).astype(np.float32)
+    b, a = butter(2, 80 / (SR / 2), 'high'); x = lfilter(b, a, x)
+    x = am_am(x)  # giọng ấm: dày trầm, bớt chói, vang phòng rất nhẹ
+    act = np.abs(x) > .03 * np.abs(x).max(); x = x / (np.sqrt((x[act] ** 2).mean()) + 1e-9) * .17
+    return (np.tanh(x * 1.15) / 1.15).astype(np.float32)
+
+def _shelf(x, f0, db, loai):
+    # biquad shelf RBJ: loai 'low' tăng trầm ấm, 'high' giảm chói
+    A = 10 ** (db / 40); w = 2 * np.pi * f0 / SR; cw, sw = np.cos(w), np.sin(w)
+    al = sw / 2 * np.sqrt(2); sq = 2 * np.sqrt(A) * al
+    if loai == 'low':
+        b = [A * ((A + 1) - (A - 1) * cw + sq), 2 * A * ((A - 1) - (A + 1) * cw), A * ((A + 1) - (A - 1) * cw - sq)]
+        a = [(A + 1) + (A - 1) * cw + sq, -2 * ((A - 1) + (A + 1) * cw), (A + 1) + (A - 1) * cw - sq]
+    else:
+        b = [A * ((A + 1) + (A - 1) * cw + sq), -2 * A * ((A - 1) + (A + 1) * cw), A * ((A + 1) + (A - 1) * cw - sq)]
+        a = [(A + 1) - (A - 1) * cw + sq, 2 * ((A - 1) - (A + 1) * cw), (A + 1) - (A - 1) * cw - sq]
+    return lfilter(np.array(b) / a[0], np.array(a) / a[0], x)
+
+def am_am(x):
+    """Ấm giọng không đổi cao độ: +3dB trầm 220Hz, -2.5dB chói 6.5kHz,
+    vang phòng rất nhẹ (2 phản xạ sớm 23/37ms, mức 0.05/0.03) cho cảm giác
+    gần micro trong nhà như kênh mẫu; nén mềm ở bước sau."""
+    y = _shelf(x.astype(np.float64), 220, 3.0, 'low')
+    y = _shelf(y, 6500, -2.5, 'high')
+    r = y.copy()
+    for ms, g in ((23, .05), (37, .03)):
+        k = int(SR * ms / 1000); r[k:] += y[:-k] * g
+    return r.astype(np.float32)
 
 # ---------------- tiếng động ----------------
 rg = np.random.default_rng(7)
