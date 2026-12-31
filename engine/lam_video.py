@@ -1151,6 +1151,25 @@ def make(job, outdir):
             tail[a0:a0 + len(snd)] += snd[:len(tail) - a0]
     audio.append(tail)
     mix = np.concatenate(audio)
+    # tiếng động ghi trong kịch bản (dòng TIẾNG:) phát đúng lúc ô của nó bắt đầu, không đọc/phụ đề
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'ke_chuyen'))
+        import dung_phim as _D
+        for bi_, s0, s1 in timeline:
+            for _tx in blocks[bi_].get('tieng') or []:
+                _s = _tx.lower(); _da = 0
+                for _pat, _ma in [(r'nước|dội|tắm|gáo', 'nuoc'), (r'gió|bão', 'vut'), (r'bếp lửa|lửa nổ|tí tách', 'bep_lua'),
+                                  (r'đồng hồ|tích tắc', 'dong_ho'), (r'gà gáy', 'ga_gay'), (r'gà', 'ga_cuc'), (r'chim', 'chim_hot'),
+                                  (r'chó|sủa', 'cho_sua'), (r'mèo', 'meo_keu'), (r'chuông', 'ting'), (r'cửa', 'dong_cua'),
+                                  (r'mưa', 'mua_roi'), (r'vỗ tay', 'vo_tay'), (r'cười', 'cuoi_o')]:
+                    if re.search(_pat, _s):
+                        _fx = _D.tieng(_ma).astype(np.float32) * .8
+                        if _D.SR != sr:
+                            _fx = np.interp(np.linspace(0, len(_fx) - 1, int(len(_fx) * sr / _D.SR)), np.arange(len(_fx)), _fx).astype(np.float32)
+                        _a0 = int((s0 + _da * .35) * sr); _da += 1
+                        mix[_a0:_a0 + len(_fx)] += _fx[:max(0, len(mix) - _a0)]
+    except Exception as _e:
+        log('Tiếng động kịch bản bỏ qua:', _e)
     for st in sfx:                                                 # tiếng vút nhẹ lấp khoảng lặng khi lùi máy / sang bảng
         a0 = int(st * sr); w_ = whoosh(sr)[:max(0, len(mix) - a0)]
         mix[a0:a0 + len(w_)] += w_

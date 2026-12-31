@@ -101,11 +101,15 @@ def parse(text):
             big, small = small, ''
         if not big and imgs and imgs[0].lower() == 'logo':
             big = 'Inbox ngay nhé!'
+        _tieng_rx = re.compile(r'^\(?\s*(?:TIẾNG|Âm thanh|Tiếng động|SFX)\s*:\s*([^)]+)\)?\.?$', re.I)
+        tieng = [m.group(1).strip() for l in g if (m := _tieng_rx.match(l))]
+        g = [l for l in g if not _tieng_rx.match(l)] or g
+        head = g[0]
         items = [ITEM_RX.sub('', l).strip() for l in g[1:] if ITEM_RX.match(l)]
         says = [l for l in g[1:] if not ITEM_RX.match(l)]
         kind = KIND.get((imgs[0] if imgs else '').lower())
         say = ' '.join(says).strip() or ' '.join(p for p in parts if p)
-        b = {'big': big, 'small': small, 'say': say, 'num': num,
+        b = {'big': big, 'small': small, 'say': say, 'num': num, 'tieng': tieng,
              'img': None if kind else (imgs[0] if imgs else None), 'cta': bool(imgs and imgs[0].lower() == 'logo')}
         if kind:
             ok = len(items) >= (3 if kind == 'sosanh' else 2)

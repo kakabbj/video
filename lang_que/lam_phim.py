@@ -34,7 +34,7 @@ def _pool_cua(ten, desc):
     elif re.search(r'(^|\s)(bố|cha)(\s|$)', t) or re.match(r'ba(\s|$)', desc.strip().lower()): vai = 'bo'; tuoi = 'trung'  # 'Chu Ba' la chu, khong phai ba
     elif m_tuoi:
         a = int(m_tuoi.group(1)); tuoi = 'be' if a <= 11 else 'thanh' if a <= 39 else 'trung' if a <= 59 else 'gia'; vai = None
-    elif re.search(r'(bé|nhóc|con nít)', t): tuoi = 'be'; vai = None
+    elif re.search(r'(^|\s)(cu|bé|nhóc|con nít|sún|tí|tũn|bống|mít)(\s|$)', t): tuoi = 'be'; vai = None; nu = nu or bool(re.search(r'(^|\s)(bống|mít)(\s|$)', t))
     elif re.search(r'(cụ|ông|bà|già)', t): tuoi = 'gia'; vai = None
     elif re.search(r'(^|\s)(anh|chị|em|cô gái|chàng)(\s|$)', t): tuoi = 'thanh'; vai = None
     elif re.search(r'(^|\s)(bác|chú|dì|thím)(\s|$)', t): tuoi = 'trung'; vai = None
@@ -63,7 +63,11 @@ def parse(script):
         if m:
             if cur is None: cur = {'noi': '', 'anh': '', 'loi': []}; canh.append(cur)
             cur['anh'] = m.group(1).strip(); continue
-        if re.match(r'(VAI|KIỂU|KHUNG|NHẠC|ĐẠO CỤ|CÓ|TIẾNG|KẾT|BÀI ĐĂNG)\s*:', l, re.I): continue
+        m = re.match(r'(?:TIẾNG|Âm thanh|Tiếng động|SFX)\s*:\s*(.+)', l, re.I) or re.match(r'\(\s*(?:TIẾNG|Âm thanh|Tiếng động|SFX)\s*:\s*([^)]+)\)', l, re.I)
+        if m:
+            if cur is None: cur = {'noi': 'làng quê', 'anh': 'sân nhà quê, bếp lửa ấm', 'loi': []}; canh.append(cur)
+            cur['loi'].append({'ten': 'TIẾNG', 'loi': '', 'tieng': m.group(1).strip()}); continue
+        if re.match(r'(VAI|KIỂU|KHUNG|NHẠC|ĐẠO CỤ|CÓ|KẾT|BÀI ĐĂNG)\s*:', l, re.I): continue
         m = re.match(r'KỂ\s*:\s*(.+)', l, re.I)
         if m:
             if cur is None: cur = {'noi': '', 'anh': '', 'loi': []}; canh.append(cur)
@@ -118,7 +122,7 @@ def lam(jobdir, out):
     ten, nhanvat, canh = parse(job['script'])
     if not canh: raise RuntimeError('Kịch bản chưa có cảnh nào đúng dạng CẢNH/ẢNH/thoại.')
     os.makedirs(out, exist_ok=True); tam = os.path.join(out, '_tam'); os.makedirs(tam, exist_ok=True)
-    loi = [l for c in canh for l in c['loi']]
+    loi = [l for c in canh for l in c['loi'] if l['ten'] != 'TIẾNG']
     giong, kt = D.doc_giong(loi, tam)
     # timeline: moi cau + 0.35s nghi, dau canh +0.4s
     t = 0.0; gi = 0; subs = []; scene_spans = []
@@ -126,6 +130,16 @@ def lam(jobdir, out):
     for c in canh:
         t0 = t; t += 0.4
         for l in c['loi']:
+            if l['ten'] == 'TIẾNG':
+                s = l.get('tieng', '').lower()
+                for pat, ma in [(r'nước|dội|tắm|gáo', 'nuoc'), (r'gió|bão', 'vut'), (r'bếp lửa|lửa nổ|tí tách', 'bep_lua'),
+                                (r'đồng hồ|tích tắc', 'dong_ho'), (r'gà gáy', 'ga_gay'), (r'gà', 'ga_cuc'), (r'chim', 'chim_hot'),
+                                (r'chó|sủa', 'cho_sua'), (r'mèo', 'meo_keu'), (r'chuông', 'ting'), (r'cửa', 'dong_cua'), (r'mưa', 'mua_roi')]:
+                    if re.search(pat, s):
+                        fx = D.tieng(ma) * .8; need = int((t + len(fx) / D.SR + 1) * D.SR)
+                        if need > len(audio): audio = np.concatenate([audio, np.zeros(need - len(audio) + D.SR * 8)])
+                        i = int(t * D.SR); audio[i:i + len(fx)] += fx[:max(0, len(audio) - i)]; t += .35
+                t += .55; continue
             x = giong[gi]; gi += 1; d = len(x) / D.SR
             need = int((t + d + 1) * D.SR)
             if need > len(audio): audio = np.concatenate([audio, np.zeros(need - len(audio) + D.SR * 8)])
