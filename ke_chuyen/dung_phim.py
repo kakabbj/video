@@ -184,10 +184,10 @@ def doc_giong(loi, work):
             sys.path.insert(0, os.path.join(GOC, 'engine'))
             import giong_vieneu as _gv
             _rec = _gv.tim(gb); _p = os.path.join(work, f'g{i:03d}_vn.wav')
-            if _rec and _gv.doc_cloud(chu, _rec['id'], _p) and co_tieng(_p):
-                log('  giọng VieNeu cloud:', _rec['ten']); f = [_p]; g = gb
+            if _rec and _gv.doc_local(tts, chu, _rec, _p) and co_tieng(_p):
+                log('  giọng VieNeu local:', _rec['ten']); f = [_p]; g = gb
             else:
-                log('  VieNeu cloud chưa đọc được (thiếu khoá/hết hạn mức), dùng giọng cũ đúng giới')
+                log('  VieNeu local chưa đọc được, dùng giọng cũ đúng giới')
                 gb = 'Ngọc Huyền' if (_rec and _rec['gioi'] == 'nữ') else 'Hải Đăng'; g = chon_giong(gb)
         else:
             g = chon_giong(gb)
@@ -564,7 +564,6 @@ def dung_phim3d(job, out):
 if __name__ == '__main__':
     job = json.load(open(sys.argv[1], encoding='utf-8'))
     out = sys.argv[2]; os.makedirs(out, exist_ok=True)
-    if isinstance(job, dict) and job.get('vieneu_key'): os.environ['VIENEU_API_KEY'] = job.pop('vieneu_key')
     try: info = dung_phim3d(job, out) if job.get('loai') == 'phim3d' else dung(job, out)
     except Exception as e:
         import traceback; traceback.print_exc(); info = {'ok': False, 'loai': 'ke_chuyen', 'error': ('' if isinstance(e, RuntimeError) else 'Máy dựng gặp lỗi, hãy bấm Thử dựng lại. Chi tiết: ') + str(e)[:400]}

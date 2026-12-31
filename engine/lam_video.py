@@ -123,16 +123,19 @@ def tts_all(texts, voice, work):
                 w.writeframes(tone.tobytes())
         return outs
     if voice and voice.startswith('vieneu:'):
+        # 107 giọng VieNeu đọc local bằng gói vieneu: mẫu sẵn trong repo làm ref
         sys.path.insert(0, HERE)
         import giong_vieneu as _gv
         _r = _gv.tim(voice)
-        if _r and all(_gv.doc_cloud(t, _r['id'], o) for t, o in zip(texts, outs)):
-            return outs
-        voice = 'Ngọc Huyền' if (_r and _r['gioi'] == 'nữ') else 'Hải Đăng'
+        _mau = os.path.join(HERE, 'assets', 'giong_vieneu107', (_r['id'] + '.mp3') if _r else '')
+        if _r and os.path.exists(_mau):
+            voice = 'clone:vieneu107/' + _r['id'] + '.mp3'
+        else:
+            voice = 'Ngọc Huyền' if (_r and _r['gioi'] == 'nữ') else 'Hải Đăng'
     jf = os.path.join(work, 'tts.json')
     job = {'texts': texts, 'outs': outs, 'voice': voice or 'auto:nam'}
     if voice and voice.startswith('clone:'):                     # giọng nhân bản từ file ghi âm trong kho
-        src = os.path.join(HERE, 'assets', 'giong', voice[6:])
+        src = os.path.join(HERE, 'assets', voice[6:].replace('vieneu107/', 'giong_vieneu107/', 1) if voice[6:].startswith('vieneu107/') else os.path.join('giong', voice[6:]))
         if not os.path.exists(src):
             raise RuntimeError('Không tìm thấy file giọng mẫu: ' + voice[6:])
         ref = os.path.join(work, 'giong_mau.wav')
@@ -1293,7 +1296,6 @@ def make(job, outdir):
 
 if __name__ == '__main__':
     job = json.load(open(sys.argv[1], encoding='utf-8'))
-    if isinstance(job, dict) and job.get('vieneu_key'): os.environ['VIENEU_API_KEY'] = job.pop('vieneu_key')
     out = sys.argv[2] if len(sys.argv) > 2 else 'out'
     try:
         make(job, out)
