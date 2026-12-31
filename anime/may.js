@@ -482,13 +482,14 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
    const canhTam=c.id==='nha_tam_que'||hienDs.some(p=>coCu(p,'tắm')||coCu(p,'dội nước')||coCu(p,'kỳ lưng'));
    const canhNgu=c.id==='phong_ngu_que'||hienDs.some(p=>coCu(p,'chui chăn')||coCu(p,'nằm'));
    if(canhTam&&hienDs.length){
-    const giup=hienDs.find(p=>coCu(p,'dội nước')||coCu(p,'kỳ lưng'));
+    const giup=hienDs.find(p=>coCu(p,'dội nước')||coCu(p,'kỳ lưng'))||(c.id==='nha_tam_que'?hienDs.filter(p=>/^(me|ba|bo|ong)/.test(p.vai||'')).sort((a,b)=>((VAI[b.vai]||{}).sc||1)-((VAI[a.vai]||{}).sc||1))[0]||hienDs[1]:null);
     let tam=hienDs.find(p=>p!==giup&&coCu(p,'tắm'))||hienDs.filter(p=>p!==giup).sort((a,b)=>((VAI[a.vai]||{}).sc||1)-((VAI[b.vai]||{}).sc||1))[0];
     if(tam){
      for(const p of hienDs)if(p!==tam&&p!==giup)p.hien=[]; // thừa trong nhà tắm: ra ngoài cửa, chỉ còn tiếng
      datCho(tam,-.50,3.52,-.30);
      tam.ev.unshift({t:t0,cu:['tắm','run']});tam.vat=tam.vat.filter(v=>v[1]!=='khan');
-     const eKy=giup&&giup.ev.find(e=>(e.cu||[]).includes('kỳ lưng'));
+     let eKy=giup&&giup.ev.find(e=>(e.cu||[]).includes('kỳ lưng'));
+     if(giup&&!eKy){eKy={t:t0+(t-t0)*.45,cu:['kỳ lưng']};giup.ev.push(eKy);} // cảnh tắm luôn có shot kỳ lưng sau dội nước, không phụ thuộc câu chữ
      if(eKy){tam.ev.push({t:eKy.t,cu:['tắm','run','quay lưng']});giup.vat.push([eKy.t,null]);} // kỳ lưng: quay lưng, bỏ gáo, tay chà lưng
      if(giup){datCho(giup,.30,3.28,1.02);
       giup.ev.unshift({t:t0,cu:['dội nước']}); // shot dội rõ ngay đầu cảnh tắm, kỳ lưng mới chuyển sau
@@ -502,6 +503,7 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
     // người nằm cạnh: tên/kinship nhắc sau "cạnh" trong mô tả chui chăn
     const mCanh=txAll.match(/chui[^.]*cạnh\s+([^\s,.]+(?:\s+[^\s,.]+)?)/i);
     if(mCanh){const q=hienDs.find(p=>!nam.includes(p)&&(coTu(bo(mCanh[1]),bo(p.ten))||bo(p.ten).startsWith(bo(mCanh[1]).split(' ')[0])));if(q)nam.push(q);}
+    if(c.id==='phong_ngu_que'&&nam.length<2){const q=hienDs.find(p=>!nam.includes(p)&&/^(ba|ong)/.test(p.vai||''));if(q)nam.push(q);}
     nam=nam.slice(0,2);
     nam.forEach((p,i)=>{datCho(p,i?1.78:.88,4.28,0);p.ev.unshift({t:t0,cu:['nằm','chui chăn']});p.vat=p.vat.filter(v=>v[1]!=='khan');});
     const conLai=hienDs.filter(p=>!nam.includes(p));
