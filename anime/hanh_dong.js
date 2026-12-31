@@ -98,13 +98,27 @@ function veHanhDong(g,cam,L,t,canhId){
   const hieu=new Set(cu.map(k=>HIEU_CU[k]).filter(Boolean));
   if(canhId==='nha_tam_que'&&(cu.includes('run')||cu.includes('tắm')||cu.includes('ngồi')))hieu.add('tam_chau');
   for(const h of hieu){
-   if(h==='doi_nuoc'){const m=ganNhat(n),dich=m?diem(m,2,.24):[tay[0]+90*s,tay[1]+120*s];const mieng=[tay[0]+(dich[0]>tay[0]?34:-34)*s,tay[1]-16*s];dongNuoc(mieng,dich,26*s);hoi(dich[0],dich[1]-30*s,s*1.2);}
-   else if(h==='ky_lung'){const m=ganNhat(n),lung=m?[diem(m,0)[0],(diem(m,2)[1]+diem(m,0)[1])/2]:tay;
-    bot(lung[0],lung[1],s*1.15); // bọt xà phòng trên lưng người được kỳ
-    g.save();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=5*s;g.beginPath();
-    g.arc(lung[0],lung[1],44*s,t*7,t*7+4.2);g.stroke();g.restore();}
-   else if(h==='tam_chau'){ // chậu lớn vẽ phủ nửa dưới: người ngồi TRONG chậu, chỉ đầu/thân trên ló ra
-    const cx=hong[0],top=hong[1]-36*s,rw=180*s,rh=205*s,cy=top+rh*.62;
+   if(h==='doi_nuoc'){const m=ganNhat(n),dich=m?diem(m,2,.24):[tay[0]+90*s,tay[1]+120*s];
+    // gáo vẽ rõ nghiêng trên đầu người tắm + dòng nước dày, không núp sau đầu người dội
+    const gx=dich[0]+(tay[0]>dich[0]?86:-86)*s,gy=dich[1]-118*s,mieng=[gx+(dich[0]>gx?30:-30)*s,gy+26*s];
+    g.save();g.translate(gx,gy);g.rotate((dich[0]>gx?1:-1)*.85);
+    g.strokeStyle='#7a4a26';g.lineWidth=13*s;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.lineTo(96*s,-34*s);g.stroke();
+    g.fillStyle='#8a5a30';g.beginPath();g.ellipse(0,0,52*s,40*s,0,0,7);g.fill();
+    g.fillStyle='#c98c50';g.beginPath();g.ellipse(0,-8*s,44*s,30*s,0,0,7);g.fill();
+    g.fillStyle='#8fd0f0';g.beginPath();g.ellipse(6*s,-12*s,36*s,22*s,0,0,7);g.fill();g.restore();
+    dongNuoc(mieng,dich,36*s);hoi(dich[0],dich[1]-30*s,s*1.2);}
+   else if(h==='ky_lung'){const m=ganNhat(n),lung=m?[diem(m,0)[0]+(hong[0]>diem(m,0)[0]?26:-26)*s,(diem(m,2)[1]+diem(m,0)[1])/2-14*s]:tay;
+    // khăn kỳ chà vòng trên lưng quay ra + bọt xà phòng đúng lưng
+    const kx=lung[0]+Math.cos(t*8)*30*s,ky=lung[1]+Math.sin(t*8)*22*s;
+    g.save();g.translate(kx,ky);g.rotate(Math.sin(t*8)*.5);g.fillStyle='#ffe9a8';
+    g.beginPath();g.roundRect(-54*s,-34*s,108*s,68*s,20*s);g.fill();
+    g.fillStyle='#f2b84b';g.fillRect(-54*s,-8*s,108*s,14*s);
+    g.strokeStyle='#c98a2e';g.lineWidth=6*s;g.beginPath();g.roundRect(-54*s,-34*s,108*s,68*s,20*s);g.stroke();g.restore();
+    bot(lung[0],lung[1],s*1.25);
+    g.save();g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=6*s;g.beginPath();
+    g.arc(lung[0],lung[1],52*s,t*8,t*8+4.2);g.stroke();g.restore();}
+   else if(h==='tam_chau'){ // chậu thấp vừa: người ngồi TRONG chậu, thấy rõ đầu + thân trên, không che mất người
+    const cx=hong[0],top=hong[1]+14*s,rw=148*s,rh=132*s,cy=top+rh*.62;
     g.save();
     g.fillStyle='#9c3a2c';g.beginPath();g.moveTo(cx-rw,top);g.quadraticCurveTo(cx-rw*.92,cy+rh*.9,cx,cy+rh*.95);
     g.quadraticCurveTo(cx+rw*.92,cy+rh*.9,cx+rw,top);g.closePath();g.fill();

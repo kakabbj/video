@@ -432,7 +432,8 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
    // câu có tiếng
    const v=t+(i===0||c.muc.slice(0,i).every(y=>y.i===undefined)?.22:.05),het=v+d+nghi,y0=t;tl.noi.push({t:v,i:x.i});const ph=PHAN(x.hien),tong=ph.reduce((a,p)=>a+p.length+4,0);let q=v;ph.forEach((p,k)=>{const e=k===ph.length-1?v+d+.12:q+d*(p.length+4)/tong;tl.phude.push({t0:q-(k?0:.06),t1:e,s:x.k==='noi'?(k?'':'“')+p+(k===ph.length-1?'”':''):p,noi:x.k==='noi'});q=e;});
    if(x.k==='noi'){lastAi=x.ai;if(!P[x.ai])them(x.ai);const p=P[x.ai];if(!p.cho)xepNhom([x.ai]);p.noi.push([v,v+d]);const e=x.e||doanE(x.hien)||'n';
-     const hd=hanhDongLoi(x.hien,x.ai,P),cho=lamCho.splice(0);
+     let hd=hanhDongLoi(x.hien,x.ai,P);if(hd&&['dội nước','kỳ lưng','tắm'].includes(hd.cu)&&c.id!=='nha_tam_que')hd=null; // nhắc tắm/dội trong thoại ngoài nhà tắm không diễn thật
+     const cho=lamCho.splice(0);
      const gCho=[...new Set(cho.filter(lc=>lc.ten===x.ai).flatMap(lc=>lc.cu||[]))];
      const g0=gCho.length?gCho:x.cu&&x.cu.length?x.cu:hd&&hd.ai===x.ai?[hd.cu]:cuTheoCam(e,x.hien,dem),g=[...g0.filter(k=>k!=='nói'),'nói'];
      cu(x.ai,v-.05,{...LAY(x),e,cu:g});diCoMucDich(p,v,d,x.tx,g0);toiDich(p,g0,x.tx||x.hien,v);
@@ -485,12 +486,12 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
     let tam=hienDs.find(p=>p!==giup&&coCu(p,'tắm'))||hienDs.filter(p=>p!==giup).sort((a,b)=>((VAI[a.vai]||{}).sc||1)-((VAI[b.vai]||{}).sc||1))[0];
     if(tam){
      for(const p of hienDs)if(p!==tam&&p!==giup)p.hien=[]; // thừa trong nhà tắm: ra ngoài cửa, chỉ còn tiếng
-     datCho(tam,-.30,3.38,-.42);
+     datCho(tam,-.50,3.52,-.30);
      tam.ev.unshift({t:t0,cu:['tắm','run']});tam.vat=tam.vat.filter(v=>v[1]!=='khan');
      const eKy=giup&&giup.ev.find(e=>(e.cu||[]).includes('kỳ lưng'));
      if(eKy){tam.ev.push({t:eKy.t,cu:['tắm','run','quay lưng']});giup.vat.push([eKy.t,null]);} // kỳ lưng: quay lưng, bỏ gáo, tay chà lưng
-     if(giup){datCho(giup,.34,3.16,1.05);
-      if(!coCu(giup,'dội nước')&&!coCu(giup,'kỳ lưng'))giup.ev.unshift({t:t0,cu:['dội nước']});
+     if(giup){datCho(giup,.30,3.28,1.02);
+      giup.ev.unshift({t:t0,cu:['dội nước']}); // shot dội rõ ngay đầu cảnh tắm, kỳ lưng mới chuyển sau
       giup.vat=[[t0,'gao_nuoc'],...giup.vat.filter(v=>v[0]>t0)];}
      for(const s of tl.shots)if(s.ci===ci&&!['ket','chu','xoay','bang','hinh'].includes(s.k)){s.k='nhom';s.ai=[tam.ten,...(giup?[giup.ten]:[])];}
     }
@@ -510,13 +511,13 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
    // trạng thái giữ suốt cảnh
    const GIU_TT=['tắm','nằm','chui chăn','quấn khăn','quay lưng'],GIU_HD=['dội nước','kỳ lưng'];
    const TRAI=['đứng dậy','đi','chạy','bước tới','nhảy mừng','đạp xe'];
-   for(const p of Object.values(P)){p.vat.sort((a,b)=>a[0]-b[0]);let tt=null,hd=null;
+   for(const p of Object.values(P)){p.vat.sort((a,b)=>a[0]-b[0]);let tt=new Set(),hd=null;
     p.ev.sort((a,b)=>a.t-b.t);
     for(const e of p.ev){const cu=e.cu||[];
-     if(cu.some(k=>TRAI.includes(k))){tt=null;hd=null;continue;}
-     const ttMoi=GIU_TT.find(k=>cu.includes(k));if(ttMoi)tt=ttMoi;
+     if(cu.some(k=>TRAI.includes(k))){tt=new Set();hd=null;continue;}
+     for(const k of GIU_TT)if(cu.includes(k))tt.add(k); // giữ CẢ tắm + quay lưng, thoại sau không xoá quay lưng
      const hdMoi=GIU_HD.find(k=>cu.includes(k));if(hdMoi)hd=hdMoi;
-     if(tt)e.cu=[tt,...cu.filter(k=>k!==tt&&(k==='nói'||k==='run'||k==='quay lưng'))];
+     if(tt.size)e.cu=[...tt,...cu.filter(k=>!tt.has(k)&&(k==='nói'||k==='run'))];
      if(hd&&!e.cu.includes(hd)&&(cu.includes('nói')||!cu.length))e.cu=cu.includes('nói')?[hd,'nói']:[hd]; // đang dội/kỳ thì thoại vẫn dội/kỳ, không vẫy tay ngẫu nhiên
     }}
   }
