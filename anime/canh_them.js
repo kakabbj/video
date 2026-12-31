@@ -143,3 +143,75 @@ KHO.phong_ngu_que={ten:'Phòng ngủ quê, giường gỗ màn trắng',kenh:'du
   // tranh treo tường
   L.hop(-.35,1.65,4.95,.55,2.35,4.99,'#7a4a2c',3);L.hop(-.28,1.72,4.93,.48,2.28,4.95,'#bcd8b0',0);
   L.mem(.1,2.05,4.92,.16,.12,.01,'#e8a83a',6,.9);}};
+
+// ---- ao cá cắt lớp: nửa trên bờ ao vườn dừa, nửa dưới mặt cắt thấy nước/bùn đen/đất ----
+// trangThai: 'day' đầy nước bùn đen khí độc | 'can' phơi đáy nứt nẻ rắc vôi |
+// 'mua' đêm mưa cá phơi bụng | 'trong' nước trong cá khỏe. Dùng cho truyện nuôi cá,
+// giải thích ao hồ, bài học đời gắn kiến thức dưới mặt nước.
+function aoCaCatLop(L,tt){
+ const R=sr(tt.length*31+7),day=tt==='day',can=tt==='can',mua=tt==='mua',trong=tt==='trong';
+ // nền xa: vườn, nhà tranh, dừa, chuối, tre
+ datNen(L,'#6f9a55',11,3.55,16);
+ nha3(L,{x:-3.5,z:9.2,w:3.4,d:2.2,h:1.8,kieu:'tranh',cot:4});
+ cayCau(L,-3.5,6.2,4.1,1,1.2);cayCau(L,3.7,6.6,4.4,2,1.28);cayCau(L,-4.6,7.2,4.6,3,1.15);cayCau(L,4.8,8.0,4.8,4,1.2);
+ cayChuoi(L,3.55,4.15,1.65,2);cayChuoi(L,-3.7,4.35,1.45,3);khomTre(L,-5.2,6.8,4.4,14,4);khomTre(L,5.6,7.4,4.6,14,5);
+ cayTan(L,5.2,9.6,{h:3.1,r:1.6,s:6});cayTan(L,-5.8,10.2,{h:3.0,r:1.5,s:7});
+ bui(L,-2.15,3.95,.42);bui(L,2.3,4.0,.46);bui(L,-4.3,4.6,.5);bui(L,4.5,4.8,.52);
+ hangRao(L,-4.6,-1.7,3.92,.62);hangRao(L,1.8,4.7,3.92,.62);
+ // bờ ao nơi nhân vật đứng diễn
+ L.hop(-9,-.10,2.45,9,0,3.95,'#79a858',13);
+ L.hop(-9,-.16,2.38,9,-.02,2.50,'#8a6a44',13);
+ thamCo(L,-5,5,2.5,3.9,2600,{hoa:.04});
+ for(let i=0;i<26;i++){const x=-4.4+R()*8.8;L.mem(x,.012,2.55+R()*1.2,.09+R()*.13,.018,.07+R()*.08,R()<.5?'#8fbf62':'#5f9448',13,.8);}
+ // mặt ao (dải nước/đáy khô trước bờ)
+ const matAo=can?'#c9a876':mua?'#2c4a66':trong?'#3fa8b8':'#3d8fae';
+ L.hop(-9,-.10,1.55,9,-.035,2.45,matAo,can?13:9);
+ if(!can)for(let i=0;i<34;i++){const x=-4.6+R()*9.2,z=1.66+R()*.68;
+  L.hop(x,-.032,z,x+.22+R()*.4,-.026,z+.018,R()<.6?'#cfeef8':'#8fd0e4',9);}
+ if(can){ // vết nứt đáy ao + mảng vôi trắng
+  for(let i=0;i<46;i++){const x=-4.6+R()*9.2,z=1.62+R()*.74,a=R()*6.28,l=.16+R()*.34;
+   L.ong([x,-.028,z],[x+Math.cos(a)*l,-.028,z+Math.sin(a)*l*.5],.008,.005,'#7a5a38',0,5);}
+  for(let i=0;i<30;i++)L.mem(-4.3+R()*8.6,-.024,1.68+R()*.62,.08+R()*.16,.012,.05+R()*.08,'#efe9d6',0,.85);
+  L.tien(1.55,0,3.05,[[.17,0],[.23,.30],[.22,.30],[0,.26]],['#4f8fd0','#4f8fd0','#f4f1e4','#f4f1e4'],0,{n:22});
+  L.mem(-1.62,.20,3.12,.24,.20,.15,'#e8dcc0',0,.35);L.hop(-1.84,.30,2.96,-1.40,.40,2.97,'#3a8a5a');}
+ // MẶT CẮT LỚP ở tiền cảnh z=1.55: nước/đáy khô, bùn đen, đất, đá, rễ
+ const ZF=1.55;
+ const lop=(y0,y1,c,m=0)=>L.hop(-9,y0,ZF-.045,9,y1,ZF,c,m);
+ if(can){lop(-.66,-.04,'#bd9868',13);
+  for(let i=0;i<60;i++){const x=-4.8+R()*9.6,y=-.62+R()*.52,a=R()*6.28,l=.12+R()*.3;
+   L.ong([x,y,ZF+.004],[x+Math.cos(a)*l,y+Math.sin(a)*l*.7,ZF+.004],.007,.004,'#7a5a38',0,5);}
+  for(let i=0;i<16;i++)L.mem(-4.5+R()*9,-.16-R()*.42,ZF+.01,.15+R()*.26,.05+R()*.07,.018,'#f4f1e4',0,.85);
+ }else{lop(-.66,-.04,mua?'#274b66':trong?'#2f96ac':'#2f7f9e',9);
+  for(let i=0;i<26;i++)L.hop(-4.8+R()*9.6,-.14-R()*.44,ZF+.004,-4.2+R()*9.6,-.12-R()*.44,ZF+.012,'#bfe6f2',9);}
+ lop(-.98,-.66,can?'#6a5138':'#241a12',13);           // bùn đen tích khí độc
+ lop(-1.42,-.98,'#7a5636',13);lop(-1.95,-1.42,'#5f422a',13);
+ for(let i=0;i<70;i++){const x=-4.9+R()*9.8,y=-1.9+R()*1.75;
+  L.mem(x,y,ZF+.012,.035+R()*.075,.028+R()*.055,.02,R()<.5?'#9a7a52':'#4a3826',13,.85);}
+ for(let i=0;i<34;i++){const x=-4.7+i*.29+R()*.12;     // rễ cỏ bờ ao ăn xuống mặt cắt
+  L.ong([x,-.03,ZF+.014],[x+(R()-.5)*.22,-.34-R()*.3,ZF+.014],.007,.003,'#d8c8a0',0,5);}
+ const ca=(x,y,s,c,lat=1)=>{L.mem(x,y,ZF+.035,.21*s,.068*s,.026,c,0,1);
+  L.mem(x+.27*s*lat,y+.01*s,ZF+.03,.09*s,.085*s,.02,c,0,.7);
+  L.mem(x-.14*s*lat,y+.018*s,ZF+.062,.018*s,.018*s,.01,'#16202a',0,1);};
+ if(day||mua){ // cá trong lớp nước + bọt khí độc sủi từ bùn đen
+  ca(-1.7,-.34,1,'#7a8a92');ca(-.55,-.46,.85,'#8a9aa2',-1);ca(.75,-.36,.95,'#6f828c');ca(1.85,-.50,.8,'#93a5ac',-1);ca(0,-.24,.7,'#a8b6ba');
+  for(let i=0;i<44;i++)L.mem(-4.6+R()*9.2,-.94+R()*.78,ZF+.03,.016+R()*.03,.016+R()*.03,.012,'#d8ecd2',6,1);
+  for(const x of[-1.25,-.1,1.15]){L.mem(x,-.045,2.02,.13,.055,.09,'#8a9aa2',0,1); // cá ngoi đầu mặt ao
+   L.mem(x-.09,-.01,1.96,.022,.022,.02,'#16202a',0,1);}}
+ if(trong){ca(-1.6,-.36,1.05,'#e8944a');ca(-.4,-.48,.9,'#7ab8c8',-1);ca(.85,-.34,1,'#f0a85a');ca(1.95,-.50,.85,'#8ac8d8',-1);
+  for(const x of[-1.0,.25,1.45]){L.mem(x,-.02,2.05,.20,.07,.08,'#f0a85a',0,1);
+   L.mat([[x+.18,-.02,2.05],[x+.34,.10,2.05],[x+.30,-.05,2.05],[x+.18,-.05,2.05]],'#e07a34');}}
+ if(mua)for(let i=0;i<9;i++){const x=-3.4+i*.85+R()*.3; // cá phơi bụng trắng mặt ao
+  L.mem(x,-.018,1.86+R()*.44,.20,.035,.075,'#f2eee2',6,1);
+  L.mat([[x+.18,-.018,2.0],[x+.32,.03,2.0],[x+.29,-.04,2.0],[x+.18,-.04,2.0]],'#cfc8ba');}
+ // cọc + máy bơm nhỏ bên bờ, giỏ cá, chum nước cho đời sống
+ L.ong([2.62,0,3.3],[2.62,.78,3.3],.035,.03,'#7a4a2c',3,8);
+ L.hop(2.42,.10,3.12,2.86,.42,3.48,'#c8542e',0,{b:1});L.ong([2.64,.42,3.3],[2.64,.62,3.3],.05,.04,'#5a6678',0,10);
+ chum(L,-2.55,3.35,.9);
+ L.tien(-2.15,0,2.95,[[.15,0],[.21,.24],[.22,.24],[.20,.24]],'#c98c4a',4,{n:22});
+ L.b.push([[-9,-2,0],[9,.1,2.42]]);
+}
+const AO_CA={kenh:'duhoc',ngoaiTroi:1,troi:1,lang:1,dx:420,cam:{y:1.42,z:-2.35,hor:880},thu:['ong_noi',-.55,2.95,.2]};
+KHO.ao_ca_day={...AO_CA,ten:'Ao cá đầy nước, cắt lớp đáy ao',buoi:['sang','chieu'],hat:{sang:['canh'],chieu:['canh']},dung:L=>aoCaCatLop(L,'day')};
+KHO.ao_ca_can={...AO_CA,ten:'Ao cá phơi đáy nứt nẻ, cắt lớp',buoi:['sang','chieu'],hat:{sang:['canh'],chieu:['canh']},dung:L=>aoCaCatLop(L,'can')};
+KHO.ao_ca_mua={...AO_CA,ten:'Ao cá đêm mưa, cá phơi bụng',buoi:['dem'],hat:{dem:['suong']},phu:(g,cam,t)=>veMua(g,cam,t),dung:L=>aoCaCatLop(L,'mua')};
+KHO.ao_ca_trong={...AO_CA,ten:'Ao cá nước trong, cá khỏe',buoi:['sang','chieu'],hat:{sang:['canh'],chieu:['canh']},dung:L=>aoCaCatLop(L,'trong')};

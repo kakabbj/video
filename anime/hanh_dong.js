@@ -15,6 +15,10 @@ Object.assign(CUCHI,{
  'xách nước':u=>({di:1,P:[.285,-.03,.06,1,-.2,-.5],T:[-.285,-.03,.06,-1,-.2,-.5],than:[.06,0,.02*S1(u*4)]}),
  'bưng mâm':u=>({T:[-.20,.30,.36,-.9,-.5,-.1],P:[.20,.30,.36,.9,-.5,-.1],than:[.08,0,0],dau:[.12,0,0]}),
  'thổi lửa':u=>({hong:.44,gh:1,bT:[-.11,.09,.30,0],bP:[.11,.09,.30,0],T:[-.16,.18,.36,-.9,-.4,-.1],P:[.16,.18,.36,.9,-.4,-.1],than:[.42+.03*S1(u*2.4),0,0],dau:[.30,0,0]}),
+ 'đào đất':u=>{const k=.5-.5*Math.cos(Math.min(u,9)*3.1);return{P:[.16,.88-.58*k,.34,1,-.5,-.1],T:[-.08,.82-.54*k,.34,-.9,-.5,-.1],than:[.10+.34*k,0,.02*S1(u*3.1)],dau:[.08+.18*k,0,0]};},
+ 'rắc vôi':u=>{const k=S1(u*3.4);return{P:[.30+.10*k,.40+.10*Math.abs(k),.38,1,-.6,-.1],T:[-.20,.14,.20,-.9,-.4,-.1],than:[.14,.10*k,0],dau:[.18,.06*k,0]};},
+ 'cho cá ăn':u=>{const k=S1(u*3.8);return{P:[.26+.12*k,.34+.16*Math.abs(k),.40,1,-.6,-.1],T:[-.16,.22,.30,-.9,-.5,-.1],than:[.16,.08*k,0],dau:[.20,.05*k,0]};},
+ 'nằm võng':u=>({y:.34+.015*S1(u*1.7),hong:.52,bT:[-.10,.34,.58,0],bP:[.10,.34,.58,0],T:[-.22,.20,.26,-.9,-.5,.15],P:[.22,.20,.26,.9,-.5,.15],than:[-.52,.03*S1(u*1.7),.05*S1(u*1.7)],dau:[.36,0,.03]}),
  'đan lát':u=>({hong:.425,gh:1,bT:[-.11,.09,.30,0],bP:[.11,.09,.30,0],T:[-.10+.05*S1(u*4.6),.34,.36,-.9,-.5,-.1],P:[.10+.05*S1(u*4.6+3),.34,.36,.9,-.5,-.1],than:[.16,0,0],dau:[.26,0,0]}),
 });
 Object.assign(CU_KHAC,{
@@ -33,12 +37,20 @@ Object.assign(CU_KHAC,{
  'quét sân':['quét sân','quét nhà','quét ngõ','quét bếp'],
  'đạp xe':['đạp xe','đi xe đạp','tập xe','chạy xe đạp','đạp xe đi học','đạp xe ra chợ'],
  'thả diều':['thả diều','chơi diều','thả diều giấy'],
+ 'đào đất':['đào bờ','phá bờ','cuốc đất','đào đất','vác cuốc','cuốc bờ','đào mương','xới đất'],
+ 'rắc vôi':['rắc vôi','rải vôi','vãi vôi','bón vôi'],
+ 'cho cá ăn':['cho cá ăn','vãi thức ăn','rắc thức ăn','cho ăn'],
+ 'nằm võng':['nằm võng','ngủ võng','đung đưa võng'],
  'gánh':['gánh hàng','gánh nước','quang gánh','gánh rau'],
 });
 
 // ---- bảng hành động: mẫu chữ -> {cu: cử chỉ, do: đạo cụ cầm tay, hieu: hiệu ứng vẽ đè} ----
 // Thứ tự quan trọng: cụm cụ thể trước, cụm chung sau.
 const BANG_HD=[
+ [/đào bờ|phá bờ|cuốc đất|đào đất|vác cuốc|cuốc bờ|đào mương|xới đất/,{cu:['đào đất'],do:'cuoc',hieu:'dat_ban'}],
+ [/rắc vôi|rải vôi|vãi vôi|bón vôi/,{cu:['rắc vôi'],do:'xo',hieu:'bot_voi'}],
+ [/cho cá ăn|vãi thức ăn|rắc thức ăn/,{cu:['cho cá ăn'],do:'bao_thuc_an',hieu:'thuc_an_ca'}],
+ [/nằm võng|ngủ võng|đung đưa võng/,{cu:['nằm võng'],hieu:'vong'}],
  [/dội nước|dội lên đầu|múc gáo|dội cho/,{cu:['dội nước'],do:'gao_nuoc',hieu:'doi_nuoc'}],
  [/kỳ lưng|chà lưng|kỳ cọ cho|tắm cho/,{cu:['kỳ lưng'],hieu:'ky_lung'}],
  [/ngồi tắm|tắm trong chậu|ngâm mình|đi tắm|tắm rửa/,{cu:['tắm'],hieu:'tam_chau'}],
@@ -71,7 +83,7 @@ docCam=function(p){return docHanhDong(p)||_docCamGoc(p);};
 
 // ---- hiệu ứng vẽ đè theo cử chỉ đang diễn (gọi sau veCanh, trong cùng transform máy quay) ----
 // L: [{d (dáng, có J khớp), p (người, có ev), vai, do}], t: giây, canhId: cảnh hiện tại
-const HIEU_CU={'dội nước':'doi_nuoc','kỳ lưng':'ky_lung','tắm':'tam_chau','rót nước':'rot_nuoc','khuấy nồi':'hoi_nong','thổi lửa':'lua_bep','rửa bát':'bot_xa_phong','giặt đồ':'bot_xa_phong','tưới cây':'tuoi_nuoc','quét sân':'bui_quet','đạp xe':'xe_dap','thả diều':'dieu_bay','xách nước':'nuoc_sanh','bưng mâm':'hoi_nong','bê bát':'hoi_nong','chẻ củi':'mun_cui','chui chăn':'chan_phu','nằm':'chan_phu','quấn khăn':'khan_quan','đeo cặp':'cap_lung','ăn':'hoi_nong'};
+const HIEU_CU={'đào đất':'dat_ban','rắc vôi':'bot_voi','cho cá ăn':'thuc_an_ca','nằm võng':'vong','dội nước':'doi_nuoc','kỳ lưng':'ky_lung','tắm':'tam_chau','rót nước':'rot_nuoc','khuấy nồi':'hoi_nong','thổi lửa':'lua_bep','rửa bát':'bot_xa_phong','giặt đồ':'bot_xa_phong','tưới cây':'tuoi_nuoc','quét sân':'bui_quet','đạp xe':'xe_dap','thả diều':'dieu_bay','xách nước':'nuoc_sanh','bưng mâm':'hoi_nong','bê bát':'hoi_nong','chẻ củi':'mun_cui','chui chăn':'chan_phu','nằm':'chan_phu','quấn khăn':'khan_quan','đeo cặp':'cap_lung','ăn':'hoi_nong'};
 function veHanhDong(g,cam,L,t,canhId){
  const cuHien=p=>{let r=[];for(const e of p.ev||[]){if(e.t>t)break;r=e.cu||[];}return r;};
  const diem=(n,j,dy=0)=>{const w=raNgoai(n.d,n.d.J[j]);w[1]+=dy;return pj(cam,w);};
@@ -205,6 +217,33 @@ function veHanhDong(g,cam,L,t,canhId){
     g.strokeStyle='#1f4a7a';g.lineWidth=9*s;g.beginPath();
     g.moveTo(x-w*.34,y+6*s);g.quadraticCurveTo(x-w*.62,y+hh*.5,x-w*.34,y+hh-8*s);
     g.moveTo(x+w*.34,y+6*s);g.quadraticCurveTo(x+w*.62,y+hh*.5,x+w*.34,y+hh-8*s);g.stroke();g.restore();}
+   else if(h==='dat_ban'){const x=(tay[0]+tayT[0])/2+60*s,y=chan[1];
+    g.save();for(let i=0;i<12;i++){const u=((t*2.6+i/12)%1);g.fillStyle=`rgba(122,84,50,${.95*(1-u)})`;
+     g.beginPath();g.ellipse(x+Math.sin(i*7)*90*s*u,y-20*s-Math.sin(u*Math.PI)*90*s,(7+9*u)*s,(5+6*u)*s,i,0,7);g.fill();}
+    g.restore();dongNuoc([x+40*s,y-30*s],[x+210*s,y+10*s],10*s);}
+   else if(h==='bot_voi'||h==='thuc_an_ca'){const v=h==='bot_voi';
+    g.save();for(let i=0;i<26;i++){const u=((t*1.9+i/26)%1),xx=tay[0]+(120+190*u)*s,yy=tay[1]+(-40*u+230*u*u)*s;
+     g.fillStyle=v?`rgba(255,255,250,${.9*(1-u*.6)})`:`rgba(196,140,70,${.95*(1-u*.5)})`;
+     g.beginPath();g.arc(xx+Math.sin(i*9)*22*s,yy,(v?4+7*u:5)*s,0,7);g.fill();}
+    if(!v)for(let i=0;i<7;i++){const u=((t*1.3+i/7)%1);g.strokeStyle=`rgba(220,248,255,${.75*(1-u)})`;g.lineWidth=3.4*s;
+     g.beginPath();g.ellipse(tay[0]+300*s+Math.sin(i*5)*60*s,chan[1]+26*s,(14+64*u)*s,(5+20*u)*s,0,0,7);g.stroke();}
+    g.restore();}
+   else if(h==='vong'){const cx=hong[0],cy=hong[1]+44*s,sw=Math.sin(t*1.7)*14*s;
+    g.save();g.strokeStyle='#7a4a2c';g.lineWidth=9*s;g.lineCap='round';
+    g.beginPath();g.moveTo(cx-215*s+sw,cy-118*s);g.quadraticCurveTo(cx+sw,cy+66*s,cx+215*s+sw,cy-118*s);g.stroke();
+    g.fillStyle='rgba(240,220,180,.92)';g.beginPath();
+    g.moveTo(cx-215*s+sw,cy-118*s);g.quadraticCurveTo(cx+sw,cy+66*s,cx+215*s+sw,cy-118*s);
+    g.quadraticCurveTo(cx+sw,cy+6*s,cx-215*s+sw,cy-118*s);g.fill();
+    g.strokeStyle='rgba(150,105,60,.8)';g.lineWidth=4*s;
+    for(const f of[-.6,-.3,0,.3,.6]){g.beginPath();g.moveTo(cx+f*330*s+sw,cy-96*s+Math.abs(f)*40*s);
+     g.quadraticCurveTo(cx+f*300*s+sw,cy+30*s,cx+f*330*s+sw,cy-96*s+Math.abs(f)*40*s);g.stroke();}
+    g.strokeStyle='#7a4a2c';g.lineWidth=7*s;
+    g.beginPath();g.moveTo(cx-215*s+sw,cy-118*s);g.lineTo(cx-300*s,cy-190*s);
+    g.moveTo(cx+215*s+sw,cy-118*s);g.lineTo(cx+300*s,cy-190*s);g.stroke();
+    g.fillStyle='rgba(90,110,170,.9)';g.font=`900 ${44*s}px T`;
+    g.fillText('Z',cx+150*s,cy-190*s+Math.sin(t*2)*8*s);
+    g.font=`900 ${32*s}px T`;g.fillText('z',cx+192*s,cy-232*s+Math.cos(t*2)*8*s);
+    g.restore();}
   }
  }
 }
