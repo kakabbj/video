@@ -364,10 +364,10 @@ def main():
                 "tocDo": min(2.0, max(0.4, float(job.get("toc_do") or 1))),
                 "gocMay": job.get("goc_may") if job.get("goc_may") in
                           ("tu_dong", "sau", "truoc", "ngang", "cao", "thap") else "tu_dong",
-                "drift": job.get("drift") is not False,
-                "hud": job.get("hud") is not False,
+                "drift": job.get("drift") is True,
+                "hud": job.get("hud") is True,
                 "khung": b, "chatLuong": "vua", "cheDo": che_do,
-                "tieuDe": tieu_de, "kichBan": cau, "thoiLuongCau": dai_cau,
+                "tieuDe": tieu_de, "thoiLuongCau": dai_cau,
                 "assetBase": "assets/",
                 "kyThuat": {k: (job.get("ky_thuat") or {}).get(k) is not False for k in
                             ["noise", "normal", "roughness", "ao", "hdri", "shadow", "reflection",
