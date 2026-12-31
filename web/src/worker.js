@@ -1011,11 +1011,28 @@ export default {
       else return err('Việc không đúng.');
       return json({ ok: true });
     }
+    // Dang ky phim da dung ngoai giao dien (vd dung thang bang workflow GitHub) vao
+    // tai khoan admin: release <loai>-<id> phai co san, info.ok va co file mp4;
+    // ghi chu so huu de phim vao dung danh sach cua admin thay vi tab tai khoan khac.
+    if (p === '/api/quan-ly/dang-ky-phim' && req.method === 'POST') {
+      if (!nd || !nd.admin) return err('Chỉ chủ app mới đăng ký phim được.', 403);
+      const d = await req.json().catch(() => ({}));
+      const loai = ['am', 'kt', 'kc', 'ph', 'job'].includes(d.loai) ? d.loai : '';
+      const id = String(d.id || '').replace(/[^a-z0-9_-]/g, '');
+      if (!loai || !/^[a-z0-9][a-z0-9_-]*$/.test(id)) return err('Loại phim hoặc mã phim không đúng.');
+      const rel = await ghJson(env, `/releases/tags/${loai}-${id}`);
+      if (!rel) return err('Không thấy bản dựng ' + loai + '-' + id + ' trên GitHub.', 404);
+      let info = {}; try { info = JSON.parse(rel.body || '{}'); } catch (e) { /* body khong phai JSON */ }
+      if (!info.ok || !(rel.assets || []).some(a => a.name.endsWith('.mp4')))
+        return err('Bản dựng chưa xong hoặc thiếu file mp4, chưa đăng ký được.');
+      await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai, phut: Math.round((info.seconds || 0) / 6) / 10 });
+      return json({ ok: true, id, loai, title: info.title || '', link: `/${loai === 'job' ? '' : loai + '/'}v/${id}/xem` });
+    }
     // Link phim (id ngẫu nhiên là khoá chia sẻ, như link unlisted): mở/tải không cần đăng nhập,
     // để gửi sang máy khác xem được. Trang app và API vẫn cần mật khẩu.
     const linkPhim = (req.method === 'GET' || req.method === 'HEAD') &&
-      /^\/(kt|kc|ph|am)\/v\/[a-z0-9]+(\/(tai|bia|bia_ngang|ngang|ngang_tai|xem|ngang_xem))?$/.test(p) ||
-      (req.method === 'GET' || req.method === 'HEAD') && /^\/v\/[a-z0-9]+(\/(tai|bia|xem))?$/.test(p);
+      /^\/(kt|kc|ph|am)\/v\/[a-z0-9][a-z0-9_-]*(\/(tai|bia|bia_ngang|ngang|ngang_tai|xem|ngang_xem))?$/.test(p) ||
+      (req.method === 'GET' || req.method === 'HEAD') && /^\/v\/[a-z0-9][a-z0-9_-]*(\/(tai|bia|xem))?$/.test(p);
     if (!linkPhim && !nd) {
       if (p.startsWith('/api/') || p.startsWith('/img/')) return err('Cần đăng nhập', 401);
       return new Response('Không tìm thấy', { status: 404 });
@@ -1082,13 +1099,13 @@ export default {
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });
       }
-      ph = p.match(/^\/api\/ph\/trangthai\/([a-z0-9]+)$/);
+      ph = p.match(/^\/api\/ph\/trangthai\/([a-z0-9][a-z0-9_-]*)$/);
       if (ph) return json(await status(env, ph[1], 'ph', PH_WF));
-      ph = p.match(/^\/ph\/v\/([a-z0-9]+)(?:\/(tai|ngang|ngang_tai|xem|ngang_xem))?$/);
+      ph = p.match(/^\/ph\/v\/([a-z0-9][a-z0-9_-]*)(?:\/(tai|ngang|ngang_tai|xem|ngang_xem))?$/);
       if (ph) return videoProxy(req, env, ph[1], ph[2] === 'tai' ? '1' : ph[2] || '', 'ph');
       if (p === '/api/ph/ds') return json(await dsPhim(env, new URL(req.url), 'ph-', i => ({ ngang: !!i.file_ngang, khung: i.khung }), nd));
       if (p === '/api/ph/xoa' && req.method === 'POST') {
-        const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
+        const id = String((await req.json()).id || '').replace(/[^a-z0-9_-]/g, '');
         if (!nd.admin && (await acc(env, { op: 'chu_phim' }))[id] !== nd.u) return err('Phim này không phải của bạn.', 403);
         const rel = id && await ghJson(env, `/releases/tags/ph-${id}`);
         if (rel) {
@@ -1165,13 +1182,13 @@ export default {
         }
         return err('Máy tự vẽ đang bận hoặc hết lượt miễn phí hôm nay (' + loi + ').', 503);
       }
-      am = p.match(/^\/api\/am\/trangthai\/([a-z0-9]+)$/);
+      am = p.match(/^\/api\/am\/trangthai\/([a-z0-9][a-z0-9_-]*)$/);
       if (am) return json(await status(env, am[1], 'am', AM_WF));
-      am = p.match(/^\/am\/v\/([a-z0-9]+)(?:\/(tai|bia|xem|ngang_tai|ngang_xem|bia_ngang))?$/);
+      am = p.match(/^\/am\/v\/([a-z0-9][a-z0-9_-]*)(?:\/(tai|bia|xem|ngang_tai|ngang_xem|bia_ngang))?$/);
       if (am) return videoProxy(req, env, am[1], am[2] === 'tai' ? '1' : am[2] || '', 'am');
       if (p === '/api/am/ds') return json(await dsPhim(env, new URL(req.url), 'am-', i => ({ che: i.che, file_ngang: i.file_ngang || '', khung: i.khung || 'doc', co_doc: i.co_doc !== false, bai: i.bai || '', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong }), nd));
       if (p === '/api/am/xoa' && req.method === 'POST') {
-        const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
+        const id = String((await req.json()).id || '').replace(/[^a-z0-9_-]/g, '');
         if (!nd.admin && (await acc(env, { op: 'chu_phim' }))[id] !== nd.u) return err('Phim này không phải của bạn.', 403);
         const rel = id && await ghJson(env, `/releases/tags/am-${id}`);
         if (rel) {
@@ -1216,13 +1233,13 @@ export default {
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });
       }
-      kt = p.match(/^\/api\/kt\/trangthai\/([a-z0-9]+)$/);
+      kt = p.match(/^\/api\/kt\/trangthai\/([a-z0-9][a-z0-9_-]*)$/);
       if (kt) return json(await status(env, kt[1], 'kt', KT_WF));
-      kt = p.match(/^\/kt\/v\/([a-z0-9]+)(?:\/(tai|bia|bia_ngang|ngang|ngang_tai|xem|ngang_xem))?$/);
+      kt = p.match(/^\/kt\/v\/([a-z0-9][a-z0-9_-]*)(?:\/(tai|bia|bia_ngang|ngang|ngang_tai|xem|ngang_xem))?$/);
       if (kt) return videoProxy(req, env, kt[1], kt[2] === 'tai' ? '1' : kt[2] || '', 'kt');
       if (p === '/api/kt/ds') return json(await dsPhim(env, new URL(req.url), 'kt-', i => ({ file_ngang: i.file_ngang, co_doc: i.co_doc, bai: i.bai || '', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong }), nd));
       if (p === '/api/kt/xoa' && req.method === 'POST') {
-        const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
+        const id = String((await req.json()).id || '').replace(/[^a-z0-9_-]/g, '');
         if (!nd.admin && (await acc(env, { op: 'chu_phim' }))[id] !== nd.u) return err('Phim này không phải của bạn.', 403);
         const rel = id && await ghJson(env, `/releases/tags/kt-${id}`);
         if (rel) {
@@ -1281,13 +1298,13 @@ export default {
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });
       }
-      k = p.match(/^\/api\/kc\/trangthai\/([a-z0-9]+)$/);
+      k = p.match(/^\/api\/kc\/trangthai\/([a-z0-9][a-z0-9_-]*)$/);
       if (k) return json(await status(env, k[1], 'kc', KC_WF));
-      k = p.match(/^\/kc\/v\/([a-z0-9]+)(?:\/(tai|bia|ngang|ngang_tai|xem|ngang_xem))?$/);
+      k = p.match(/^\/kc\/v\/([a-z0-9][a-z0-9_-]*)(?:\/(tai|bia|ngang|ngang_tai|xem|ngang_xem))?$/);
       if (k) return videoProxy(req, env, k[1], k[2] === 'tai' ? '1' : k[2] || '', 'kc');
       if (p === '/api/kc/ds') return json(await dsPhim(env, new URL(req.url), 'kc-', i => ({ ngang: !!i.file_ngang, khung: i.khung || (i.file_ngang ? 'ca_hai' : 'doc'), che: i.che || 'duhoc', chuong: i.chuong || [] }), nd));
       if (p === '/api/kc/xoa' && req.method === 'POST') {
-        const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
+        const id = String((await req.json()).id || '').replace(/[^a-z0-9_-]/g, '');
         if (!nd.admin && (await acc(env, { op: 'chu_phim' }))[id] !== nd.u) return err('Phim này không phải của bạn.', 403);
         const rel = id && await ghJson(env, `/releases/tags/kc-${id}`);
         if (rel) {
@@ -1566,9 +1583,9 @@ export default {
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });
       }
-      m = p.match(/^\/api\/trangthai\/([a-z0-9]+)$/);
+      m = p.match(/^\/api\/trangthai\/([a-z0-9][a-z0-9_-]*)$/);
       if (m) return json(await status(env, m[1]));
-      m = p.match(/^\/v\/([a-z0-9]+)(?:\/(tai|bia|xem))?$/);
+      m = p.match(/^\/v\/([a-z0-9][a-z0-9_-]*)(?:\/(tai|bia|xem))?$/);
       if (m) return videoProxy(req, env, m[1], m[2] === 'tai' ? '1' : (m[2] === 'bia' ? 'bia' : ''));
       if (p === '/api/ds') return json(await dsPhim(env, new URL(req.url), 'job-', i => ({}), nd));
       if (p === '/api/xoa' && req.method === 'POST') {
