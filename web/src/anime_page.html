@@ -98,7 +98,7 @@ if(bd==='4'||matchMedia('(min-width:900px)').matches)(window.requestIdleCallback
 </script>
 <script>
 // Mo cai nao load cai do: trang hien va bam duoc ngay, may ve nap tung file sau, nhuong luong giua cac file de dien thoai yeu khong dung hinh.
-window.__taiMay=(async()=>{const ds=['nguoi3d', 'mat', 'canh', 'phong', 'phongtro', 'nha', 'dien', 'vai', 'quanmi', 'do_vat', 'kho', 'canh_duhoc', 'canh_cotich', 'canh_cu', 'canh_them', 'cam_tay', 'hinh_do', 'dien_vien', 'hanh_dong', 'may', 've_them'];const dem=document.getElementById('dem');if(dem)dem.textContent='Đang tải máy vẽ…';
+window.__taiMay=(async()=>{const ds=['nguoi3d', 'mat', 'canh', 'phong', 'phongtro', 'nha', 'dien', 'vai', 'quanmi', 'do_vat', 'kho', 'canh_duhoc', 'canh_cotich', 'canh_cu', 'canh_them', 'cam_tay', 'hinh_do', 'dien_vien', 'hanh_dong', 'may', 'kho_lang_que', 've_them'];const dem=document.getElementById('dem');if(dem)dem.textContent='Đang tải máy vẽ…';
 const layF=async f=>{for(let k=0;k<2;k++){try{const r=await fetch('/am/'+f+'.js?v='+Math.floor(Date.now()/300000),{signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error(f);return await r.text()}catch(e){if(k)throw e}}};const ma=await Promise.all(ds.map(layF));
 for(const t of ma){const s=document.createElement('script');s.textContent=t;document.head.append(s);s.remove();await new Promise(r=>setTimeout(r,0))}})();
 </script>
