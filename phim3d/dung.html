@@ -1,0 +1,14 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<title>Phim 3D by thb.id.vn</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}
+#gl{display:none}#comp{width:100%;height:100%;object-fit:contain}</style></head><body>
+<canvas id="gl"></canvas><canvas id="comp"></canvas>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script type="module">
+import {taoMay} from './may.js';
+const job=window.__job||{};
+const may=taoMay(document.getElementById('gl'),document.getElementById('comp'),
+ Object.assign({assetBase:'assets/'},job.opts||{}));
+window.__may=may;
+may.ready.then(()=>{window.__ready=true;may.setTime(0)});
+</script></body></html>

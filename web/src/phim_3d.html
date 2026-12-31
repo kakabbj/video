@@ -1,0 +1,175 @@
+<!doctype html><html lang=vi><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Phim 3D · thb.id.vn</title>
+<link rel=apple-touch-icon href="/apple-touch-icon.png?v=20261231b"><meta name=theme-color content="#17130f">
+<style>
+:root{--den:#17130f;--giay:#f6eee0;--the:#fffaf1;--do:#c8202c;--vang:#ffd93b;--phu:#62584e;--vien:#e2d5c0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--giay);color:var(--den);font:500 16px/1.55 system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:16px 14px 48px;display:grid;gap:16px}
+@media(min-width:980px){main{grid-template-columns:minmax(340px,460px) 1fr;align-items:start}}
+section{background:var(--the);border:1px solid var(--vien);border-radius:18px;padding:18px;min-width:0}
+h2{font-size:20px;font-weight:900;margin:0 0 4px}h3{font-size:15px;font-weight:900;margin:16px 0 8px}
+p{margin:4px 0 12px;color:var(--phu);font-size:14px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:12px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;border:1.5px solid var(--vien);border-radius:12px;background:#fff;padding:12px;margin-top:5px;font-size:16px;font-weight:500}
+select{min-height:50px}textarea{resize:vertical;line-height:1.6}
+button,.nut{border:1.5px solid var(--den);background:#fff;border-radius:13px;padding:11px 14px;min-height:48px;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;color:var(--den);display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.chinh{background:var(--do);border-color:var(--do);color:#fff}.rong{width:100%}.to{min-height:56px;font-size:17px}
+button:disabled{opacity:.45;cursor:default}.hai{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hang{display:flex;gap:8px;flex-wrap:wrap}.hang>*{flex:1}
+.chon{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#efe3ce;border-radius:13px;padding:4px;gap:3px;margin:6px 0 14px}
+.chon button{border:0;background:none;min-height:44px;padding:6px 4px;font-size:14px;border-radius:10px}
+.chon button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(60,40,10,.2);font-weight:900}
+#xem{background:#0b0e18;border-radius:16px;overflow:hidden;display:grid;place-items:center;position:relative}
+#xem canvas{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain}
+#gl{display:none}
+.ky{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ky button{justify-content:flex-start;text-align:left;font-size:14px;min-height:46px;border-color:var(--vien);padding:8px 12px}
+.ky button[aria-pressed=true]{background:var(--den);color:var(--vang);border-color:var(--den)}
+.ky button[aria-pressed=false]{opacity:.55}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--do);height:36px}
+.phim{display:grid;grid-template-columns:96px 1fr;gap:14px;border-top:1px solid var(--vien);padding:16px 0}
+.phim:first-child{border:0}.phim .bia{padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--den);aspect-ratio:9/16;min-height:0;width:96px}
+.phim .bia img{width:100%;height:100%;object-fit:cover}
+.phim h4{margin:0;font-size:16px;font-weight:800}.phim small{color:var(--phu);font-size:13px}
+.phim .nut,.phim .hang button{min-height:44px;font-size:14px;padding:8px 10px}.phim .hang{margin-top:9px}
+.baichu{white-space:pre-wrap;background:#fff;border:1px solid var(--vien);border-radius:12px;padding:12px;font-size:14px;margin:8px 0}
+#viec{border-radius:16px;background:var(--den);color:#fff;padding:16px 18px;margin-bottom:16px}
+#viec b{display:block;font-size:17px;color:var(--vang)}#viec span{font-size:14px}
+#viec i{display:block;height:8px;border-radius:8px;background:#3a332b;overflow:hidden;margin-top:12px}
+#viec i::after{content:"";display:block;width:35%;height:100%;border-radius:8px;background:var(--vang);animation:chay 1.8s ease-in-out infinite alternate}
+@keyframes chay{to{transform:translateX(186%)}}
+#bao{font-weight:700}
+</style>
+<main>
+<div>
+<section><h2>Phim 3D · phố Việt dựng bằng code</h2>
+<p>Cảnh 3D chạy thật trên máy của bạn. Chỉnh cảnh, xem trước ngay, bấm Dựng phim thì máy chủ dựng bản đầy đủ có giọng đọc.</p>
+<div id=xem><canvas id=gl></canvas><canvas id=comp width=1080 height=1920></canvas></div>
+<p id=trangthai role=status style="margin-top:10px;font-weight:700">Đang tải máy 3D…</p>
+<h3>Cảnh</h3>
+<div class=chon id=canh><button data-v=dem aria-pressed=true>🌃 Đêm mưa neon</button><button data-v=ngay aria-pressed=false>🌇 Chiều nắng</button></div>
+<div class=hai>
+<label>Góc máy<select id=goc><option value=tu_dong>Tự động đổi góc</option><option value=sau>Sau xe</option><option value=truoc>Trước xe</option><option value=ngang>Ngang xe</option><option value=thap>Thấp sát đường</option><option value=cao>Cao toàn cảnh</option></select></label>
+<label>Chất lượng xem trước<select id=chatluong><option value=thap>Thấp (máy yếu)</option><option value=vua selected>Vừa</option><option value=cao>Cao</option></select></label>
+</div>
+<label>Tốc độ xe <span id=tocdoso>1,0×</span><input id=tocdo type=range min=0.4 max=2 step=0.1 value=1></label>
+<div class=hang>
+<button id=drift aria-pressed=true>Drift + khói: Bật</button>
+<button id=hud aria-pressed=true>HUD game: Bật</button>
+</div>
+<h3>12 từ khoá kỹ thuật — tắt/bật xem hình đổi ngay</h3>
+<div class=ky id=ky></div>
+<div class=hang style="margin-top:10px"><button id=kyhet>Bật hết 12</button><button id=kynone>Tắt hết</button></div>
+</section>
+</div>
+<div>
+<section><h2>Kịch bản ngắn</h2>
+<p>Mỗi dòng một câu. Giọng đọc từng câu, phụ đề hiện đúng nhịp câu đó.</p>
+<div class=chon id=chedo><button data-v=phim aria-pressed=true>Phim theo kịch bản</button><button data-v=khoe aria-pressed=false>Khoe 12 từ khoá</button></div>
+<label>Tiêu đề phim<input id=tieude value="Phố Việt 3D" maxlength=80></label>
+<label id=kbwrap>Kịch bản (mỗi dòng một câu)<textarea id=kb rows=7>Xe lao qua phố Việt đêm mưa, đèn neon hắt xuống mặt đường ướt.
+Biển hiệu phở bò, cà phê, bún chả sáng rực hai bên phố.
+Cả con phố này không ai quay thật, dựng hoàn toàn bằng code.
+Mười hai kỹ thuật hình ảnh bật lên, cảnh game thành cảnh phim.</textarea></label>
+<div class=hai>
+<label>Giọng đọc<select id=giong></select></label>
+<label>Nhạc nền<select id=nhac><option value=tram_lang>Trầm lắng</option><option value=nhe_nhang>Nhẹ nhàng</option><option value=tuoi_sang>Tươi sáng</option><option value=tat>Không nhạc</option></select></label>
+<label>Xuất khung<select id=khung><option value=ca>Dọc và ngang</option><option value=doc>Dọc (TikTok/Reels)</option><option value=ngang>Ngang (YouTube)</option></select></label>
+<label>Xem trước khung<select id=khungxem><option value=doc>Dọc 9:16</option><option value=ngang>Ngang 16:9</option></select></label>
+</div>
+<button class="chinh rong to" id=go>Dựng phim 3D</button>
+<p id=bao role=status></p>
+<p>Phim dựng trên máy chủ GitHub như các tab khác, tắt trang vẫn chạy tiếp. Bản dựng dùng đúng cảnh, góc máy, tốc độ, drift, HUD và 12 kỹ thuật bạn đang chọn.</p>
+</section>
+<section style="margin-top:16px"><h2>Phim 3D của bạn</h2>
+<div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div>
+<div id=ds><p>Đang tải…</p></div>
+</section>
+</div>
+</main>
+<script type="importmap">{"imports":{"three":"./p3/three.module.js"}}</script>
+<script type="module">
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(p,b){const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});
+ const d=await r.json().catch(()=>({}));if(r.status===401){location.href='/dang-nhap?next='+encodeURIComponent(location.pathname);throw Error('Cần đăng nhập')}
+ if(!r.ok)throw Error(d.error||'Lỗi '+r.status);return d}
+const GIONG=['Ngọc Huyền','Trúc Ly','Mai Anh','Ngọc Linh','Quỳnh Anh','Đoan Trang','Hải Đăng','Quốc Tuấn','Minh Đức','Thiện Minh','Thanh Bình','Xuân Vĩnh','Phạm Tuyên','Thiền Tâm Đức','Ông clone','Nam thanh niên clone','Bác sĩ clone','Bác sĩ clone 2','Bà Ú clone','Hương clone','Cô em clone','Mít clone','Khánh clone','Tuấn clone','Thoa clone'];
+for(const g of GIONG)$('giong').add(new Option(g,g));
+// tự giảm chất lượng nếu máy yếu
+if((navigator.hardwareConcurrency||4)<=4||/Android|iPhone/.test(navigator.userAgent)&&screen.width<430)$('chatluong').value='thap';
+const chon=(id,fn)=>{const h=$(id);h.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ for(const x of h.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);fn(b.dataset.v)})};
+const giaTri=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+let may=null,kyThuat={};
+function optsXem(){return{canh:giaTri('canh'),tocDo:+$('tocdo').value,gocMay:$('goc').value,
+ drift:$('drift').getAttribute('aria-pressed')==='true',hud:$('hud').getAttribute('aria-pressed')==='true',
+ khung:$('khungxem').value,chatLuong:$('chatluong').value,cheDo:giaTri('chedo'),
+ tieuDe:$('tieude').value.trim()||'Phố Việt 3D',
+ kichBan:$('kb').value.split('\n').map(x=>x.trim()).filter(Boolean),kyThuat:{...kyThuat}}}
+function capNhat(){if(may)may.setOpts(optsXem())}
+chon('canh',capNhat);
+chon('chedo',v=>{$('kbwrap').style.display=v==='khoe'?'none':'';capNhat()});
+for(const id of['goc','chatluong','khungxem'] )$(id).addEventListener('change',capNhat);
+$('tocdo').addEventListener('input',()=>{$('tocdoso').textContent=(+$('tocdo').value).toFixed(1).replace('.',',')+'×';capNhat()});
+for(const id of['tieude','kb'])$(id).addEventListener('input',capNhat);
+for(const id of['drift','hud'])$(id).addEventListener('click',()=>{const b=$(id);
+ const bat=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',bat);
+ b.textContent=(id==='drift'?'Drift + khói: ':'HUD game: ')+(bat?'Bật':'Tắt');capNhat()});
+(async()=>{try{
+ const {taoMay,KY_THUAT}=await import('/p3/may.js');
+ for(const [k,ten] of KY_THUAT){kyThuat[k]=true;const b=document.createElement('button');
+  b.textContent=ten;b.setAttribute('aria-pressed','true');
+  b.onclick=()=>{kyThuat[k]=!kyThuat[k];b.setAttribute('aria-pressed',kyThuat[k]);capNhat()};
+  $('ky').append(b)}
+ $('kyhet').onclick=()=>{for(const k in kyThuat)kyThuat[k]=true;
+  for(const b of $('ky').children)b.setAttribute('aria-pressed','true');capNhat()};
+ $('kynone').onclick=()=>{for(const k in kyThuat)kyThuat[k]=false;
+  for(const b of $('ky').children)b.setAttribute('aria-pressed','false');capNhat()};
+ may=taoMay($('gl'),$('comp'),Object.assign({assetBase:'/p3/assets/'},optsXem()));
+ await may.ready;$('trangthai').textContent='Cảnh 3D đang chạy thật trên máy của bạn.';
+ const t0=performance.now();
+ (function lap(now){if(!document.hidden){const dur=may.duration();
+   may.setTime(((now-t0)/1000)%Math.max(6,dur))}requestAnimationFrame(lap)})(t0);
+}catch(e){$('trangthai').textContent='Máy này không mở được WebGL 3D: '+e.message+
+ '. Vẫn bấm Dựng phim được, máy chủ sẽ dựng.'}})();
+$('go').onclick=async()=>{const o=optsXem();$('go').disabled=true;$('bao').textContent='Đang gửi máy dựng…';
+ try{const d=await api('/api/p3/tao',{tieu_de:o.tieuDe,script:$('kb').value,giong:$('giong').value,
+   nhac:$('nhac').value,khung:$('khung').value,canh:o.canh,toc_do:o.tocDo,goc_may:o.gocMay,
+   drift:o.drift,hud:o.hud,che_do:o.cheDo,ky_thuat:o.kyThuat});
+  $('bao').textContent='Đã gửi dựng. Phim xong sẽ hiện ở danh sách dưới.';
+  theoDoi(d.id);taiDs(true);
+ }catch(e){$('bao').textContent='❌ '+e.message}
+ $('go').disabled=false};
+let dangTheo=null;
+async function theoDoi(id){dangTheo=id;$('viec').hidden=false;
+ $('viect').textContent='Đang dựng phim 3D…';$('viecs').textContent='Máy chủ đang render từng khung hình.';
+ const tick=async()=>{if(dangTheo!==id)return;
+  try{const d=await api('/api/p3/trangthai/'+id);
+   if(d.state==='xong'){$('viect').textContent='Dựng xong ✓';$('viecs').textContent=(d.info&&d.info.title)||'';
+    setTimeout(()=>$('viec').hidden=true,6000);taiDs(true);return}
+   if(d.state==='loi'){$('viect').textContent='Dựng lỗi';$('viecs').textContent=d.error||'Thử lại sau ít phút.';return}
+   $('viecs').textContent=d.state==='cho'?'Đang xếp hàng trên máy dựng…':'Máy chủ đang render từng khung hình, có thể tắt trang.';
+  }catch(e){}
+  setTimeout(tick,document.hidden?30000:9000)};
+ tick()}
+async function taiDs(moi){try{const d=await api('/api/p3/ds?so=12&tu=0');ve(d.items||[])}catch(e){
+ $('ds').innerHTML='<p>❌ '+esc(e.message)+'</p>'}}
+function ve(items){if(!items.length){$('ds').innerHTML='<p>Chưa có phim 3D nào. Chỉnh cảnh rồi bấm Dựng phim 3D.</p>';return}
+ $('ds').innerHTML=items.map(x=>{const ngang=x.file_ngang||x.khung==='ngang';
+  return `<div class=phim><a class=bia href="/p3/v/${x.id}/xem"><img loading=lazy src="/p3/v/${x.id}/bia" alt=""></a>
+  <div><h4>${esc(x.title||'Phố Việt 3D')}</h4>
+  <small>${x.seconds?Math.round(x.seconds)+' giây · ':''}${x.at?new Date(x.at).toLocaleString('vi-VN'):''}</small>
+  <div class=hang><a class=nut href="/p3/v/${x.id}/xem">▶ Xem dọc</a>
+  ${ngang?`<a class=nut href="/p3/v/${x.id}/ngang_xem">Xem ngang</a>`:''}
+  <a class=nut href="/p3/v/${x.id}/tai">Tải</a>
+  <button data-xoa="${x.id}">Xóa</button></div>
+  ${x.script?`<details><summary>Kịch bản</summary><div class=baichu>${esc(x.script)}</div></details>`:''}
+  </div></div>`}).join('');
+ for(const b of $('ds').querySelectorAll('[data-xoa]'))b.onclick=async()=>{
+  if(!confirm('Xóa phim này?'))return;b.disabled=true;
+  try{await api('/api/p3/xoa',{id:b.dataset.xoa});taiDs(true)}catch(e){alert(e.message);b.disabled=false}}}
+taiDs();
+</script>
+</html>

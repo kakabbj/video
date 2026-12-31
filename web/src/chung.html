@@ -28,6 +28,7 @@
 </style>
 <nav id="dayApp" aria-label="Các phần mềm">
 <a href="/anime"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.4 5.3 5.8.6-4.3 3.9 1.2 5.7L12 16.1 6.9 19l1.2-5.7L3.8 9.4l5.8-.6z"/></svg><span>Anime</span><small>Du học, cổ tích</small></a>
+<a href="/phim-3d"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12L4 7.5M12 12v9"/></svg><span>Phim 3D</span><small>Phố Việt dựng code</small></a>
 <a href="/kich-tinh"><svg viewBox="0 0 24 24"><path d="M4 9h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 9l1-4 15-1 .5 3.5zM9 5l2 4M14 4.6l2 4"/></svg><span>Kịch tính</span><small>Phim tổng tài</small></a>
 <a href="/lich-su"><svg viewBox="0 0 24 24"><path d="M4 21h16M6 21V10M10 21V10M14 21V10M18 21V10M3 10l9-6 9 6z"/></svg><span>Phim lịch sử</span><small>Cổ trang Việt Nam</small></a>
 <a href="/lang-que"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20v-7l7-5 7 5v7M10 20v-5h4v5"/></svg><span>Truyện làng quê AI</span><small>Tranh AI ấm áp</small></a>
@@ -72,7 +73,7 @@ window.luuVeMay=async url=>{const anh=/\/bia(_ngang)?$/.test(url),o=document.cre
  else{h.textContent='Đã lấy xong';p.textContent='Bấm để lưu tệp vào máy.';l.textContent='Lưu tệp';l.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();dong()}}}
 window.xemTo=url=>{const o=document.createElement('div');o.className='xemto';const n=document.createElement('button');n.textContent='Đóng';const v=document.createElement(/^data:|\/bia/.test(url)?'img':'video');v.src=url;if(v.tagName==='VIDEO'){v.controls=v.playsInline=v.autoplay=true}n.onclick=()=>{if(v.pause){v.pause();v.removeAttribute('src')}o.remove()};o.append(n,v);document.body.append(o)}
 // chặn mọi link mở thẳng tệp: ứng dụng ở màn hình chính không có nút quay lại
-addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href'),m=h.match(/^\/(?:(?:kc|kt|ph|am)\/)?v\/[a-z0-9]+(?:\/(tai|bia|bia_ngang|ngang|ngang_tai|xem|ngang_xem|1))?$/);if(!m)return;if(/tai$|^1$/.test(m[1]||'')){if(!(APP||/Android/i.test(navigator.userAgent)))return;e.preventDefault();e.stopImmediatePropagation();window.luuVeMay(h)}else{e.preventDefault();e.stopImmediatePropagation();window.xemTo(h)}},true)
+addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href'),m=h.match(/^\/(?:(?:kc|kt|ph|am|p3)\/)?v\/[a-z0-9]+(?:\/(tai|bia|bia_ngang|ngang|ngang_tai|xem|ngang_xem|1))?$/);if(!m)return;if(/tai$|^1$/.test(m[1]||'')){if(!(APP||/Android/i.test(navigator.userAgent)))return;e.preventDefault();e.stopImmediatePropagation();window.luuVeMay(h)}else{e.preventDefault();e.stopImmediatePropagation();window.xemTo(h)}},true)
 })()
 
 // ---- Kho khoá AI dùng chung mọi trang/chức năng (Cài đặt nhập, mọi nơi đọc) ----
@@ -518,7 +519,7 @@ async function moDang(loai,id,ten,coNgang){
    q('#dgo').textContent='Đăng xong ✓';
   }catch(e){q('#dbao').textContent='❌ '+e.message;q('#dgo').disabled=false}};}
 function ganNut(){for(const a of document.querySelectorAll('a[href]')){
- const m=(a.getAttribute('href')||'').match(/^(?:\/lam-phim)?\/(?:(kc|kt|ph|am)\/)?v\/([a-z0-9_-]+)\/(xem|ngang_xem)$/);if(!m)continue;
+ const m=(a.getAttribute('href')||'').match(/^(?:\/lam-phim)?\/(?:(kc|kt|ph|am|p3)\/)?v\/([a-z0-9_-]+)\/(xem|ngang_xem)$/);if(!m)continue;
  const card=a.closest('div');const host=a.parentElement;if(!host||host.querySelector('[data-dang="'+m[2]+'"]'))continue;
  const loai=m[1]||'job',id=m[2];
  const coNgang=!!document.querySelector('a[href$="/v/'+id+'/ngang_xem"],a[href$="/v/'+id+'/ngang"]');

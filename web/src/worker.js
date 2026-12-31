@@ -6,6 +6,7 @@ import PH_PAGE from './phim_hay.html';
 import KT_PAGE from './kich_tinh.html';
 import CD_PAGE from './cai_dat.html';
 import AM_PAGE from './anime_page.html';
+import P3_PAGE from './phim_3d.html';   // Phim 3D dựng bằng code (phim3d/may.js)
 import TEST_PAGE from './phim_test.html';
 import KHO_PAGE from './kho_du_lieu.html';
 import KHO_TEST_PAGE from './kho_du_lieu_test.html';
@@ -18,6 +19,7 @@ const KC_WF = 'ke-chuyen.yml';        // phim người que (kênh Chuyện du h�
 const PH_WF = 'phim-hay.yml';         // phim hoạt hình 2D, máy dựng ở kho kakabbj/Phim-hay
 const AM_WF = 'anime.yml';            // phim anime vẽ bằng code, máy dựng ở anime/
 const KT_WF = 'kich-tinh.yml';        // phim kịch tính (tổng tài, thần y, xuyên không), máy dựng ở tong_tai/
+const P3_WF = 'phim-3d.yml';          // phim 3D phố Việt dựng bằng code, máy dựng ở phim3d/
 const enc = new TextEncoder();
 
 async function sha256(s) {
@@ -899,9 +901,9 @@ const trang = (h, nd) => {
     out = out.replace(/(src|href)=\/(?!lam-phim\/|dang-)([^\s>]+)/g, '$1="/lam-phim/$2"')
              .replace(/(src|href)="\/(?!lam-phim\/|dang-)/g, '$1="/lam-phim/')
              .replace(/(src|href)='\/(?!lam-phim\/|dang-)/g, "$1='/lam-phim/")
-             .replace(/([\s(=,])'\/(api|kt|kc|ph|am|img|v|anime|kich-tinh|ke-chuyen|phim-hay|cai-dat|lich-su|lang-que|ve-tay|phim-test|kho-du-lieu|kho-du-lieu-test|phim-tai-khoan-khac)\//g, "$1'/lam-phim/$2/")
-             .replace(/([\s(=,])`\/(api|kt|kc|ph|am|img|v)\//g, '$1`/lam-phim/$2/')
-             .replace(/location\.href='\/(anime|kich-tinh|ke-chuyen|phim-hay|cai-dat|lich-su|lang-que|phim-test|kho-du-lieu|kho-du-lieu-test|phim-tai-khoan-khac)'/g, "location.href='/lam-phim/$1'");
+             .replace(/([\s(=,])'\/(api|kt|kc|ph|am|p3|img|v|anime|phim-3d|kich-tinh|ke-chuyen|phim-hay|cai-dat|lich-su|lang-que|ve-tay|phim-test|kho-du-lieu|kho-du-lieu-test|phim-tai-khoan-khac)\//g, "$1'/lam-phim/$2/")
+             .replace(/([\s(=,])`\/(api|kt|kc|ph|am|p3|img|v)\//g, '$1`/lam-phim/$2/')
+             .replace(/location\.href='\/(anime|phim-3d|kich-tinh|ke-chuyen|phim-hay|cai-dat|lich-su|lang-que|phim-test|kho-du-lieu|kho-du-lieu-test|phim-tai-khoan-khac)'/g, "location.href='/lam-phim/$1'");
     // Menu web thb tren dau trang phim, de quay ve khong phai go lai dia chi.
     const menu = `<style>body{padding-top:52px!important}@media(min-width:761px){#dayApp{top:52px!important}}
     #menuThb{position:fixed;inset:0 0 auto 0;height:52px;z-index:70;background:#fff;border-bottom:1px solid #e5e0d5;display:flex;align-items:center;gap:4px;padding:0 14px;font:600 15px system-ui,sans-serif;overflow:visible;white-space:nowrap}
@@ -1023,7 +1025,7 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname;
     const nd = await nguoiDung(req, env);
-    const trangChinh = ['/', '/index.html', '/phim-hay', '/phim-hay/', '/anime', '/anime/', '/kich-tinh', '/kich-tinh/', '/lich-su', '/lich-su/', '/lang-que', '/lang-que/', '/ke-chuyen', '/ke-chuyen/', '/ke-chuyen/mot-nguoi', '/ke-chuyen/mot-nguoi/', '/cai-dat', '/cai-dat/', '/ve-tay', '/ve-tay/', '/phim-test', '/phim-test/', '/kho-du-lieu', '/kho-du-lieu/', '/kho-du-lieu-test', '/kho-du-lieu-test/', '/phim-tai-khoan-khac', '/phim-tai-khoan-khac/'].includes(p);
+    const trangChinh = ['/', '/index.html', '/phim-hay', '/phim-hay/', '/anime', '/anime/', '/phim-3d', '/phim-3d/', '/kich-tinh', '/kich-tinh/', '/lich-su', '/lich-su/', '/lang-que', '/lang-que/', '/ke-chuyen', '/ke-chuyen/', '/ke-chuyen/mot-nguoi', '/ke-chuyen/mot-nguoi/', '/cai-dat', '/cai-dat/', '/ve-tay', '/ve-tay/', '/phim-test', '/phim-test/', '/kho-du-lieu', '/kho-du-lieu/', '/kho-du-lieu-test', '/kho-du-lieu-test/', '/phim-tai-khoan-khac', '/phim-tai-khoan-khac/'].includes(p);
     if (trangChinh && nd && nd.thb) acc(env, { op: 'thay', u: nd.u, trang_thai: nd.trang_thai }).catch(() => {});
     if (trangChinh && !nd) return new Response(TRANG_DANG_NHAP, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     if (p === '/' || p === '/index.html' || p === '/ve-tay' || p === '/ve-tay/') {
@@ -1034,6 +1036,9 @@ export default {
     }
     if (p === '/anime' || p === '/anime/') {
       return trang(AM_PAGE, nd);
+    }
+    if (p === '/phim-3d' || p === '/phim-3d/') {
+      return trang(P3_PAGE, nd);
     }
     if (p === '/kich-tinh' || p === '/kich-tinh/') {
       return trang(KT_PAGE, nd);
@@ -1117,7 +1122,7 @@ export default {
     if (p === '/api/quan-ly/dang-ky-phim' && req.method === 'POST') {
       if (!nd || !nd.admin) return err('Chỉ chủ app mới đăng ký phim được.', 403);
       const d = await req.json().catch(() => ({}));
-      const loai = ['am', 'kt', 'kc', 'ph', 'job'].includes(d.loai) ? d.loai : '';
+      const loai = ['am', 'kt', 'kc', 'ph', 'p3', 'job'].includes(d.loai) ? d.loai : '';
       const id = String(d.id || '').replace(/[^a-z0-9_-]/g, '');
       if (!loai || !/^[a-z0-9][a-z0-9_-]*$/.test(id)) return err('Loại phim hoặc mã phim không đúng.');
       const rel = await ghJson(env, `/releases/tags/${loai}-${id}`);
@@ -1131,7 +1136,7 @@ export default {
     // Link phim (id ngẫu nhiên là khoá chia sẻ, như link unlisted): mở/tải không cần đăng nhập,
     // để gửi sang máy khác xem được. Trang app và API vẫn cần mật khẩu.
     const linkPhim = (req.method === 'GET' || req.method === 'HEAD') &&
-      /^\/(kt|kc|ph|am)\/v\/[a-z0-9][a-z0-9_-]*(\/(tai|bia|bia_ngang|ngang|ngang_tai|xem|ngang_xem))?$/.test(p) ||
+      /^\/(kt|kc|ph|am|p3)\/v\/[a-z0-9][a-z0-9_-]*(\/(tai|bia|bia_ngang|ngang|ngang_tai|xem|ngang_xem))?$/.test(p) ||
       (req.method === 'GET' || req.method === 'HEAD') && /^\/v\/[a-z0-9][a-z0-9_-]*(\/(tai|bia|xem))?$/.test(p);
     if (!linkPhim && !nd) {
       if (p.startsWith('/api/') || p.startsWith('/img/')) return err('Cần đăng nhập', 401);
@@ -1142,7 +1147,7 @@ export default {
       if (canQuyen && nd.trang_thai !== 'duyet')
         return err('Tài khoản chưa kích hoạt email hoặc đã bị chủ app thu hồi quyền làm phim.', 403);
       let reqPhut = 0;
-      if (req.method === 'POST' && /^\/api\/(kt|kc|ph|am|lq)\/tao$|^\/api\/tao$/.test(p)) {
+      if (req.method === 'POST' && /^\/api\/(kt|kc|ph|am|p3|lq)\/tao$|^\/api\/tao$/.test(p)) {
         const b = await req.clone().json().catch(() => ({}));
         const chu = String(b.script || b.kich_ban || b.kb || '').split(/\s+/).filter(Boolean).length;
         reqPhut = Math.max(0.5, Math.round((chu / 230) * 10) / 10);
@@ -1362,6 +1367,57 @@ export default {
         if (rel) {
           await gh(env, `/releases/${rel.id}`, { method: 'DELETE' });
           await gh(env, `/git/refs/tags/am-${id}`, { method: 'DELETE' });
+        }
+        return json({ ok: true });
+      }
+      // ---------- PHIM 3D (phố Việt dựng bằng code, xem trước WebGL, dựng trên GitHub) ----------
+      let p3 = p.match(/^\/p3\/(may|three\.module|three\.core)\.js$/) ||
+               p.match(/^\/p3\/assets\/(sedan\.glb|Textures\/colormap\.png)$/);
+      if (p3) {
+        const tep = p3[1] ? `phim3d/${p3[1]}.js` : `phim3d/assets/${p3[2]}`;
+        const ct = p.endsWith('.js') ? 'text/javascript; charset=utf-8'
+                 : p.endsWith('.glb') ? 'model/gltf-binary' : 'image/png';
+        const r = await cachedRaw(env, tep, ct, url.searchParams.get('v'));
+        if (!r) return new Response('Không có', { status: 404 });
+        return r;
+      }
+      if (p === '/api/p3/tao' && req.method === 'POST') {
+        const d = await req.json();
+        const cheDo = d.che_do === 'khoe' ? 'khoe' : 'phim';
+        const script = String(d.script || '').slice(0, 6000);
+        const cau = script.split('\n').map(x => x.trim()).filter(Boolean);
+        if (cheDo === 'phim' && !cau.length) return err('Viết kịch bản trước: mỗi dòng một câu.');
+        if (cau.length > 40) return err('Kịch bản tối đa 40 câu, hãy chia thành nhiều phim.');
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const ky = {};
+        for (const k of ['noise','normal','roughness','ao','hdri','shadow','reflection','sss','particles','volumetric','blur','grading'])
+          ky[k] = !d.ky_thuat || d.ky_thuat[k] !== false;
+        const job = JSON.stringify({ id, tieu_de: String(d.tieu_de || 'Phố Việt 3D').slice(0, 80),
+          script, giong: String(d.giong || 'Ngọc Huyền').slice(0, 40),
+          nhac: String(d.nhac || 'tram_lang').replace(/[^a-z0-9_]/g, '').slice(0, 30),
+          khung: ['doc','ngang','ca'].includes(d.khung) ? d.khung : 'ca',
+          canh: d.canh === 'ngay' ? 'ngay' : 'dem',
+          toc_do: Math.min(2, Math.max(0.4, +d.toc_do || 1)),
+          goc_may: ['tu_dong','sau','truoc','ngang','cao','thap'].includes(d.goc_may) ? d.goc_may : 'tu_dong',
+          drift: d.drift !== false, hud: d.hud !== false, che_do: cheDo, ky_thuat: ky });
+        const r = await gh(env, `/actions/workflows/${P3_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
+        if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
+        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: 'p3', phut: Math.max(reqPhut, cheDo === 'khoe' ? 0.5 : 0) });
+        return json({ ok: true, id });
+      }
+      p3 = p.match(/^\/api\/p3\/trangthai\/([a-z0-9][a-z0-9_-]*)$/);
+      if (p3) return json(await status(env, p3[1], 'p3', P3_WF));
+      p3 = p.match(/^\/p3\/v\/([a-z0-9][a-z0-9_-]*)(?:\/(tai|bia|xem|ngang_tai|ngang_xem|bia_ngang))?$/);
+      if (p3) return videoProxy(req, env, p3[1], p3[2] === 'tai' ? '1' : p3[2] || '', 'p3');
+      if (p === '/api/p3/ds') return json(await dsPhim(env, new URL(req.url), 'p3-',
+        i => ({ file_ngang: i.file_ngang || '', khung: i.khung || 'doc', co_doc: i.co_doc !== false, script: i.script || '' }), nd));
+      if (p === '/api/p3/xoa' && req.method === 'POST') {
+        const id = String((await req.json()).id || '').replace(/[^a-z0-9_-]/g, '');
+        if (!nd.admin && (await acc(env, { op: 'chu_phim' }))[id] !== nd.u) return err('Phim này không phải của bạn.', 403);
+        const rel = id && await ghJson(env, `/releases/tags/p3-${id}`);
+        if (rel) {
+          await gh(env, `/releases/${rel.id}`, { method: 'DELETE' });
+          await gh(env, `/git/refs/tags/p3-${id}`, { method: 'DELETE' });
         }
         return json({ ok: true });
       }
