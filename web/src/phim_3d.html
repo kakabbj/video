@@ -158,12 +158,12 @@ async function taiDs(moi){try{const d=await api('/api/p3/ds?so=12&tu=0');ve(d.it
  $('ds').innerHTML='<p>❌ '+esc(e.message)+'</p>'}}
 function ve(items){if(!items.length){$('ds').innerHTML='<p>Chưa có phim 3D nào. Chỉnh cảnh rồi bấm Dựng phim 3D.</p>';return}
  $('ds').innerHTML=items.map(x=>{const ngang=x.file_ngang||x.khung==='ngang';
-  return `<div class=phim><a class=bia href="/p3/v/${x.id}/xem"><img loading=lazy src="/p3/v/${x.id}/bia" alt=""></a>
+  return `<div class=phim><a class=bia href="/kc/v/${x.id}/xem"><img loading=lazy src="/kc/v/${x.id}/bia" alt=""></a>
   <div><h4>${esc(x.title||'Phố Việt 3D')}</h4>
   <small>${x.seconds?Math.round(x.seconds)+' giây · ':''}${x.at?new Date(x.at).toLocaleString('vi-VN'):''}</small>
-  <div class=hang><a class=nut href="/p3/v/${x.id}/xem">▶ Xem dọc</a>
-  ${ngang?`<a class=nut href="/p3/v/${x.id}/ngang_xem">Xem ngang</a>`:''}
-  <a class=nut href="/p3/v/${x.id}/tai">Tải</a>
+  <div class=hang><a class=nut href="/kc/v/${x.id}/xem">▶ Xem dọc</a>
+  ${ngang?`<a class=nut href="/kc/v/${x.id}/ngang_xem">Xem ngang</a>`:''}
+  <a class=nut href="/kc/v/${x.id}/tai">Tải</a>
   <button data-xoa="${x.id}">Xóa</button></div>
   ${x.script?`<details><summary>Kịch bản</summary><div class=baichu>${esc(x.script)}</div></details>`:''}
   </div></div>`}).join('');
