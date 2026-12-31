@@ -33,6 +33,26 @@ function tocTruoc(g, k) {
   if (k === 'nonla') { duong(g, 'M-196 -52L-6 -204Q0 -210 6 -204L196 -52Q100 -86 0 -86Q-100 -86 -196 -52Z', '#ecd9a0', 7);[.3, .55, .8].forEach(q => duong(g, `M${-190 * q} ${-206 + 148 * q}Q0 ${-206 + 122 * q} ${190 * q} ${-206 + 148 * q}`, 0, 3, '#b3975a')); }
   if (k === 'non') { duong(g, 'M-116 -30C-90 -60 -40 -70 0 -70C40 -70 90 -60 116 -30L110 -80L-110 -80Z', '#221b18'); duong(g, 'M-196 -52L-6 -204Q0 -210 6 -204L196 -52Q100 -86 0 -86Q-100 -86 -196 -52Z', '#ecd9a0', 7);[.3, .55, .8].forEach(q => duong(g, `M${-190 * q} ${-206 + 148 * q}Q0 ${-206 + 122 * q} ${190 * q} ${-206 + 148 * q}`, 0, 3, '#b3975a')); }
 }
+// MẶT RIÊNG TỪNG NGƯỜI: băm tên -> mắt/mày/mũi/miệng/má/cằm/nếp nhăn/nốt ruồi riêng,
+// theo tuổi (bé tròn, già nhăn), giới (nữ mềm hơn), tính cách (c.e). Cùng tên = cùng mặt suốt phim.
+const _bamMat = s => { let h = 2166136261; for (const ch of String(s || '')) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+function matRieng(ten, c = {}) {
+  const h = _bamMat(ten), gia = c.toc === 'hoi' || c.rau || c.mau === '#d9d4cf' || c.mau === '#a9a59d', be = !!c.be, nu = !!c.nu;
+  const F = {
+    sx: [.93, .97, 1, 1.04, 1.08][h % 5], sy: [.95, .98, 1.01, 1.05][(h >>> 3) % 4],
+    matRong: [116, 123, 128, 134, 141][(h >>> 5) % 5] * (be ? .94 : 1),
+    cam: be ? [92, 98, 104][(h >>> 7) % 3] : [96, 104, 112, 120][(h >>> 7) % 4] * (nu ? .97 : 1.02),
+    ham: [.82, .92, 1, 1.08][(h >>> 9) % 4],
+    maHong: [0, .25, .45, .65][(h >>> 11) % 4] * (nu || be ? 1.3 : .7),
+    not: h % 3 === 0 ? [(h >>> 13) % 5, (h >>> 15) % 4] : null,
+    nhan: gia ? 2 : (c.do === 'bao' || c.bung > 1.1 || ['bo_que', 'me_que'].includes(c.ma)) ? 1 : 0,
+    mayDay: [7, 9, 11, 14][(h >>> 17) % 4] * (nu ? .75 : 1.1),
+    muiDai: [.85, 1, 1.15][(h >>> 19) % 3], miengRong: [.85, 1, 1.15][(h >>> 21) % 3],
+    tai: [.85, 1, 1.15][(h >>> 23) % 3],
+  };
+  F.khoa = [F.sx, F.sy, F.matRong | 0, F.cam | 0, F.ham, F.not ? F.not.join(',') : '-', F.mayDay | 0, F.muiDai, F.miengRong].join('|');
+  return F;
+}
 // nét mặt. m: độ mở miệng 0..1 ; mặt nhìn sang phải
 function mat(g, e, m, c, t) {
   g.save(); g.translate(20, 6); const nhay = (t % 3.1) < .11 && !['soc', 'cuoi'].includes(e), D = (a, b) => ({ x: a, y: b });
@@ -100,8 +120,10 @@ function nguoi(g, ten, p) {
   const T2 = chi(g, 50 * bung, vaiY, tp[0] + dw, tp[1], 1, 52, 50, 28, c.tay, c.gang || c.da, c.do === 'bao' ? c.vien : 0); if (p.cam) { g.save(); g.translate(T2[0], T2[1]); p.cam(g, T2[2]); g.restore(); }
   // đầu
   g.save(); g.translate(0, -214 + tho); g.rotate(p.dau || 0); g.translate(0, -112);
-  if (!daiToc) tocSau(g, c.toc, c); if (c.toc !== 'non') { elip(g, -126, 12, 20, 26, c.da, 7); elip(g, 124, 12, 16, 24, c.da, 7); }
-  const H = 'M-128 -4C-132 -96 -70 -130 0 -130C74 -130 134 -92 128 0C126 44 118 84 84 104C50 120 -44 122 -82 106C-120 88 -126 42 -128 -4Z'; duong(g, H, c.da, 9);
+  const F = c._mat || matRieng(p.tenNV || c.ten || ten, c); c._mat = F;
+  if (!daiToc) tocSau(g, c.toc, c); if (c.toc !== 'non') { elip(g, -F.matRong + 2, 12, 20 * F.tai, 26 * F.tai, c.da, 7); elip(g, F.matRong - 4, 12, 16 * F.tai, 24 * F.tai, c.da, 7); }
+  const R_ = F.matRong, CY = F.cam, JW = 84 * F.ham;
+  const H = `M${-R_} -4C${-R_ - 4} -96 -70 -130 0 -130C74 -130 ${R_ + 6} -92 ${R_} 0C${R_ - 2} 44 ${JW + 34} ${CY - 20} ${JW} ${CY}C50 ${CY + 16} -44 ${CY + 18} ${-JW + 2} ${CY + 2}C${-R_ + 8} 88 ${-R_ + 2} 42 ${-R_} -4Z`; duong(g, H, c.da, 9);
   g.save(); g.clip(new Path2D(H)); g.globalAlpha = .13; duong(g, 'M-140 -20C-118 60 -60 104 60 104L60 140L-150 140Z', '#a0522d'); g.globalAlpha = 1; if (c.ban) { g.globalAlpha = .55; elip(g, -86, 46, 17, 9, '#a8a196', 0, .4); elip(g, 88, -48, 11, 7, '#a8a196'); g.globalAlpha = 1; } g.restore();
   mat(g, p.e || 'vua', m, c, t); tocTruoc(g, c.toc, c); if (c.khuyen) [-122, 126].forEach(x => elip(g, x, 46, 8, 11, c.khuyen, 4)); if (c.tai) { duong(g, 'M126 20C134 60 120 90 100 120', 0, 5, '#fff'); } g.restore(); if (c.gay && !p.cam) { duong(g, `M${T2[0]} ${T2[1] - 24}L${T2[0] + 6} -2`, 0, 17); duong(g, `M${T2[0]} ${T2[1] - 24}L${T2[0] + 6} -2`, 0, 9, '#7a4a22'); elip(g, T2[0], T2[1] - 24, 15, 13, '#e8b42e', 5); }
   if (!sau) { const Q = chi(g, -50 * bung, vaiY, tt[0], tt[1], -1, 52, 50, 28, c.tay, c.gang || c.da, c.do === 'bao' ? c.vien : 0); if (p.camT) { g.save(); g.translate(Q[0], Q[1]); p.camT(g, Q[2]); g.restore(); } }

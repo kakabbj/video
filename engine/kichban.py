@@ -45,7 +45,7 @@ def parse(text):
     text = don_dep(re.sub(r'[\u2060\ufffc\u200b\ufeff]', '', text))          # ký tự rác khi chép link từ ChatGPT
     # "TIÊU ĐỀ: ... NGUỒN: ..." dính chung một dòng -> tách ra
     text = re.sub(r'(?im)^((?:TIÊU ĐỀ|TIEU DE|NGUỒN|NGUON|GIỌNG|GIONG|TRƯỜNG|TRUONG)\s*:[^\n|]*?)\s+((?:NGUỒN|NGUON|GIỌNG|GIONG|TRƯỜNG|TRUONG)\s*:)', r'\1\n\2', text)
-    out = {'title': '', 'source': '', 'voice': '', 'school': '', 'blocks': [], 'warnings': []}
+    out = {'title': '', 'source': '', 'voice': '', 'school': '', 'blocks': [], 'warnings': [], 'thieu': []}
     groups, cur = [], []
     last_meta = None
     for raw in text.split('\n'):
@@ -109,8 +109,17 @@ def parse(text):
         says = [l for l in g[1:] if not ITEM_RX.match(l)]
         kind = KIND.get((imgs[0] if imgs else '').lower())
         say = ' '.join(says).strip() or ' '.join(p for p in parts if p)
-        b = {'big': big, 'small': small, 'say': say, 'num': num, 'tieng': tieng,
+        if re.match(r'^(con\s+)?(vện|mực|phèn|chó|cún|mèo|mướp|mun|heo|lợn|gà|vịt|trâu|bò|dê|ngựa|chim)\b', big, re.I) and not re.search(r'gâu|meo|ủn|cục tác|quác|nghé|be be|hí', say, re.I):
+            say = 'Meo meo!' if re.search(r'mèo|mướp|mun', big, re.I) else 'Ủn ỉn!' if re.search(r'heo|lợn', big, re.I) else 'Cục tác!' if re.search(r'gà', big, re.I) else 'Quác quác!' if re.search(r'vịt', big, re.I) else 'Gâu gâu!'  # thú thoại = tiếng kêu
+        b = {'big': re.split(r'\s+và\s+', big, flags=re.I)[0], 'small': small, 'say': say, 'num': num, 'tieng': tieng,
              'img': None if kind else (imgs[0] if imgs else None), 'cta': bool(imgs and imgs[0].lower() == 'logo')}
+        if b['img'] and not b['cta']:
+            try:
+                _co = os.path.exists(os.path.join(KHO, b['img'] + '.png'))
+            except Exception:
+                _co = False
+            if not _co:
+                out['thieu'].append({'loai': 'do', 'ten': '@' + b['img']})  # hình thiếu ghi thieu tự vẽ khi Dựng
         if kind:
             ok = len(items) >= (3 if kind == 'sosanh' else 2)
             if ok:

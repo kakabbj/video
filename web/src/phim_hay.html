@@ -239,26 +239,51 @@ function vaiGan(ten){ // vai lạ -> vai có sẵn gần nhất theo giới tín
  const ds=catalog.actor;if(ds.includes(ten))return ten
  const nu=NU.test(ten),nam=NAM.test(ten)
  return ds.find(a=>nu?NU.test(a):nam?NAM.test(a):false)||ds[catalog.teller]}
+let phThieu=[];const tuoiPH={},thuPH={};
+const thuCuaPH=s=>{const m=String(s||'').toLowerCase().match(/(?:^|[\s,=])(chó|mèo|heo|lợn|gà|vịt|thỏ|trâu|bò|dê|ngựa|chim|cá|bướm|hổ|voi|khỉ|rắn|ếch|vện|mực|phèn|mướp|mun)(\s|,|$)/);return m?m[1]:null};
+const POSE_GAN=[[/hầm hầm|hằm hằm|gầm gừ|quát|đe dọa|giận|tức|cáu|bực|ra lệnh|chống nạnh|kênh kiệu|vênh váo|đắc chí|hách dịch/,'tức giận'],[/bẽn lẽn|e thẹn|thẹn|ngượng|rụt rè|lo lắng|lo âu|bất an|sợ|hoảng/,'lo lắng'],[/ngơ ngác|chết lặng|há hốc|mắt tròn|sững|ngạc nhiên|giật mình|bàng hoàng/,'ngạc nhiên'],[/tủm tỉm|khúc khích|phì cười|cười|vui|tươi|rạng ngời|hồn nhiên|hớn hở/,'cười'],[/chạnh lòng|xót xa|đau lòng|u sầu|sầu|não nề|buồn|khóc|thương|tủi|ấm ức|mệt/,'lo lắng'],[/điện thoại|gọi điện|nghe máy/,'điện thoại'],[/suy nghĩ|ngẫm|trầm ngâm|gãi tai|gãi đầu/,'suy nghĩ'],[/vẫy|ngoắc/,'vẫy tay'],[/chỉ tay|chỉ vào/,'chỉ tay'],[/tỉnh queo|dửng dưng|thờ ơ|lạnh nhạt|bình tĩnh|ôn tồn|hiền lành|trìu mến/,'bình thường']];
+const MOTION_GAN=[[/chống nạnh|khoanh tay|nhấn mạnh|gằn|quát|đe dọa/,'nhấn mạnh'],[/gãi tai|gãi đầu|nghiêng/,'nghiêng đầu'],[/thở dài|cúi|chạnh lòng|xót xa|buồn/,'cúi đầu'],[/vẫy gọi|ngoắc|vẫy tay|vẫy/,'nhấn mạnh'],[/gật gù|đồng tình|gật đầu/,'gật đầu'],[/lắc đầu|phản đối|xua tay|từ chối/,'lắc đầu'],[/giật mình|sững|chết lặng/,'giật mình'],[/nhún vai|tỉnh queo|dửng dưng/,'nhún vai'],[/chỉ tay/,'nhấn mạnh']];
+function chuanNgoacPH(s){ // biểu cảm/cử chỉ lạ -> pose+motion gần nhất trong catalog, không bỏ qua
+ const pose=catalog.pose||[],motion=catalog.motion||[];let p=null,mo=null;
+ for(const cum of String(s||'').replace(/\bvừa\s+/gi,',').split(/[,;+]/).map(x=>x.trim().toLowerCase()).filter(Boolean)){
+  if(pose.includes(cum)){p=cum;continue}if(motion.includes(cum)){mo=cum;continue}
+  const pg=POSE_GAN.find(([r])=>r.test(cum)),mg=MOTION_GAN.find(([r])=>r.test(cum));
+  if(pg&&pose.includes(pg[1]))p=pg[1];if(mg&&motion.includes(mg[1]))mo=mg[1];
+  if(!pg&&!mg){p=p||(pose.includes('bình thường')?'bình thường':pose[0]);mo=mo||(motion.includes('nhẹ nhàng')?'nhẹ nhàng':motion[0])}}
+ return [p,mo].filter(Boolean).join(', ')}
 function canhGan(ten){ // bối cảnh lạ -> bối cảnh có sẵn gần nhất theo từ khoá
  const ds=catalog.scene,t=ten.toLowerCase()
  let best=ds[0],diem=-1
  for(const c of ds){let d=0;for(const w of c.toLowerCase().split(/\s+/))if(w.length>2&&t.includes(w))d++
   if(/bếp|cơm|nấu/.test(t)&&/bếp/i.test(c))d+=3;if(/ngủ|phòng riêng/.test(t)&&/ngủ/i.test(c))d+=3
   if(/sân bay|máy bay|bay/.test(t)&&/sân bay|máy bay/i.test(c))d+=3;if(/học|trường|lớp/.test(t)&&/học|lớp/i.test(c))d+=3
-  if(/sân|vườn|ngoài|đường|quê/.test(t)&&/sân nhà/i.test(c))d+=2;if(d>diem){diem=d;best=c}}
+  if(/sân|vườn|ngoài|đường|quê|bờ đê|giếng|ruộng|cánh đồng|làng|hiên/.test(t)&&/sân nhà/i.test(c))d+=2
+  if(/chợ quê|chợ làng|chợ phiên|tết/.test(t)&&/chợ tết/i.test(c))d+=3;if(/chợ đêm|phố đêm/.test(t)&&/chợ đêm/i.test(c))d+=3
+  if(/thư viện/.test(t)&&/thư viện/i.test(c))d+=4;if(/bệnh viện|phòng bệnh|phòng khám/.test(t)&&/bệnh viện/i.test(c))d+=4
+  if(/công viên|vườn hoa/.test(t)&&/công viên/i.test(c))d+=3;if(/phố|đường phố|thị trấn|thị xã/.test(t)&&/đường phố/i.test(c))d+=3
+  if(/cung điện|đại điện|triều đình|hoàng cung|lịch sử|cổ trang/.test(t)&&/đại học|sân nhà/i.test(c))d+=1
+  if(/ký túc|phòng trọ/.test(t)&&/ký túc/i.test(c))d+=3;if(/căng tin|quán ăn|nhà hàng/.test(t)&&/căng tin|nhà hàng/i.test(c))d+=3
+  if(d>diem){diem=d;best=c}}
  return best}
 function tuDongHoanThien(){
  if(!catalog)return ''
- let bo=0,doiCanh=0,doiVai=0;const lines=[]
+ let bo=0,doiCanh=0,doiVai=0;const lines=[];phThieu=[]
  for(let line of scriptBox.value.split('\n')){
   const t=line.trim();if(!t){lines.push(line);continue}
   if(/^(KỂ|NGƯỜI KỂ)\s*:/i.test(t)){if($('cheDo').value==='ke'){lines.push(catalog.actor[catalog.teller]+' (bình tĩnh): '+t.replace(/^(KỂ|NGƯỜI KỂ)\s*:\s*/i,''))}else bo++;continue}
-  if(/^(TIẾNG|ĐẠO CỤ|SFX)\s*:/i.test(t)){lines.push(line);continue}
+  if(/^VAI\s*:/i.test(t)){for(const p of t.replace(/^VAI\s*:\s*/i,'').split(';')){const[a,b]=p.split('=').map(x=>(x||'').trim());if(!a)continue;const mt=(b||'').match(/(\d{1,3})\s*tuổi/);if(mt)tuoiPH[a]=+mt[1]<=11?'bé':+mt[1]<=17?'thiếu niên':+mt[1]<=39?'thanh niên':+mt[1]<=59?'trung niên':'già';const th=thuCuaPH(a)||thuCuaPH(b);if(th)thuPH[a]=th}continue}
+  if(/^(TIẾNG|SFX)\s*:/i.test(t)){lines.push(line);continue}
+  if(/^ĐẠO CỤ\s*:/i.test(t)){for(const x of t.replace(/^ĐẠO CỤ\s*:\s*/i,'').split(/[,;]/).map(x=>x.trim()).filter(Boolean))if(!/điện thoại|vali|nón|tiền|thẻ|hộp|giấy|sách|vở|bát|mì|cốc|ly|xe|đồng hồ|ảnh|chìa khóa|bằng|vé|hộ chiếu|phong bì|trứng|bánh/.test(x.toLowerCase()))phThieu.push({loai:'do',ten:x});lines.push(line);continue} // đạo cụ lạ ghi thieu, giữ dòng để máy dựng tự vẽ/gần nhất
   let m=t.match(/^CẢNH\s*:\s*(.+)$/i)
   if(m){const g=canhGan(m[1]);if(g.toLowerCase()!==m[1].trim().toLowerCase())doiCanh++;lines.push('CẢNH: '+g);continue}
-  m=t.match(/^([^\s:(][^:(]{0,24}?)\s*(\([^)]*\))?\s*:\s*(.+)$/)
-  if(m&&!/^(TÊN|CẢNH)$/i.test(m[1].trim())){const g=vaiGan(m[1].trim());if(g!==m[1].trim())doiVai++;
-   lines.push(g+(m[2]?' '+m[2]:'')+': '+m[3]);continue}
+  m=t.match(/^([^\s:(][^:(]{0,40}?)\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/)
+  if(m&&!/^(TÊN|CẢNH)$/i.test(m[1].trim())){const dsTen=m[1].split(/\s+và\s+|\s*&\s*/i).map(x=>x.trim()).filter(Boolean);
+   const ngoac=m[2]?chuanNgoacPH(m[2]):'';
+   dsTen.slice(1).forEach(ten2=>{if(thuPH[ten2]||thuCuaPH(ten2))lines.push('ĐẠO CỤ: '+ten2);else lines.push(vaiGan(ten2)+' [đứng cạnh]')}); // tên nối: người thứ hai hiện diện riêng, không gộp một vai
+   const ten0=dsTen[0],th0=thuPH[ten0]||thuCuaPH(ten0);
+   if(th0){lines.push('TIẾNG: '+({chó:'tiếng chó sủa gâu gâu',vện:'tiếng chó sủa gâu gâu',mực:'tiếng chó sủa gâu gâu',mèo:'tiếng mèo kêu meo meo',heo:'tiếng heo ủn ỉn',gà:'tiếng gà cục tác',vịt:'tiếng vịt kêu quác quác',trâu:'tiếng trâu nghé ọ',bò:'tiếng bò rống',ngựa:'tiếng ngựa hí'}[th0]||'tiếng thú kêu'));continue} // thú thoại = tiếng kêu, không actor người
+   const g=vaiGan(ten0);if(g!==ten0)doiVai++;
+   lines.push(g+(ngoac?' ('+ngoac+')':'')+': '+m[3]);continue}
   lines.push(line)}
  let out=lines.join('\n').trim()
  if(!/^TÊN\s*:/im.test(out))out='TÊN: Phim của bạn\n'+out
@@ -268,13 +293,13 @@ function tuDongHoanThien(){
  const dung=new Set([...out.matchAll(/^([^\s:(][^:(]{0,24}?)\s*(?:\([^)]*\))?\s*:/gm)].map(m=>m[1].trim()))
  const daDung=new Set()
  catalog.actor.forEach((a,i)=>{if(!dung.has(a))return
-  const nu=NU.test(a)&&!NAM.test(a),tuoi=tuoiVaiPH(a)
+  const nu=NU.test(a)&&!NAM.test(a),tuoi=tuoiPH[a]||tuoiVaiPH(a)
   let ds=catalog.voices.map((v,j)=>[v,j]).filter(([v])=>giongNu(v)===nu&&!/ngọc huyền|hải đăng/i.test(v))
   const dungTuoi=ds.filter(([v])=>v.toLowerCase().includes(tuoi));if(dungTuoi.length)ds=dungTuoi
   const chon=ds.find(([,j])=>!daDung.has(j))||ds[0]
   if(chon){cast[i]=chon[1];daDung.add(chon[1])}})
  refresh()
- return [bo&&('bỏ '+bo+' dòng lời dẫn'),doiCanh&&('đổi '+doiCanh+' bối cảnh về kho có sẵn'),doiVai&&('gán '+doiVai+' vai lạ về vai có sẵn')].filter(Boolean).join(', ')
+ return [bo&&('bỏ '+bo+' dòng lời dẫn'),doiCanh&&('đổi '+doiCanh+' bối cảnh về kho có sẵn'),doiVai&&('gán '+doiVai+' vai lạ về vai có sẵn'),phThieu.length&&('đạo cụ thiếu tự vẽ: '+phThieu.map(x=>x.ten).join(', '))].filter(Boolean).join(', ')
 }
 $('autoFix').onclick=()=>{const n=tuDongHoanThien();say('Đã tự động hoàn thiện'+(n?': '+n:'')+'.')}
 $('aiWrite').onclick=async()=>{

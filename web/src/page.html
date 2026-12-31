@@ -662,7 +662,7 @@ const ITEM_RX = /^\s*(?:[-•✓✔+*●▪◦·]|\u2013)\s+/;
 const KINDS = { sosanh: 'sosanh', so_sanh: 'sosanh', cacbuoc: 'cacbuoc', cac_buoc: 'cacbuoc', timeline: 'cacbuoc', danhsach: 'danhsach', danh_sach: 'danhsach', checklist: 'danhsach' };
 const KIND_TEN = { sosanh: 'Ô so sánh 2 cột', cacbuoc: 'Ô các bước', danhsach: 'Ô danh sách tick' };
 function parse(text) {
-  const out = { title: '', source: '', school: '', blocks: [], warnings: [] };
+  const out = { title: '', source: '', school: '', blocks: [], warnings: [], thieu: [] };
   const groups = []; let cur = []; let lastMeta = null;
   text = donDep(text).replace(/[\u2060\ufffc\u200b\ufeff]/g, '')
     .replace(/^((?:TIÊU ĐỀ|TIEU DE|NGUỒN|NGUON|GIỌNG|GIONG|TRƯỜNG|TRUONG)\s*:[^\n|]*?)\s+((?:NGUỒN|NGUON|GIỌNG|GIONG|TRƯỜNG|TRUONG)\s*:)/gim, '$1\n$2');
@@ -703,7 +703,10 @@ function parse(text) {
     if (big.length > 26) out.warnings.push(`Ô ${gi + 1}: chữ to dài ${big.length} ký tự, nên dưới 20.`);
     if (small.length > 34) out.warnings.push(`Ô ${gi + 1}: chữ nhỏ dài, nên dưới 30 ký tự.`);
     if (g.length < 2) out.warnings.push(`Ô ${gi + 1}: chưa có lời đọc.`);
-    const blk = { big, small, say, num, img: kind ? null : (imgs[0] || null), cta: !!(imgs[0] && imgs[0].toLowerCase() === 'logo') };
+    let say2 = say;
+    if (/^(con\s+)?(vện|mực|phèn|chó|cún|mèo|mướp|mun|heo|lợn|gà|vịt|trâu|bò|dê|ngựa|chim)\b/i.test(big) && !/gâu|meo|ủn|cục tác|quác|nghé|be be|hí/i.test(say2)) say2 = /mèo|mướp|mun/i.test(big) ? 'Meo meo!' : /heo|lợn/i.test(big) ? 'Ủn ỉn!' : /gà/i.test(big) ? 'Cục tác!' : /vịt/i.test(big) ? 'Quác quác!' : 'Gâu gâu!'; // thú thoại = tiếng kêu, không giọng người
+    const blk = { big: big.split(/\s+và\s+/i)[0], small, say: say2, num, img: kind ? null : (imgs[0] || null), cta: !!(imgs[0] && imgs[0].toLowerCase() === 'logo') };
+    if (blk.img && !blk.cta && !(typeof KHO !== 'undefined' && KHO && KHO.names && KHO.names.includes(blk.img))) out.thieu.push({ loai: 'do', ten: '@' + blk.img }); // hình chưa có trong kho: ghi thieu để tự vẽ khi Dựng
     if (kind) {
       if (items.length >= (kind === 'sosanh' ? 3 : 2)) { blk.kind = kind; blk.items = items.slice(0, 6); }
       else out.warnings.push(`Ô ${gi + 1}: @${imgs[0]} cần các dòng bắt đầu bằng "- " (so sánh: dòng đầu là 2 cột, sau đó ít nhất 2 dòng).`);

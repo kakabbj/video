@@ -114,6 +114,24 @@ tocTruoc = function (g, k, c = {}) {
   if (c.voan) { duong(g, 'M-72 -120Q0 -158 72 -120L58 -150L34 -138L0 -168L-34 -138L-58 -150Z', '#eef3f8', 5); [-34, 0, 34].forEach(x => elip(g, x, -138, 5, 5, '#8fd0f5', 2)); }
 };
 mat = function (g, e, m, c, t) {
+  const F = c._mat || matRieng(c.ten || '', c); c._mat = F;
+  g.save(); g.translate(20, 6); g.scale(F.sx, F.sy); g.translate(-20, -6); // khoảng mắt/bề miệng/chiều dài mặt riêng từng người
+  try { _matRiengVe(g, e, m, c, t, F); } finally { g.restore(); }
+  // má hồng + nốt ruồi + nếp nhăn theo tuổi + mày theo tính cách (ngoài transform để nét rõ)
+  g.save(); g.translate(20, 6);
+  if (F.maHong > .05 && e !== 'cuoi') { g.globalAlpha = F.maHong * .5; elip(g, -76, 26, 20, 12, '#f08a7c'); elip(g, 74, 26, 20, 12, '#f08a7c'); g.globalAlpha = 1; }
+  if (F.not) elip(g, [-72, -38, 58, 82, 30][F.not[0]], [30, 48, 40, 18, 76][F.not[1]], 4.5, 4.5, '#3a2a20');
+  if (F.nhan) { const a = F.nhan === 2 ? .75 : .45; g.globalAlpha = a;
+    co(g, -52, -86, 0, -94, 52, -86, 4, '#a35a4c'); if (F.nhan === 2) co(g, -46, -72, 0, -79, 46, -72, 4, '#a35a4c'); // nếp trán
+    co(g, -84, -8, -96, -14, -104, -24, 4, '#a35a4c'); co(g, 80, -8, 92, -14, 100, -24, 4, '#a35a4c'); // vết chân chim
+    co(g, -34, 34, -48, 52, -44, 72, 5, '#96503f'); co(g, 40, 34, 54, 52, 50, 72, 5, '#96503f'); // rãnh mũi-má
+    if (F.nhan === 2) { co(g, -30, 84, 4, 92, 36, 84, 4, '#a35a4c'); } g.globalAlpha = 1; }
+  if (c.e === 'gian' && !['gian', 'soc'].includes(e)) { co(g, -80, -64, -48, -52, -18, -44, F.mayDay, DEN); co(g, 78, -64, 46, -52, 16, -44, F.mayDay, DEN); }
+  else if (c.e === 'vua' && !['vua', 'soc'].includes(e)) { co(g, -78, -58, -48, -66, -18, -56, F.mayDay); co(g, 16, -72, 46, -84, 76, -64, F.mayDay); }
+  else if (c.e === 'lanh' && !['lanh', 'soc'].includes(e)) { co(g, -78, -54, -48, -58, -18, -50, F.mayDay); co(g, 78, -54, 46, -58, 16, -50, F.mayDay); }
+  g.restore();
+};
+function _matRiengVe(g, e, m, c, t, F) {
   const L = { x: -26, y: -12 }, R = { x: 62, y: -12 };
   if (e === 'lanh' && !c.kinhden) { // lạnh lùng
     g.save(); g.translate(20, 6); for (const p of [{ x: -46, y: -16 }, { x: 42, y: -16 }]) { g.save(); g.beginPath(); g.rect(p.x - 40, p.y - 8, 80, 40); g.clip(); elip(g, p.x, p.y, 27, 19, '#fff', 6); elip(g, p.x + 2, p.y + 2, 11, 12, DEN); elip(g, p.x - 2, p.y - 2, 3.5, 3.5, '#fff'); g.restore(); co(g, p.x - 32, p.y - 5, p.x, p.y - 14, p.x + 32, p.y - 5, 10); } co(g, -82, -56, -50, -58, -16, -38, 16); co(g, 80, -56, 48, -58, 14, -38, 16); co(g, 4, 2, 20, 26, 2, 30, 7); if (m < .12) co(g, -18, 62, 6, 58, 30, 62, 9); g.restore(); if (m >= .12) _mieng(g, m); 
@@ -159,7 +177,8 @@ const _bienThe = {}; // cùng một kiểu, khác tên -> khác mặt/áo/tóc t
 const _bam = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const _doiMau = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * k))); return '#' + [f(n >> 16 & 255), f(n >> 8 & 255), f(n & 255)].map(v => v.toString(16).padStart(2, '0')).join(''); };
 nguoi = function (g, ten, p) {
-  const c0 = AI[ten]; let c = c0;
+  if (String(ten).startsWith('thu_')) { veThu(g, ten.slice(4), p); return; } // thú nuôi vẽ thú thật, không bao giờ thành người
+  const c0 = AI[ten] || AI.dan_thuong; let c = c0;
   if (c0.giao) { const s0 = (p.s || 1) * (c0.to || 1); g.save(); g.translate(p.x + (p.lat ? -102 : 102) * s0, p.y); g.scale(s0 * (p.lat ? -1 : 1), s0); duong(g, 'M0 0L6 -430', 0, 13); duong(g, 'M0 0L6 -430', 0, 7, '#7a4a22'); duong(g, 'M-13 -428L7 -492L20 -426Z', '#c9d2dc', 6); duong(g, 'M-16 -430Q6 -408 24 -428L18 -398Q4 -412 -10 -400Z', '#d3222f', 5); g.restore(); }
   if (p.tenNV && p.tenNV !== c0.ten) {
     const key = ten + '|' + p.tenNV;
@@ -169,8 +188,80 @@ nguoi = function (g, ten, p) {
       if (!c0.nu && !c0.be && h % 3 === 0 && !c.ria) c.ria = toc[(h >>> 7) % toc.length]; if (h % 4 === 1) c.not = (h >>> 13) % 3;
       if (!c0.nu && !c0.be && h % 6 === 0 && !c.kinh && !c.kinhden && !['bao', 'giap'].includes(c0.do)) c.kinh = 1; // cổ trang không đeo kính hiện đại
       c._cao = [.97, 1, 1.03][(h >>> 9) % 3]; c.bung = (c0.bung === 1 ? 1.32 : c0.bung || 1) * [1, 1.07, .94][(h >>> 11) % 3];
+      c.ma = ten; c._mat = matRieng(p.tenNV, c);
+      { const daCo = new Set(Object.values(_bienThe).map(x => x._mat && x._mat.khoa)); let lan = 0;
+        while (daCo.has(c._mat.khoa) && lan < 9) { lan++; c._mat = matRieng(p.tenNV + '#' + lan, c); } } // đông người không trùng mặt
       _bienThe[key] = c; } else c = _bienThe[key];
-    AI[ten] = c; try { _ng(g, ten, { ...p, s: (p.s || 1) * (c.be || c.to || 1) * (c._cao || 1) }); } finally { AI[ten] = c0; } return;
+    AI[ten] = c; try { _ng(g, ten, { ...p, s: (p.s || 1) * (c.be || c.to || 1) * (p.tuoiSo != null ? 1 : (c._cao || 1)) }); } finally { AI[ten] = c0; } return;
   }
   _ng(g, ten, { ...p, s: (p.s || 1) * (c.be || c.to || 1) });
 };
+
+// THÚ NUÔI VẼ THÚ THẬT theo loài: dáng/màu/tai/sừng/mỏ/đuôi riêng, đuôi vẫy, đầu gật theo giờ.
+// Gốc ở bàn chân, cao ~470*s (s đã gồm cỡ loài từ dung()).
+function veThu(g, loai, p) {
+  const t = p.t || 0, s = p.s || 1, h = _bam(p.tenNV || loai);
+  const MAU = { cho: ['#c98a4a', '#8a5a34', '#3a332f', '#e8dcc8'], meo: ['#e8933a', '#9aa3ad', '#3a332f', '#f0e6da'], heo: ['#f6a9b4', '#ef8d9d'], ga: ['#f4f1ea', '#c96f3a', '#8a5a34'], chim: ['#5fa8d8', '#e0b13a', '#7ab648'], trau: ['#5a4a42', '#4a3d36'], bo: ['#a8763e', '#e8dcc8', '#6e4a2c'], vit: ['#f4f1ea', '#a8b8a0'], tho: ['#f0e6da', '#b8a898', '#9aa3ad'], de: ['#e8dcc8', '#b8a898'], ngua: ['#8a5a34', '#5a3a22', '#3a332f'], ca: ['#e8933a', '#5fa8d8', '#e0b13a'], buom: ['#e060a8', '#7a5ad8', '#e8933a'], ho: ['#e8933a'], voi: ['#9aa3ad'], khi: ['#a8763e', '#8a6a4a'], ran: ['#5a9a4a', '#7ab648'], ech: ['#6ab648'] };
+  const mau = (MAU[loai] || MAU.cho)[h % (MAU[loai] || MAU.cho).length], dam = _doiMau(mau, .72), nhat = _doiMau(mau, 1.18);
+  g.save(); g.translate(p.x, p.y); if (!p.bay) { g.globalAlpha = .28; elip(g, 0, 4, 150 * s, 15 * s, '#000'); g.globalAlpha = 1; }
+  g.scale(s * (p.lat ? -1 : 1), s);
+  const vay = Math.sin(t * 7 + h % 7) * .35, gat = Math.sin(t * 2.2 + h % 5) * .05, nhay = (t % 3.4) < .12;
+  const matThu = (x, y, r = 9) => { if (nhay) co(g, x - r, y, x, y + 3, x + r, y, 5); else { elip(g, x, y, r, r * 1.15, '#fff', 4); elip(g, x + 2, y + 1, r * .55, r * .65, DEN); elip(g, x, y - 2, 2.5, 2.5, '#fff'); } };
+  const chan4 = (yThan, dai = 120) => { [-120, -70, 60, 110].forEach((x, i) => { duong(g, `M${x - 17} ${yThan}L${x - 14} 0L${x + 18} 0L${x + 16} ${yThan}Z`, i % 2 ? mau : dam, 6); elip(g, x + 4, -4, 22, 10, dam, 4); }); };
+  if (loai === 'ca') { g.translate(0, -150 + Math.sin(t * 2.6) * 14); duong(g, 'M-190 0C-110 -95 90 -100 180 -8C90 82 -110 88 -190 0Z', mau, 7); duong(g, `M-185 0L-265 ${-72 + vay * 60}L-245 0L-265 ${72 - vay * 60}Z`, dam, 6); duong(g, 'M-30 -78Q30 -130 92 -72Q30 -52 -30 -78Z', dam, 5); matThu(118, -18, 13); co(g, 150, 26, 172, 34, 188, 20, 6); [.4, .65, .9].forEach((q, i) => { g.globalAlpha = .5; elip(g, 210 + i * 26, -50 - ((t * 60 + i * 40) % 110), 10 + i * 4, 10 + i * 4, '#bfe3f5', 3); g.globalAlpha = 1; }); g.restore(); return; }
+  if (loai === 'buom') { g.translate(0, -240 + Math.sin(t * 3.2) * 20); const dap = Math.abs(Math.sin(t * 9)) * .7 + .25; for (const sd of [-1, 1]) { g.save(); g.scale(sd, 1); g.rotate(-dap * .5); elip(g, 105, -52, 105, 62, mau, 6, -.5); elip(g, 88, 48, 82, 48, nhat, 6, .45); elip(g, 128, -64, 26, 20, '#fff'); g.restore(); } elip(g, 0, 0, 24, 86, DEN, 5); elip(g, 0, -102, 30, 28, DEN, 5); matThu(-11, -108, 7); matThu(13, -108, 7); co(g, -8, -126, -34, -168, -58, -178, 5); co(g, 8, -126, 34, -168, 58, -178, 5); g.restore(); return; }
+  if (loai === 'ran') { for (let i = 0; i < 5; i++) elip(g, -40 + i * 8, -34 - i * 30, 118 - i * 15, 30, i % 2 ? dam : mau, 6); g.save(); g.translate(66, -196 + Math.sin(t * 2.4) * 8); g.rotate(gat); elip(g, 0, 0, 52, 40, mau, 6); matThu(-16, -10, 9); matThu(22, -10, 9); co(g, 48, 12, 76, 16, 96, 6, 5, '#d3222f'); co(g, 48, 12, 76, 20, 94, 24, 5, '#d3222f'); g.restore(); g.restore(); return; }
+  if (loai === 'ech') { elip(g, 0, -92, 128, 88, mau, 7); elip(g, 6, -52, 82, 52, '#eef5d8', 5); [-62, 62].forEach(x => { elip(g, x, -196, 30, 30, mau, 6); matThu(x, -198, 13); }); co(g, -52, -108, 0, -84, 58, -108, 7); [-108, 108].forEach(x => { elip(g, x, -26, 44, 26, dam, 6); }); g.restore(); return; }
+  if (['ga', 'vit', 'chim'].includes(loai)) {
+    const nho = loai === 'chim' ? .72 : 1; g.scale(nho, nho);
+    [-36, 30].forEach(x => { duong(g, `M${x} -118L${x} -8`, 0, 9, '#e8a13a'); co(g, x - 24, -4, x, -12, x + 26, -4, 7, '#e8a13a'); });
+    elip(g, -6, -196, 128, 102, mau, 7, -.12); elip(g, -34, -188, 74, 58, dam, 5, -.35); // thân + cánh
+    g.save(); g.translate(96, -292); g.rotate(gat * 1.6);
+    if (loai === 'ga') { duong(g, 'M-28 -52Q-38 -104 -8 -96Q-14 -126 14 -108Q22 -134 40 -104Q66 -116 56 -78Q78 -66 48 -48Z', '#d3222f', 6); elip(g, 34, 44, 17, 26, '#d3222f', 5); }
+    elip(g, 0, 0, 58, 54, mau, 7);
+    if (loai === 'vit') duong(g, 'M48 -6Q118 -16 126 8Q112 34 46 26Z', '#e8a13a', 6);
+    else duong(g, 'M50 -12L112 4L48 24Z', '#e8a13a', 6);
+    matThu(16, -14, 10); g.restore();
+    duong(g, `M-122 -252Q-196 ${-330 + vay * 70} -178 -238Q-150 -268 -122 -252Z`, dam, 6); // đuôi
+    g.restore(); return;
+  }
+  // bốn chân: chó/mèo/heo/thỏ/dê/trâu/bò/ngựa/hổ/voi/khỉ
+  const to = ['trau', 'bo', 'ngua', 'voi'].includes(loai);
+  chan4(-150);
+  elip(g, -4, -238, to ? 168 : 148, to ? 108 : 96, mau, 8);
+  if (loai === 'ho') for (let i = 0; i < 6; i++) co(g, -120 + i * 42, -330, -104 + i * 42, -268, -122 + i * 42, -196, 13, DEN);
+  if (loai === 'bo') { elip(g, -70, -268, 52, 36, '#fff', 4, .4); elip(g, 62, -214, 44, 30, '#fff', 4, -.3); }
+  if (loai === 'meo' || loai === 'cho') elip(g, 30, -196, 72, 52, nhat, 0, -.2);
+  // đuôi
+  if (loai === 'heo') duong(g, 'M-148 -286q-42 -8 -34 -40q22 -18 32 6q4 22 -26 16', 0, 8, dam);
+  else if (loai === 'tho') elip(g, -148, -252, 34, 30, '#fff', 6);
+  else if (loai === 'voi') co(g, -164, -300, -186, -210, -178, -120, 12, dam);
+  else co(g, -146, -282, -196, -330 + vay * 90, -178, -392 + vay * 110, loai === 'meo' ? 17 : 21, dam);
+  // đầu
+  g.save(); g.translate(to ? 158 : 138, to ? -318 : -306); g.rotate(gat);
+  if (loai === 'voi') { elip(g, -34, 6, 74, 92, dam, 7, .25); elip(g, 22, -16, 92, 88, mau, 8); co(g, 92, 8, 128, 92, 104, 196, 34, mau); co(g, 92, 8, 128, 92, 104, 196, 34, DEN); duong(g, 'M58 62Q104 96 128 78Q96 122 52 92Z', '#fff', 5); matThu(38, -34, 10); }
+  else if (['trau', 'bo', 'de'].includes(loai)) {
+    const sung = loai === 'trau' ? 92 : loai === 'de' ? 58 : 66;
+    for (const sd of [-1, 1]) co(g, sd * 42, -52, sd * (42 + sung), -86, sd * (58 + sung), -30, 15, '#e8dcc8');
+    elip(g, -66, -18, 34, 20, dam, 6, .5); elip(g, 66, -18, 34, 20, dam, 6, -.5);
+    elip(g, 0, 0, 72, 78, mau, 8); elip(g, 8, 56, 52, 40, nhat, 6); elip(g, -14, 58, 8, 11, DEN); elip(g, 30, 58, 8, 11, DEN);
+    matThu(-34, -22, 10); matThu(40, -22, 10);
+    if (loai === 'de') duong(g, 'M-8 92L4 140L18 92Z', dam, 5);
+    if (loai === 'trau') { g.lineWidth = 7; g.strokeStyle = '#d3222f'; g.beginPath(); g.arc(4, 44, 56, .25, Math.PI - .25); g.stroke(); elip(g, 4, 104, 13, 16, '#e8b42e', 4); }
+  }
+  else if (loai === 'ngua') { duong(g, 'M-58 -88Q-92 30 -66 118L-16 104Q-38 0 -22 -96Z', dam, 6); elip(g, 8, 6, 58, 92, mau, 8, .28); elip(g, 52, 66, 36, 30, nhat, 6); elip(g, 62, 66, 7, 10, DEN); duong(g, 'M-34 -92L-46 -148L-4 -108Z', dam, 6); duong(g, 'M16 -100L22 -154L48 -104Z', dam, 6); matThu(-2, -34, 11); }
+  else if (loai === 'khi') { elip(g, -72, -6, 30, 30, mau, 6); elip(g, 72, -6, 30, 30, mau, 6); elip(g, 0, 0, 76, 72, mau, 8); elip(g, 4, 16, 56, 48, '#f0d8b8', 5); matThu(-26, -16, 10); matThu(32, -16, 10); co(g, -22, 38, 4, 52, 32, 38, 6); }
+  else { // chó/mèo/heo/thỏ/hổ
+    if (loai === 'tho') { elip(g, -30, -138, 24, 92, mau, 7, -.14); elip(g, 34, -142, 24, 96, mau, 7, .12); elip(g, -30, -138, 11, 62, '#f6c8d4', 0, -.14); elip(g, 34, -142, 11, 66, '#f6c8d4', 0, .12); }
+    else if (loai === 'meo' || loai === 'ho') { duong(g, 'M-64 -44L-76 -112L-18 -70Z', mau, 6); duong(g, 'M64 -44L76 -112L18 -70Z', mau, 6); duong(g, 'M-58 -58L-64 -96L-30 -70Z', '#f6c8d4'); duong(g, 'M58 -58L64 -96L30 -70Z', '#f6c8d4'); }
+    else if (loai === 'heo') { duong(g, 'M-62 -48L-84 -104L-16 -74Z', dam, 6); duong(g, 'M62 -48L84 -104L16 -74Z', dam, 6); }
+    else { elip(g, -68, -18, 30, 62, dam, 6, .35); elip(g, 68, -18, 30, 62, dam, 6, -.35); } // chó tai cụp
+    elip(g, 0, 0, loai === 'heo' ? 84 : 76, 72, mau, 8);
+    if (loai === 'heo') { elip(g, 34, 24, 38, 30, '#ef8d9d', 6); elip(g, 22, 24, 7, 11, DEN); elip(g, 46, 24, 7, 11, DEN); }
+    else if (loai === 'tho') { duong(g, 'M18 34h26v30h-26z', '#fff', 5); elip(g, 31, 18, 10, 8, '#e0607a', 4); }
+    else { elip(g, 38, 30, 40, 30, nhat, 5); elip(g, 66, 18, 14, 11, DEN, 4); co(g, 40, 44, 56, 54, 72, 42, 6); if (loai === 'meo') { co(g, 30, 22, 86, 12, 118, 16, 4, '#8a7a6a'); co(g, 30, 34, 86, 40, 116, 48, 4, '#8a7a6a'); } }
+    matThu(-30, -20, 11); matThu(36, -20, 11);
+    if (loai === 'ho') { co(g, -8, -66, 0, -44, 8, -66, 9, DEN); co(g, -52, -34, -34, -26, -52, -14, 8, DEN); co(g, 56, -34, 38, -26, 56, -14, 8, DEN); }
+  }
+  g.restore(); g.restore();
+}

@@ -701,9 +701,10 @@ Ví dụ mẫu 2 (hộp quà): ${vd2}`;
 // ---- tự bổ sung cảnh + đạo cụ thiếu trước khi dựng ----
 async function dvTuBoSung(){const s=$('kb').value,can=[],da=new Set();
  const them=(loai,ten)=>{ten=String(ten||'').trim().toLowerCase().replace(/[.\s]+$/,'').slice(0,60);const k=loai+':'+ten;if(ten&&!da.has(k)){da.add(k);can.push({loai,ten})}};
+ try{for(const x of (doc(s).thieu||[]))them(x.loai,x.ten)}catch{} // nguồn chính: parser ghi thieu (cảnh/đạo cụ/cầm đồ)
  for(const l of s.split('\n')){
-  let m=l.match(/^\s*CẢNH\s*:\s*(.+?)\s*$/i);if(m&&!maNoi(m[1]))them('canh',m[1]);
-  m=l.match(/^\s*(?:ĐẠO CỤ|HÌNH)\s*:\s*([^(|]+?)\s*(?:\(|$)/i)||l.match(/\|\s*HÌNH\s*:\s*([^(]+?)\s*(?:\(|$)/i);if(m&&!maDo(m[1]))them('do',m[1]);}
+  let m=l.match(/^\s*CẢNH\s*(?:\d+)?\s*:\s*(.+?)\s*$/i);if(m&&!maNoi(m[1].split('|')[0]))them('canh',m[1].split('|')[0]);
+  m=l.match(/^\s*(?:ĐẠO CỤ|HÌNH)\s*:\s*([^(|]+?)\s*(?:\(|$)/i)||l.match(/\|\s*HÌNH\s*:\s*([^(]+?)\s*(?:\(|$)/i);if(m)for(const x of m[1].split(/[,;]/))if(x.trim()&&!maDo(x))them('do',x);}
  const thieu=can.slice(0,10);if(!thieu.length)return;
  if(window.cachVe&&window.cachVe()==='kho'){noi('Thiếu '+thieu.map(x=>(x.loai==='canh'?'cảnh ':'đạo cụ ')+x.ten).join(', ')+'. Cài đặt đang chọn Chỉ kho có sẵn nên không gọi AI vẽ, phim dùng cảnh/đạo cụ gần giống.');return}
  const nhan=x=>(x.loai==='canh'?'cảnh ':'đạo cụ ')+x.ten;
@@ -764,8 +765,20 @@ function hienGiongVai(k,kieuCua){const box=$('giongvai');if(!box)return;const ds
 
 // ---- Khóa nhân vật: bảng tạo hình 4 hình nền trắng, thường trực/theo tập ----
 async function veSheetKT(x,khoa){
+ const thuSheet=x.thu||(String(x.ma||'').startsWith('thu_')?x.ma.slice(4):null)||(typeof loaiThuTen==='function'?loaiThuTen(x.ten):null);
  if(kieu==='langque'&&window.cachVe&&window.cachVe()==='anh'){
+  if(thuSheet)return window.aiAnh('Bảng tạo hình THÚ NUÔI nền trắng trơn, đúng 4 hình của cùng một con thú thật (không phải người, không mặc quần áo người, không đứng hai chân như người): 3 toàn thân bốn chân (nghiêng, chính diện, đang chạy) và 1 cận đầu. Lông, màu, tai, đuôi nhất quán cả 4 hình, không chữ, không watermark. Thú: '+x.ten+(khoa.vaiTro?', là '+khoa.vaiTro:'')+(khoa.doCu?', đồ riêng đi cùng: '+khoa.doCu:''),'');
   return window.aiAnh('Bảng tạo hình nhân vật nền trắng trơn, đúng 4 hình của cùng một nhân vật: 3 toàn thân (chính diện, nghiêng ba phần tư, đi bộ nghiêng) và 1 cận mặt lớn. Mặt, tóc, trang phục nhất quán cả 4 hình, không chữ, không watermark. Nhân vật: '+x.ten+(khoa.vaiTro?', đóng vai '+khoa.vaiTro:'')+(khoa.doCu?', đạo cụ riêng luôn đi cùng: '+khoa.doCu:''),'');
+ }
+ if(thuSheet){ // sheet thú vẽ thú thật bằng code, không bảng tạo hình người
+  const cv=document.createElement('canvas');cv.width=1200;cv.height=780;const g=cv.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,1200,780);
+  const nhanT=['Nghiêng','Chính diện','Đang chạy','Cận đầu'];
+  for(let i=0;i<4;i++){const cx=150+i*300;g.strokeStyle='#e2d5c0';g.lineWidth=2;g.strokeRect(8+i*300,8,284,700);
+   g.save();g.beginPath();g.rect(8+i*300,8,284,700);g.clip();
+   nguoi(g,'thu_'+thuSheet,{x:cx,y:i===3?760:685,s:i===3?1.5:.62,e:'n',t:.7+i*.4,lat:i===1?1:0,bay:1,tenNV:x.ten});
+   g.restore();g.fillStyle='#17130f';g.font='700 30px sans-serif';g.textAlign='center';g.fillText(nhanT[i],cx,752)}
+  return cv.toDataURL('image/png');
  }
  let ma=AI[x.ma]?x.ma:Object.keys(AI)[0];
  try{const mv=khoa.vaiTro?maVai(khoa.vaiTro):null; // sua Dong vai xong bang ve dung kieu moi, khong giu ma cu
@@ -781,10 +794,10 @@ async function veSheetKT(x,khoa){
   g.strokeStyle='#e2d5c0';g.lineWidth=2;g.strokeRect(8+i*300,8,284,700);
   g.save();g.beginPath();g.rect(8+i*300,8,284,700);g.clip();
   const sN=doiNon?1.15:1.6,yN=doiNon?675:685; // đội nón thì thu nhỏ chút cho chóp nón lọt khung
-  if(i===3){nguoi(g,maVe,{x:cx,y:doiNon?740:800,s:doiNon?1.45:2.6,e:'thuong',t:1,bay:1});veDo(cx)}
-  else if(i===2){nguoi(g,maVe,{x:cx,y:yN,s:sN,e:'thuong',t:.7,di:9,bay:1});veDo(cx)}
-  else if(i===1){nguoi(g,maVe,{x:cx,y:yN,s:sN,e:'thuong',t:1,nghieng:.16,dau:.3,lat:1,bay:1});veDo(cx)}
-  else{nguoi(g,maVe,{x:cx,y:yN,s:sN,e:'thuong',t:1,bay:1});veDo(cx)}
+  if(i===3){nguoi(g,maVe,{x:cx,y:doiNon?740:800,s:doiNon?1.45:2.6,e:'thuong',t:1,bay:1,tenNV:x.ten});veDo(cx)}
+  else if(i===2){nguoi(g,maVe,{x:cx,y:yN,s:sN,e:'thuong',t:.7,di:9,bay:1,tenNV:x.ten});veDo(cx)}
+  else if(i===1){nguoi(g,maVe,{x:cx,y:yN,s:sN,e:'thuong',t:1,nghieng:.16,dau:.3,lat:1,bay:1,tenNV:x.ten});veDo(cx)}
+  else{nguoi(g,maVe,{x:cx,y:yN,s:sN,e:'thuong',t:1,bay:1,tenNV:x.ten});veDo(cx)}
   g.restore();
   g.fillStyle='#17130f';g.font='700 30px sans-serif';g.textAlign='center';g.fillText(nhan[i],cx,752);
  }
@@ -798,7 +811,7 @@ function ganKhoaKT(k,box){
   if(!ma)try{ma=maVai(ten)}catch{}
   let kieuNv=tenKieu(ma)||ten;
   if(/^(mẹ|má)(\s|$)/i.test(ten)&&!/chồng/i.test(ten)&&/mẹ chồng|phu nhân/i.test(kieuNv)){ma='me_que';kieuNv='Mẹ quê'} // kich ban cu ghi VAI Me = me chong phu nhan: panel + bang dung me que
-  return{ten,ma:ma||'dan_thuong',kieu:kieuNv,giong:m.giong,soCau:(k.loi||[]).filter(l=>l.ai===ten).length};
+  return{ten,ma:ma||'dan_thuong',kieu:m.thu?('Thú nuôi: '+(m.tieng||m.thu)):kieuNv,thu:m.thu||null,giong:m.giong,soCau:(k.loi||[]).filter(l=>l.ai===ten).length};
  });
  const ke=ds.find(x=>/^(người kể|kể|người dẫn)/i.test(x.ten));
  window.khoaNV.gan(box,ds,{trang:TRANG||(DH?'duhoc':'kich_tinh'),ke:ke?{ten:ke.ten,giong:ke.giong,vaiTro:'người dẫn chuyện'}:null,veSheet:veSheetKT,noi,

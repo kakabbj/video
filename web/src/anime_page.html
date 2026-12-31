@@ -228,6 +228,14 @@ function hienGiongVai(k,kieuCua){const box=$('giongvai');if(!box)return;const ds
 
 // ---- Khóa nhân vật: bảng tạo hình 4 hình từ máy vẽ Anime ----
 async function veSheetAnime(x,khoa){
+ const _Vth=(VAI[x.ma]||{});if(_Vth.thu||x.thu){ // thú nuôi: sheet thú thật, không bảng tạo hình người
+  const cv=document.createElement('canvas');cv.width=1200;cv.height=780;const g=cv.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,1200,780);const nhanT=['Nghiêng','Chính diện','Đang chạy','Cận đầu'];
+  for(let i=0;i<4;i++){g.strokeStyle='#e2d5c0';g.lineWidth=2;g.strokeRect(8+i*300,8,284,700);
+   g.save();g.beginPath();g.rect(8+i*300,8,284,700);g.clip();g.fillStyle='#fff';g.fillRect(8+i*300,8,284,700);
+   try{veThuNuoi(g,_Vth.thu||x.thu,150+i*300,i===3?720:640,i===3?900:520,i===1?-1:1,.7+i*.4,{chay:i===2?1:0})}catch{}
+   g.restore();g.fillStyle='#17130f';g.font='700 30px sans-serif';g.textAlign='center';g.fillText(nhanT[i],150+i*300,752)}
+  return cv.toDataURL('image/png');}
  // Vẽ thẳng nhân vật nền trắng bằng máy Anime: chính diện/nghiêng/đi bộ/cận mặt,
  // không qua cảnh phòng trọ. Đạo cụ riêng: nón lá đội đầu, đồ khác chèn hình góc ô.
  const id=(khoa.vaiTro&&timVai(khoa.vaiTro))||x.ma||timVai(x.kieu||'')||timVai(x.ten)||'nam';
@@ -249,7 +257,7 @@ async function veSheetAnime(x,khoa){
  N2.anh(N2.tS,aoCua(id));
  for(let i=0;i<4;i++){
   const can=i===3,f=(can?2800:1500)*s/sc,cam={x:0,y:(can?1.5:.85)*sc,z:0,f,hor:H2/2};
-  const anh=N2.ve(cam,window.dangNguoi(tuThe[i]),matVai(id,'n',{m:.35}),{vien:3,khongBaLo:1,vai:V,non:doiNon?1:undefined,L:[-.35,.72,-.6],MS:[1,.99,.96],MB:[.96,.96,1.02],RIM:[1,.9,.6]});
+  const anh=N2.ve(cam,window.dangNguoi(tuThe[i]),matVai(id,'n',{m:.35,ten:x.ten}),{vien:3,khongBaLo:1,vai:V,non:doiNon?1:undefined,L:[-.35,.72,-.6],MS:[1,.99,.96],MB:[.96,.96,1.02],RIM:[1,.9,.6]});
   const py=Y=>cam.hor-(Y-cam.y)*f/3;
   let cw,ch,cx=W2/2,top;
   if(can){cw=.58*f/3;ch=cw*700/284;top=py(1.78*sc)-ch*.32;}
@@ -270,7 +278,7 @@ async function veSheetAnime(x,khoa){
 }
 function ganKhoaAnime(k,box){
  if(!window.khoaNV){window.__ganKhoaLai=()=>ganKhoaAnime(k,box);return}
- const ds=Object.entries(k.giongVai||{}).map(([ten,m])=>({ten,ma:k.vai[ten],kieu:(VAI[k.vai[ten]]||{}).ten||ten,giong:m.giong,soCau:(k.loi||[]).filter(l=>l.ai===ten).length}));
+ const ds=Object.entries(k.giongVai||{}).map(([ten,m])=>({ten,ma:k.vai[ten],thu:m.thu||(VAI[k.vai[ten]]||{}).thu||null,kieu:m.thu?('Thú nuôi: '+(m.tieng||m.thu)):((VAI[k.vai[ten]]||{}).ten||ten),giong:m.giong,soCau:(k.loi||[]).filter(l=>l.ai===ten).length}));
  const ke=ds.find(x=>/^(người kể|kể|người dẫn)/i.test(x.ten));
  window.khoaNV.gan(box,ds,{trang:'anime',ke:ke?{ten:ke.ten,giong:ke.giong,vaiTro:'người dẫn chuyện'}:null,veSheet:veSheetAnime,noi,
   themVai:(ten,vaiTro)=>{const dong=$('kb').value.split('\n');const moi='VAI: '+ten+' = '+(vaiTro||ten);
