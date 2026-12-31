@@ -500,8 +500,8 @@ function updateSmoke(t){const slip=Math.min(1,Math.abs(slipDeg(t))/24);
  for(const sp of smokes){const sd=sp.userData.seed,ph=(t*1.15+sd)%1,side=sd>.5?.85:-.85;
   const driftX=-Math.sign(slipDeg(t)||1)*ph*1.7;
   sp.position.set(window.__car.position.x+side+driftX+Math.sin(sd*50+ph*5)*.65*ph,.26+ph*2.3,2.0+ph*7.2);
-  const sc=1.25+ph*5.4;sp.scale.set(sc,sc*.7,1);
-  sp.material.opacity=sp.userData.an?0:Math.pow(1-ph,.7)*(.05+.72*slip);sp.material.rotation=sd*6+ph*2.4}}
+  const sc=1+ph*3.6;sp.scale.set(sc,sc*.7,1);
+  sp.material.opacity=sp.userData.an?0:Math.pow(1-ph,.7)*(.03+.38*slip);sp.material.rotation=sd*6+ph*2.4}}
 /* ---------- 10 Volumetric Light: khối tia nắng xuyên tán cây ---------- */
 const shafts=new THREE.Group();
 for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(R(.9,1.9),13),
@@ -763,7 +763,7 @@ function drawHUD(){const{title,sub,n,speed,t=0}=hudData;
   const ws=sub.split(' ');let ls=[''],li2=0;
   for(const w of ws){if(cx.measureText(ls[li2]+' '+w).width>940&&ls[li2]){ls.push(w);li2++}
    else ls[li2]=ls[li2]?ls[li2]+' '+w:w}
-  ls.forEach((l,i)=>{const y=1560-(ls.length-1-i)*56;
+  ls.forEach((l,i)=>{const y=1380-(ls.length-1-i)*56;
    cx.shadowBlur=0;cx.fillStyle='rgba(8,10,18,.55)';const w2=cx.measureText(l).width+44;
    cx.beginPath();cx.roundRect(540-w2/2,y-44,w2,60,14);cx.fill();
    cx.shadowBlur=10;cx.fillStyle='#fff';cx.fillText(l,540,y)})}
