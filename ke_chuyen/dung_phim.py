@@ -563,7 +563,8 @@ def dung_phim3d(job, out):
 
 if __name__ == '__main__':
     job = json.load(open(sys.argv[1], encoding='utf-8'))
-    if isinstance(job, dict) and job.get('vieneu_key'): os.environ['VIENEU_API_KEY'] = job.pop('vieneu_key'); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
+    out = sys.argv[2]; os.makedirs(out, exist_ok=True)
+    if isinstance(job, dict) and job.get('vieneu_key'): os.environ['VIENEU_API_KEY'] = job.pop('vieneu_key')
     try: info = dung_phim3d(job, out) if job.get('loai') == 'phim3d' else dung(job, out)
     except Exception as e:
         import traceback; traceback.print_exc(); info = {'ok': False, 'loai': 'ke_chuyen', 'error': ('' if isinstance(e, RuntimeError) else 'Máy dựng gặp lỗi, hãy bấm Thử dựng lại. Chi tiết: ') + str(e)[:400]}
