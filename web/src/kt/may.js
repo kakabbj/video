@@ -47,12 +47,25 @@ const CU = { // cử chỉ: hàm theo giờ t, trả về dáng tay, thân
   'bắn súng': t => ({ tayP: [1.5 + song(t, 11, .035), .18], tayT: [1.32 + song(t, 11, .035), .42], nghieng: .06, dau: .03 }),
   'hô vang': t => ({ tayP: [2.7 + song(t, 5, .14), .1], tayT: [.4, .3], nghieng: -.03, dau: -.06 }),
   'vác đạn': t => ({ tayP: [2.45, .55], tayT: [2.45, .55], nghieng: .1, dau: .1 }),
+  'dội nước': t => ({ tayP: [1.9 + song(t, 2.6, .18), .45], tayT: [.7, .7], nghieng: .12, dau: .1 }),
+  'kỳ lưng': t => ({ tayP: [1.15 + song(t, 4.2, .14), .85], tayT: [.6, .6], nghieng: .16, dau: .12 }),
+  'tắm': t => ({ tayP: [1.1 + song(t, 3.6, .16), 1.2], tayT: [.9 - song(t, 3.6, .16), 1.1], nghieng: .08, rung: 1 }),
+  'rót nước': t => ({ tayP: [1.35 + song(t, 1.9, .1), .55], tayT: [.8, .8], nghieng: .1, dau: .12 }),
+  'tưới cây': t => ({ tayP: [1.25 + song(t, 2.2, .12), .6], tayT: [.5, .5], nghieng: .1, dau: .1 }),
+  'thả diều': t => ({ tayP: [2.1 + song(t, 1.8, .12), .35], tayT: [.8, .8], nghieng: -.05, dau: -.14 }),
+  'đạp xe': t => ({ tayP: [1.05, .65], tayT: [1.05, .65], nghieng: .12, dau: -.04 }),
+  'gánh': t => ({ tayP: [2.3, .5], tayT: [2.3, .5], nghieng: .08, dau: .06 }),
+  'bưng mâm': t => ({ tayP: [1.05, .8], tayT: [1.05, .8], nghieng: .05, dau: .08 }),
+  'thổi lửa': t => ({ tayP: [.9, .8], tayT: [.9, .8], nghieng: .3, dau: .18 }),
+  'chui chăn': t => ({ tayP: [.8, 1.1], tayT: [.8, 1.1], nghieng: .14, dau: .1 }),
+  'đeo cặp': t => ({ tayP: [.7 + song(t, 5, .14), .9], tayT: [.7 - song(t, 5, .14), .9], nghieng: .06 }),
+  'rửa bát': t => ({ tayP: [.95 + song(t, 3.4, .12), .75], tayT: [.95 - song(t, 3.4, .12), .75], nghieng: .16, dau: .13 }),
   'ngồi xuống': t => ({ nghieng: tron(0, .2, mem(t / .5)), tayP: [.6, .7], tayT: [.6, .7] }) };
 const DI_CHUYEN = ['vứt rác', 'bỏ đi', 'đi vào', 'chạy ra', 'chạy tới', 'bước tới', 'lùi lại', 'đứng dậy', 'ngồi xuống', 'kéo pháo', 'đào hầm', 'cắm cờ', 'xung phong', 'vác đạn']; // nhân vật thật sự di chuyển trên hình
 const TIENG_CUE = [['pháo nổ', 'phao_no'], ['tiếng pháo', 'phao_no'], ['súng nổ', 'sung_no'], ['tiếng súng', 'sung_no'], ['reo hò', 'reo_ho'], ['hò reo chiến thắng', 'reo_ho'], ['máy bay qua', 'may_bay_qua'], ['máy bay gầm', 'may_bay_qua'],['ồ lên', 'o_len'], ['xôn xao', 'xon_xao'], ['cười ồ', 'cuoi_o'], ['cả phòng cười', 'cuoi_o'], ['cả sảnh cười', 'cuoi_o'], ['vỗ tay', 'vo_tay'], ['chuông điện thoại', 'chuong_dt'], ['điện thoại reo', 'chuong_dt'], ['sập cửa', 'sap_cua'], ['đóng sầm', 'sap_cua'], ['chuông cửa', 'chuong_cua'], ['tiếng mưa', 'mua_roi'], ['mưa rơi', 'mua_roi'], ['khóc nấc', 'khoc_nac'], ['nức nở', 'khoc_nac'], ['xe chạy qua', 'xe_chay'], ['tiếng xe', 'xe_chay'], ['vỡ tan', 'thuy_tinh_vo'], ['tiếng tát', 'tat'], ['còi xe', 'chuongxe'], ['trống trận', 'trong_tran'], ['trống giục', 'trong_tran'], ['ngựa hí', 'ngua_hi'], ['chuông chùa', 'chuong_chua'], ['chuông đồng', 'chuong_chua'], ['đám đông reo', 'o_len'], ['dân chúng reo', 'o_len'], ['hò reo', 'o_len'], ['gió rít', 'mua_roi'], ['tiếng gió', 'mua_roi'], ['củi lửa', 'xon_xao'], ['lửa tí tách', 'xon_xao'], ['tiếng nhạc', 'o_len'], ['nhạc cắt', 'o_len'], ['kẹt', 'sap_cua']];
 const maTieng = s => { s = bo(s || ''); const h = TIENG_CUE.find(([k]) => s.includes(k)); return h ? h[1] : null; };
 const TIENG_DAI = { o_len: 1.5, xon_xao: 1.6, cuoi_o: 1.6, vo_tay: 1.8, chuong_dt: 1.7, sap_cua: .95, chuong_cua: 1.4, mua_roi: 1.6, khoc_nac: 1.5, xe_chay: 1.6, thuy_tinh_vo: 1.1, tat: .9, chuongxe: 1.2, trong_tran: 2.2, ngua_hi: 1.4, chuong_chua: 2.4, phao_no: 2.0, sung_no: 1.6, reo_ho: 2.2, may_bay_qua: 2.2 };
-const DONG_TU = [['giặt', 'giặt áo'], ['nấu cơm', 'nấu cơm'], ['nấu ăn', 'nấu cơm'], ['quét', 'quét nhà'], ['gọi điện', 'gọi điện'], ['alô', 'gọi điện'], ['alo', 'gọi điện'], ['đưa thẻ', 'đưa thẻ'], ['cầm thẻ', 'đưa thẻ'], ['đưa tiền', 'đưa thẻ'], ['quỳ', 'quỳ xin'], ['ôm', 'ôm'], ['khóc', 'khóc'], ['chạy', 'chạy'], ['lái xe', 'lái xe'], ['kéo pháo', 'kéo pháo'], ['đào hầm', 'đào hầm'], ['đào hào', 'đào hầm'], ['cắm cờ', 'cắm cờ'], ['xung phong', 'xung phong'], ['bắn súng', 'bắn súng'], ['nổ súng', 'bắn súng'], ['hô vang', 'hô vang'], ['vác đạn', 'vác đạn']];
+const DONG_TU = [['dội nước', 'dội nước'], ['múc gáo', 'dội nước'], ['kỳ lưng', 'kỳ lưng'], ['chà lưng', 'kỳ lưng'], ['tắm', 'tắm'], ['rót nước', 'rót nước'], ['pha trà', 'rót nước'], ['tưới cây', 'tưới cây'], ['tưới rau', 'tưới cây'], ['thả diều', 'thả diều'], ['đạp xe', 'đạp xe'], ['đi xe đạp', 'đạp xe'], ['gánh hàng', 'gánh'], ['gánh nước', 'gánh'], ['bưng mâm', 'bưng mâm'], ['bê mâm', 'bưng mâm'], ['thổi lửa', 'thổi lửa'], ['nhóm bếp', 'thổi lửa'], ['chui chăn', 'chui chăn'], ['đắp chăn', 'chui chăn'], ['đeo cặp', 'đeo cặp'], ['rửa bát', 'rửa bát'], ['rửa chén', 'rửa bát'], ['giặt', 'giặt áo'], ['nấu cơm', 'nấu cơm'], ['nấu ăn', 'nấu cơm'], ['quét', 'quét nhà'], ['gọi điện', 'gọi điện'], ['alô', 'gọi điện'], ['alo', 'gọi điện'], ['đưa thẻ', 'đưa thẻ'], ['cầm thẻ', 'đưa thẻ'], ['đưa tiền', 'đưa thẻ'], ['quỳ', 'quỳ xin'], ['ôm', 'ôm'], ['khóc', 'khóc'], ['chạy', 'chạy'], ['lái xe', 'lái xe'], ['kéo pháo', 'kéo pháo'], ['đào hầm', 'đào hầm'], ['đào hào', 'đào hầm'], ['cắm cờ', 'cắm cờ'], ['xung phong', 'xung phong'], ['bắn súng', 'bắn súng'], ['nổ súng', 'bắn súng'], ['hô vang', 'hô vang'], ['vác đạn', 'vác đạn']];
 const cuTuLoi = loi => { const s = bo(loi || ''); const h = DONG_TU.find(([k]) => s.includes(k)); return h ? [h[1]] : []; };
 const DI_TU = [['kéo pháo', 'kéo pháo'], ['đào hầm', 'đào hầm'], ['đào hào', 'đào hầm'], ['cắm cờ', 'cắm cờ'], ['xung phong', 'xung phong'], ['vác đạn', 'vác đạn'], ['vứt rác', 'vứt rác'], ['ném rác', 'vứt rác'], ['đổ rác', 'vứt rác'], ['quay lưng bỏ đi', 'bỏ đi'], ['bỏ đi', 'bỏ đi'], ['đi ra ngoài', 'bỏ đi'], ['rời khỏi', 'bỏ đi'], ['bước vào', 'đi vào'], ['đi vào', 'đi vào'], ['chạy ra', 'chạy ra'], ['chạy đi', 'chạy ra'], ['chạy tới', 'chạy tới'], ['chạy đến', 'chạy tới'], ['bước tới', 'bước tới'], ['tiến lại gần', 'bước tới'], ['đến gần', 'bước tới'], ['lùi lại', 'lùi lại'], ['lùi bước', 'lùi lại'], ['đứng dậy', 'đứng dậy'], ['đứng lên', 'đứng dậy'], ['ngồi xuống', 'ngồi xuống']];
 const diTuLoi = loi => { const s = bo(loi || ''); const h = DI_TU.find(([k]) => s.includes(k)); return h ? h[1] : null; };
@@ -479,7 +492,7 @@ function dung(kb, dai) { // danh sách cú máy với giờ
         if (o.tieng) am(t + .05, o.tieng, 1);
         const mv = o.move && !p.nam ? diDich(o.move, p.x, giua, ban(o.ai) ? P[ban(o.ai)].x : undefined, cs, V, ten.filter(b=>b!==o.ai&&conDay(b)).map(b=>P[b].x)) : null;
         if (mv) { kieu = 'toan'; if (!p.cu.includes(o.move)) p.cu = [o.move]; [0, .24, .48, .72].forEach(z => am(t + z * Math.min(d, 1.6), 'buoc', o.move.startsWith('chạy') ? 1.5 : 1.1)); if (o.move === 'vứt rác') am(t + Math.min(d + .3, 1.5) * .82, 'vut_rac', 1.1); if (o.move === 'bỏ đi') am(t + Math.min(d, 1.8), 'sap_cua', .55); }
-        tl.noi.push({ i: o.i, t: t + .12 }); them(Math.max(d + .3, mv ? 1.5 : 0), { k: 'noi', ai: o.ai, voi: ban(o.ai), i: o.i, kieu: o.cu.some(q=>['giặt áo','nấu cơm','quét nhà','kéo pháo','đào hầm','cắm cờ','xung phong'].includes(q)) ? 'toan' : kieu, dem, move: o.move || o.cu.find(q=>['giặt áo','nấu cơm','quét nhà','kéo pháo','đào hầm','cắm cờ','xung phong','chạy'].includes(q)), ...(mv || {}) }); truoc = o.ai;
+        tl.noi.push({ i: o.i, t: t + .12 }); them(Math.max(d + .3, mv ? 1.5 : 0), { k: 'noi', ai: o.ai, voi: ban(o.ai), i: o.i, kieu: o.cu.some(q=>['giặt áo','nấu cơm','quét nhà','kéo pháo','đào hầm','cắm cờ','xung phong','dội nước','kỳ lưng','tắm','rót nước','tưới cây','thả diều','đạp xe','gánh','bưng mâm','thổi lửa','chui chăn','đeo cặp','rửa bát'].includes(q)) ? 'toan' : kieu, dem, move: o.move || o.cu.find(q=>['giặt áo','nấu cơm','quét nhà','kéo pháo','đào hầm','cắm cờ','xung phong','chạy','dội nước','kỳ lưng','tắm','rót nước','tưới cây','thả diều','đạp xe','gánh','bưng mâm','thổi lửa','chui chăn','đeo cặp','rửa bát'].includes(q)), ...(mv || {}) }); truoc = o.ai;
         if (mv) { p.x = mv.x1; if (o.move === 'bỏ đi' || o.move === 'chạy ra') p.ra = t; }
       } else if (o.k === 'ke') { const pp = o.ai && P[o.ai]; if (pp && o.cu && o.cu.length) { pp.cu = o.cu; pp.tg = t; } if (o.tieng) am(t + .05, o.tieng, 1);
         const mv = pp && o.move && !pp.nam ? diDich(o.move, pp.x, giua, ban(o.ai) ? P[ban(o.ai)].x : undefined, cs, V, ten.filter(b=>b!==o.ai&&conDay(b)).map(b=>P[b].x)) : null;
@@ -608,7 +621,7 @@ function ve_(t, ng) { t = Math.max(0, Math.min(t, TL.T - .001)); const s = TL.cu
 }
 
 function lsHanhDong(s, t, T) { // hành động lịch sử phải THẤY rõ: đội kéo pháo, đào hầm đất bay, cắm cờ, xung phong
-  if (!s.move || !['kéo pháo','đào hầm','cắm cờ','xung phong','giặt áo','nấu cơm','quét nhà','chạy'].includes(s.move) || !s.P[s.ai]) return;
+  if (!s.move || !['kéo pháo','đào hầm','cắm cờ','xung phong','giặt áo','nấu cơm','quét nhà','chạy','dội nước','kỳ lưng','tắm','rót nước','tưới cây','thả diều','đạp xe','gánh','bưng mâm','thổi lửa','chui chăn','đeo cặp','rửa bát'].includes(s.move) || !s.P[s.ai]) return;
   const u = t - s.t0, cs = s.cs || .95, dir = (s.x1 !== undefined && s.x0 !== undefined && s.x1 < s.x0) ? -1 : 1;
   const ax = s.x0 !== undefined ? tron(s.x0, s.x1, mem(u / Math.max(.45,(s.t1-s.t0)*.8))) : XX(s, s.ai), ay = s.sanY;
   T(G);
@@ -656,6 +669,53 @@ function lsHanhDong(s, t, T) { // hành động lịch sử phải THẤY rõ: �
     const goc = Math.sin(t*3.2)*.5;
     G.save(); G.translate(ax + dir*180*cs, ay-320*cs); G.rotate(dir*(0.55+goc)); duong(G,'M-14 0h28v300h-28z','#8a5a2b',7); duong(G,'M-90 300L90 300L130 430L-130 430Z','#d8b25a',7); for(let i=-4;i<=4;i++) duong(G,`M${i*18} 310L${i*30} 425`,0,5,'#a8843a'); G.restore();
     for (let i=0;i<8;i++){ const k=(t*1.5+i/8)%1; elip(G, ax+dir*(320+k*260)*cs, ay-(20+k*90)*cs, 20*cs,15*cs,'rgba(190,170,140,.75)'); }
+  } else if (['dội nước','kỳ lưng','tắm','rót nước','tưới cây','rửa bát'].includes(s.move)) {
+    // nước/bọt nhìn thấy thật: chậu + dòng nước cong + giọt bắn + hơi nước
+    const cx = ax + dir*300*cs;
+    elip(G, cx, ay-46*cs, 200*cs, 86*cs, '#b84a3a', 8); elip(G, cx, ay-108*cs, 186*cs, 50*cs, '#a8d8c8', 6);
+    if (s.move === 'dội nước' || s.move === 'rót nước' || s.move === 'tưới cây') {
+      const hx = ax + dir*230*cs, hy = ay - 560*cs;
+      duong(G, `M${hx} ${hy}Q${(hx+cx)/2+dir*70*cs} ${hy+120*cs} ${cx} ${ay-130*cs}`, 0, 17*cs, 'rgba(150,215,255,.8)');
+      duong(G, `M${hx} ${hy}Q${(hx+cx)/2+dir*70*cs} ${hy+120*cs} ${cx} ${ay-130*cs}`, 0, 8*cs, 'rgba(210,242,255,.95)');
+      for (let i=0;i<12;i++){ const k=(t*1.7+i/12)%1; elip(G, hx+(cx-hx)*k, hy+(ay-130*cs-hy)*k*k, 11*cs,15*cs,'rgba(170,225,255,.95)'); }
+      for (let i=0;i<9;i++){ const k=(t*2.1+i/9)%1; elip(G, cx+Math.sin(i*7)*170*cs*k, ay-(130+Math.sin(k*Math.PI)*90)*cs, 10*cs,13*cs,'rgba(190,235,255,.9)'); }
+    }
+    if (s.move === 'kỳ lưng' || s.move === 'tắm' || s.move === 'rửa bát')
+      for (let i=0;i<14;i++){ const k=(t*1.3+i/14)%1; elip(G, cx+Math.sin(i*5.3)*170*cs, ay-(120+Math.sin(k*Math.PI)*130)*cs, (16+((i*37)%18))*cs,(16+((i*37)%18))*cs,'rgba(255,255,255,.92)',4); }
+    for (let i=0;i<5;i++){ const k=(t*.8+i/5)%1; G.globalAlpha=.45*(1-k); elip(G, cx+Math.sin(k*7+i)*70*cs, ay-(240+k*300)*cs, (40+k*60)*cs,(30+k*46)*cs,'#ffffff'); } G.globalAlpha=1;
+  } else if (s.move === 'thả diều') {
+    const kx = ax + dir*560*cs + Math.sin(t*1.3)*50*cs, ky = ay - 980*cs + Math.cos(t*1.7)*36*cs;
+    duong(G, `M${ax+dir*230*cs} ${ay-520*cs}Q${(ax+kx)/2} ${(ay+ky)/2} ${kx} ${ky+70*cs}`, 0, 5, 'rgba(60,50,70,.8)');
+    duong(G, `M${kx} ${ky-120*cs}L${kx+88*cs} ${ky}L${kx} ${ky+46*cs}L${kx-88*cs} ${ky}Z`, '#e2483a', 7);
+    duong(G, `M${kx} ${ky+46*cs}L${kx+88*cs} ${ky}L${kx} ${ky+150*cs}L${kx-88*cs} ${ky}Z`, '#3f8fd0', 7);
+    for (let i=0;i<5;i++) elip(G, kx+(i%2?26:-26)*cs, ky+(180+i*52)*cs, 24*cs,16*cs,['#e2483a','#ffd35a','#3f8fd0'][i%3],5);
+  } else if (s.move === 'đạp xe') {
+    const cy = ay - 105*cs, r = 105*cs, dx = 200*cs;
+    for (const bx of [ax-dx, ax+dx]) { G.save(); G.strokeStyle='#2a2830'; G.lineWidth=13*cs; G.beginPath(); G.arc(bx,cy,r,0,7); G.stroke();
+      G.lineWidth=5*cs; G.strokeStyle='#b8bcc8'; for(let i=0;i<6;i++){const a=t*7+i*1.047;G.beginPath();G.moveTo(bx,cy);G.lineTo(bx+Math.cos(a)*r,cy+Math.sin(a)*r);G.stroke();} G.restore(); }
+    duong(G, `M${ax-dx} ${cy}L${ax-26*cs} ${cy-98*cs}L${ax+dx-24*cs} ${cy-164*cs}L${ax+dx} ${cy}M${ax-26*cs} ${cy-98*cs}L${ax+58*cs} ${cy-10*cs}L${ax+dx} ${cy}M${ax-26*cs} ${cy-98*cs}L${ax-58*cs} ${cy-178*cs}`, 0, 14*cs, '#2f8f8a');
+    elip(G, ax-68*cs, cy-186*cs, 52*cs, 15*cs, '#2a2632', 6);
+  } else if (s.move === 'gánh') {
+    duong(G, `M${ax-560*cs} ${ay-640*cs}Q${ax} ${ay-560*cs} ${ax+560*cs} ${ay-640*cs}`, 0, 16*cs, '#8a5a30');
+    for (const sd of [-1,1]) { const bx = ax + sd*520*cs;
+      duong(G, `M${bx} ${ay-630*cs}L${bx-110*cs} ${ay-330*cs}M${bx} ${ay-630*cs}L${bx+110*cs} ${ay-330*cs}`, 0, 7, '#6a4226');
+      duong(G, `M${bx-150*cs} ${ay-330*cs}L${bx+150*cs} ${ay-330*cs}L${bx+110*cs} ${ay-90*cs}L${bx-110*cs} ${ay-90*cs}Z`, '#c98c4a', 8);
+      for (let i=0;i<5;i++) elip(G, bx+(i-2)*52*cs, ay-345*cs, 34*cs,30*cs,['#6fb04a','#e8a23a','#e8453a'][i%3],5); }
+  } else if (s.move === 'bưng mâm') {
+    elip(G, ax+dir*40*cs, ay-430*cs, 250*cs, 42*cs, '#c9ccd6', 8);
+    for (const [dx,c] of [[-150,'#6fb04a'],[0,'#fbf6ec'],[150,'#e8a24a']]) { elip(G, ax+dir*40*cs+dx*cs, ay-462*cs, 62*cs, 34*cs, '#f5f2ea', 6); elip(G, ax+dir*40*cs+dx*cs, ay-478*cs, 52*cs, 20*cs, c, 5); }
+    for (let i=0;i<5;i++){ const k=(t*.9+i/5)%1; G.globalAlpha=.5*(1-k); elip(G, ax+Math.sin(k*7+i)*90*cs, ay-(540+k*260)*cs, (36+k*54)*cs,(28+k*42)*cs,'#ffffff'); } G.globalAlpha=1;
+  } else if (s.move === 'thổi lửa') {
+    const fx = ax + dir*320*cs;
+    for (let i=0;i<7;i++) duong(G, `M${fx+(i-3)*44*cs} ${ay-16*cs}Q${fx+(i-3)*44*cs+Math.sin(t*9+i)*26*cs} ${ay-(130+Math.sin(t*7+i*2)*36)*cs} ${fx+(i-2.5)*44*cs} ${ay-16*cs}Z`, i%2?'#f07818':'#ffb52e', 5);
+    for (let i=0;i<10;i++){ const k=(t*1.5+i/10)%1; elip(G, fx+Math.sin(i*7+k*6)*80*cs, ay-(60+k*280)*cs, 8*cs,8*cs,'rgba(255,210,110,.95)'); }
+    elip(G, fx, ay-14*cs, 190*cs, 30*cs, '#4a3a26', 6);
+  } else if (s.move === 'chui chăn') {
+    duong(G, `M${ax-210*cs} ${ay}L${ax-210*cs} ${ay-330*cs}Q${ax} ${ay-420*cs} ${ax+210*cs} ${ay-330*cs}L${ax+210*cs} ${ay}Z`, '#c96a7a', 8);
+    for (const dx of [-120,0,120]) duong(G, `M${ax+dx*cs} ${ay-350*cs}L${ax+dx*cs} ${ay-10*cs}`, 0, 16*cs, '#e8a8b4');
+  } else if (s.move === 'đeo cặp') {
+    duong(G, `M${ax-150*cs} ${ay-560*cs}h300l0 330h-300Z`.replace(/(\d+)l/g,(m,n)=>n*cs+'l').replace(/h300/g,'h'+300*cs).replace(/h-300/g,'h'+(-300*cs)), '#2f6fb8', 8);
+    elip(G, ax, ay-330*cs, 92*cs, 78*cs, '#e2483a', 7);
   } else if (s.move === 'chạy') {
     for (let i=0;i<6;i++) duong(G, `M${ax-dir*(140+i*95)*cs} ${ay-(170+i*60)*cs}l${-dir*140*cs} 0`, 0, 7, 'rgba(255,255,255,.65)');
     for (let i=0;i<7;i++){ const k=(t*2+i/7)%1; elip(G, ax-dir*(80+k*300)*cs, ay-8-k*60*cs, 17*cs,13*cs,'rgba(160,140,110,.7)'); }
