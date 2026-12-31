@@ -91,7 +91,14 @@ def doc_giong(cau, giong, tam):
     for i, c in enumerate(cau):
         p = tam / f"g{i:03d}.wav"
         try:
-            tts.save(tts.infer(c, voice=g), str(p))
+            if str(g).startswith('vieneu:'):
+                import sys as _s; _s.path.insert(0, str(GOC / 'engine'))
+                import giong_vieneu as _gv
+                _r = _gv.tim(g)
+                if not (_r and _gv.doc_cloud(c, _r['id'], str(p))):
+                    tts.save(tts.infer(c, voice='Ngọc Huyền' if (_r and _r['gioi'] == 'nữ') else 'Hải Đăng'), str(p))
+            else:
+                tts.save(tts.infer(c, voice=g), str(p))
             if thoi_luong_file(p) < 0.2:
                 raise RuntimeError("không ra tiếng")
         except Exception as e:
@@ -195,6 +202,7 @@ PORT = 0
 def main():
     global PORT
     job = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+    if isinstance(job, dict) and job.get('vieneu_key'): os.environ['VIENEU_API_KEY'] = job.pop('vieneu_key')
     tam = pathlib.Path("tam"); tam.mkdir(exist_ok=True)
     out = pathlib.Path("out"); out.mkdir(exist_ok=True)
     t0 = time.time()

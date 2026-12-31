@@ -122,6 +122,13 @@ def tts_all(texts, voice, work):
                 tone = (np.sin(np.arange(n) / 44100 * 2 * np.pi * 180) * 600).astype(np.int16)
                 w.writeframes(tone.tobytes())
         return outs
+    if voice and voice.startswith('vieneu:'):
+        sys.path.insert(0, HERE)
+        import giong_vieneu as _gv
+        _r = _gv.tim(voice)
+        if _r and all(_gv.doc_cloud(t, _r['id'], o) for t, o in zip(texts, outs)):
+            return outs
+        voice = 'Ngọc Huyền' if (_r and _r['gioi'] == 'nữ') else 'Hải Đăng'
     jf = os.path.join(work, 'tts.json')
     job = {'texts': texts, 'outs': outs, 'voice': voice or 'auto:nam'}
     if voice and voice.startswith('clone:'):                     # giọng nhân bản từ file ghi âm trong kho
@@ -1286,6 +1293,7 @@ def make(job, outdir):
 
 if __name__ == '__main__':
     job = json.load(open(sys.argv[1], encoding='utf-8'))
+    if isinstance(job, dict) and job.get('vieneu_key'): os.environ['VIENEU_API_KEY'] = job.pop('vieneu_key')
     out = sys.argv[2] if len(sys.argv) > 2 else 'out'
     try:
         make(job, out)

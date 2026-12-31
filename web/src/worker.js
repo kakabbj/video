@@ -543,8 +543,21 @@ async function ytToken(cred) { // cred: {client_id, client_secret, refresh_token
   if (!r.ok || !d.access_token) throw new Error('YouTube không cấp token: ' + (d.error_description || d.error || r.status));
   return d.access_token;
 }
+async function ganVieneuKey(env, u, job) {
+  try { const ds = await acc(env, { op: 'kn_ds', u });
+    const kn0 = ds.find(x => x.loai === 'vieneu');
+    if (!kn0) return job;
+    const kn = await acc(env, { op: 'kn_lay', u, id: kn0.id });
+    const o = JSON.parse(job); o.vieneu_key = await giaiMa(env, kn.token);
+    return JSON.stringify(o);
+  } catch (e) { return job; }
+}
 async function kiemKetNoi(env, kn) {
   const token = await giaiMa(env, kn.token);
+  if (kn.loai === 'vieneu') {
+    if (!/^vn_(sk|test)_/.test(token)) throw new Error('Khoá VieNeu phải bắt đầu vn_sk_ hoặc vn_test_ (lấy ở vieneu.io, trang Nhà phát triển).');
+    return { ma: 'vieneu', ten: 'Giọng VieNeu (107 giọng)' };
+  }
   if (kn.loai === 'fb') {
     const r = await fetch('https://graph.facebook.com/v21.0/' + encodeURIComponent(kn.ma || 'me') +
       '?fields=id,name&access_token=' + encodeURIComponent(token));
@@ -1178,15 +1191,16 @@ export default {
             return err(e.message); }
         }
         // thêm mới: fb {ma?, ten?, token} | yt {ten?, client_id, client_secret, refresh_token}
-        const loai = b.loai === 'yt' ? 'yt' : 'fb';
-        const tokenGoc = loai === 'fb' ? String(b.token || '').trim()
+        const loai = ['yt','vieneu'].includes(b.loai) ? b.loai : 'fb';
+        const tokenGoc = loai !== 'yt' ? String(b.token || '').trim()
           : JSON.stringify({ client_id: String(b.client_id || '').trim(),
               client_secret: String(b.client_secret || '').trim(), refresh_token: String(b.refresh_token || '').trim() });
         if (loai === 'fb' && !tokenGoc) return err('Dán token Page Facebook vào đã.');
+        if (loai === 'vieneu' && !tokenGoc) return err('Dán khoá API VieNeu vào đã.');
         if (loai === 'yt' && (!b.client_id || !b.client_secret || !b.refresh_token))
           return err('YouTube cần đủ Client ID, Client Secret và Refresh Token.');
         const id = 'kn' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-        const kn = { id, u: nd.u, loai, ma: String(b.ma || '').trim(), ten: String(b.ten || '').trim() || (loai === 'fb' ? 'Page Facebook' : 'Kênh YouTube'),
+        const kn = { id, u: nd.u, loai, ma: String(b.ma || '').trim(), ten: String(b.ten || '').trim() || (loai === 'fb' ? 'Page Facebook' : loai === 'vieneu' ? 'Giọng VieNeu (107 giọng)' : 'Kênh YouTube'),
           token: await maHoa(env, tokenGoc), mac_dinh: !!b.mac_dinh, trang_thai: 'chua_kiem' };
         try { const kq = await kiemKetNoi(env, kn); kn.ma = kq.ma; kn.ten = kq.ten; kn.trang_thai = 'tot'; }
         catch (e) { return err('Chưa kết nối được: ' + e.message); }
@@ -1272,7 +1286,7 @@ export default {
           intro: !!d.intro, subs: d.subs !== false, kenh: String(d.kenh ?? '').slice(0, 60), giong,
         });
         if (job.length > 60000) return err('Kịch bản quá dài.');
-        const r = await gh(env, `/actions/workflows/${PH_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job, ph_ref: env.PH_REF || 'main' } }) });
+        const r = await gh(env, `/actions/workflows/${PH_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job: await ganVieneuKey(env, nd.u, job), ph_ref: env.PH_REF || 'main' } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });
       }
@@ -1339,7 +1353,7 @@ export default {
         if (script.length > 40000 || script.split(/^VẼ (?:ĐỒ|CẢNH)/m)[0].length > 16000) return err('Kịch bản quá dài. Kiểu này dựng tối đa khoảng 8 phút, hãy chia thành nhiều phần.');
         const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         const job = JSON.stringify({ id, script, che: ['ke', 'duhoc', 'cotich'].includes(d.che) ? d.che : 'ke', nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50, khung: ['doc','ngang','ca'].includes(d.khung) ? d.khung : 'ca', giong_ke: String(d.giong_ke || '').slice(0, 30) });
-        const r = await gh(env, `/actions/workflows/${AM_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
+        const r = await gh(env, `/actions/workflows/${AM_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job: await ganVieneuKey(env, nd.u, job) } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });
       }
@@ -1404,7 +1418,7 @@ export default {
           toc_do: Math.min(2, Math.max(0.4, +d.toc_do || 1)),
           goc_may: ['tu_dong','sau','truoc','ngang','cao','thap'].includes(d.goc_may) ? d.goc_may : 'tu_dong',
           drift: d.drift !== false, hud: d.hud !== false, che_do: cheDo, ky_thuat: ky });
-        const r = await gh(env, `/actions/workflows/${P3_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
+        const r = await gh(env, `/actions/workflows/${P3_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job: await ganVieneuKey(env, nd.u, job) } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: 'p3', phut: Math.max(reqPhut, cheDo === 'khoe' ? 0.5 : 0) });
         return json({ ok: true, id });
@@ -1457,7 +1471,7 @@ export default {
         const sachVe = (o, n, dai) => (o && typeof o === 'object') ? Object.fromEntries(Object.entries(o).slice(0, n).filter(([, v]) => !camVe.test(String(v))).map(([k, v]) => [String(k).slice(0, 60), String(v).slice(0, dai)])) : {};
         const dv = sachVe(d.do_vat, 50, 8000), ct = sachVe(d.canh_them, 30, 16000);
         const job = JSON.stringify({ id, script, do_vat: dv, canh_them: ct, khung: ['doc', 'ngang'].includes(d.khung) ? d.khung : 'ca', nhac: String(d.nhac || 'tram_lang').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50 });
-        const r = await gh(env, `/actions/workflows/${KT_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
+        const r = await gh(env, `/actions/workflows/${KT_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job: await ganVieneuKey(env, nd.u, job) } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });
       }
@@ -1522,7 +1536,7 @@ export default {
         const job = JSON.stringify({ id, script, nhac: String(nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: Math.max(0, Math.min(100, Number(nhac_vol ?? 50) || 0)),
           kenh: String(kenh ?? '').slice(0, 60), ghichu: String(ghichu ?? '').slice(0, 80), che: ['yt','doi','sankhau','phim'].includes(che) ? che : 'duhoc', khung: ['doc', 'ngang', 'ca_hai'].includes(khung) ? khung : 'ca_hai',
           bia: bia ? { k: Number(bia.k) || 0, d1: String(bia.d1 ?? '').slice(0, 60), d2: String(bia.d2 ?? '').slice(0, 60) } : undefined });
-        const r = await gh(env, `/actions/workflows/${KC_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
+        const r = await gh(env, `/actions/workflows/${KC_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job: await ganVieneuKey(env, nd.u, job) } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });
       }
@@ -1721,7 +1735,7 @@ export default {
         } catch (e) { return err(e.message, 502); }
         const r = await gh(env, `/actions/workflows/${KT_WF}/dispatches`,
           { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id,
-            job: JSON.stringify({ ...job, loai: 'lang_que' }) } }) });
+            job: await ganVieneuKey(env, nd.u, JSON.stringify({ ...job, loai: 'lang_que' })) } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + ')', 502);
         await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut });
         return json({ ok: true, id });
@@ -1742,8 +1756,13 @@ export default {
         const r = await rawFile(env, 'engine/assets/giong_mau/giong_mau.json');
         let list = [];
         if (r.ok) { try { list = await r.json(); } catch (e) { list = []; } }
-        return json({ items: list.map(x => ({ label: x.label, mota: x.mota, cau: x.cau, giay: x.giay,
-          src: '/a/giong-mau/' + x.file })), running: false });
+        const items = list.map(x => ({ label: x.label, mota: x.mota, cau: x.cau, giay: x.giay,
+          src: '/a/giong-mau/' + x.file }));
+        const r107 = await rawFile(env, 'engine/assets/giong_vieneu107.json');
+        if (r107.ok) { try { for (const x of await r107.json())
+          items.push({ label: 'vieneu:' + x.id, ten: x.ten, mota: x.gioi + ' · ' + x.vung + ' · ' + x.tuoi + ' · VieNeu',
+            cau: x.mota, src: x.mau, vieneu: true }); } catch (e) {} }
+        return json({ items, running: false });
       }
       if (p === '/api/nghethu' && req.method === 'POST') {
         return json({ ok: true, note: 'Mẫu nghe thử đã có sẵn trong app, không cần tạo lại.' });
@@ -1806,7 +1825,7 @@ export default {
           nhac: String(nhac ?? 'nhe_nhang').replace(/[^a-z0-9_]/g, '').slice(0, 50) || 'tat', nhac_vol: Math.max(0, Math.min(100, Number(nhac_vol ?? 50) || 0)),
           mau: mau === 'het' ? 'het' : 'it', khung: ['doc','ngang','ca_hai'].includes(khung)?khung:'ca_hai', giong_vai: (giong_vai&&typeof giong_vai==='object')?Object.fromEntries(Object.entries(giong_vai).slice(0,30).map(([k,v])=>[String(k).slice(0,40),String(v).slice(0,60)])):{} });
         const r = await gh(env, `/actions/workflows/${WF}/dispatches`, {
-          method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }),
+          method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job: await ganVieneuKey(env, nd.u, job) } }),
         });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });

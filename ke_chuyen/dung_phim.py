@@ -76,6 +76,7 @@ GIONG_CLONE = {  # ten hien thi: (file ref trong engine/assets/giong, gender)
 }
 def giong_bac(g):
     g = (g or '').strip()
+    if g.startswith('vieneu:'): return g
     if g in GIONG_CLONE or g.startswith('clone:'): return g
     if g in GIONG_BAC: return g
     for k, v in DOI_BAC.items():
@@ -178,8 +179,19 @@ def doc_giong(loi, work):
         return ung[0] if ung else ds[0]
     LUOT = int(os.environ.get('SO_LUOT', '3')); tep = []; giong_cua = []; cam = []
     for i, l in enumerate(loi):
-        chu = sach(l['loi'], rx, mp); chu_doc = chu_cam_xuc(chu, l.get('e')); gb = giong_bac(l['giong']); g = chon_giong(gb); f = []
-        for k in range(LUOT):
+        chu = sach(l['loi'], rx, mp); chu_doc = chu_cam_xuc(chu, l.get('e')); gb = giong_bac(l['giong']); f = []
+        if gb.startswith('vieneu:'):
+            sys.path.insert(0, os.path.join(GOC, 'engine'))
+            import giong_vieneu as _gv
+            _rec = _gv.tim(gb); _p = os.path.join(work, f'g{i:03d}_vn.wav')
+            if _rec and _gv.doc_cloud(chu, _rec['id'], _p) and co_tieng(_p):
+                log('  giọng VieNeu cloud:', _rec['ten']); f = [_p]; g = gb
+            else:
+                log('  VieNeu cloud chưa đọc được (thiếu khoá/hết hạn mức), dùng giọng cũ đúng giới')
+                gb = 'Ngọc Huyền' if (_rec and _rec['gioi'] == 'nữ') else 'Hải Đăng'; g = chon_giong(gb)
+        else:
+            g = chon_giong(gb)
+        for k in range(LUOT if not f else 0):
             p = os.path.join(work, f'g{i:03d}_{k}.wav')
             try:
                 tts.save(tts.infer(chu_doc, voice=g), p)
@@ -207,7 +219,7 @@ def doc_giong(loi, work):
                 d = difflib.SequenceMatcher(None, so_chu(tron(chu)), so_chu(tron(n))).ratio()
                 if d > tot: tot, best, nghe = d, p, n
                 if d > .985: break
-                if q == len(f) and tot < .92 and len(f) < LUOT + 3:          # chưa rõ chữ: đọc thêm lượt
+                if q == len(f) and tot < .92 and len(f) < LUOT + 3 and not str(giong_cua[i]).startswith('vieneu:'):          # chưa rõ chữ: đọc thêm lượt
                     p2 = os.path.join(work, f'g{i:03d}_{len(f)}.wav')
                     try:
                         tts.save(tts.infer(chu_doc, voice=giong_cua[i]), p2)
@@ -550,7 +562,8 @@ def dung_phim3d(job, out):
     return info
 
 if __name__ == '__main__':
-    job = json.load(open(sys.argv[1], encoding='utf-8')); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
+    job = json.load(open(sys.argv[1], encoding='utf-8'))
+    if isinstance(job, dict) and job.get('vieneu_key'): os.environ['VIENEU_API_KEY'] = job.pop('vieneu_key'); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
     try: info = dung_phim3d(job, out) if job.get('loai') == 'phim3d' else dung(job, out)
     except Exception as e:
         import traceback; traceback.print_exc(); info = {'ok': False, 'loai': 'ke_chuyen', 'error': ('' if isinstance(e, RuntimeError) else 'Máy dựng gặp lỗi, hãy bấm Thử dựng lại. Chi tiết: ') + str(e)[:400]}

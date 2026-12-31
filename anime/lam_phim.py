@@ -22,6 +22,7 @@ DOC = "([s,o])=>{window.kb=docKB(s,o);return{ten:kb.ten,kieu:kb.kieu,nhac:kb.nha
 def tuy(job): return {'kieu': job.get('che', ''), 'giongKe': job.get('giong_ke') or None}
 def nhanh(x, k, sr): return np.frombuffer(subprocess.run([FF, '-v', 'error', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-af', f'atempo={k}', '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), capture_output=True).stdout, np.float32).copy()
 def giong(job, tam):
+    if isinstance(job, dict) and job.get('vieneu_key'): os.environ['VIENEU_API_KEY'] = job.pop('vieneu_key')
     import dung_phim as D
     t0 = time.time(); os.makedirs(tam, exist_ok=True)
     with sync_playwright() as p:
@@ -84,7 +85,9 @@ if __name__ == '__main__':
     try:
         if A[0] == '--giong': giong(json.load(open(A[1], encoding='utf-8')), A[2]); sys.exit()
         if A[0] == '--ghep': ghi(A[2], ghep(A[1], A[2])); sys.exit()
-        job = json.load(open(A[0], encoding='utf-8')) if A[0].endswith('.json') else {'script': open(A[0], encoding='utf-8').read(), 'che': A[2] if len(A) > 2 else ''}; out = A[1]; tam = f'{out}/_tam'
+        job = json.load(open(A[0], encoding='utf-8')) if A[0].endswith('.json') else {'script': open(A[0], encoding='utf-8').read(), 'che': A[2] if len(A) > 2 else ''}
+        if isinstance(job, dict) and job.get('vieneu_key'): os.environ['VIENEU_API_KEY'] = job.pop('vieneu_key')
+        out = A[1]; tam = f'{out}/_tam'
         viec=json.load(open(f'{tam}/viec.json')) if giong(job, tam) else []
         for k in viec: phan(tam, k)
         ghi(out, ghep(tam, out))

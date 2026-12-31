@@ -1,0 +1,965 @@
+[
+ {
+  "id": "anh-vu",
+  "ten": "Anh Vũ",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ac2/sample?v=1787854556007"
+ },
+ {
+  "id": "bao-son",
+  "ten": "Bảo Sơn",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ac4/sample?v=1787854557683"
+ },
+ {
+  "id": "chi-hung",
+  "ten": "Chí Hùng",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55aca/sample?v=1787854562927"
+ },
+ {
+  "id": "cong-minh",
+  "ten": "Công Minh",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ace/sample?v=1787854566952"
+ },
+ {
+  "id": "cuong-minh",
+  "ten": "Cường Minh",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ad0/sample?v=1787854569250"
+ },
+ {
+  "id": "gia-huy",
+  "ten": "Gia Huy",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55adb/sample?v=1787854579051"
+ },
+ {
+  "id": "gia-han",
+  "ten": "Gia Hân",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ada/sample?v=1787854578121"
+ },
+ {
+  "id": "gia-phat",
+  "ten": "Gia Phát",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8c2fd2a9f62d27ac978d2b/sample?v=1787572345852"
+ },
+ {
+  "id": "hoai-dinh",
+  "ten": "Hoài Đinh",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b17/sample?v=1787854632748"
+ },
+ {
+  "id": "ha-quan",
+  "ten": "Hà Quân",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55af8/sample?v=1787854606501"
+ },
+ {
+  "id": "hung-cuong",
+  "ten": "Hùng Cường",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b21/sample?v=1787854641694"
+ },
+ {
+  "id": "hung-ke",
+  "ten": "Hùng Kể",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b20/sample?v=1787854641251"
+ },
+ {
+  "id": "hung-minh",
+  "ten": "Hùng Minh",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b23/sample?v=1787854643823"
+ },
+ {
+  "id": "hai-phong",
+  "ten": "Hải Phong",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b0b/sample?v=1787854622950"
+ },
+ {
+  "id": "huu-loc",
+  "ten": "Hữu Lộc",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b2f/sample?v=1787854654183"
+ },
+ {
+  "id": "khanh-dung",
+  "ten": "Khánh Dũng",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b3a/sample?v=1787854666058"
+ },
+ {
+  "id": "khai-hung",
+  "ten": "Khải Hùng",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b39/sample?v=1787854665650"
+ },
+ {
+  "id": "kien-hung",
+  "ten": "Kiên Hùng",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b41/sample?v=1787854673252"
+ },
+ {
+  "id": "ke-minh",
+  "ten": "Kế Minh",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b37/sample?v=1787854662137"
+ },
+ {
+  "id": "ke-son",
+  "ten": "Kế Sơn",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b38/sample?v=1787854664002"
+ },
+ {
+  "id": "ky-anh",
+  "ten": "Kỳ Anh",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b42/sample?v=1787854674252"
+ },
+ {
+  "id": "ky-han",
+  "ten": "Kỳ Hân",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b44/sample?v=1787854676251"
+ },
+ {
+  "id": "ky-hung",
+  "ten": "Kỳ Hùng",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b45/sample?v=1787854677752"
+ },
+ {
+  "id": "ky-minh",
+  "ten": "Kỳ Minh",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b47/sample?v=1787854679940"
+ },
+ {
+  "id": "ky-sang",
+  "ten": "Kỳ Sáng",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b48/sample?v=1787854680752"
+ },
+ {
+  "id": "ky-son",
+  "ten": "Kỳ Sơn",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b49/sample?v=1787854681752"
+ },
+ {
+  "id": "long-an-thanh",
+  "ten": "Long An Thành",
+  "gioi": "nam",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b5e/sample?v=1787854701024"
+ },
+ {
+  "id": "bich-ngoc",
+  "ten": "Bích Ngọc",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Kể chuyện hay, giọng nữ truyền cảm",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a82ce4241985af2ee432e44/sample?v=1787653579366"
+ },
+ {
+  "id": "cao-ky-van",
+  "ten": "Cao Kỳ Vân",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ac6/sample?v=1787854559500"
+ },
+ {
+  "id": "cam-phung",
+  "ten": "Cẩm Phụng",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8c2fd2a9f62d27ac978d0e/sample?v=1787572319919"
+ },
+ {
+  "id": "du-thanh-loan",
+  "ten": "Dư Thanh Loan",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ad4/sample?v=1787854572504"
+ },
+ {
+  "id": "dao-ke",
+  "ten": "Dạo Kể",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ad1/sample?v=1787854570002"
+ },
+ {
+  "id": "ha-anh",
+  "ten": "Hà Anh",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ae1/sample?v=1787854585354"
+ },
+ {
+  "id": "ha-anh-thu",
+  "ten": "Hà Anh Thư",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ae2/sample?v=1787854585750"
+ },
+ {
+  "id": "ha-chiu-linh",
+  "ten": "Hà Chiu Linh",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ae5/sample?v=1787854588709"
+ },
+ {
+  "id": "ha-chau",
+  "ten": "Hà Châu",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ae4/sample?v=1787854588003"
+ },
+ {
+  "id": "ha-ky",
+  "ten": "Hà Kỳ",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ae9/sample?v=1787854592110"
+ },
+ {
+  "id": "ha-ky-yen",
+  "ten": "Hà Kỳ Yến",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55aec/sample?v=1787854595502"
+ },
+ {
+  "id": "ha-loan",
+  "ten": "Hà Loan",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55af0/sample?v=1787854599646"
+ },
+ {
+  "id": "ha-long-an",
+  "ten": "Hà Long An",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55af1/sample?v=1787854600388"
+ },
+ {
+  "id": "ha-minh-ke",
+  "ten": "Hà Minh Kể",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55af2/sample?v=1787854601278"
+ },
+ {
+  "id": "ha-nhi-ke",
+  "ten": "Hà Nhi Kể",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55af4/sample?v=1787854602863"
+ },
+ {
+  "id": "ha-thao",
+  "ten": "Hà Thảo",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55afa/sample?v=1787854607956"
+ },
+ {
+  "id": "ha-tuyen",
+  "ten": "Hà Tuyên",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b00/sample?v=1787854613660"
+ },
+ {
+  "id": "ha-tam",
+  "ten": "Hà Tâm",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55af9/sample?v=1787854607297"
+ },
+ {
+  "id": "ha-tu",
+  "ten": "Hà Tú",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55aff/sample?v=1787854612640"
+ },
+ {
+  "id": "ha-uyen",
+  "ten": "Hà Uyên",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b02/sample?v=1787854615055"
+ },
+ {
+  "id": "han-ke",
+  "ten": "Hân Kể",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b15/sample?v=1787854631495"
+ },
+ {
+  "id": "han-chi-hoa",
+  "ten": "Hãn Chi Hoa",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b0d/sample?v=1787854624795"
+ },
+ {
+  "id": "huong-anh",
+  "ten": "Hương Anh",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b28/sample?v=1787854648510"
+ },
+ {
+  "id": "huong-minh",
+  "ten": "Hương Minh",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b29/sample?v=1787854649000"
+ },
+ {
+  "id": "huong-tien",
+  "ten": "Hương Tiên",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b2c/sample?v=1787854651748"
+ },
+ {
+  "id": "hanh-khai",
+  "ten": "Hạnh Khai",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b0f/sample?v=1787854626438"
+ },
+ {
+  "id": "hanh-ke",
+  "ten": "Hạnh Kể",
+  "gioi": "nữ",
+  "vung": "Bắc",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Bắc · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b0e/sample?v=1787854625504"
+ },
+ {
+  "id": "adam-top-top",
+  "ten": "Adam Tốp Tốp",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "già",
+  "mota": "Nam · Nam · Cảm xúc, Không nghiêm túc, Tốp Tốp, Tấu hề",
+  "mau": "https://www.vieneu.io/api/tts/voices/6aaa8a104e5889e45eeeba2f/sample?v=1789561360967"
+ },
+ {
+  "id": "anh-khang",
+  "ten": "Anh Khang",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55aba/sample?v=1787854548755"
+ },
+ {
+  "id": "cuong-hai",
+  "ten": "Cường Hải",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55acf/sample?v=1787854568002"
+ },
+ {
+  "id": "giang-hac-thanh",
+  "ten": "Giang Hạc Thành",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55add/sample?v=1787854580943"
+ },
+ {
+  "id": "huy-minh",
+  "ten": "Huy Minh",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b27/sample?v=1787854647175"
+ },
+ {
+  "id": "ha-bao-duy",
+  "ten": "Hà Bảo Duy",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ae3/sample?v=1787854587011"
+ },
+ {
+  "id": "hung-duy",
+  "ten": "Hùng Duy",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b1f/sample?v=1787854640278"
+ },
+ {
+  "id": "hung-khoang",
+  "ten": "Hùng Khoảng",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b22/sample?v=1787854643051"
+ },
+ {
+  "id": "hung-phat",
+  "ten": "Hùng Phát",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b25/sample?v=1787854645490"
+ },
+ {
+  "id": "hai-khoang",
+  "ten": "Hải Khoảng",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b07/sample?v=1787854619952"
+ },
+ {
+  "id": "hai-ke",
+  "ten": "Hải Kể",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b06/sample?v=1787854618818"
+ },
+ {
+  "id": "hai-minh",
+  "ten": "Hải Minh",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b08/sample?v=1787854620681"
+ },
+ {
+  "id": "hai-dong",
+  "ten": "Hải Đông",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b09/sample?v=1787854621543"
+ },
+ {
+  "id": "huu-lam",
+  "ten": "Hữu Lâm",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b2e/sample?v=1787854653295"
+ },
+ {
+  "id": "khanh-luan",
+  "ten": "Khánh Luân",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b3e/sample?v=1787854670294"
+ },
+ {
+  "id": "khanh-son",
+  "ten": "Khánh Sơn",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b3f/sample?v=1787854670714"
+ },
+ {
+  "id": "ky-phong",
+  "ten": "Kỳ Phong",
+  "gioi": "nam",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b4a/sample?v=1787854682697"
+ },
+ {
+  "id": "anh-phuong",
+  "ten": "Anh Phương",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Nam · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55abc/sample?v=1787854550755"
+ },
+ {
+  "id": "anh-thuong",
+  "ten": "Anh Thương",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Nam · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55abd/sample?v=1787854551382"
+ },
+ {
+  "id": "anh-tuyet",
+  "ten": "Anh Tuyết",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55abf/sample?v=1787854553245"
+ },
+ {
+  "id": "bao-linh",
+  "ten": "Bảo Linh",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ac3/sample?v=1787854557252"
+ },
+ {
+  "id": "cam-nhung",
+  "ten": "Cẩm Nhung",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Nam · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ac8/sample?v=1787854561500"
+ },
+ {
+  "id": "diem-hanh",
+  "ten": "Diễm Hạnh",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8c2fd2a9f62d27ac978d17/sample?v=1787653602115"
+ },
+ {
+  "id": "diem-tho",
+  "ten": "Diễm Thơ",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8c2fd2a9f62d27ac978d1b/sample?v=1787572331710"
+ },
+ {
+  "id": "du-niem-an",
+  "ten": "Dư Niệm An",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Nam · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ad3/sample?v=1787854571649"
+ },
+ {
+  "id": "giang-ke",
+  "ten": "Giang Kệ",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Nam · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ade/sample?v=1787854581735"
+ },
+ {
+  "id": "ha-giang",
+  "ten": "Hà Giang",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ae6/sample?v=1787854589676"
+ },
+ {
+  "id": "ha-han-uyen",
+  "ten": "Hà Hân Uyên",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Nam · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ae7/sample?v=1787854590659"
+ },
+ {
+  "id": "ha-khanh",
+  "ten": "Hà Khanh",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Nam · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55ae8/sample?v=1787854591500"
+ },
+ {
+  "id": "ha-ky-anh",
+  "ten": "Hà Kỳ Anh",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Nam · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55aea/sample?v=1787854593405"
+ },
+ {
+  "id": "ha-ky-an",
+  "ten": "Hà Kỳ Ân",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Nam · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55aeb/sample?v=1787854594006"
+ },
+ {
+  "id": "ha-mi",
+  "ten": "Hà Mi",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55af7/sample?v=1787854605751"
+ },
+ {
+  "id": "ha-nhi",
+  "ten": "Hà Nhi",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Nam · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55af3/sample?v=1787854602049"
+ },
+ {
+  "id": "ha-thu-linh",
+  "ten": "Hà Thu Linh",
+  "gioi": "nữ",
+  "vung": "Nam",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Nam · Kể chuyện",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55afb/sample?v=1787854609252"
+ },
+ {
+  "id": "hoang-son",
+  "ten": "Hoàng Sơn",
+  "gioi": "nam",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Trung · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b18/sample?v=1787854634001"
+ },
+ {
+  "id": "hung-son",
+  "ten": "Hùng Sơn",
+  "gioi": "nam",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Trung · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b24/sample?v=1787854644621"
+ },
+ {
+  "id": "hai-cong",
+  "ten": "Hải Công",
+  "gioi": "nam",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Trung · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b05/sample?v=1787854618001"
+ },
+ {
+  "id": "duy-dung",
+  "ten": "Duy Dũng",
+  "gioi": "nam",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Giọng Huế",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8c2fd2a9f62d27ac978d1c/sample?v=1787572332137"
+ },
+ {
+  "id": "huy-hoang",
+  "ten": "Huy Hoàng",
+  "gioi": "nam",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Giọng Huế",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8c2fd2a9f62d27ac978d59/sample?v=1787572386543"
+ },
+ {
+  "id": "hai-vu",
+  "ten": "Hải Vũ",
+  "gioi": "nam",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Giọng Huế",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8c2fd2a9f62d27ac978d36/sample?v=1787572355543"
+ },
+ {
+  "id": "huu-phong",
+  "ten": "Hữu Phong",
+  "gioi": "nam",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Giọng Huế",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8c2fd2a9f62d27ac978d4a/sample?v=1787572373154"
+ },
+ {
+  "id": "trung-anh",
+  "ten": "Trung Anh",
+  "gioi": "nam",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Giọng nam Huế chững chạc, có cảm xúc, nhấn nhá và nhanh",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55bf4/sample?v=1793791149596"
+ },
+ {
+  "id": "trung-dung",
+  "ten": "Trung Dũng",
+  "gioi": "nam",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Miền Trung (Bình Định) · Gần gũi",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8a887241985af2eeff0472/sample?v=1787466349903"
+ },
+ {
+  "id": "trung-huy",
+  "ten": "Trung Huy",
+  "gioi": "nam",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Giọng Huế",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8c2fd2a9f62d27ac978db7/sample?v=1787572468848"
+ },
+ {
+  "id": "viet-thai",
+  "ten": "Việt Thái",
+  "gioi": "nam",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nam · Giọng Huế",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8c2fd2a9f62d27ac978dcb/sample?v=1787572488691"
+ },
+ {
+  "id": "ha-tuyen-an",
+  "ten": "Hà Tuyên An",
+  "gioi": "nữ",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Trung · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b01/sample?v=1787854614517"
+ },
+ {
+  "id": "man-huynh",
+  "ten": "Mẫn Huỳnh",
+  "gioi": "nữ",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Trung · Tự nhiên",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55b6d/sample?v=1787854715729"
+ },
+ {
+  "id": "linh-bang",
+  "ten": "Linh Băng",
+  "gioi": "nữ",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Giọng Huế",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8c2fd2a9f62d27ac978d5e/sample?v=1787572390813"
+ },
+ {
+  "id": "phuong-hoa",
+  "ten": "Phương Hoa",
+  "gioi": "nữ",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Giọng Huế",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8c2fd2a9f62d27ac978d84/sample?v=1787572424407"
+ },
+ {
+  "id": "thanh-sen",
+  "ten": "Thành Sen",
+  "gioi": "nữ",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Miền Trung (Hà Tĩnh) · Gần gũi, quen thuộc",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8a887241985af2eeff0488/sample?v=1787466326700"
+ },
+ {
+  "id": "van-ly",
+  "ten": "Vân Ly",
+  "gioi": "nữ",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Giọng Huế",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8c2fd2a9f62d27ac978dc2/sample?v=1787572480252"
+ },
+ {
+  "id": "xuan-lam",
+  "ten": "Xuân Lam",
+  "gioi": "nữ",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Nữ · Giọng Huế",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a8c2fd2a9f62d27ac978dd4/sample?v=1787572495463"
+ },
+ {
+  "id": "yen-nhi-hue",
+  "ten": "Yến Nhi - Huế",
+  "gioi": "nữ",
+  "vung": "Trung",
+  "tuoi": "chưa rõ tuổi",
+  "mota": "Giọng nữ tự nhiên miền Trung, ấm áp và dễ nghe.",
+  "mau": "https://www.vieneu.io/api/tts/voices/6a907ea6420d21d12bd55c10/sample?v=1793775097760"
+ }
+]
