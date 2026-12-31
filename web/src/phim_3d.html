@@ -7,7 +7,7 @@ body{margin:0;background:var(--giay);color:var(--den);font:500 16px/1.55 system-
 main{max-width:1280px;margin:auto;padding:16px 14px 48px;display:grid;gap:16px}
 @media(min-width:980px){main{grid-template-columns:minmax(340px,460px) 1fr;align-items:start}}
 section{background:var(--the);border:1px solid var(--vien);border-radius:18px;padding:18px;min-width:0}
-h2{font-size:20px;font-weight:900;margin:0 0 4px}h3{font-size:15px;font-weight:900;margin:16px 0 8px}
+h2{font-size:20px;font-weight:900;margin:0 0 8px}h3{font-size:15px;font-weight:900;margin:16px 0 8px}
 p{margin:4px 0 12px;color:var(--phu);font-size:14px}
 label{display:block;font-size:14px;font-weight:700;margin-bottom:12px}
 input,select,textarea,button{font:inherit;color:inherit}
@@ -21,8 +21,9 @@ button:disabled{opacity:.45;cursor:default}.hai{display:grid;grid-template-colum
 .chon button{border:0;background:none;min-height:44px;padding:6px 4px;font-size:14px;border-radius:10px}
 .chon button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(60,40,10,.2);font-weight:900}
 #xem{background:#0b0e18;border-radius:16px;overflow:hidden;display:grid;place-items:center;position:relative}
-#xem canvas{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain}
-#gl{display:none}
+#xem canvas{display:block;width:100%;height:auto}
+#xem canvas.gl{display:none!important}
+#xem canvas.doc{width:min(100%,40.5vh);margin:auto}
 .ky{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ky button{justify-content:flex-start;text-align:left;font-size:14px;min-height:46px;border-color:var(--vien);padding:8px 12px}
 .ky button[aria-pressed=true]{background:var(--den);color:var(--vang);border-color:var(--den)}
@@ -40,47 +41,66 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--do);heig
 #viec i::after{content:"";display:block;width:35%;height:100%;border-radius:8px;background:var(--vang);animation:chay 1.8s ease-in-out infinite alternate}
 @keyframes chay{to{transform:translateX(186%)}}
 #bao{font-weight:700}
+.vaihang{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
 </style>
 <main>
 <div>
-<section><h2>Phim 3D · phố Việt dựng bằng code</h2>
-<p>Cảnh 3D chạy thật trên máy của bạn. Chỉnh cảnh, xem trước ngay, bấm Dựng phim thì máy chủ dựng bản đầy đủ có giọng đọc.</p>
-<div id=xem><canvas id=gl></canvas><canvas id=comp width=1080 height=1920></canvas></div>
-<p id=trangthai role=status style="margin-top:10px;font-weight:700">Đang tải máy 3D…</p>
-<h3>Cảnh</h3>
-<div class=chon id=canh><button data-v=dem aria-pressed=true>🌃 Đêm mưa neon</button><button data-v=ngay aria-pressed=false>🌇 Chiều nắng</button></div>
-<div class=hai>
-<label>Góc máy<select id=goc><option value=tu_dong>Tự động đổi góc</option><option value=sau>Sau xe</option><option value=truoc>Trước xe</option><option value=ngang>Ngang xe</option><option value=thap>Thấp sát đường</option><option value=cao>Cao toàn cảnh</option></select></label>
-<label>Chất lượng xem trước<select id=chatluong><option value=thap>Thấp (máy yếu)</option><option value=vua selected>Vừa</option><option value=cao>Cao</option></select></label>
+<section><h2>Phim 3D</h2>
+<div class=chon id=chedo><button data-v=phim aria-pressed=true>Phim nhiều cảnh</button><button data-v=xe aria-pressed=false>Cảnh phố xe</button><button data-v=khoe aria-pressed=false>Khoe 12 kỹ thuật</button></div>
+<div id=xem>
+<canvas id=glphim class=gl></canvas><canvas id=compphim></canvas>
+<canvas id=glxe class=gl hidden></canvas><canvas id=compxe hidden></canvas>
 </div>
+<p id=trangthai role=status style="margin-top:10px;font-weight:700">Đang tải…</p>
+<div id=xeopt hidden>
+<div class=chon id=canhxe><button data-v=dem aria-pressed=true>🌃 Đêm mưa neon</button><button data-v=ngay aria-pressed=false>🌇 Chiều nắng</button></div>
+<label>Góc máy<select id=goc><option value=tu_dong>Tự động đổi góc</option><option value=sau>Sau xe</option><option value=truoc>Trước xe</option><option value=ngang>Ngang xe</option><option value=thap>Thấp sát đường</option><option value=cao>Cao toàn cảnh</option></select></label>
 <label>Tốc độ xe <span id=tocdoso>1,0×</span><input id=tocdo type=range min=0.4 max=2 step=0.1 value=1></label>
 <div class=hang>
-<button id=drift aria-pressed=true>Drift + khói: Bật</button>
-<button id=hud aria-pressed=true>HUD game: Bật</button>
+<button id=drift aria-pressed=false>Drift + khói: Tắt</button>
+<button id=hud aria-pressed=false>HUD game: Tắt</button>
 </div>
-<h3>12 từ khoá kỹ thuật — tắt/bật xem hình đổi ngay</h3>
+</div>
+<div class=hai>
+<label>Chất lượng xem trước<select id=chatluong><option value=thap>Thấp (máy yếu)</option><option value=vua selected>Vừa</option><option value=cao>Cao</option></select></label>
+<label>Xem trước khung<select id=khungxem><option value=ngang selected>Ngang 16:9</option><option value=doc>Dọc 9:16</option></select></label>
+</div>
+<h3>12 từ khoá kỹ thuật</h3>
 <div class=ky id=ky></div>
 <div class=hang style="margin-top:10px"><button id=kyhet>Bật hết 12</button><button id=kynone>Tắt hết</button></div>
 </section>
 </div>
 <div>
-<section><h2>Kịch bản ngắn</h2>
-<p>Mỗi dòng một câu. Giọng đọc từng câu, phụ đề hiện đúng nhịp câu đó.</p>
-<div class=chon id=chedo><button data-v=phim aria-pressed=true>Phim theo kịch bản</button><button data-v=khoe aria-pressed=false>Khoe 12 từ khoá</button></div>
-<label>Tiêu đề phim<input id=tieude value="Phố Việt 3D" maxlength=80></label>
-<label id=kbwrap>Kịch bản (mỗi dòng một câu)<textarea id=kb rows=7>Xe lao qua phố Việt đêm mưa, đèn neon hắt xuống mặt đường ướt.
-Biển hiệu phở bò, cà phê, bún chả sáng rực hai bên phố.
-Cả con phố này không ai quay thật, dựng hoàn toàn bằng code.
-Mười hai kỹ thuật hình ảnh bật lên, cảnh game thành cảnh phim.</textarea></label>
+<section><h2>Kịch bản</h2>
+<div id=phimopt>
+<label>Thể loại<select id=theloai>
+<option value=gia_dinh>Gia đình làng quê</option>
+<option value=trong_nha>Trong nhà</option>
+<option value=cho>Chợ quê</option>
+<option value=truong>Trường học</option>
+<option value=lich_su>Lịch sử</option>
+<option value=bien>Biển, bến thuyền</option>
+<option value=nui>Núi rừng</option>
+<option value=dong>Đồng ruộng</option>
+<option value=van_phong>Văn phòng</option>
+<option value=pho>Phố Việt</option>
+</select></label>
 <div class=hai>
-<label>Giọng đọc<select id=giong></select></label>
+<label>Ý tưởng cho AI viết<input id=ytuong placeholder="vd: hai anh em tranh nhau quả trứng"></label>
+<button id=aiviet style="align-self:end;margin-bottom:12px">✨ AI viết kịch bản</button>
+</div>
+</div>
+<label>Tiêu đề phim<input id=tieude value="Gáo nước buổi sáng" maxlength=80></label>
+<label id=kbwrap>Kịch bản<textarea id=kb rows=13></textarea></label>
+<div id=nhanvat></div>
+<div id=khoanv></div>
+<div class=hai>
+<label>Giọng người kể<select id=giong></select></label>
 <label>Nhạc nền<select id=nhac><option value=tram_lang>Trầm lắng</option><option value=nhe_nhang>Nhẹ nhàng</option><option value=tuoi_sang>Tươi sáng</option><option value=tat>Không nhạc</option></select></label>
-<label>Xuất khung<select id=khung><option value=ca>Dọc và ngang</option><option value=doc>Dọc (TikTok/Reels)</option><option value=ngang>Ngang (YouTube)</option></select></label>
-<label>Xem trước khung<select id=khungxem><option value=doc>Dọc 9:16</option><option value=ngang>Ngang 16:9</option></select></label>
+<label>Xuất khung<select id=khung><option value=ca selected>Ngang và dọc</option><option value=ngang>Ngang (YouTube)</option><option value=doc>Dọc (TikTok/Reels)</option></select></label>
 </div>
 <button class="chinh rong to" id=go>Dựng phim 3D</button>
 <p id=bao role=status></p>
-<p>Phim dựng trên máy chủ GitHub như các tab khác, tắt trang vẫn chạy tiếp. Bản dựng dùng đúng cảnh, góc máy, tốc độ, drift, HUD và 12 kỹ thuật bạn đang chọn.</p>
 </section>
 <section style="margin-top:16px"><h2>Phim 3D của bạn</h2>
 <div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div>
@@ -95,30 +115,181 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 async function api(p,b){const r=await fetch(p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});
  const d=await r.json().catch(()=>({}));if(r.status===401){location.href='/dang-nhap?next='+encodeURIComponent(location.pathname);throw Error('Cần đăng nhập')}
  if(!r.ok)throw Error(d.error||'Lỗi '+r.status);return d}
-const GIONG=['Ngọc Huyền','Trúc Ly','Mai Anh','Ngọc Linh','Quỳnh Anh','Đoan Trang','Hải Đăng','Quốc Tuấn','Minh Đức','Thiện Minh','Thanh Bình','Xuân Vĩnh','Phạm Tuyên','Thiền Tâm Đức','Ông clone','Nam thanh niên clone','Bác sĩ clone','Bác sĩ clone 2','Bà Ú clone','Hương clone','Cô em clone','Mít clone','Khánh clone','Tuấn clone','Thoa clone'];
-for(const g of GIONG)$('giong').add(new Option(g,g));
-// tự giảm chất lượng nếu máy yếu
+const MAU_THEM={
+trong_nha:`TÊN: Bữa cơm tối
+VAI: Mẹ = mẹ quê, giọng Thoa clone, thường trực
+VAI: Bố = bố quê, giọng Tuấn clone
+VAI: Bé Na = bé gái, giọng Mít clone
+CẢNH 1: trong nhà, phòng khách, buổi tối | Mẹ, Bố, Bé Na
+MẸ: (cầm bát đi tới bàn, cười) Cơm chín rồi, hai bố con vào ăn thôi!
+BỐ: (ngồi xuống ghế) Hôm nay có món gì mà thơm thế em?
+BÉ NA: (chạy tới bàn, ngạc nhiên) Cá kho hả mẹ? Con thích nhất món này!
+CẢNH 2: trong nhà, nhà bếp, buổi tối | Mẹ, Bé Na
+BÉ NA: (cầm bát, vẫy tay) Mẹ ơi, mai mẹ nấu canh chua nữa nhé!`,
+truong:`TÊN: Giờ ra chơi
+VAI: Cô Giáo = cô giáo, giọng Thoa clone
+VAI: Cu Tèo = bé trai, giọng Khánh clone, đạo cụ cặp sách
+VAI: Bé Na = bé gái, giọng Mít clone
+CẢNH 1: sân trường, buổi sáng | Cô Giáo, Cu Tèo, Bé Na
+CÔ GIÁO: (vẫy tay, cười) Các em xếp hàng vào lớp nào!
+CU TÈO: (đeo cặp sách, chạy tới) Dạ cô, con tới ngay đây ạ!
+BÉ NA: (cầm sách, ngạc nhiên) Tèo ơi, hôm nay kiểm tra toán đó, cậu học bài chưa?
+CU TÈO: (gật đầu, cười) Học rồi, tối qua mẹ ôn cho tớ ba lần luôn!`,
+bien:`TÊN: Thuyền về bến
+VAI: Ông Lái Thuyền = ông già, giọng Ông clone, đạo cụ lưới
+VAI: Bé Na = bé gái, giọng Mít clone, đạo cụ giỏ
+CẢNH 1: biển, bến thuyền, buổi chiều | Ông Lái Thuyền, Bé Na
+ÔNG LÁI THUYỀN: (cầm lưới đi tới, cười) Hôm nay cá đầy khoang, Na ra phụ ông một tay nào!
+BÉ NA: (cầm giỏ, chạy tới) Dạ ông, cá này mẹ cháu nấu canh chua là ngon nhất!
+ÔNG LÁI THUYỀN: (ngồi xuống, gật đầu) Ừ, biển nuôi người, mình phải giữ biển sạch cháu ạ.`,
+nui:`TÊN: Đường lên núi
+VAI: Anh Trai = nam thanh niên, giọng Nam thanh niên clone, đạo cụ gậy
+VAI: Em Gái = bé gái, giọng Mít clone
+CẢNH 1: núi rừng, buổi sáng | Anh Trai, Em Gái
+ANH TRAI: (chống gậy đi tới, chỉ tay) Qua con suối này là tới đỉnh núi rồi em!
+EM GÁI: (ngạc nhiên) Nước suối trong quá anh ơi, nhìn thấy cả cá nhỏ!
+ANH TRAI: (vẫy tay, cười) Đi chậm thôi, anh nắm tay em qua nhé.`,
+dong:`TÊN: Mùa lúa chín
+VAI: Bố = nông dân, giọng Tuấn clone, đạo cụ cuốc
+VAI: Cu Tèo = bé trai, giọng Khánh clone
+CẢNH 1: đồng ruộng, buổi chiều | Bố, Cu Tèo
+BỐ: (cầm cuốc, chỉ tay ra đồng) Lúa chín vàng cả cánh đồng rồi con ạ.
+CU TÈO: (chạy tới, ngạc nhiên) Bố ơi, con trâu đang ăn cỏ kìa!
+BỐ: (ngồi xuống, cười) Mai cả nhà mình ra gặt, con phụ bố bó lúa nhé.`,
+van_phong:`TÊN: Buổi họp đầu tuần
+VAI: Chị Lan = phụ nữ, giọng Hương clone, đạo cụ điện thoại
+VAI: Anh Tuấn = nam thanh niên, giọng Nam thanh niên clone
+CẢNH 1: văn phòng, buổi sáng | Chị Lan, Anh Tuấn
+CHỊ LAN: (cầm điện thoại đi tới bàn) Tuấn ơi, khách vừa chốt đơn lớn rồi!
+ANH TUẤN: (ngồi xuống ghế, ngạc nhiên) Thật hả chị? Vậy đội mình tăng tốc giao hàng nhé!
+CHỊ LAN: (gật đầu, cười) Ừ, chiều nay họp cả đội, em chuẩn bị số liệu giúp chị.`,
+pho:`TÊN: Quán phở đầu phố
+VAI: Cô Bán Hàng = phụ nữ, giọng Thoa clone
+VAI: Anh Khách = nam thanh niên, giọng Nam thanh niên clone
+CẢNH 1: phố Việt, vỉa hè, buổi chiều | Cô Bán Hàng, Anh Khách
+CÔ BÁN HÀNG: (vẫy tay, cười) Anh vào ăn phở đi, nước dùng hôm nay ngọt lắm!
+ANH KHÁCH: (ngồi xuống ghế) Cho em một bát tái chín, nhiều hành chị nhé!
+CÔ BÁN HÀNG: (cầm bát đi tới) Đây anh, ăn nóng mới ngon.`,
+};
+const CANH_MAC={gia_dinh:'làng quê, sân nhà, buổi sáng',trong_nha:'trong nhà, phòng khách, buổi tối',
+ cho:'chợ quê, buổi sáng',truong:'sân trường, buổi sáng',lich_su:'sân đình, cổng thành, buổi sáng',
+ bien:'biển, bến thuyền, buổi chiều',nui:'núi rừng, buổi sáng',dong:'đồng ruộng, buổi chiều',
+ van_phong:'văn phòng, buổi sáng',pho:'phố Việt, vỉa hè, buổi chiều'};
+let KICH=null,MAU={},GIONG=[];
+let mayPhim=null,mayXe=null,kyThuat={},giongVai={};
 if((navigator.hardwareConcurrency||4)<=4||/Android|iPhone/.test(navigator.userAgent)&&screen.width<430)$('chatluong').value='thap';
 const chon=(id,fn)=>{const h=$(id);h.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  for(const x of h.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);fn(b.dataset.v)})};
 const giaTri=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
-let may=null,kyThuat={};
-function optsXem(){return{canh:giaTri('canh'),tocDo:+$('tocdo').value,gocMay:$('goc').value,
+function khoaDoc(){try{return JSON.parse(localStorage.getItem('khoa_nv_phim3d')||'{}')}catch{return{}}}
+function khoaGui(){const kho=khoaDoc(),out={};
+ for(const[ten,k]of Object.entries(kho))out[ten]={...k,giong:giongVai[ten]||k.giong||''};
+ for(const[ten,g]of Object.entries(giongVai))if(!out[ten])out[ten]={giong:g};
+ return out}
+function optsPhim(){return{khung:$('khungxem').value,chatLuong:$('chatluong').value,
+ tieuDe:$('tieude').value.trim()||'Phim 3D',kichBan:$('kb').value,giongKe:$('giong').value,
+ canhMacDinh:CANH_MAC[$('theloai').value]||CANH_MAC.gia_dinh,khoa:khoaGui(),kyThuat:{...kyThuat}}}
+function optsXe(){return{canh:giaTri('canhxe'),tocDo:+$('tocdo').value,gocMay:$('goc').value,
  drift:$('drift').getAttribute('aria-pressed')==='true',hud:$('hud').getAttribute('aria-pressed')==='true',
- khung:$('khungxem').value,chatLuong:$('chatluong').value,cheDo:giaTri('chedo'),
+ khung:$('khungxem').value,chatLuong:$('chatluong').value,
+ cheDo:giaTri('chedo')==='khoe'?'khoe':'phim',
  tieuDe:$('tieude').value.trim()||'Phố Việt 3D',
  kichBan:$('kb').value.split('\n').map(x=>x.trim()).filter(Boolean),kyThuat:{...kyThuat}}}
-function capNhat(){if(may)may.setOpts(optsXem())}
-chon('canh',capNhat);
-chon('chedo',v=>{$('kbwrap').style.display=v==='khoe'?'none':'';capNhat()});
-for(const id of['goc','chatluong','khungxem'] )$(id).addEventListener('change',capNhat);
+let cheDoHien='phim';
+function capNhat(){const doc=$('khungxem').value==='doc';
+ $('compphim').classList.toggle('doc',doc);$('compxe').classList.toggle('doc',doc);
+ if(cheDoHien==='phim'&&mayPhim)mayPhim.setOpts(optsPhim());
+ if(cheDoHien!=='phim'&&mayXe)mayXe.setOpts(optsXe())}
+async function moXe(){if(mayXe)return;
+ const {taoMay}=await import('/p3/may.js');
+ mayXe=taoMay($('glxe'),$('compxe'),Object.assign({assetBase:'/p3/assets/'},optsXe()));
+ await mayXe.ready}
+chon('chedo',async v=>{cheDoHien=v;
+ $('xeopt').hidden=v==='phim';$('phimopt').hidden=v!=='phim';
+ $('nhanvat').hidden=v!=='phim';$('khoanv').hidden=v!=='phim';
+ $('compphim').hidden=v!=='phim';$('compxe').hidden=v==='phim';
+ if(v!=='phim'){try{await moXe()}catch(e){$('trangthai').textContent='Máy này không mở được WebGL 3D.'}}
+ capNhat()});
+chon('canhxe',capNhat);
+for(const id of['goc','chatluong','khungxem','giong'] )$(id).addEventListener('change',capNhat);
 $('tocdo').addEventListener('input',()=>{$('tocdoso').textContent=(+$('tocdo').value).toFixed(1).replace('.',',')+'×';capNhat()});
-for(const id of['tieude','kb'])$(id).addEventListener('input',capNhat);
 for(const id of['drift','hud'])$(id).addEventListener('click',()=>{const b=$(id);
  const bat=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',bat);
  b.textContent=(id==='drift'?'Drift + khói: ':'HUD game: ')+(bat?'Bật':'Tắt');capNhat()});
+let henDoc=null;
+$('tieude').addEventListener('input',capNhat);
+$('kb').addEventListener('input',()=>{clearTimeout(henDoc);
+ henDoc=setTimeout(()=>{docNhanVat();capNhat()},450)});
+$('theloai').addEventListener('change',()=>{
+ const mau=MAU[$('theloai').value];if(!mau)return;
+ $('kb').value=mau;
+ const td=mau.match(/^TÊN:\s*(.+)$/m);if(td)$('tieude').value=td[1].trim();
+ docNhanVat();capNhat()});
+function docNhanVat(){
+ if(!KICH)return;
+ const kb=KICH.docKichBan($('kb').value,{giongKe:$('giong').value,
+  canhMacDinh:CANH_MAC[$('theloai').value],khoa:khoaGui()});
+ const ds=Object.values(kb.vai).filter(v=>v.ten!=='Người kể');
+ const host=$('nhanvat');host.innerHTML='';
+ if(ds.length){const h=document.createElement('h3');h.textContent='Nhân vật & giọng';host.append(h)}
+ for(const v of ds){
+  if(!giongVai[v.ten])giongVai[v.ten]=v.giong;
+  const row=document.createElement('div');row.className='vaihang';
+  const lab=document.createElement('label');lab.textContent=v.ten;
+  const sel=document.createElement('select');
+  for(const g of GIONG)sel.add(new Option(g,g));
+  sel.value=GIONG.includes(giongVai[v.ten])?giongVai[v.ten]:v.giong;
+  giongVai[v.ten]=sel.value;
+  sel.onchange=()=>{giongVai[v.ten]=sel.value;capNhat()};
+  lab.append(sel);row.append(lab);
+  const so=document.createElement('p');
+  so.textContent=(v.vaiTro||'')+' · '+kb.cau.filter(c=>c.ai===v.ten).length+' câu';
+  row.append(so);host.append(row);
+ }
+ const gan=()=>{
+  if(!window.khoaNV){window.__ganKhoaLai=gan;return}
+  window.khoaNV.gan($('khoanv'),ds.map(v=>({ten:v.ten,kieu:v.vaiTro,giong:giongVai[v.ten],
+   soCau:kb.cau.filter(c=>c.ai===v.ten).length})),
+   {trang:'phim3d',veSheet:async(x,k)=>mayPhim?mayPhim.bangNhanVat(x.ten,k):null,
+    noi:t=>{$('bao').textContent=t},
+    themVai:(ten,vaiTro)=>{const dong=$('kb').value.split('\n');
+     const moi='VAI: '+ten+' = '+(vaiTro||ten);
+     const i=dong.findIndex(l=>/^\s*TÊN\s*:/i.test(l));
+     if(i>=0)dong.splice(i+1,0,moi);else dong.unshift(moi);
+     $('kb').value=dong.join('\n');docNhanVat();capNhat()}});
+ };
+ gan();
+}
+$('aiviet').onclick=async()=>{
+ const y=$('ytuong').value.trim();
+ if(!window.aiCall){$('bao').textContent='AI chưa sẵn sàng, tải lại trang.';return}
+ $('aiviet').disabled=true;$('bao').textContent='Đang gọi AI viết kịch bản…';
+ try{
+  const tl=$('theloai').selectedOptions[0].textContent;
+  const prompt=`Viết kịch bản phim hoạt hình 3D ngắn thể loại ${tl}, ý tưởng: ${y||'một câu chuyện ấm áp có cao trào nhỏ'}.
+Đúng định dạng sau, không giải thích, không markdown:
+TÊN: tên phim ngắn
+VAI: Tên = kiểu nhân vật (bé trai/bé gái/thiếu niên/phụ nữ/nam thanh niên/bà già/ông già), giọng <chọn trong: Thoa clone, Tuấn clone, Khánh clone, Mít clone, Bà Ú clone, Ông clone, Hương clone, Nam thanh niên clone, Ngọc Huyền>, đạo cụ <nếu có>
+CẢNH 1: bối cảnh, thời gian | Tên, Tên
+TÊN: (hành động cụ thể: đi tới đâu, cầm gì, ngồi, vẫy tay, cười, ngạc nhiên) lời thoại ngắn
+Yêu cầu: 2-3 cảnh, 3-5 nhân vật khác nhau rõ, 8-14 câu thoại, mỗi câu dưới 20 chữ, hành động khớp lời thoại, nhân vật chỉ đi khi có đích, bối cảnh chọn trong: làng quê sân nhà, trong nhà phòng khách, nhà bếp, chợ quê, sân trường, sân đình cổng thành, biển bến thuyền, núi rừng, đồng ruộng, văn phòng, phố Việt vỉa hè.`;
+  const kq=await window.aiCall(prompt);
+  let txt=String(kq.text||'').replace(/```[a-z]*\n?/g,'').trim();
+  const i=txt.search(/^TÊN\s*:/im);if(i>0)txt=txt.slice(i);
+  if(!/CẢNH/i.test(txt))throw Error('AI trả kịch bản chưa đúng định dạng, bấm lại.');
+  $('kb').value=txt;
+  const td=txt.match(/^TÊN:\s*(.+)$/m);if(td)$('tieude').value=td[1].trim();
+  $('bao').textContent=window.aiLastNote||'AI đã viết xong.';
+  docNhanVat();capNhat();
+ }catch(e){$('bao').textContent='❌ '+e.message}
+ $('aiviet').disabled=false};
 (async()=>{try{
- const {taoMay,KY_THUAT}=await import('/p3/may.js');
+ KICH=await import('/p3/kichban.js');
+ GIONG=KICH.GIONG_DS;MAU={...KICH.KICH_BAN_MAU,...MAU_THEM};
+ for(const g of GIONG)$('giong').add(new Option(g,g));
+ $('kb').value=MAU.gia_dinh;
+ const {taoMayPhim}=await import('/p3/phim.js');
+ const {KY_THUAT}=await import('/p3/may.js');
  for(const [k,ten] of KY_THUAT){kyThuat[k]=true;const b=document.createElement('button');
   b.textContent=ten;b.setAttribute('aria-pressed','true');
   b.onclick=()=>{kyThuat[k]=!kyThuat[k];b.setAttribute('aria-pressed',kyThuat[k]);capNhat()};
@@ -127,17 +298,26 @@ for(const id of['drift','hud'])$(id).addEventListener('click',()=>{const b=$(id)
   for(const b of $('ky').children)b.setAttribute('aria-pressed','true');capNhat()};
  $('kynone').onclick=()=>{for(const k in kyThuat)kyThuat[k]=false;
   for(const b of $('ky').children)b.setAttribute('aria-pressed','false');capNhat()};
- may=taoMay($('gl'),$('comp'),Object.assign({assetBase:'/p3/assets/'},optsXem()));
- await may.ready;$('trangthai').textContent='Cảnh 3D đang chạy thật trên máy của bạn.';
+ mayPhim=taoMayPhim($('glphim'),$('compphim'),Object.assign({assetBase:'/p3/assets/'},optsPhim()));
+ await mayPhim.ready;
+ docNhanVat();
+ $('trangthai').textContent='';
  const t0=performance.now();
- (function lap(now){if(!document.hidden){const dur=may.duration();
-   may.setTime(((now-t0)/1000)%Math.max(6,dur))}requestAnimationFrame(lap)})(t0);
-}catch(e){$('trangthai').textContent='Máy này không mở được WebGL 3D: '+e.message+
- '. Vẫn bấm Dựng phim được, máy chủ sẽ dựng.'}})();
-$('go').onclick=async()=>{const o=optsXem();$('go').disabled=true;$('bao').textContent='Đang gửi máy dựng…';
- try{const d=await api('/api/p3/tao',{tieu_de:o.tieuDe,script:$('kb').value,giong:$('giong').value,
-   nhac:$('nhac').value,khung:$('khung').value,canh:o.canh,toc_do:o.tocDo,goc_may:o.gocMay,
-   drift:o.drift,hud:o.hud,che_do:o.cheDo,ky_thuat:o.kyThuat});
+ (function lap(now){if(!document.hidden){
+   const may=cheDoHien==='phim'?mayPhim:mayXe;
+   if(may)may.setTime(((now-t0)/1000)%Math.max(6,may.duration()))}
+  requestAnimationFrame(lap)})(t0);
+}catch(e){console.error(e);$('trangthai').textContent='Máy này không mở được WebGL 3D: '+e.message}})();
+$('go').onclick=async()=>{$('go').disabled=true;$('bao').textContent='Đang gửi máy dựng…';
+ try{
+  const che=giaTri('chedo');
+  const d=await api('/api/p3/tao',{tieu_de:$('tieude').value.trim()||'Phim 3D',
+   script:$('kb').value,giong:$('giong').value,nhac:$('nhac').value,khung:$('khung').value,
+   canh:giaTri('canhxe'),toc_do:+$('tocdo').value,goc_may:$('goc').value,
+   drift:$('drift').getAttribute('aria-pressed')==='true',
+   hud:$('hud').getAttribute('aria-pressed')==='true',
+   che_do:che,ky_thuat:kyThuat,khoa:khoaGui(),
+   canh_mac_dinh:CANH_MAC[$('theloai').value]||CANH_MAC.gia_dinh});
   $('bao').textContent='Đã gửi dựng. Phim xong sẽ hiện ở danh sách dưới.';
   theoDoi(d.id);taiDs(true);
  }catch(e){$('bao').textContent='❌ '+e.message}
@@ -156,10 +336,10 @@ async function theoDoi(id){dangTheo=id;$('viec').hidden=false;
  tick()}
 async function taiDs(moi){try{const d=await api('/api/p3/ds?so=12&tu=0');ve(d.items||[])}catch(e){
  $('ds').innerHTML='<p>❌ '+esc(e.message)+'</p>'}}
-function ve(items){if(!items.length){$('ds').innerHTML='<p>Chưa có phim 3D nào. Chỉnh cảnh rồi bấm Dựng phim 3D.</p>';return}
+function ve(items){if(!items.length){$('ds').innerHTML='<p>Chưa có phim 3D nào.</p>';return}
  $('ds').innerHTML=items.map(x=>{const ngang=x.file_ngang||x.khung==='ngang';
   return `<div class=phim><a class=bia href="/kc/v/${x.id}/xem"><img loading=lazy src="/kc/v/${x.id}/bia" alt=""></a>
-  <div><h4>${esc(x.title||'Phố Việt 3D')}</h4>
+  <div><h4>${esc(x.title||'Phim 3D')}</h4>
   <small>${x.seconds?Math.round(x.seconds)+' giây · ':''}${x.at?new Date(x.at).toLocaleString('vi-VN'):''}</small>
   <div class=hang><a class=nut href="/kc/v/${x.id}/xem">▶ Xem dọc</a>
   ${ngang?`<a class=nut href="/kc/v/${x.id}/ngang_xem">Xem ngang</a>`:''}

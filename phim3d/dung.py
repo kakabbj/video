@@ -110,6 +110,115 @@ def doc_giong(cau, giong, tam):
     return tep
 
 
+
+def _bo_dau(s):
+    import unicodedata
+    s=unicodedata.normalize('NFD',str(s or ''))
+    return ''.join(c for c in s if unicodedata.category(c)!='Mn').replace('đ','d').replace('Đ','D').lower()
+
+def _giong_tu_dong(ten,vai=''):
+    t=_bo_dau(ten+' '+vai)
+    if 'nguoi ke' in t: return 'Ngọc Huyền'
+    if any(x in t for x in ('ba noi','ba ngoai','ba gia')): return 'Bà Ú clone'
+    if any(x in t for x in ('me ','ma ','me que','chi gai','co giao','ba chu')) or t.strip() in ('me','ma'): return 'Thoa clone'
+    if any(x in t for x in ('ong noi','ong ngoai','ong gia','cu gia')): return 'Ông clone'
+    if any(x in t for x in ('bo ','cha ','chu ','bac trai')) or t.strip() in ('bo','ba','cha'): return 'Tuấn clone'
+    if any(x in t for x in ('be gai','con gai','em gai','hoc sinh nu')): return 'Mít clone'
+    if any(x in t for x in ('be trai','con trai','em trai','cu ','teo','hoc sinh nam','thieu nien')): return 'Khánh clone'
+    if any(x in t for x in ('nu','gai','chi','vo','cong chua')): return 'Hương clone'
+    if any(x in t for x in ('nam','anh','vua','tuong','quan','linh','hoc sinh')): return 'Nam thanh niên clone'
+    return None
+
+def doc_kich_ban(script,giong_ke='Ngọc Huyền',khoa=None):
+    """Tra (tieu_de, [(loi,giong),...]) khop phim3d/kichban.js."""
+    tieu_de='';vai={};cau=[];xoay=['Ngọc Huyền','Hải Đăng','Mai Anh','Quốc Tuấn','Trúc Ly','Minh Đức','Ngọc Linh','Thanh Bình'];ix=0
+    def chuan(ten):
+        return ' '.join(w[:1].upper()+w[1:].lower() for w in str(ten).strip().split())
+    def them_vai(ten,info=None):
+        ten=chuan(ten)
+        if ten not in vai: vai[ten]={'vaiTro':'','giong':'','doCu':''}
+        if info:
+            for k,v in info.items():
+                if v: vai[ten][k]=v
+        return ten
+    for raw in str(script or '').splitlines():
+        line=raw.strip()
+        if not line: continue
+        m=re.match(r'^(?:TÊN|TEN|TIÊU ĐỀ)\s*:\s*(.+)$',line,re.I)
+        if m: tieu_de=m.group(1).strip();continue
+        if re.match(r'^(?:THỂ LOẠI|THỜI LƯỢNG|TẬP|CHƯƠNG|PHẦN|HỒI)\b[^:]*:',line,re.I): continue
+        m=re.match(r'^VAI\s*:\s*(.+)$',line,re.I)
+        if m:
+            ve=m.group(1);eq=ve.find('=')
+            ten=ve[:eq] if eq>=0 else ve.split(',')[0]
+            rest=ve[eq+1:] if eq>=0 else ve[len(ten):]
+            info={}
+            for phan in re.split(r'[,;]',rest):
+                pp=phan.strip()
+                g=re.match(r'^giọng\s+(.+)$',pp,re.I);d=re.match(r'^đạo cụ\s+(.+)$',pp,re.I)
+                if g: info['giong']=g.group(1).strip()
+                elif d: info['doCu']=d.group(1).strip()
+                elif pp and not re.search(r'thường trực|theo tập',pp,re.I):
+                    info['vaiTro']=(info.get('vaiTro','')+', '+pp).strip(', ')
+            them_vai(ten,info);continue
+        if re.match(r'^(?:CẢNH|BỐI CẢNH|NƠI|ĐỊA ĐIỂM)\b',line,re.I): continue
+        if re.match(r'^(?:ÂM THANH|TIẾNG|SFX)\s*:',line,re.I): continue
+        if re.match(r'^\[.+\]$',line) or re.match(r'^\(.+\)$',line): continue
+        m=re.match(r'^([A-ZÀ-ỸĐ][^:()]{0,29}?)\s*(?:\([^)]*\))?\s*:\s*(.+)$',line)
+        if m and len(m.group(1).split())<=4:
+            ten=them_vai(m.group(1));loi=m.group(2).strip()
+            loi=re.sub(r'^\([^)]*\)\s*','',loi).strip()
+            if loi: cau.append((ten,loi))
+            continue
+        ten=them_vai('Người kể',{'vaiTro':'người dẫn chuyện'})
+        cau.append((ten,line))
+    if khoa:
+        for ten,k in khoa.items():
+            if isinstance(k,dict): them_vai(ten,{'vaiTro':k.get('vaiTro'),'doCu':k.get('doCu'),'giong':k.get('giong')})
+    out=[]
+    for ten,loi in cau:
+        v=vai.get(ten,{})
+        g=v.get('giong') or _giong_tu_dong(ten,v.get('vaiTro',''))
+        if not g:
+            g=xoay[ix%len(xoay)];ix+=1
+        if ten=='Người kể' and not v.get('giong'): g=giong_ke or g
+        out.append((loi,g))
+    return tieu_de,out
+
+def doc_nhieu_giong(cau_giong,tam):
+    """cau_giong: [(loi,giong)] -> danh sach file wav cung thu tu."""
+    if os.environ.get("FAKE_TTS"):
+        return doc_giong([c for c,_ in cau_giong],'Ngọc Huyền',tam)
+    from vieneu import Vieneu
+    try: tts=Vieneu(precision="fp32")
+    except TypeError: tts=Vieneu()
+    ds=[str(x[1] if isinstance(x,(list,tuple)) else x) for x in tts.list_preset_voices()]
+    da_them=set()
+    def chuan_giong(g):
+        g=g or 'Ngọc Huyền'
+        if g in GIONG_CLONE:
+            if g not in da_them:
+                tep_ref,gioi=GIONG_CLONE[g]
+                tts.add_voice(g,str(GOC/"engine/assets/giong"/tep_ref),denoise=True,gender=gioi,
+                              description="Giọng clone của chủ app")
+                da_them.add(g)
+            return g
+        if g in ds: return g
+        hit=next((d for d in ds if g.lower() in d.lower() or d.lower() in g.lower()),None)
+        return hit or ('Ngọc Huyền' if 'Ngọc Huyền' in ds else ds[0])
+    tep=[]
+    for i,(c,g) in enumerate(cau_giong):
+        gg=chuan_giong(g);p=tam/f"g{i:03d}.wav"
+        try:
+            tts.save(tts.infer(c,voice=gg),str(p))
+            if thoi_luong_file(p)<0.2: raise RuntimeError("không ra tiếng")
+        except Exception as e:
+            log("Câu không đọc được, để im lặng:",c[:50],e)
+            chay([FF,"-v","error","-y","-f","lavfi","-i",f"anullsrc=r={SR}:cl=mono",
+                  "-t",str(max(1.0,len(c.split())/3.2)),str(p)])
+        tep.append(p);log(f"Giọng {i+1}/{len(cau_giong)} [{gg}]: {c[:50]}")
+    return tep
+
 def ghep_tieng(tep, nghi, tam, tong):
     """Nối giọng + nghỉ giữa câu, đệm cho đủ tổng thời lượng phim."""
     ds = tam / "noi.txt"
@@ -170,7 +279,7 @@ def render_khung(opts, tong, fps, thu_muc, so_luong=4):
                 page = b.new_page(viewport={"width": 720, "height": 1280})
                 page.add_init_script(f"window.__job={{opts:{json.dumps(opts, ensure_ascii=False)}}}")
                 page.goto(f"http://127.0.0.1:{PORT}/dung.html", wait_until="commit")
-                page.wait_for_function("window.__ready===true", timeout=60000)
+                page.wait_for_function("window.__ready===true", timeout=180000)
                 for i in range(k, tong_khung, so_luong):
                     out = thu_muc / f"f{i:05d}.jpg"
                     if out.exists() and out.stat().st_size > 20000:
@@ -206,16 +315,24 @@ def main():
     tam = pathlib.Path("tam"); tam.mkdir(exist_ok=True)
     out = pathlib.Path("out"); out.mkdir(exist_ok=True)
     t0 = time.time()
-    che_do = job.get("che_do") if job.get("che_do") in ("phim", "khoe") else "phim"
+    che_do = job.get("che_do") if job.get("che_do") in ("phim", "khoe", "xe") else "phim"
+    script = str(job.get("script") or "")
     if che_do == "khoe":
-        cau = KHOE_CAU
+        cau_giong = [(c, job.get("giong") or "Ngọc Huyền") for c in KHOE_CAU]
+        tieu_de = (job.get("tieu_de") or "Phố Việt 3D").strip()[:80]
+    elif che_do == "xe":
+        cau = [re.sub(r"\s+", " ", d).strip() for d in script.splitlines()]
+        cau = [c for c in cau if c][:40] or ["Phố Việt ba D, dựng hoàn toàn bằng code."]
+        cau_giong = [(c, job.get("giong") or "Ngọc Huyền") for c in cau]
+        tieu_de = (job.get("tieu_de") or "Phố Việt 3D").strip()[:80]
     else:
-        cau = [re.sub(r"\s+", " ", d).strip() for d in str(job.get("script") or "").splitlines()]
-        cau = [c for c in cau if c][:40]
-        if not cau:
-            cau = ["Phố Việt ba D, dựng hoàn toàn bằng code."]
-    tieu_de = (job.get("tieu_de") or "Phố Việt 3D").strip()[:80]
-    tep = doc_giong(cau, job.get("giong"), tam)
+        td, cau_giong = doc_kich_ban(script, job.get("giong") or "Ngọc Huyền", job.get("khoa"))
+        cau_giong = cau_giong[:80]
+        if not cau_giong:
+            cau_giong = [("Phim ba D, dựng hoàn toàn bằng code.", job.get("giong") or "Ngọc Huyền")]
+        tieu_de = (job.get("tieu_de") or td or "Phim 3D").strip()[:80]
+    cau = [c for c, _ in cau_giong]
+    tep = doc_nhieu_giong(cau_giong, tam)
     nghi = 0.35
     dai_cau = [thoi_luong_file(p) + nghi for p in tep]
     tong = max(8.0, sum(dai_cau) + 0.9)
@@ -238,6 +355,11 @@ def main():
         PORT = mc.port
         for b in ban:
             opts = {
+                "may": "phim" if che_do == "phim" else "xe",
+                "kichBan": script if che_do == "phim" else cau,
+                "khoa": job.get("khoa") if isinstance(job.get("khoa"), dict) else None,
+                "canhMacDinh": str(job.get("canh_mac_dinh") or "làng quê, sân nhà, buổi sáng")[:120],
+                "giongKe": job.get("giong") or "Ngọc Huyền",
                 "canh": job.get("canh") if job.get("canh") in ("dem", "ngay") else "dem",
                 "tocDo": min(2.0, max(0.4, float(job.get("toc_do") or 1))),
                 "gocMay": job.get("goc_may") if job.get("goc_may") in
@@ -252,7 +374,7 @@ def main():
                              "sss", "particles", "volumetric", "blur", "grading"]},
             }
             thu = tam / f"khung_{b}"
-            n = render_khung(opts, tong, fps, thu, so_luong=int(os.environ.get("SO_LUONG", "4")))
+            n = render_khung(opts, tong, fps, thu, so_luong=int(os.environ.get("SO_LUONG", "2" if che_do == "phim" else "4")))
             log(f"Bản {b}: {n} khung")
             mp4 = out / (ten + ".mp4" if b == "doc" else ten + "_ngang_16x9.mp4")
             chay([FF, "-v", "error", "-y", "-framerate", str(fps), "-i", str(thu / "f%05d.jpg"),
@@ -263,11 +385,11 @@ def main():
             giua = thu / f"f{int(n*0.55):05d}.jpg"
             chay([FF, "-v", "error", "-y", "-i", str(giua), "-q:v", "3", str(bia)])
             log("Xong", mp4, mp4.stat().st_size)
-    info = {"ok": True, "loai": "phim3d", "title": tieu_de, "seconds": round(tong, 1),
+    info = {"ok": True, "loai": "phim3d", "chu": str(job.get("chu") or ""), "title": tieu_de, "seconds": round(tong, 1),
             "file": ten + ".mp4" if "doc" in ban else ten + "_ngang_16x9.mp4",
             "file_ngang": ten + "_ngang_16x9.mp4" if ban == ["doc", "ngang"] else "",
             "khung": khung, "co_doc": "doc" in ban, "che_do": che_do,
-            "script": "\n".join(cau), "bai": tieu_de + "\n" + "\n".join(cau),
+            "script": script if che_do == "phim" else "\n".join(cau), "bai": tieu_de + "\n" + (script if che_do == "phim" else "\n".join(cau)),
             "phut_dung": round((time.time() - t0) / 60, 1)}
     (out / "info.json").write_text(json.dumps(info, ensure_ascii=False), encoding="utf-8")
     log("INFO", json.dumps(info, ensure_ascii=False)[:300])
