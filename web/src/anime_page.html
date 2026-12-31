@@ -60,8 +60,8 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 <textarea id=kb spellcheck=false aria-label="Kịch bản" placeholder="Dán kịch bản hoặc truyện vào đây"></textarea><div id=dem></div><ul id=bao></ul><button id=suabao class="rong chinh" hidden style="margin-top:10px">AI sửa luôn các lỗi trên</button><div id=giongvai></div><div id=tuve hidden></div><button class="toi rong to chidt" id=sang3 style="margin-top:14px">Xem thử hình</button></section>
 <section data-b=2 id=seckho><details id=kho><summary>Cảnh, nhân vật, cử chỉ đang có</summary><p>Bấm vào cảnh, nhân vật, cử chỉ để xem hình trước, rồi chèn vào kịch bản nếu ưng.</p><div id=khoc></div></details></section>
 </div><div class=cot>
-<section data-b=3><h2>Xem thử rồi dựng phim</h2><p>Bấm nút dưới để máy vẽ mỗi góc quay một hình. Hình đứng yên, chưa có tiếng.</p>
-<button class="toi rong to" id=vethu>Vẽ thử các cảnh</button><p id=thuloi role=status hidden style="margin:10px 0 0;font-weight:600"></p>
+<section data-b=3><h2>Xem thử rồi dựng phim</h2><p>Bấm nút dưới, máy dựng trên GitHub vẽ mỗi cảnh một hình rồi gửi ảnh về, trình duyệt không vẽ nặng nên không đơ. Thường khoảng 1-3 phút, bấm lại nút để hủy. Hình đứng yên, chưa có tiếng.</p>
+<button class="toi rong to" id=vethu>Vẽ thử các cảnh</button><p id=thuloi role=status hidden style="margin:10px 0 0;font-weight:600"></p><progress id=thutien hidden max=100 value=0 style="width:100%;height:14px;margin-top:8px" aria-label="Tiến độ vẽ thử"></progress>
 <div id=anhs></div><div id=khungxem hidden></div>
 <div class=hai style="margin-top:12px"><label>Xuất khung<select id=khung><option value=ca>Dọc và ngang</option><option value=ngang>Ngang (YouTube)</option><option value=doc>Dọc (TikTok)</option></select></label><label>Giọng kể<select id=giongke><option value="">Máy tự chọn</option></select></label><label>Nhạc nền<select id=nhac><option value="">Theo kịch bản</option><option value=tram_lang>Trầm lắng</option><option value=nhe_nhang>Nhẹ nhàng</option><option value=tuoi_sang>Tươi sáng</option><option value=tat>Không nhạc</option></select></label></div>
 <button class="chinh rong to" id=go disabled>Dựng phim</button><p id=lydo role=status style="margin:8px 0 0;font-weight:600"></p><p style="margin:10px 0 0">Khung dọc cho TikTok, Facebook, YouTube Shorts.</p></section>
@@ -329,12 +329,32 @@ const kbVai=x=>`TÊN: Xem nhân vật\nVAI: ${x} = ${x}\n\nCẢNH: phòng trọ 
 const kbCu=x=>`TÊN: Xem cử chỉ\nVAI: Tôi = du học sinh nam\n\nCẢNH: phòng trọ | Tôi\n[Tôi: ${x}]\nKỂ: Tôi đang ${x}.\n`;
 const nhom=(t,L,f,xem)=>{const h=document.createElement('h3'),d=document.createElement('div');h.textContent=t;d.className='the';L.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>xem?xemTruoc(x,xem(x),f(x)):chen(f(x));d.append(b)});$('khoc').append(h,d)}
  nhom('CẢNH DU HỌC',Object.values(KHO).filter(c=>!c.tu&&c.kenh!=='cotich').map(c=>c.ten),x=>'\nCẢNH: '+x+'\n',kbCanh);nhom('CẢNH CỔ TÍCH',Object.values(KHO).filter(c=>!c.tu&&c.kenh==='cotich').map(c=>c.ten),x=>'\nCẢNH: '+x+'\n',kbCanh);nhom('ĐỒ CẦM TAY (viết trong ngoặc)',[...Object.values(VAT).filter(v=>!v.tu&&v.cam!=='dat').map(v=>'cầm '+v.ten),'đeo kính'],x=>x);nhom('ĐỒ ĐẶT TRONG CẢNH',Object.values(VAT).filter(v=>!v.tu&&v.cam==='dat').map(v=>v.ten),x=>'\nĐẶT: '+x+'\n');nhom('NHÂN VẬT',Object.values(VAI).filter(v=>v.ten&&!COT.test(v.id)).map(v=>v.ten),x=>x,kbVai);nhom('NHÂN VẬT CỔ TÍCH',Object.values(VAI).filter(v=>v.ten&&COT.test(v.id)).map(v=>v.ten),x=>x,kbVai);nhom('NÉT MẶT',NETDS.split(', '),x=>x);nhom('CỬ CHỈ',cuDs().split(', '),x=>x,kbCu)}
-// ---- vẽ thử: mỗi góc quay một hình
-const nghi_=()=>new Promise(r=>setTimeout(r,30));let dangve=0
-$('vethu').onclick=async()=>{if(dangve||dangtuve)return noi(dangtuve?'Máy đang vẽ thêm đồ, chờ một chút':'Đang vẽ');if(!kbo)return noi('Chưa có kịch bản để xem');dangve=1;const v=vong,D=$('anhs'),lo=$('thuloi');D.replaceChildren();lo.hidden=true;$('vethu').disabled=true
- try{await Promise.all([700,800,900].map(w=>document.fonts.load(w+' 60px T','Đậuởệ')));dungNgay();const S=TL_.shots.filter(s=>s.t1-s.t0>.7),n=document.createElement('canvas');n.width=432;n.height=768;let i=0;for(const s of S){if(v!==vong)break;$('vethu').textContent=`Đang vẽ ${++i}/${S.length}`;await nghi_();veKB(s.t0+(s.t1-s.t0)*.6);n.getContext('2d').drawImage(C,0,0,432,768);const b=document.createElement('button'),m=new Image();m.src=n.toDataURL('image/jpeg',.85);m.alt='Hình '+i;b.append(m);b.onclick=()=>window.xemTo?xemTo(m.src,1):0;D.append(b)}}
- catch(e){lo.hidden=false;lo.textContent='Máy này không vẽ thử được ('+String(e.message||e).slice(0,80)+'). Bạn vẫn bấm Dựng phim bình thường, máy chủ sẽ vẽ.'}
- dangve=0;$('vethu').disabled=false;$('vethu').textContent='Vẽ thử lại'}
+// ---- vẽ thử: máy dựng GitHub vẽ, trình duyệt chỉ gửi kịch bản nhận ảnh ----
+// Không vẽ nặng local (đơ máy yếu): POST /api/am/xemthu -> job GitHub Actions
+// như dựng phim nhưng không đọc giọng; poll trạng thái, hủy được.
+let dangve=0;
+$('vethu').onclick=async()=>{if(dangve){const ph=dangve;ph.huy=1;$('thuloi').textContent='Đang hủy vẽ thử…';try{await api('/api/am/xt-huy',{id:ph.id})}catch{}return}
+ if(dangtuve)return noi('Máy đang vẽ thêm đồ, chờ một chút');if(!kbo)return noi('Chưa có kịch bản để xem');
+ const phien={huy:0,id:null};dangve=phien;const v=vong,D=$('anhs'),lo=$('thuloi'),tien=$('thutien'),nut=$('vethu'),t0=Date.now();
+ D.replaceChildren();lo.hidden=false;tien.hidden=false;tien.removeAttribute('value');nut.textContent='Hủy vẽ thử';
+ try{lo.textContent='Đang gửi kịch bản cho máy dựng vẽ thử…';
+  const script=che==='duhoc'?$('kb').value.split('\n').filter(l=>!/^\s*(KỂ|NGƯỜI KỂ)\s*:/i.test(l)).join('\n'):$('kb').value;
+  const d=await api('/api/am/xemthu',{script,che,khung:$('khung').value==='ngang'?'ngang':'doc',giong_ke:$('giongke').value});phien.id=d.id;
+  while(!phien.huy&&v===vong){
+   await new Promise(r=>setTimeout(r,document.hidden?15000:4000));
+   if(phien.huy||v!==vong)break;
+   let st;try{st=await api('/api/am/xt-trangthai/'+phien.id)}catch{continue}
+   const giay=Math.round((Date.now()-t0)/1000);
+   if(st.state==='xong'){const anh=(st.info&&st.info.anh)||[];
+    anh.forEach((ten,i)=>{const b=document.createElement('button'),m=new Image();m.loading='lazy';m.decoding='async';m.src='/am/xt/'+phien.id+'/'+ten;m.alt='Cảnh '+(i+1);b.append(m);b.onclick=()=>window.xemTo?xemTo(m.src,1):0;D.append(b)});
+    lo.textContent=`Máy dựng vẽ thử xong ${anh.length} cảnh (${giay} giây).`;tien.max=100;tien.value=100;break}
+   if(st.state==='loi')throw Error(st.error||'Máy dựng vẽ thử lỗi');
+   if(st.state==='huy'){lo.textContent='Đã hủy vẽ thử.';break}
+   lo.textContent=(st.state==='cho'?'Máy dựng đang xếp hàng vẽ thử… ':'Máy dựng đang vẽ thử các cảnh… ')+giay+' giây — cứ cuộn/bấm bình thường, bấm nút để hủy';
+  }
+  if(phien.huy)lo.textContent='Đã hủy vẽ thử.';
+ }catch(e){lo.textContent='Vẽ thử chưa được: '+String(e.message||e).slice(0,160)+' Bạn vẫn bấm Dựng phim bình thường.'}
+ if(dangve===phien)dangve=0;nut.disabled=false;nut.textContent='Vẽ thử lại';setTimeout(()=>{tien.hidden=true},1200)}
 // ---- dựng phim
 let dangdung=false,hentt=0,choPoll=9000
 const PLAY='<svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg>',el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}

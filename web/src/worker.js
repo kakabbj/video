@@ -654,7 +654,7 @@ async function dsPhim(env, url, dau, mon, nd) {
   for (const r of rels) {
     if (!r.tag_name.startsWith(dau)) continue;
     let info = {}; try { info = JSON.parse(r.body || '{}'); } catch (e) { /* bỏ qua */ }
-    if (!info.ok) continue;
+    if (!info.ok || info.loai === 'xemtruoc') continue;
     const at = r.published_at || r.created_at;
     const pid = r.tag_name.slice(dau.length);
     let chu = chuMap[pid] || info.chu || info.owner || info.tai_khoan || '';
@@ -783,20 +783,22 @@ async function phSaveUser(env, list, sha, message) {
 }
 
 // ---------- trạng thái một video ----------
-async function status(env, id, loai = 'job', wf = WF) {
+async function status(env, id, loai = 'job', wf = WF, tenRun) {
   const rel = await ghJson(env, `/releases/tags/${loai}-${id}`);
   if (rel) {
     let info = {};
     try { info = JSON.parse(rel.body || '{}'); } catch (e) { info = {}; }
     const mp4 = (rel.assets || []).find(a => a.name.endsWith('.mp4'));
     if (info.ok && mp4) return { state: 'xong', info, name: mp4.name };
+    if (info.ok && Array.isArray(info.anh) && info.anh.length) return { state: 'xong', info };
     if (!info.dang_dung) return { state: 'loi', error: info.error || 'Máy dựng dừng mà không ghi lý do. Bấm Dựng phim lại, nếu vẫn lỗi hãy gửi mã phim ' + id + ' để kiểm tra.' };
     // Release giu cho cua lang que tao truoc khi may dung chay: chua phai loi,
     // phai xem trang thai run ben duoi (dang dung / cho / loi that).
   }
   const runs = await ghJson(env, `/actions/workflows/${wf}/runs?per_page=20`);
-  const run = (runs && runs.workflow_runs || []).find(r => (r.display_title || '') === `${loai} ${id}`);
+  const run = (runs && runs.workflow_runs || []).find(r => (r.display_title || '') === (tenRun || `${loai} ${id}`));
   if (!run) return { state: 'cho' };
+  if (run.status === 'completed' && run.conclusion === 'cancelled') return { state: 'huy' };
   if (run.status === 'completed' && run.conclusion !== 'success') {
     // máy chưa chạy bước nào = GitHub chặn tài khoản (thường do thanh toán), không phải lỗi phần mềm
     const js = await ghJson(env, `/actions/runs/${run.id}/jobs`);
@@ -1342,6 +1344,37 @@ export default {
         const r = await gh(env, `/actions/workflows/${AM_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job: (job) } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: p, phut: reqPhut }); return json({ ok: true, id });
+      }
+      // Vẽ thử cảnh: gửi kịch bản cho máy dựng GitHub như dựng phim (không đọc
+      // giọng, không tính hạn mức phim/ngày), trình duyệt chỉ nhận ảnh xem trước.
+      if (p === '/api/am/xemthu' && req.method === 'POST') {
+        const d = await req.json(), script = String(d.script || '');
+        if (script.trim().length < 20) return err('Kịch bản quá ngắn.');
+        if (script.length > 40000) return err('Kịch bản quá dài.');
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const job = JSON.stringify({ xem_truoc: true, id, script, che: ['ke', 'duhoc', 'cotich'].includes(d.che) ? d.che : 'ke', khung: d.khung === 'ngang' ? 'ngang' : 'doc', giong_ke: String(d.giong_ke || '').slice(0, 30) });
+        const r = await gh(env, `/actions/workflows/${AM_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
+        if (!r.ok) return err('GitHub không nhận lệnh vẽ thử (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
+        return json({ ok: true, id });
+      }
+      am = p.match(/^\/api\/am\/xt-trangthai\/([a-z0-9][a-z0-9_-]*)$/);
+      if (am) return json(await status(env, am[1], 'am', AM_WF));
+      if (p === '/api/am/xt-huy' && req.method === 'POST') {
+        const id = String((await req.json()).id || '').replace(/[^a-z0-9_-]/g, '');
+        const runs = await ghJson(env, `/actions/workflows/${AM_WF}/runs?per_page=20`);
+        const run = (runs && runs.workflow_runs || []).find(r => (r.display_title || '') === `am ${id}`);
+        if (run && run.status !== 'completed') await gh(env, `/actions/runs/${run.id}/cancel`, { method: 'POST' });
+        return json({ ok: true });
+      }
+      am = p.match(/^\/am\/xt\/([a-z0-9][a-z0-9_-]*)\/(bia_canh_\d{3}\.jpg)$/);
+      if (am) {
+        const rel = await ghJson(env, `/releases/tags/am-${am[1]}`);
+        const asset = rel && (rel.assets || []).find(a => a.name === am[2]);
+        if (!asset) return new Response('Chưa có ảnh', { status: 404 });
+        const r = await gh(env, `/releases/assets/${asset.id}`, { headers: { accept: 'application/octet-stream' }, redirect: 'manual' });
+        const loc = r.headers.get('location');
+        const src = loc ? await fetch(loc) : r;
+        return new Response(src.body, { status: 200, headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=86400' } });
       }
       // máy tự vẽ thứ còn thiếu: AI chỉ trả về danh sách khối hình (dữ liệu), trang web kiểm tra rồi mới dùng
       if (p === '/api/am/ve' && req.method === 'POST') {

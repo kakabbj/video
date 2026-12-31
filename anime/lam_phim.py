@@ -3,6 +3,7 @@ python anime/lam_phim.py job.json out              làm trọn trên một máy
 python anime/lam_phim.py --giong job.json tam      đọc lời, tính giờ -> tam/du_lieu.json, tieng.m4a, bia_doc.jpg, viec.json
 python anime/lam_phim.py --phan tam k              dựng khúc hình thứ k -> tam/hinh_kkk.mp4
 python anime/lam_phim.py --ghep tam out            ghép hình + tiếng -> out/<tên>.mp4, info.json
+python anime/lam_phim.py --xemtruoc job.json out   vẽ thử mỗi cảnh 1 hình (không đọc giọng) -> out/canh_*.jpg, info.json
 FAKE_TTS=1: thử nhanh không cần giọng."""
 import base64, glob, json, os, re, subprocess, sys, time, traceback, unicodedata
 import numpy as np
@@ -22,6 +23,14 @@ DOC = "([s,o])=>{window.kb=docKB(s,o);return{ten:kb.ten,kieu:kb.kieu,nhac:kb.nha
 def tuy(job): return {'kieu': job.get('che', ''), 'giongKe': job.get('giong_ke') or None}
 def nhanh(x, k, sr): return np.frombuffer(subprocess.run([FF, '-v', 'error', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-af', f'atempo={k}', '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), capture_output=True).stdout, np.float32).copy()
 def giong(job, tam):
+    if job.get('xem_truoc'):
+        # Ve thu: khong doc giong. Workflow san co van chay --giong -> (hinh rong) -> --ghep -> release.
+        os.makedirs(tam, exist_ok=True); info = xemtruoc(job, tam)
+        ghi(tam, info); json.dump([], open(f'{tam}/viec.json', 'w'))
+        json.dump({'job': job, 't0': time.time()}, open(f'{tam}/du_lieu.json', 'w', encoding='utf-8'), ensure_ascii=False)
+        open(f'{tam}/tieng.m4a', 'wb').close()
+        import shutil; shutil.copy(f"{tam}/{info['anh'][0]}", f'{tam}/bia_doc.jpg')
+        return 0
     import dung_phim as D
     t0 = time.time(); os.makedirs(tam, exist_ok=True)
     with sync_playwright() as p:
@@ -59,7 +68,12 @@ def phan(tam, k):
         f.stdin.close(); assert f.wait() == 0 and not loi, loi
     os.rename(ra + '.t.mp4', ra)
 def ghep(tam, out):
-    d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); os.makedirs(out, exist_ok=True); n = len(d['moc']) - 1
+    d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); os.makedirs(out, exist_ok=True)
+    if d['job'].get('xem_truoc'):
+        import shutil
+        for f in glob.glob(f'{tam}/bia_canh_*.jpg'): shutil.copy(f, out)
+        return json.load(open(f'{tam}/info.json', encoding='utf-8'))
+    n = len(d['moc']) - 1
     khung = d['job'].get('khung') or 'ca'; ban = ['doc'] if khung=='doc' else ['ngang'] if khung=='ngang' else ['doc','ngang']
     thieu = [f'{b}_{k}' for b in ban for k in range(n) if not os.path.exists(f'{tam}/hinh_{b}_{k:03d}.mp4')]
     if thieu: raise RuntimeError(f'Thiếu {len(thieu)} khúc hình, hãy bấm dựng lại.')
@@ -71,6 +85,29 @@ def ghep(tam, out):
         if os.path.exists(f'{tam}/bia_{b}.jpg'): os.replace(f'{tam}/bia_{b}.jpg', f'{out}/bia_{b}.jpg')
         elif b=='ngang' and d.get('bia_ngang'): open(f'{out}/bia_ngang.jpg','wb').write(base64.b64decode(d['bia_ngang']))
     return {'ok': True, 'loai': 'anime', 'che': d['job'].get('che', ''), 'kieu': d['kb']['kieu'], 'title': d['kb']['ten'], 'seconds': round(d['T'], 1), 'file': ten + '.mp4' if 'doc' in ban else ten + '_ngang_16x9.mp4', 'file_ngang': ten + '_ngang_16x9.mp4' if 'ngang' in ban and 'doc' in ban else '', 'khung': khung, 'co_doc': 'doc' in ban, 'canh_bao': d['kb']['bao'][:30], 'bai': d['kb']['bai'][:3000], 'doc_chua_ro': d['doc_chua_ro'], 'cau_mat_tieng': d['cau_mat_tieng'], 'chua_kiem_giong': d['chua_kiem_giong'], 'phut_dung': round((time.time() - d['t0']) / 60, 1), 'script': d['job']['script']}
+def xemtruoc(job, out):
+    # Vẽ thử trên máy dựng: không đọc giọng, giờ mỗi câu ước lượng như trang web,
+    # mỗi cảnh lấy góc quay dài nhất vẽ 1 hình nhỏ. Trình duyệt chỉ nhận ảnh.
+    os.makedirs(out, exist_ok=True); t0 = time.time()
+    with sync_playwright() as p:
+        b, pg, loi = mo(p); kb = pg.evaluate(DOC, [job['script'], tuy(job)])
+        if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu nào để xem thử.')
+        dai = [max(.7, len(x['loi'].split()) / (4.6 if kb['kieu'] == 'ke' else 4.2)) for x in kb['loi']]
+        ng = 1 if job.get('khung') == 'ngang' else 0
+        shots = pg.evaluate("([d,ng])=>{datKhung(ng);const t=dungKB(kb,d);ENV_=[.5];return t.shots.map(s=>({ci:s.ci,t0:s.t0,t1:s.t1}))}", [dai, ng])
+        theo = {}
+        for s in shots:
+            if s['t1'] - s['t0'] <= .7: continue
+            if s['ci'] not in theo or s['t1'] - s['t0'] > theo[s['ci']]['t1'] - theo[s['ci']]['t0']: theo[s['ci']] = s
+        S = sorted(theo.values(), key=lambda s: s['t0'])[:48]
+        anh = []
+        for i, s in enumerate(S, 1):
+            ten = f'bia_canh_{i:03d}.jpg'  # ten bia_* de buoc dua len cua workflow san co gom vao release
+            b64 = pg.evaluate("t=>{veKB(t);const n=document.createElement('canvas');n.width=W>H?768:432;n.height=W>H?432:768;n.getContext('2d').drawImage(C,0,0,n.width,n.height);return n.toDataURL('image/jpeg',.85)}", s['t0'] + (s['t1'] - s['t0']) * .6).split(',')[1]
+            open(f'{out}/{ten}', 'wb').write(base64.b64decode(b64)); anh.append(ten)
+            log(f'xem thử cảnh {i}/{len(S)} ({time.time() - t0:.0f}s)')
+        b.close(); assert not loi, loi
+    return {'ok': True, 'loai': 'xemtruoc', 'title': kb['ten'], 'anh': anh, 'so_canh': len(anh), 'canh_bao': kb['bao'][:30]}
 def ghi(out, info): os.makedirs(out, exist_ok=True); json.dump(info, open(f'{out}/info.json', 'w', encoding='utf-8'), ensure_ascii=False)
 def loi_(e):
     traceback.print_exc()
@@ -82,6 +119,7 @@ if __name__ == '__main__':
     A = sys.argv[1:]
     if A[0] == '--phan': phan(A[1], A[2] if '_' in A[2] else int(A[2])); sys.exit()
     try:
+        if A[0] == '--xemtruoc': ghi(A[2], xemtruoc(json.load(open(A[1], encoding='utf-8')), A[2])); sys.exit()
         if A[0] == '--giong': giong(json.load(open(A[1], encoding='utf-8')), A[2]); sys.exit()
         if A[0] == '--ghep': ghi(A[2], ghep(A[1], A[2])); sys.exit()
         job = json.load(open(A[0], encoding='utf-8')) if A[0].endswith('.json') else {'script': open(A[0], encoding='utf-8').read(), 'che': A[2] if len(A) > 2 else ''}
