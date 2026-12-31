@@ -64,7 +64,7 @@ const BANG_HD=[
  [/ôm vai|khoác vai|bá vai/,{cu:['ôm vai']}],
  [/ăn chè|ăn khoai|ăn cơm|ăn bánh|húp cháo|uống nước/,{cu:['ăn'],hieu:'hoi_nong'}],
 ];
-const docHanhDong=p=>{for(const[re,v]of BANG_HD)if(re.test(p))return{cu:[...v.cu],...(v.do?{do:v.do}:{})};return null;};
+const docHanhDong=p=>{for(const[re,v]of BANG_HD)if(re.test(p))return{cu:[...v.cu],do:v.do||null};return null;};
 // bọc docCam cũ: bảng hành động tổng quát xét trước, không khớp mới rơi xuống cách cũ
 const _docCamGoc=docCam;
 docCam=function(p){return docHanhDong(p)||_docCamGoc(p);};
@@ -77,7 +77,7 @@ function veHanhDong(g,cam,L,t,canhId){
  const diem=(n,j,dy=0)=>{const w=raNgoai(n.d,n.d.J[j]);w[1]+=dy;return pj(cam,w);};
  const ganNhat=n=>{const khac=L.filter(m=>m!==n); // đích dội/kỳ: người đang tắm/run/ngồi trước, rồi trẻ nhất, rồi gần nhất
   return khac.find(m=>cuHien(m.p).some(k=>['tắm','run','ngồi','chui chăn'].includes(k)))
-   ||khac.sort((a,b)=>((a.d.sc||1)-(b.d.sc||1))||Math.abs(a.d.vt[0]-n.d.vt[0])-Math.abs(b.d.vt[0]-n.d.vt[0]))[0]||null;};
+   ||[...khac].sort((a,b)=>((a.d.sc||1)-(b.d.sc||1))||Math.abs(a.d.vt[0]-n.d.vt[0])-Math.abs(b.d.vt[0]-n.d.vt[0]))[0]||null;};
  const R=sr(7);
  const giot=(x,y,r,a)=>{g.save();g.globalAlpha=a;g.fillStyle='#bfe6ff';g.beginPath();g.ellipse(x,y,r*.62,r,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(x-r*.25,y-r*.3,r*.22,0,7);g.fill();g.restore();};
  const dongNuoc=(a,b,rong)=>{ // dòng nước cong từ a xuống b + giọt bắn

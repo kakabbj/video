@@ -353,7 +353,7 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
     let b=nguoiDich(p,tx);
     if(!b){const khac=Object.values(P).filter(q=>q.ten!==p.ten&&q.cho&&q.hien.length&&q.ben===p.ben);
       b=khac.find(q=>q.ev.some(e=>(e.cu||[]).some(k=>['tắm','run','ngồi','chui chăn'].includes(k))))||khac.sort((a,z)=>((VAI[a.vai]||{}).sc||1)-((VAI[z.vai]||{}).sc||1))[0];}
-    if(!b)return;const sg=p.cho.x<b.cho.x?-1:1,x1o=b.cho.x+sg*(hd==='ôm'?.62:.80);
+    if(!b)return;const sg=p.cho.x<b.cho.x?-1:1,x1o=b.cho.x+sg*(hd==='ôm'?.62:.58);
     if(Math.abs(x1o-p.cho.x)>=.18){p.di.push({t,d:.9,x0:p.cho.x,x1:x1o,dich:'tới '+hd+' '+b.ten,het:t+.9});p.cho.x=x1o;}
     (p.huongT=p.huongT||[]).push([t+.9,sg*1.15]);p.huong=sg*1.15;(b.huongT=b.huongT||[]).push([t+.9,-sg*.8]);b.huong=-sg*.8;
     if(hd==='ôm')b.ev.push({t:t+.5,cu:['ôm']});};
@@ -436,7 +436,7 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
      const cho=lamCho.splice(0);
      const gCho=[...new Set(cho.filter(lc=>lc.ten===x.ai).flatMap(lc=>lc.cu||[]))];
      const g0=gCho.length?gCho:x.cu&&x.cu.length?x.cu:hd&&hd.ai===x.ai?[hd.cu]:cuTheoCam(e,x.hien,dem),g=[...g0.filter(k=>k!=='nói'),'nói'];
-     cu(x.ai,v-.05,{...LAY(x),e,cu:g});diCoMucDich(p,v,d,x.tx,g0);toiDich(p,g0,x.tx||x.hien,v);
+     cu(x.ai,v-.05,{...LAY(x),...(hd&&hd.ai===x.ai&&LAY(x).do===undefined?{do:({'dội nước':'gao_nuoc','rót nước':'am_nuoc','khuấy nồi':'noi_','quét sân':'choi_rom','tưới cây':'xo','xách nước':'xo','bưng mâm':'mam_com_que','bê bát':'bat_che','câu cá':'can_cau','chẻ củi':'riu','gánh':'quang_ganh','đeo cặp':'cap_sach'}[hd.cu]||null)}:{}),e,cu:g});diCoMucDich(p,v,d,x.tx,g0);toiDich(p,g0,x.tx||x.hien,v);
      // hành động trong ngoặc vuông diễn CÙNG lúc câu thoại, kéo dài suốt câu
      for(const lc of cho){if(!P[lc.ten])continue;const q=P[lc.ten];if(lc.ten!==x.ai&&lc.cu&&lc.cu.length)q.ev.push({t:v,cu:lc.cu});if(lc.do!==undefined&&lc.do)q.vat.push([v,lc.do,lc.doc]);diCoMucDich(q,v,d,lc.tx,lc.cu,p);toiDich(q,lc.cu,lc.tx,v);if(lc.cu.includes('đưa tay')&&lc.do&&q.cho){const b=Object.values(P).find(z=>z.ten!==lc.ten&&z.cho&&z.hien.length&&z.ben===q.ben);if(b){const tg=v+Math.min(d*.6,1.6);b.vat.push([tg,lc.do,lc.doc]);q.vat.push([tg,null]);b.ev.push({t:tg-.1,cu:['đưa tay']});}}if(lc.ten!==x.ai)q.ev.push({t:v+d+.15,cu:[]});}
      // động từ nhắc người khác: người đó diễn suốt câu, người nói chỉ tay/đưa tay
