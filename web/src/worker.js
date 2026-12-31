@@ -9,6 +9,7 @@ import AM_PAGE from './anime_page.html';
 import TEST_PAGE from './phim_test.html';
 import KHO_PAGE from './kho_du_lieu.html';
 import KHO_TEST_PAGE from './kho_du_lieu_test.html';
+import PHIM_KHAC_PAGE from './phim_khac.html';
 import SUA_CANH from './sua_canh.html';     // bảng sửa từng cảnh
 import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu vào Ảnh, xem phim trong trang: dùng chung cho mọi trang
 
@@ -529,7 +530,10 @@ async function dsReleases(env, moi) {
 }
 async function dsPhim(env, url, dau, mon, nd) {
   const items = []; const an = 0;
-  const chuMap = nd && !nd.admin ? await acc(env, { op: 'chu_phim' }) : null;
+  // Admin: mac dinh chi phim cua admin; ?cua=khac la tab rieng phim tai khoan khac.
+  const khac = url.searchParams.get('cua') === 'khac';
+  if (khac && !(nd && nd.admin)) { const e = new Error('Chỉ admin mới xem được phim từ tài khoản khác.'); e.status = 403; throw e; }
+  const chuMap = await acc(env, { op: 'chu_phim' });
   const rels = await dsReleases(env, url.searchParams.get('moi') === '1');
   for (const r of rels) {
     if (!r.tag_name.startsWith(dau)) continue;
@@ -537,14 +541,17 @@ async function dsPhim(env, url, dau, mon, nd) {
     if (!info.ok) continue;
     const at = r.published_at || r.created_at;
     const pid = r.tag_name.slice(dau.length);
-    if (chuMap && chuMap[pid] !== nd.u) continue;
+    const chu = chuMap[pid] || '';
+    // Phim cu chua ghi chu chi admin thay, de o Phim cua admin; chu-app la admin dang nhap cu.
+    const cuaKhac = !!chu && chu !== nd.u && chu !== CHU;
+    if (khac ? !cuaKhac : (nd.admin ? cuaKhac : chu !== nd.u)) continue;
     // Khong gui kem kich ban trong danh sach (nang): bam Mo kich ban moi lay rieng 1 phim.
-    items.push({ id: pid, title: info.title, seconds: info.seconds, at, ...(dau === 'job-' ? { script: info.script || '' } : {}), ...mon(info) });
+    items.push({ id: pid, title: info.title, seconds: info.seconds, at, ...(khac ? { chu } : {}), ...(dau === 'job-' ? { script: info.script || '' } : {}), ...mon(info) });
   }
   items.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const tu = Math.max(0, +url.searchParams.get('tu') || 0);
   const so = Math.min(100, Math.max(0, +url.searchParams.get('so') || 0));
-  return so ? { items: items.slice(tu, tu + so), an, tong: items.length } : { items, an, tong: items.length };
+  return so ? { items: items.slice(tu, tu + so), an, tong: items.length, khac } : { items, an, tong: items.length, khac };
 }
 
 // ---------- chép lời video (TikTok / Facebook / YouTube) qua Supadata (cần SUPADATA_KEY) ----------
@@ -773,9 +780,9 @@ const trang = (h, nd) => {
     out = out.replace(/(src|href)=\/(?!lam-phim\/|dang-)([^\s>]+)/g, '$1="/lam-phim/$2"')
              .replace(/(src|href)="\/(?!lam-phim\/|dang-)/g, '$1="/lam-phim/')
              .replace(/(src|href)='\/(?!lam-phim\/|dang-)/g, "$1='/lam-phim/")
-             .replace(/([\s(=,])'\/(api|kt|kc|ph|am|img|v|anime|kich-tinh|ke-chuyen|phim-hay|cai-dat|lich-su|lang-que|ve-tay|phim-test|kho-du-lieu|kho-du-lieu-test)\//g, "$1'/lam-phim/$2/")
+             .replace(/([\s(=,])'\/(api|kt|kc|ph|am|img|v|anime|kich-tinh|ke-chuyen|phim-hay|cai-dat|lich-su|lang-que|ve-tay|phim-test|kho-du-lieu|kho-du-lieu-test|phim-tai-khoan-khac)\//g, "$1'/lam-phim/$2/")
              .replace(/([\s(=,])`\/(api|kt|kc|ph|am|img|v)\//g, '$1`/lam-phim/$2/')
-             .replace(/location\.href='\/(anime|kich-tinh|ke-chuyen|phim-hay|cai-dat|lich-su|lang-que|phim-test|kho-du-lieu|kho-du-lieu-test)'/g, "location.href='/lam-phim/$1'");
+             .replace(/location\.href='\/(anime|kich-tinh|ke-chuyen|phim-hay|cai-dat|lich-su|lang-que|phim-test|kho-du-lieu|kho-du-lieu-test|phim-tai-khoan-khac)'/g, "location.href='/lam-phim/$1'");
     // Menu web thb tren dau trang phim, de quay ve khong phai go lai dia chi.
     const menu = `<style>body{padding-top:52px!important}@media(min-width:761px){#dayApp{top:52px!important}}
     #menuThb{position:fixed;inset:0 0 auto 0;height:52px;z-index:70;background:#fff;border-bottom:1px solid #e5e0d5;display:flex;align-items:center;gap:4px;padding:0 14px;font:600 15px system-ui,sans-serif;overflow:visible;white-space:nowrap}
@@ -897,7 +904,7 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname;
     const nd = await nguoiDung(req, env);
-    const trangChinh = ['/', '/index.html', '/phim-hay', '/phim-hay/', '/anime', '/anime/', '/kich-tinh', '/kich-tinh/', '/lich-su', '/lich-su/', '/lang-que', '/lang-que/', '/ke-chuyen', '/ke-chuyen/', '/ke-chuyen/mot-nguoi', '/ke-chuyen/mot-nguoi/', '/cai-dat', '/cai-dat/', '/ve-tay', '/ve-tay/', '/phim-test', '/phim-test/', '/kho-du-lieu', '/kho-du-lieu/', '/kho-du-lieu-test', '/kho-du-lieu-test/'].includes(p);
+    const trangChinh = ['/', '/index.html', '/phim-hay', '/phim-hay/', '/anime', '/anime/', '/kich-tinh', '/kich-tinh/', '/lich-su', '/lich-su/', '/lang-que', '/lang-que/', '/ke-chuyen', '/ke-chuyen/', '/ke-chuyen/mot-nguoi', '/ke-chuyen/mot-nguoi/', '/cai-dat', '/cai-dat/', '/ve-tay', '/ve-tay/', '/phim-test', '/phim-test/', '/kho-du-lieu', '/kho-du-lieu/', '/kho-du-lieu-test', '/kho-du-lieu-test/', '/phim-tai-khoan-khac', '/phim-tai-khoan-khac/'].includes(p);
     if (trangChinh && nd && nd.thb) acc(env, { op: 'thay', u: nd.u, trang_thai: nd.trang_thai }).catch(() => {});
     if (trangChinh && !nd) return new Response(TRANG_DANG_NHAP, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     if (p === '/' || p === '/index.html' || p === '/ve-tay' || p === '/ve-tay/') {
@@ -926,6 +933,10 @@ export default {
     }
     if (p === '/ke-chuyen' || p === '/ke-chuyen/') {
       return trang(KC_PAGE, nd);
+    }
+    if (p === '/phim-tai-khoan-khac' || p === '/phim-tai-khoan-khac/') {
+      if (!nd || !nd.admin) return new Response('Chỉ admin mới xem được trang này.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+      return trang(PHIM_KHAC_PAGE, nd);
     }
     if (p === '/phim-test' || p === '/phim-test/' || p === '/kho-du-lieu' || p === '/kho-du-lieu/' || p === '/kho-du-lieu-test' || p === '/kho-du-lieu-test/') {
       if (!nd || !nd.admin) return new Response('Chỉ admin mới xem được trang này.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -1553,7 +1564,7 @@ export default {
       }
       return err('Không tìm thấy', 404);
     } catch (e) {
-      return err('Lỗi máy chủ: ' + (e && e.message || e), 500);
+      return err(e && e.status ? e.message : 'Lỗi máy chủ: ' + (e && e.message || e), (e && e.status) || 500);
     }
   },
 };

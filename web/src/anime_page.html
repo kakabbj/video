@@ -74,12 +74,12 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
 const ph=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 async function tai(moi){if(dang)return;dang=1;const d=D();if(!d){dang=0;return}
- if(!moi){try{const c=JSON.parse(localStorage.getItem('amds')||'null');if(c&&Date.now()-c.t<1800000&&c.items&&c.items.length){ve(c.items);dang=0;return}}catch(e){}}
+ if(!moi){try{const c=JSON.parse(localStorage.getItem('amds2')||'null');if(c&&Date.now()-c.t<1800000&&c.items&&c.items.length){ve(c.items);dang=0;return}}catch(e){}}
  d.innerHTML='<p>Đang tải danh sách phim…</p>';
  try{const r=await fetch('/api/am/ds?so=12&tu=0'+(moi?'&moi=1':''),{signal:AbortSignal.timeout(15000)}),j=await r.json().catch(()=>({}));
   if(r.status===401){location.href='/dang-nhap?next='+encodeURIComponent(location.pathname);return}
   if(!r.ok)throw Error(j.error||'Lỗi '+r.status);
-  try{localStorage.setItem('amds',JSON.stringify({t:Date.now(),items:j.items,an:j.an,tong:j.tong}))}catch(e){}
+  try{localStorage.setItem('amds2',JSON.stringify({t:Date.now(),items:j.items,an:j.an,tong:j.tong}))}catch(e){}
   ve(j.items)}catch(e){d.replaceChildren(el('p','',e.name==='TimeoutError'?'Tải danh sách phim quá 15 giây chưa xong. Mạng hoặc GitHub đang chậm.':e.message));
   const t=el('button','nho chinh','Thử lại');t.onclick=()=>tai(1);d.append(t)}
  dang=0}
@@ -336,14 +336,14 @@ async function theo(id){clearTimeout(hentt);if(document.hidden){hentt=setTimeout
 $('go').onclick=async()=>{if(!kbo)return;$('go').disabled=true;try{kbo.bao=chuanBao(kbo.bao);if(kbo.bao.length&&window.aiSuaTuDong)await window.aiSuaTuDong({nut:$('go'),kb:$('kb'),doclai,demLoi:()=>kbo?kbo.bao.length:0,loi:()=>kbo?kbo.bao:[],dinhDang:'Định dạng Anime: TÊN:/VAI:/CẢNH: nơi | người; [Tên: hành động]; Tên (nét mặt, cử chỉ, sắc thái giọng): thoại; TIẾNG: tiếng động; NHẠC: nhạc nền.'});if(dangtuve){noi('Máy đang vẽ thêm thứ còn thiếu, xong sẽ tự dựng luôn…');while(dangtuve)await new Promise(r=>setTimeout(r,500))}if(kbo&&kbo.thieu&&kbo.thieu.length){noi('Đang tự vẽ thêm '+kbo.thieu.length+' cảnh/đạo cụ còn thiếu rồi dựng luôn…');await tuVe(kbo.thieu)}$('go').disabled=true;const d=await api('/api/am/tao',{script:che==='duhoc'?$('kb').value.split('\n').filter(l=>!/^\s*(KỂ|NGƯỜI KỂ)\s*:/i.test(l)).join('\n'):$('kb').value,che,nhac:$('nhac').value,khung:$('khung').value,giong_ke:$('giongke').value});nho('amjob',d.id);viec('Đang gửi cho máy dựng','');sang(4);theo(d.id)}catch(e){noi(e.message);$('go').disabled=false}}
 let dsTu=0,dsTong=0;
 async function dsphim(moi){dsDaTai=1;const D=$('ds');D.innerHTML='<p>Đang tải danh sách phim…</p>';try{
- if(!moi){try{const c=JSON.parse(localStorage.getItem('amds')||'null');if(c&&Date.now()-c.t<1800000&&c.items&&c.items.length){dsTu=c.items.length;dsTong=c.tong;veDs(c.items,c.an,1);return}}catch(e){}}
+ if(!moi){try{const c=JSON.parse(localStorage.getItem('amds2')||'null');if(c&&Date.now()-c.t<1800000&&c.items&&c.items.length){dsTu=c.items.length;dsTong=c.tong;veDs(c.items,c.an,1);return}}catch(e){}}
  const u=(window.dsUrl?window.dsUrl('/api/am/ds?so=12&tu=0'):'/api/am/ds?so=12&tu=0')+(moi?'&moi=1':'');
  const r=await fetch(u,{signal:AbortSignal.timeout(25000)}),d=await r.json().catch(()=>({}));
  if(r.status===401){location.href='/dang-nhap?next='+encodeURIComponent(location.pathname);return}
  if(!r.ok)throw Error(d.error||'Lỗi '+r.status);
  const{items,an,tong}=d;
  dsTu=items.length;dsTong=tong==null?items.length:tong;
- try{localStorage.setItem('amds',JSON.stringify({t:Date.now(),items,an,tong:dsTong}))}catch(e){}
+ try{localStorage.setItem('amds2',JSON.stringify({t:Date.now(),items,an,tong:dsTong}))}catch(e){}
  veDs(items,an)}catch(e){dsDaTai=0;D.replaceChildren(el('p','',e.name==='TimeoutError'?'Tải danh sách phim quá 25 giây chưa xong. Mạng hoặc GitHub đang chậm.':e.message));const t=el('button','nho chinh','Thử lại');t.onclick=()=>dsphim(1);const l=el('button','nho','Làm mới danh sách');l.style.marginLeft='8px';l.onclick=()=>dsphim(1);D.append(t,l)}}
 function veDs(items,an,tuCache){const D=$('ds');DS=items.map(i=>i.title);window.nutCu(D,an,()=>dsphim(1));D.replaceChildren();
  const lm=el('button','nho','Làm mới danh sách');lm.style.marginBottom='8px';lm.onclick=()=>dsphim(1);D.append(lm);
