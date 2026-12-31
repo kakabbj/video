@@ -33,18 +33,18 @@ V('be_trai_que','Bé trai quê áo xanh',['bé trai quê','bé trai áo xanh','c
 V('be_sun','Bé trai gầy áo vàng răng sún',['bé trai áo vàng','bé gầy','bạn gầy','bé răng sún','cậu bé gầy'],{toc:0,toc_:['#6a4226','#3a2418'],da:daNau,ao:m('#f2c93c'),aoK:'tron',quan:m('#4a7a4a'),giay:m('#5a4632'),giong:'Quốc Tuấn',sc:.69,bung:-.05,mat:{sun:1}});
 V('chi_gai_que','Chị gái quê tóc dài áo hồng',['chị gái quê','chị gái tóc dài','chị cả','cô chị'],{toc:3,nu:1,ao:m('#f28bb4'),aoK:'tron',quan:m('#3a4a8a'),giay:m('#f5f2ea'),giong:'Đoan Trang',sc:.82,mat:{nu:1}});
 V('ba_tu','Bà Tư tóc bạc lưng còng',['bà tư','bà tóc bạc','bà lưng còng','bà nội quê'],{toc:1,nu:1,toc_:bac,da:daGia,taydai:1,ao:m('#6a4a6a'),aoK:'cai_giua',quan:m('#2c2a3c'),giong:'Ngọc Linh',sc:.86,cong:.20,mat:{gia:1,nu:1}});
-V('heo_con','Heo con hồng đốm đen',['heo con','lợn con','heo đốm','lợn đốm','thú nuôi heo'],{thu:'heo',sc:.34});
-V('cho_con','Chó con',['chó con','cún con','cún'],{thu:'cho',sc:.36});
-V('meo_con','Mèo con',['mèo con','mèo nhỏ'],{thu:'meo',sc:.30});
+V('heo_con','Heo con hồng đốm đen',['heo con','lợn con','heo đốm','lợn đốm','thú nuôi heo','con đốm','đốm','con ủn','ủn ỉn','con lợn','lợn nhà'],{thu:'heo',sc:.34});
+V('cho_con','Chó con',['chó con','cún con','cún','con cún','con ki','ki ki'],{thu:'cho',sc:.36});
+V('meo_con','Mèo con',['mèo con','mèo nhỏ','con mèo con'],{thu:'meo',sc:.30});
 V('bo_teo','Bố quê áo sơ mi cũ',['bố quê áo sơ mi','bố đi làm xa','anh bố quê'],{toc:5,toc_:['#3a3238','#1e1824'],da:daNau,ao:m('#b8c4c8'),aoK:'so_mi',quan:m('#4a4a52'),giay:m('#6a4a3a'),giong:'Xuân Vĩnh',sc:1.0,mat:{gia:1}});
 V('ong_noi','Ông nội râu bạc',['ông nội râu bạc','ông già quê','ông nội quê'],{toc:6,toc_:bac,da:daGia,rau:.22,taydai:1,ao:m('#7a6a50'),aoK:'cai_giua',quan:m('#3a3a3a'),giong:'Thanh Bình',sc:.92,cong:.14,mat:{gia:1,mep:'#e8e8f0'}});
 V('co_giao_tre','Cô giáo trẻ áo dài',['cô giáo trẻ','cô giáo làng','cô giáo áo dài'],{toc:3,nu:1,ao:m('#f5f0e8','#c8b8d8'),aoK:'tron',vay:.14,taydai:1,quan:m('#f5f0e8'),giay:m('#8a4a5a'),giong:'Quỳnh Anh',sc:.96,mat:{nu:1}});
 V('bac_ban_hang','Bác bán hàng chợ',['bác bán hàng','bà bán hàng','cô bán hàng chợ','bác hàng xén'],{toc:1,nu:1,da:daNau,ao:m('#c85a3a'),aoK:'hoa',taydai:1,quan:m('#3a2a3a'),giong:'Đoan Trang',sc:.94,bung:.10,mat:{kieu:'me',nu:1}});
 V('ban_lua','Bạn gái cùng lớp áo tím',['bạn cùng lớp','bạn gái cùng lớp','bạn học của chị'],{toc:1,nu:1,toc_:nau,ao:m('#9a6ac8'),aoK:'tron',quan:m('#3a3f6a'),giay:m('#f5f2ea'),giong:'Quỳnh Anh',sc:.82,mat:{nu:1}});
 V('em_be_hang_xom','Em bé hàng xóm',['em bé','bé hàng xóm','em nhỏ'],{toc:0,ao:m('#8fd0a0'),aoK:'tron',quan:m('#f2c93c'),giay:m('#e86a7a'),giong:'Trúc Ly',sc:.55,mat:{nu:1}});
-V('meo_muop','Mèo mướp',['mèo mướp','con mèo','mèo nhà'],{thu:'meo',sc:.30});
+V('meo_muop','Mèo mướp',['mèo mướp','con mèo','mèo nhà','con mướp','mướp','con mun','mun','con mèo mun'],{thu:'meo',sc:.30});
 V('ga_mai','Gà mái',['gà mái','con gà','gà nhà'],{thu:'ga',sc:.32});
-V('cho_vang','Chó vàng nhỏ',['chó vàng','con chó','chó nhà'],{thu:'cho',sc:.38});
+V('cho_vang','Chó vàng nhỏ',['chó vàng','con chó','chó nhà','con vện','vện','con mực','mực','chó mực','con vàng','con phèn','phèn','con lu','con đốm chó','chó đốm','con vện vện'],{thu:'cho',sc:.38});
 V('chim_se','Chim sẻ',['chim sẻ','con chim','chim nhỏ'],{thu:'chim',sc:.18});
 V('be_gai','Bé gái',['bé gái','cô bé con','cháu gái','con bé'],{toc:3,nu:1,ao:m('#ffd35a'),aoK:'tron',vay:.36,quan:m('#ffd35a'),giay:m('#d8607a'),giong:'Trúc Ly',sc:.68,mat:{nu:1}});
 // ---- cổ tích ----

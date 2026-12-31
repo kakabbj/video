@@ -60,6 +60,34 @@ button{border:1.5px solid var(--den);background:#fff;border-radius:13px;padding:
 <button id=ailuu type=button class=chinh style="width:100%;min-height:54px;font-size:17px;margin-top:6px">Lưu cài đặt AI</button>
 <p id=ailuubao role=status style="margin:8px 0 0;font-weight:800"></p>
 <p id=bao role=status></p>
+<h2>📣 Kết nối Page Facebook / kênh YouTube</h2>
+<p>Token lưu <b>mã hoá phía máy chủ theo tài khoản của bạn</b>, không hiện lại trên giao diện. Thêm xong bấm <b>Kiểm tra</b>, chọn <b>Mặc định</b> để nút Đăng ở mỗi phim chọn sẵn Page/kênh đó.</p>
+<div id=knds><p>Đang tải kết nối…</p></div>
+<label>Loại kết nối<select id=knloai><option value=fb>Page Facebook</option><option value=yt>Kênh YouTube</option></select></label>
+<div id=knfb>
+<label>Page ID (để trống app tự lấy từ token)<input id=knma autocomplete=off placeholder="vd: 1234567890"></label>
+<label>Token Page Facebook<input id=kntoken type=password autocomplete=off placeholder="Dán Page access token"></label>
+</div>
+<div id=knit hidden>
+<label>YouTube Client ID<input id=kncid autocomplete=off></label>
+<label>YouTube Client Secret<input id=kncsec type=password autocomplete=off></label>
+<label>YouTube Refresh Token<input id=knrt type=password autocomplete=off></label>
+</div>
+<label style="display:flex;gap:8px;align-items:center"><input id=knmd type=checkbox style="width:auto;margin:0"> Đặt làm mặc định đăng</label>
+<button id=knthem type=button class=chinh style="width:100%">Thêm kết nối</button>
+<p id=knbao role=status style="font-weight:800"></p>
+<script>
+(()=>{const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=async(b)=>{const r=await fetch('/api/ket-noi',b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Lỗi '+r.status);return d};
+async function ve(){try{const{items}=await api();$('knds').innerHTML=items.length?items.map(x=>'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff;border:1.5px solid var(--vien);border-radius:12px;padding:9px 11px;margin-top:6px"><span style="flex:1;min-width:160px"><b>'+(x.loai==='fb'?'📘 ':'▶️ ')+esc(x.ten)+'</b>'+(x.mac_dinh?' <b style="color:#2f7d4f">· Mặc định</b>':'')+'<br><small>'+esc(x.ma||'')+' · '+(x.trang_thai==='tot'?'✅ Đang kết nối tốt':x.trang_thai==='loi'?'❌ Lỗi token, kiểm tra lại':'Chưa kiểm tra')+'</small></span><button type=button class=nho data-kn="kiem_tra" data-id="'+x.id+'">Kiểm tra</button>'+(x.mac_dinh?'':'<button type=button class=nho data-kn="mac_dinh" data-id="'+x.id+'">Mặc định</button>')+'<button type=button class=nho data-kn="xoa" data-id="'+x.id+'">Xoá</button></div>').join(''):'<p>Chưa có kết nối nào. Thêm Page/kênh ở dưới.</p>';
+document.querySelectorAll('[data-kn]').forEach(b=>b.onclick=async()=>{if(b.dataset.kn==='xoa'&&!confirm('Xoá kết nối này?'))return;b.disabled=true;$('knbao').textContent='Đang xử lý…';try{const d=await api({act:b.dataset.kn,id:b.dataset.id});$('knbao').textContent=b.dataset.kn==='kiem_tra'?'✅ Kết nối tốt: '+d.ten:'✓ Xong';await ve()}catch(e){$('knbao').textContent='❌ '+e.message;await ve()}})}catch(e){$('knds').innerHTML='<p>❌ '+esc(e.message)+'</p>'}}
+$('knloai').onchange=()=>{const yt=$('knloai').value==='yt';$('knfb').hidden=yt;$('knit').hidden=!yt};
+$('knthem').onclick=async()=>{const loai=$('knloai').value;$('knbao').textContent='Đang kiểm tra và lưu…';try{
+ const d=await api(loai==='fb'?{loai,ma:$('knma').value.trim(),token:$('kntoken').value.trim(),mac_dinh:$('knmd').checked}
+  :{loai,client_id:$('kncid').value.trim(),client_secret:$('kncsec').value.trim(),refresh_token:$('knrt').value.trim(),mac_dinh:$('knmd').checked});
+ $('kntoken').value=$('kncsec').value=$('knrt').value='';$('knbao').textContent='✅ Đã kết nối: '+d.ten;await ve()}catch(e){$('knbao').textContent='❌ '+e.message}};
+ve()})();
+</script>
 <h2>Lấy khoá ở đâu</h2>
 <p>Gemini tại aistudio.google.com/apikey · ChatGPT tại platform.openai.com/api-keys · Claude tại console.anthropic.com · Muse: khoá cổng trong trang Quản trị người dùng của tom.thb.id.vn, ô Model điền tên tài khoản Muse (nhiều tài khoản cách nhau dấu phẩy, app tự xoay). Vẽ ảnh làng quê dùng khoá Agnes, Cloudflare, Pollinations, Gemini hoặc ChatGPT (Coarena chỉ viết chữ, không vẽ). Coarena tại coarena.ai · Agnes AI tại agnes-ai.com · Cloudflare: dashboard.cloudflare.com → Workers AI → tạo API token, dán khoá dạng <b>account_id:api_token</b> · Pollinations tại pollinations.ai.</p>
 </section></main>

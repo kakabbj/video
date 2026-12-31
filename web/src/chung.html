@@ -488,3 +488,43 @@ window.khoaNV=(()=>{
 })();
 if(window.__ganKhoaLai){const f=window.__ganKhoaLai;window.__ganKhoaLai=null;try{f()}catch(e){console.error(e)}}
 </script>
+
+<script>
+// ---- Nút Đăng mỗi phim: chọn Page/kênh đã kết nối, dọc/ngang, tiêu đề/caption gợi ý sẵn, đăng ngay/hẹn giờ ----
+(()=>{const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=async(u,b)=>{const r=await fetch(u,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Lỗi '+r.status);return d};
+async function moDang(loai,id,ten,coNgang){
+ const o=document.createElement('div');o.className='tamluu';o.innerHTML='<div style="max-height:92vh;overflow:auto"><h3>📣 Đăng phim</h3><p>'+esc(ten||'')+'</p>'
+ +'<label style="display:block;font-weight:700;margin:8px 0">Đăng lên<select id=dkn style="width:100%;padding:11px;border:1.5px solid #ddd3c2;border-radius:10px;margin-top:4px"></select></label>'
+ +'<label style="display:block;font-weight:700;margin:8px 0">Khung<select id=dkhung style="width:100%;padding:11px;border:1.5px solid #ddd3c2;border-radius:10px;margin-top:4px"><option value=doc>Dọc</option>'+(coNgang?'<option value=ngang>Ngang</option>':'')+'</select></label>'
+ +'<label style="display:block;font-weight:700;margin:8px 0">Tiêu đề<input id=dtd style="width:100%;padding:11px;border:1.5px solid #ddd3c2;border-radius:10px;margin-top:4px"></label>'
+ +'<label style="display:block;font-weight:700;margin:8px 0">Caption<textarea id=dcap rows=6 style="width:100%;padding:11px;border:1.5px solid #ddd3c2;border-radius:10px;margin-top:4px"></textarea></label>'
+ +'<label style="display:block;font-weight:700;margin:8px 0">Hẹn giờ đăng (để trống = đăng ngay)<input id=dhen type=datetime-local style="width:100%;padding:11px;border:1.5px solid #ddd3c2;border-radius:10px;margin-top:4px"></label>'
+ +'<p id=dbao style="font-weight:700"></p><button class=luu id=dgo>Đăng ngay</button><button class=dong>Đóng</button></div>';
+ document.body.append(o);const q=x=>o.querySelector(x);q('.dong').onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};
+ q('#dtd').value=ten||'';q('#dcap').value=(ten||'')+'\n\nXem hết phim để biết đoạn kết nhé!\n#phim #hoathinh #thbidvn';
+ try{const[kn,gy]=await Promise.all([api('/api/ket-noi'),api('/api/dang/goi-y',{loai_phim:loai,id}).catch(()=>null)]);
+  if(gy&&gy.tieu_de)q('#dtd').value=gy.tieu_de;if(gy&&gy.caption)q('#dcap').value=gy.caption;
+  const items=kn.items||[];
+  q('#dkn').innerHTML=items.length?items.map(x=>'<option value="'+x.id+'"'+(x.mac_dinh?' selected':'')+'>'+(x.loai==='fb'?'📘 Page: ':'▶️ Kênh: ')+esc(x.ten)+(x.mac_dinh?' (mặc định)':'')+'</option>').join('')
+   :'<option value="">Chưa kết nối Page/kênh — vào Cài đặt thêm trước</option>';
+  if(!items.length)q('#dbao').innerHTML='Chưa có kết nối. <a href="/cai-dat">Mở Cài đặt</a> thêm Page Facebook/kênh YouTube.';
+ }catch(e){q('#dbao').textContent='❌ '+e.message}
+ q('#dgo').onclick=async()=>{const kid=q('#dkn').value;if(!kid){q('#dbao').textContent='Chọn Page/kênh đã kết nối trước.';return}
+  q('#dgo').disabled=true;q('#dbao').textContent='Đang đăng, giữ trang này mở…';
+  try{const d=await api('/api/dang',{loai_phim:loai,id,ket_noi_id:kid,khung:q('#dkhung').value,
+    tieu_de:q('#dtd').value,caption:q('#dcap').value,hen_gio:q('#dhen').value||null});
+   q('#dbao').innerHTML=(d.hen_gio?'✅ Đã hẹn giờ đăng. ':'✅ Đã đăng. ')+'<a href="'+esc(d.link)+'" target=_blank rel=noopener>Mở bài đăng</a><br><small>'+esc(d.link)+'</small>';
+   q('#dgo').textContent='Đăng xong ✓';
+  }catch(e){q('#dbao').textContent='❌ '+e.message;q('#dgo').disabled=false}};}
+function ganNut(){for(const a of document.querySelectorAll('a[href]')){
+ const m=(a.getAttribute('href')||'').match(/^\/(?:(kc|kt|ph|am)\/)?v\/([a-z0-9]+)\/(xem|ngang_xem)$/);if(!m)continue;
+ const card=a.closest('div');const host=a.parentElement;if(!host||host.querySelector('[data-dang="'+m[2]+'"]'))continue;
+ const loai=m[1]||'job',id=m[2];
+ const coNgang=!!document.querySelector('a[href$="/v/'+id+'/ngang_xem"],a[href$="/v/'+id+'/ngang"]');
+ let ten='';let n=a;for(let i=0;i<6&&n;i++){n=n.parentElement;const h=n&&n.querySelector('h4,b');if(h&&h.textContent.trim()){ten=h.textContent.trim();break}}
+ const b=document.createElement('button');b.type='button';b.dataset.dang=id;b.textContent='📣 Đăng';
+ b.style.cssText='min-height:44px;padding:8px 16px;border:0;border-radius:12px;background:#1877f2;color:#fff;font:inherit;font-weight:800;cursor:pointer';
+ b.onclick=()=>moDang(loai,id,ten,coNgang);host.append(b);}}
+new MutationObserver(()=>ganNut()).observe(document.body,{childList:true,subtree:true});ganNut();})();
+</script>

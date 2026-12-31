@@ -47,7 +47,7 @@ export class Accounts {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS users(u TEXT PRIMARY KEY, salt TEXT, hash TEXT, trang_thai TEXT, tao INTEGER);
                    CREATE TABLE IF NOT EXISTS phim(id TEXT PRIMARY KEY, chu TEXT, loai TEXT, tao INTEGER);
                    CREATE TABLE IF NOT EXISTS gioi_han(u TEXT PRIMARY KEY, so_video INTEGER, so_phut REAL);
-                   CREATE TABLE IF NOT EXISTS da_thay(u TEXT PRIMARY KEY, trang_thai TEXT, tao INTEGER)`);
+                   CREATE TABLE IF NOT EXISTS da_thay(u TEXT PRIMARY KEY, trang_thai TEXT, tao INTEGER); CREATE TABLE IF NOT EXISTS ket_noi(id TEXT PRIMARY KEY, u TEXT, loai TEXT, ma TEXT, ten TEXT, token TEXT, mac_dinh INTEGER, trang_thai TEXT, tao INTEGER)`);
     try { this.sql.exec('ALTER TABLE phim ADD COLUMN phut REAL'); } catch {} }
   async fetch(req) {
     const d = await req.json().catch(() => ({})); const j = o => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
@@ -87,6 +87,15 @@ export class Accounts {
       const map = new Map(); for (const x of [...gh, ...thay, ...users]) map.set(x.u, x);
       const out = []; for (const x of map.values()) out.push({ ...x, ...dungHomNay(x.u) });
       return j({ users: out, mac_dinh: macDinh() }); }
+    if (d.op === 'kn_ds') return j([...this.sql.exec('SELECT id,loai,ma,ten,mac_dinh,trang_thai,tao FROM ket_noi WHERE u=? ORDER BY loai,tao', d.u)]);
+    if (d.op === 'kn_lay') return j([...this.sql.exec('SELECT * FROM ket_noi WHERE u=? AND id=?', d.u, d.id)][0] || null);
+    if (d.op === 'kn_them') { this.sql.exec('INSERT OR REPLACE INTO ket_noi VALUES(?,?,?,?,?,?,?,?,?)', d.id, d.u, d.loai, d.ma, d.ten, d.token, d.mac_dinh ? 1 : 0, d.trang_thai || 'chua_kiem', Date.now());
+      if (d.mac_dinh) this.sql.exec('UPDATE ket_noi SET mac_dinh=0 WHERE u=? AND loai=? AND id<>?', d.u, d.loai, d.id); return j({ ok: true }); }
+    if (d.op === 'kn_xoa') { this.sql.exec('DELETE FROM ket_noi WHERE u=? AND id=?', d.u, d.id); return j({ ok: true }); }
+    if (d.op === 'kn_mac_dinh') { const r = [...this.sql.exec('SELECT loai FROM ket_noi WHERE u=? AND id=?', d.u, d.id)][0];
+      if (r) { this.sql.exec('UPDATE ket_noi SET mac_dinh=0 WHERE u=? AND loai=?', d.u, r.loai);
+        this.sql.exec('UPDATE ket_noi SET mac_dinh=1 WHERE u=? AND id=?', d.u, d.id); } return j({ ok: !!r }); }
+    if (d.op === 'kn_trang_thai') { this.sql.exec('UPDATE ket_noi SET trang_thai=?, ten=COALESCE(?,ten), ma=COALESCE(?,ma) WHERE u=? AND id=?', d.trang_thai, d.ten || null, d.ma || null, d.u, d.id); return j({ ok: true }); }
     return j({ loi: 'op?' });
   }
 }
@@ -497,6 +506,97 @@ async function claudeWrite(env, system, user) {
   const sources = [];
   for (const b of blocks) if (b.type === 'text') for (const c of (b.citations || [])) if (c.url && !sources.includes(c.url)) sources.push(c.url);
   return { script, sources };
+}
+
+
+// ---------- kết nối Page Facebook / kênh YouTube + đăng phim ----------
+// Token mã hoá AES-GCM bằng khoá máy chủ, lưu Durable Object theo tài khoản,
+// không bao giờ trả token về giao diện.
+async function khoaMa(env) {
+  const goc = env.THB_FILM_KEY || env.APP_PASSWORD || 'thb-video';
+  const h = await crypto.subtle.digest('SHA-256', enc.encode('ket-noi|' + goc));
+  return crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function maHoa(env, txt) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await khoaMa(env), enc.encode(txt));
+  return b64(iv) + '.' + b64(ct);
+}
+async function giaiMa(env, s) {
+  try { const [iv, ct] = String(s).split('.');
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, await khoaMa(env), unb64(ct));
+    return new TextDecoder().decode(pt); } catch { return ''; }
+}
+async function ytToken(cred) { // cred: {client_id, client_secret, refresh_token}
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ client_id: cred.client_id, client_secret: cred.client_secret,
+      refresh_token: cred.refresh_token, grant_type: 'refresh_token' }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.access_token) throw new Error('YouTube không cấp token: ' + (d.error_description || d.error || r.status));
+  return d.access_token;
+}
+async function kiemKetNoi(env, kn) {
+  const token = await giaiMa(env, kn.token);
+  if (kn.loai === 'fb') {
+    const r = await fetch('https://graph.facebook.com/v21.0/' + encodeURIComponent(kn.ma || 'me') +
+      '?fields=id,name&access_token=' + encodeURIComponent(token));
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.id) throw new Error('Facebook: ' + ((d.error && d.error.message) || r.status));
+    return { ma: d.id, ten: d.name || kn.ten };
+  }
+  const cred = JSON.parse(token || '{}');
+  const at = await ytToken(cred);
+  const r = await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true',
+    { headers: { authorization: 'Bearer ' + at } });
+  const d = await r.json().catch(() => ({}));
+  const ch = d.items && d.items[0];
+  if (!r.ok || !ch) throw new Error('YouTube: không thấy kênh của tài khoản này (' + r.status + ')');
+  return { ma: ch.id, ten: ch.snippet.title || kn.ten };
+}
+async function dangFacebook(env, kn, videoUrl, tieuDe, caption, henGio) {
+  const token = await giaiMa(env, kn.token);
+  const body = new URLSearchParams({ file_url: videoUrl, title: tieuDe || '', description: caption || tieuDe || '', access_token: token });
+  if (henGio) { body.set('published', 'false'); body.set('scheduled_publish_time', String(Math.floor(henGio / 1000))); }
+  const r = await fetch('https://graph.facebook.com/v21.0/' + encodeURIComponent(kn.ma) + '/videos',
+    { method: 'POST', body });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.id) throw new Error('Đăng Facebook lỗi: ' + ((d.error && d.error.message) || r.status));
+  return 'https://www.facebook.com/' + kn.ma + '/videos/' + d.id;
+}
+async function dangYoutube(env, kn, videoResp, tieuDe, caption, henGio) {
+  const cred = JSON.parse(await giaiMa(env, kn.token) || '{}');
+  const at = await ytToken(cred);
+  const meta = { snippet: { title: (tieuDe || 'Phim').slice(0, 100), description: caption || '',
+      categoryId: '24', defaultLanguage: 'vi' },
+    status: henGio ? { privacyStatus: 'private', publishAt: new Date(henGio).toISOString(), selfDeclaredMadeForKids: false }
+      : { privacyStatus: 'public', selfDeclaredMadeForKids: false } };
+  const init = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
+    method: 'POST', headers: { authorization: 'Bearer ' + at, 'content-type': 'application/json',
+      'x-upload-content-type': 'video/mp4' }, body: JSON.stringify(meta) });
+  const loc = init.headers.get('location');
+  if (!init.ok || !loc) throw new Error('YouTube không mở phiên tải lên (' + init.status + ')');
+  const up = await fetch(loc, { method: 'PUT', headers: { 'content-type': 'video/mp4' }, body: videoResp.body });
+  const d = await up.json().catch(() => ({}));
+  if (!up.ok || !d.id) throw new Error('Tải video lên YouTube lỗi (' + up.status + ')');
+  return 'https://www.youtube.com/watch?v=' + d.id;
+}
+function goiYTitleCaption(info) {
+  const ten = String(info.title || 'Phim').trim();
+  let bai = String(info.bai || '').trim();
+  if (!bai && info.script) {
+    const m = String(info.script).match(/BÀI ĐĂNG\s*:\s*([\s\S]+)$/i);
+    if (m) bai = m[1].trim();
+  }
+  if (!bai) {
+    const cau = String(info.script || '').split(/\r?\n/)
+      .map(l => l.replace(/^[^:]{1,30}:\s*/, '').replace(/^\[.*\]$/, '').trim())
+      .filter(l => l.length > 18 && !/^(TÊN|KIỂU|VAI|CẢNH|KHUNG|NHẠC|KẾT)\b/i.test(l)).slice(0, 3);
+    bai = ten + (cau.length ? '\n\n' + cau.join(' ') : '') + '\n\nXem hết phim để biết đoạn kết nhé!\n#phim #hoathinh #thbidvn';
+  }
+  return { tieu_de: ten, caption: bai };
 }
 
 // ---------- danh sách video: lấy từ GitHub Releases phía máy chủ, mọi trình duyệt đăng nhập đều thấy đủ phim đã dựng ----------
@@ -1051,6 +1151,74 @@ export default {
           if (d.videos >= d.so_video || d.phut + reqPhut > d.so_phut)
             return err(`Hôm nay bạn đã dùng ${d.videos}/${d.so_video} video, ${d.phut}/${d.so_phut} phút (giới hạn mỗi ngày). Phim này khoảng ${reqPhut} phút nên vượt giới hạn. Mai giới hạn tự làm mới, hoặc nhắn chủ app để tăng.`, 403);
         }
+      }
+      // ---------- kết nối Page/kênh + đăng phim ----------
+      if (p === '/api/ket-noi' && req.method === 'GET')
+        return json({ items: await acc(env, { op: 'kn_ds', u: nd.u }) });
+      if (p === '/api/ket-noi' && req.method === 'POST') {
+        const b = await req.json().catch(() => ({}));
+        if (b.act === 'xoa') { await acc(env, { op: 'kn_xoa', u: nd.u, id: b.id }); return json({ ok: true }); }
+        if (b.act === 'mac_dinh') return json(await acc(env, { op: 'kn_mac_dinh', u: nd.u, id: b.id }));
+        if (b.act === 'kiem_tra') {
+          const kn = await acc(env, { op: 'kn_lay', u: nd.u, id: b.id });
+          if (!kn) return err('Không thấy kết nối này.', 404);
+          try { const kq = await kiemKetNoi(env, kn);
+            await acc(env, { op: 'kn_trang_thai', u: nd.u, id: b.id, trang_thai: 'tot', ten: kq.ten, ma: kq.ma });
+            return json({ ok: true, ten: kq.ten, ma: kq.ma, trang_thai: 'tot' });
+          } catch (e) { await acc(env, { op: 'kn_trang_thai', u: nd.u, id: b.id, trang_thai: 'loi' });
+            return err(e.message); }
+        }
+        // thêm mới: fb {ma?, ten?, token} | yt {ten?, client_id, client_secret, refresh_token}
+        const loai = b.loai === 'yt' ? 'yt' : 'fb';
+        const tokenGoc = loai === 'fb' ? String(b.token || '').trim()
+          : JSON.stringify({ client_id: String(b.client_id || '').trim(),
+              client_secret: String(b.client_secret || '').trim(), refresh_token: String(b.refresh_token || '').trim() });
+        if (loai === 'fb' && !tokenGoc) return err('Dán token Page Facebook vào đã.');
+        if (loai === 'yt' && (!b.client_id || !b.client_secret || !b.refresh_token))
+          return err('YouTube cần đủ Client ID, Client Secret và Refresh Token.');
+        const id = 'kn' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        const kn = { id, u: nd.u, loai, ma: String(b.ma || '').trim(), ten: String(b.ten || '').trim() || (loai === 'fb' ? 'Page Facebook' : 'Kênh YouTube'),
+          token: await maHoa(env, tokenGoc), mac_dinh: !!b.mac_dinh, trang_thai: 'chua_kiem' };
+        try { const kq = await kiemKetNoi(env, kn); kn.ma = kq.ma; kn.ten = kq.ten; kn.trang_thai = 'tot'; }
+        catch (e) { return err('Chưa kết nối được: ' + e.message); }
+        const ds = await acc(env, { op: 'kn_ds', u: nd.u });
+        if (!ds.some(x => x.loai === loai && x.mac_dinh)) kn.mac_dinh = true;
+        await acc(env, { op: 'kn_them', ...kn });
+        return json({ ok: true, id, ten: kn.ten, ma: kn.ma, trang_thai: 'tot' });
+      }
+      if (p === '/api/dang/goi-y' && req.method === 'POST') {
+        const b = await req.json().catch(() => ({}));
+        const rel = await ghJson(env, `/releases/tags/${b.loai_phim}-${b.id}`);
+        let info = {}; try { info = JSON.parse((rel && rel.body) || '{}'); } catch {}
+        return json(goiYTitleCaption(info));
+      }
+      if (p === '/api/dang' && req.method === 'POST') {
+        const b = await req.json().catch(() => ({}));
+        const kn = await acc(env, { op: 'kn_lay', u: nd.u, id: b.ket_noi_id });
+        if (!kn) return err('Chọn Page/kênh đã kết nối trong Cài đặt trước.', 404);
+        const rel = await ghJson(env, `/releases/tags/${b.loai_phim}-${b.id}`);
+        if (!rel) return err('Không thấy phim này.', 404);
+        let info = {}; try { info = JSON.parse(rel.body || '{}'); } catch {}
+        const ngang = b.khung === 'ngang';
+        const asset = (rel.assets || []).find(x => x.name.endsWith('.mp4') && x.name.endsWith('_ngang_16x9.mp4') === ngang);
+        if (!asset) return err(ngang ? 'Phim này chưa có bản ngang.' : 'Phim này chưa có bản dọc.');
+        const goiY = goiYTitleCaption(info);
+        const tieuDe = String(b.tieu_de || goiY.tieu_de).trim(), caption = String(b.caption || goiY.caption).trim();
+        const henGio = b.hen_gio ? Date.parse(b.hen_gio) : 0;
+        if (henGio && henGio < Date.now() + 10 * 60000) return err('Giờ hẹn phải cách hiện tại ít nhất 10 phút.');
+        let link;
+        if (kn.loai === 'fb') {
+          const goc = new URL(req.url).origin;
+          const duong = b.loai_phim === 'job' ? `/v/${b.id}/${ngang ? 'ngang_xem' : 'xem'}`
+            : `/${b.loai_phim}/v/${b.id}/${ngang ? 'ngang_xem' : 'xem'}`;
+          link = await dangFacebook(env, kn, goc + duong, tieuDe, caption, henGio);
+        } else {
+          const r = await gh(env, `/releases/assets/${asset.id}`, { headers: { accept: 'application/octet-stream' }, redirect: 'manual' });
+          const loc = r.headers.get('location');
+          const src = loc ? await fetch(loc) : r;
+          link = await dangYoutube(env, kn, src, tieuDe, caption, henGio);
+        }
+        return json({ ok: true, link, hen_gio: henGio || null });
       }
       // ---------- PHIM HAY ----------
       if (p === '/api/ph/catalog') {

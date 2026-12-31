@@ -218,6 +218,7 @@ function hienGiongVai(k,kieuCua){const box=$('giongvai');if(!box)return;const ds
   const t=document.createElement('span');t.innerHTML='';const bn=document.createElement('b');bn.textContent=ten;
   const sm=document.createElement('small');sm.textContent=(m.nu?'nữ':'nam')+' · '+(tuoiTen[m.tuoi]||m.tuoi)+' · '+so+' câu';
   t.append(bn,document.createElement('br'),sm);
+  if(m.thu){sm.textContent='thú nuôi · '+(m.tieng||'tiếng kêu');const sp=document.createElement('span');sp.textContent='🔊 '+(m.tieng||'tiếng kêu của thú nuôi');d.append(t,sp);box.append(d);continue}
   const sel=document.createElement('select');sel.setAttribute('aria-label','Giọng '+ten);
   for(const g of DS_GIONG)sel.add(new Option(g,g,false,g===m.giong));
   sel.onchange=()=>{ghiGiongVai(ten,sel.value,kieuCua&&kieuCua(ten));sauDoiGiong()};

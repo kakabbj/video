@@ -790,6 +790,7 @@ let USED = [];
 
 // ---- lọc nhân vật & gắn giọng từng người (đúng nam/nữ/tuổi) ----
 const GIONG_VT=[['auto:nam','Nam tự chọn Bắc'],['auto:nu','Nữ tự chọn Bắc'],['clone:khanh_clone.wav','Khánh clone (bé trai)'],['clone:mit_clone.wav','Mít clone (bé gái)'],['clone:nam_thanh_nien_clone.wav','Nam thanh niên clone'],['Quỳnh Anh','Quỳnh Anh (nữ thanh niên)'],['clone:huong_clone.wav','Hương clone'],['clone:co_em_clone.wav','Cô em clone'],['clone:thoa_clone.wav','Thoa clone (mẹ)'],['clone:tuan_clone.wav','Tuấn clone (bố)'],['clone:bac_si_clone.wav','Bác sĩ clone'],['clone:ong_clone.wav','Ông clone'],['clone:ba_u_clone.wav','Bà Ú clone'],['Đoan Trang','Đoan Trang (thiếu niên nữ)'],['Mai Anh','Mai Anh (mẹ)'],['Ngọc Linh','Ngọc Linh (bà)'],['Thiện Minh','Thiện Minh (chú)'],['Ngọc Huyền','Ngọc Huyền (kể)']];
+const loaiThuVT=ten=>{const s=ten.toLowerCase().trim();return /^(con vện|vện|con mực|mực|con vàng|con phèn|phèn|con lu|chó|con chó|cún|con ki)(\s|$)/.test(s)?'tiếng chó sủa gâu gâu':/^(con đốm|đốm|con ủn|heo|lợn)(\s|$)/.test(s)?'tiếng heo ủn ỉn':/^(con mèo|mèo|con mướp|mướp|con mun|mun)(\s|$)/.test(s)?'tiếng mèo kêu meo meo':null};
 function giongMacDinhVT(ten){const s=ten.toLowerCase();
  if(/^(mít|bé gái|em gái)/.test(s))return'clone:mit_clone.wav';
  if(/^(khánh|cu tèo|tèo|bé trai|sún)/.test(s))return'clone:khanh_clone.wav';
@@ -810,6 +811,7 @@ function vePanelNV(blocks){
  window._giongVaiVT=window._giongVaiVT||JSON.parse(localStorage.getItem('vt_giong_vai')||'{}');
  if(!ds.length){host.innerHTML='';return;}
  host.innerHTML='<div class="ok"><b>Nhân vật &amp; giọng</b>'+ds.map(([ten,n])=>{
+   const thu=loaiThuVT(ten);if(thu){delete window._giongVaiVT[ten];return `<p class="row" style="align-items:center;margin:6px 0"><span style="flex:1"><b>${escH(ten)}</b> · thú nuôi</span><span>🔊 ${thu}</span></p>`}
    const cur=window._giongVaiVT[ten]||giongMacDinhVT(ten); window._giongVaiVT[ten]=cur;
    return `<p class="row" style="align-items:center;margin:6px 0"><span style="flex:1"><b>${escH(ten)}</b> · ${n} câu</span><select data-nv="${escH(ten)}" style="flex:1">${GIONG_VT.map(([v,l])=>`<option value="${escH(v)}"${v===cur?' selected':''}>${escH(l)}</option>`).join('')}</select></p>`;}).join('')+'</div>';
  host.querySelectorAll('select[data-nv]').forEach(s=>s.onchange=()=>{window._giongVaiVT[s.dataset.nv]=s.value;localStorage.setItem('vt_giong_vai',JSON.stringify(window._giongVaiVT));});
