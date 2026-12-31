@@ -178,11 +178,8 @@ function veHanhDong(g,cam,L,t,canhId){
      g.save();g.translate(x+Math.sin(i*9)*70*s*u,y-26*s-Math.sin(u*Math.PI)*66*s);g.rotate(i+u*5);g.fillRect(-9*s,-4*s,18*s,8*s);g.restore();}
     g.restore();}
    else if(h==='chan_phu'){ // nằm ngủ: gối thấp dưới đầu + chăn NGANG phủ thân, không khối nệm/chăn dọc che người
-    const nguc=diem(n,1),cx=hong[0],top=nguc[1]+34*s,bw=210*s,bh=150*s;
-    g.save(); // gối: elip thấp rộng sau đầu, đầu nằm trên gối
-    g.fillStyle='#fff8ec';g.beginPath();g.ellipse(dau[0],dau[1]+52*s,118*s,34*s,0,0,7);g.fill();
-    g.strokeStyle='#d8c8a8';g.lineWidth=5*s;g.stroke();
-    g.fillStyle='rgba(216,200,168,.55)';g.beginPath();g.ellipse(dau[0],dau[1]+62*s,104*s,22*s,0,0,7);g.fill();
+    const nguc=diem(n,1),cx=hong[0],top=hong[1]-34*s,bw=190*s,bh=156*s;
+    g.save(); // gối nền đã có, không vẽ elip đè mặt
     // chăn: dải ngang bo góc từ ngực xuống, mép trên cong, nếp gấp ngang — thân dưới chăn, đầu/vai lộ rõ
     const grd=g.createLinearGradient(0,top,0,top+bh);grd.addColorStop(0,'#d87a8c');grd.addColorStop(1,'#b04a62');
     g.fillStyle=grd;g.beginPath();
