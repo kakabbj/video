@@ -518,7 +518,7 @@ async function moDang(loai,id,ten,coNgang){
    q('#dgo').textContent='Đăng xong ✓';
   }catch(e){q('#dbao').textContent='❌ '+e.message;q('#dgo').disabled=false}};}
 function ganNut(){for(const a of document.querySelectorAll('a[href]')){
- const m=(a.getAttribute('href')||'').match(/^\/(?:(kc|kt|ph|am)\/)?v\/([a-z0-9]+)\/(xem|ngang_xem)$/);if(!m)continue;
+ const m=(a.getAttribute('href')||'').match(/^(?:\/lam-phim)?\/(?:(kc|kt|ph|am)\/)?v\/([a-z0-9_-]+)\/(xem|ngang_xem)$/);if(!m)continue;
  const card=a.closest('div');const host=a.parentElement;if(!host||host.querySelector('[data-dang="'+m[2]+'"]'))continue;
  const loai=m[1]||'job',id=m[2];
  const coNgang=!!document.querySelector('a[href$="/v/'+id+'/ngang_xem"],a[href$="/v/'+id+'/ngang"]');

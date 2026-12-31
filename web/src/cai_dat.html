@@ -13,7 +13,7 @@ button{border:1.5px solid var(--den);background:#fff;border-radius:13px;padding:
 #bao{font-weight:800;min-height:1.4em;color:#17130f;background:#ffeccd;border:1px solid #e3cf9e;border-radius:10px;padding:8px 12px}
 </style>
 <main><section>
-<h1>⚙ Cài đặt</h1>
+<h1>⚙ Cài đặt</h1><p><a href="#ket-noi" style="display:block;background:#1877f2;color:#fff;font-weight:800;text-align:center;padding:13px;border-radius:12px;text-decoration:none">📣 Kết nối Page Facebook / kênh YouTube ↓</a></p>
 <p>Khoá API ở đây dùng chung cho <b>mọi chức năng AI</b> trong app: AI viết/sửa kịch bản, AI vẽ đạo cụ, vẽ ảnh truyện làng quê. Khoá chỉ lưu trong trình duyệt này theo tài khoản của bạn, gửi kèm mỗi lần gọi, không lưu trên máy chủ.</p>
 <p><b>Chọn AI cụ thể thì app chỉ dùng đúng AI (và model) đó, không tự đổi.</b> Chỉ khi để <b>Auto</b> app mới tự xoay sang AI khác khi lỗi/hết quota. Chọn xong phải bấm <b>Lưu</b> mới áp dụng.</p>
 <label>AI viết / sửa kịch bản<select id=aiproviderchu>
@@ -60,7 +60,7 @@ button{border:1.5px solid var(--den);background:#fff;border-radius:13px;padding:
 <button id=ailuu type=button class=chinh style="width:100%;min-height:54px;font-size:17px;margin-top:6px">Lưu cài đặt AI</button>
 <p id=ailuubao role=status style="margin:8px 0 0;font-weight:800"></p>
 <p id=bao role=status></p>
-<h2>📣 Kết nối Page Facebook / kênh YouTube</h2>
+<h2 id=ket-noi>📣 Kết nối Page Facebook / kênh YouTube</h2>
 <p>Token lưu <b>mã hoá phía máy chủ theo tài khoản của bạn</b>, không hiện lại trên giao diện. Thêm xong bấm <b>Kiểm tra</b>, chọn <b>Mặc định</b> để nút Đăng ở mỗi phim chọn sẵn Page/kênh đó.</p>
 <div id=knds><p>Đang tải kết nối…</p></div>
 <label>Loại kết nối<select id=knloai><option value=fb>Page Facebook</option><option value=yt>Kênh YouTube</option></select></label>
