@@ -64,6 +64,28 @@ KHO.nha_que_mat_dien={ten:'Trong nhà mất điện, đèn dầu',kenh:'duhoc',b
   L.tien(0,.30,2.55,[[.020,0],[.026,.05],[.012,.11],[0,.15]],'#ffb03a',6,{n:12});
   L.tien(0,.30,2.55,[[.010,0],[.012,.04],[0,.08]],'#fff3b0',6,{n:10});}};
 KHO.bep_que={...KHO.trong_nha_tranh,ten:'Bếp nhà quê',kenh:'duhoc'};
+// Hien nha que chap toi: nen san nha que + mai hien/cot/den dau/ghe tre o tien canh,
+// khong thay bang bep khi kich ban ghi "Hien nha - Chap toi".
+KHO.hien_nha_que={...KHO.san_nha_que,ten:'Hiên nhà quê, chập tối',buoi:['chieu','dem','sang'],hat:{chieu:['canh'],dem:['dom']},
+ dung(L,b){KHO.san_nha_que.dung(L,b);
+  // nen gach hien nang hon san, bac them truoc cua
+  L.hop(-2.65,.03,1.05,2.75,.10,3.62,'#b96a4e',.3);L.hop(-1.15,0,.72,1.25,.05,1.06,'#c9b8a0',12);
+  for(let i=0;i<7;i++)L.hop(-2.65,.101,1.18+i*.36,2.75,.106,1.21+i*.36,'#9a563e',.3);
+  // cot hien hai ben + xa ngang mai hien (khong che giua khung)
+  for(const x of[-2.45,2.55]){L.ong([x,.10,1.15],[x,2.84,1.15],.055,.05,'#7a4a2c',3,10);L.hop(x-.11,.08,1.04,x+.11,.22,1.26,'#8a5a34',3);}
+  L.hop(-2.72,2.80,.98,2.82,2.92,1.32,'#6a3e24',3);L.hop(-2.85,2.92,.84,2.95,3.04,1.46,'#8a4a34',3);
+  for(let i=0;i<12;i++)L.hop(-2.85+i*.49,3.04,.86,-2.62+i*.49,3.08,1.44,'#a8563c',3);
+  // den dau treo duoi mai hien lech trai + quang sang am
+  L.ong([-1.15,2.80,1.25],[-1.15,2.52,1.25],.008,.008,'#3a2a20',0,5);
+  L.tien(-1.15,2.26,1.25,[[.09,0],[.12,.06],[.05,.12],[.07,.24],[.02,.28]],'#e8a83a',6,{n:18});
+  // ghe tre + ban nho ben phai, chum nuoc + chau cay ben trai
+  L.hop(1.55,.42,2.55,2.55,.48,3.05,'#c9a45a',3,{b:1});for(const x of[1.62,2.45])for(const z of[2.62,2.98])L.ong([x,.10,z],[x,.42,z],.03,.03,'#8a6a38',0,7);
+  L.hop(1.55,.48,2.98,2.55,.95,3.04,'#b8944e',3);
+  chum(L,-2.15,3.15,.95);chauCay(L,2.45,3.65,.8,'la');chauCay(L,-2.45,2.35,.7,'la');
+  // dep de bac them, quang ganh dua cot
+  for(const[a,c]of[[-.35,'#d8604a'],[-.18,'#d8604a'],[.55,'#3f6fb8'],[.72,'#3f6fb8']])L.mem(a,.12,.92,.05,.025,.11,c,0,.7);
+  L.ong([-2.38,.12,1.45],[-2.52,1.55,1.28],.02,.016,'#a8743c',3,7);}};
+
 
 // cảnh làng quê tập sau: dùng lại nền đã đạt, đổi tên gọi đúng nơi
 KHO.ngo_lang={...KHO.lang_da,ten:'Ngõ làng, cây đa giếng nước'};

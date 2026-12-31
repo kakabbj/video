@@ -504,29 +504,40 @@ async function claudeWrite(env, system, user) {
 // Dùng published_at (lúc dựng xong). created_at của GitHub là ngày của bản mã nguồn, không phải ngày làm video.
 // Cache danh sach Releases 5 phut trong worker: mo phan Phim nhieu lan khong goi GitHub lai.
 // Chi lam moi khi co phim moi xong (client gui ?moi=1) hoac bam nut Lam moi.
-let DS_MEMO = null, DS_DANG = null;
+// KHONG giu Promise dung chung qua cac request: Cloudflare cam promise tao o
+// request nay duoc await/resolve o request khac (loi handle_cross_request_
+// promise_resolution trong Phim cua ban). Chi giu DU LIEU thuong trong memo +
+// Cache API o bien; moi request tu quet GitHub neu cache het han.
+let DS_MEMO = null;
+const DS_CACHE_KEY = () => new Request('https://cache.local/ds-releases-v2');
 async function dsReleases(env, moi) {
   if (!moi && DS_MEMO && Date.now() - DS_MEMO.t < 300000) return DS_MEMO.rels;
-  if (DS_DANG) return DS_DANG; // nhieu nguoi mo cung luc chi quet GitHub 1 lan
-  DS_DANG = (async () => {
+  let cu = null;
+  try {
+    const hit = await caches.default.match(DS_CACHE_KEY());
+    if (hit) { const j = await hit.json(); if (j && Array.isArray(j.rels)) { cu = j; if (!moi && Date.now() - j.t < 300000) { DS_MEMO = j; return j.rels; } } }
+  } catch (e) { /* cache loi thi quet thang GitHub */ }
+  try {
+    // Quet 5 trang song song, moi trang han 12 giay: GitHub cham/treo thi bao loi,
+    // khong de trang Phim ket "Dang tai..." vo han nhu truoc (quet tuan tu khong timeout).
+    const trangs = await Promise.all([1, 2, 3, 4, 5].map(async trang => {
+      const r = await gh(env, `/releases?per_page=100&page=${trang}`,
+        { signal: AbortSignal.timeout(12000) });
+      if (!r.ok) throw new Error('GitHub tra loi ' + r.status);
+      return r.json();
+    }));
+    const rels = trangs.flat();
+    DS_MEMO = { t: Date.now(), rels };
     try {
-      // Quet 5 trang song song, moi trang han 12 giay: GitHub cham/treo thi bao loi,
-      // khong de trang Phim ket "Dang tai..." vo han nhu truoc (quet tuan tu khong timeout).
-      const trangs = await Promise.all([1, 2, 3, 4, 5].map(async trang => {
-        const r = await gh(env, `/releases?per_page=100&page=${trang}`,
-          { signal: AbortSignal.timeout(12000) });
-        if (!r.ok) throw new Error('GitHub tra loi ' + r.status);
-        return r.json();
-      }));
-      const rels = trangs.flat();
-      DS_MEMO = { t: Date.now(), rels };
-      return rels;
-    } catch (e) {
-      if (DS_MEMO) return DS_MEMO.rels; // co ban cu thi dung ban cu, khong ket
-      throw new Error('Chưa tải được danh sách phim từ GitHub (' + (e.name === 'TimeoutError' ? 'quá 12 giây' : e.message) + '). Bấm Thử lại.');
-    } finally { DS_DANG = null; }
-  })();
-  return DS_DANG;
+      await caches.default.put(DS_CACHE_KEY(), new Response(JSON.stringify(DS_MEMO),
+        { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=3600' } }));
+    } catch (e) { /* ghi cache loi khong chan danh sach */ }
+    return rels;
+  } catch (e) {
+    if (DS_MEMO) return DS_MEMO.rels; // co ban cu thi dung ban cu, khong ket
+    if (cu) { DS_MEMO = cu; return cu.rels; }
+    throw new Error('Chưa tải được danh sách phim từ GitHub (' + (e.name === 'TimeoutError' ? 'quá 12 giây' : e.message) + '). Bấm Thử lại.');
+  }
 }
 async function dsPhim(env, url, dau, mon, nd) {
   const items = []; const an = 0;
@@ -1572,7 +1583,7 @@ export default {
       }
       return err('Không tìm thấy', 404);
     } catch (e) {
-      return err(e && e.status ? e.message : 'Lỗi máy chủ: ' + (e && e.message || e), (e && e.status) || 500);
+      const _em = String(e && e.message || e); return err(e && e.status ? e.message : (/promise|cross-request/i.test(_em) ? 'Máy chủ vừa bận, bấm Thử lại để tải danh sách phim.' : 'Lỗi máy chủ: ' + _em), (e && e.status) || 500);
     }
   },
 };
