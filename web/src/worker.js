@@ -19,7 +19,10 @@ const KC_WF = 'ke-chuyen.yml';        // phim người que (kênh Chuyện du h�
 const PH_WF = 'phim-hay.yml';         // phim hoạt hình 2D, máy dựng ở kho kakabbj/Phim-hay
 const AM_WF = 'anime.yml';            // phim anime vẽ bằng code, máy dựng ở anime/
 const KT_WF = 'kich-tinh.yml';        // phim kịch tính (tổng tài, thần y, xuyên không), máy dựng ở tong_tai/
-const P3_WF = 'phim-3d.yml';          // phim 3D phố Việt dựng bằng code, máy dựng ở phim3d/
+// Phim 3D dựng chung máy ke-chuyen.yml (cùng venv giọng VieNeu + Chromium),
+// job ghi loai:'phim3d', release kc-<id> nhưng info.loai='phim3d' để tách danh sách.
+// (Token GitHub hiện không có quyền tạo workflow mới; có file phim-3d.yml riêng thì đổi P3_WF.)
+const P3_WF = KC_WF;
 const enc = new TextEncoder();
 
 async function sha256(s) {
@@ -667,7 +670,8 @@ async function dsPhim(env, url, dau, mon, nd) {
     const cuaKhac = chu !== nd.u && chu !== CHU;
     if (khac ? !cuaKhac : (nd.admin ? cuaKhac : chu !== nd.u)) continue;
     // Khong gui kem kich ban trong danh sach (nang): bam Mo kich ban moi lay rieng 1 phim.
-    items.push({ id: pid, title: info.title, seconds: info.seconds, at, ...(khac ? { chu } : {}), ...(dau === 'job-' ? { script: info.script || '' } : {}), ...mon(info) });
+    const them = mon(info); if (them === null) continue;
+    items.push({ id: pid, title: info.title, seconds: info.seconds, at, ...(khac ? { chu } : {}), ...(dau === 'job-' ? { script: info.script || '' } : {}), ...them });
   }
   items.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const tu = Math.max(0, +url.searchParams.get('tu') || 0);
@@ -1193,7 +1197,7 @@ export default {
       }
       if (p === '/api/dang/goi-y' && req.method === 'POST') {
         const b = await req.json().catch(() => ({}));
-        const rel = await ghJson(env, `/releases/tags/${b.loai_phim}-${b.id}`);
+        const rel = await ghJson(env, `/releases/tags/${b.loai_phim === 'p3' ? 'kc' : b.loai_phim}-${b.id}`);
         let info = {}; try { info = JSON.parse((rel && rel.body) || '{}'); } catch {}
         return json(goiYTitleCaption(info));
       }
@@ -1201,7 +1205,7 @@ export default {
         const b = await req.json().catch(() => ({}));
         const kn = await acc(env, { op: 'kn_lay', u: nd.u, id: b.ket_noi_id });
         if (!kn) return err('Chọn Page/kênh đã kết nối trong Cài đặt trước.', 404);
-        const rel = await ghJson(env, `/releases/tags/${b.loai_phim}-${b.id}`);
+        const rel = await ghJson(env, `/releases/tags/${b.loai_phim === 'p3' ? 'kc' : b.loai_phim}-${b.id}`);
         if (!rel) return err('Không thấy phim này.', 404);
         let info = {}; try { info = JSON.parse(rel.body || '{}'); } catch {}
         const ngang = b.khung === 'ngang';
@@ -1392,7 +1396,7 @@ export default {
         const ky = {};
         for (const k of ['noise','normal','roughness','ao','hdri','shadow','reflection','sss','particles','volumetric','blur','grading'])
           ky[k] = !d.ky_thuat || d.ky_thuat[k] !== false;
-        const job = JSON.stringify({ id, tieu_de: String(d.tieu_de || 'Phố Việt 3D').slice(0, 80),
+        const job = JSON.stringify({ id, loai: 'phim3d', tieu_de: String(d.tieu_de || 'Phố Việt 3D').slice(0, 80),
           script, giong: String(d.giong || 'Ngọc Huyền').slice(0, 40),
           nhac: String(d.nhac || 'tram_lang').replace(/[^a-z0-9_]/g, '').slice(0, 30),
           khung: ['doc','ngang','ca'].includes(d.khung) ? d.khung : 'ca',
@@ -1406,18 +1410,18 @@ export default {
         return json({ ok: true, id });
       }
       p3 = p.match(/^\/api\/p3\/trangthai\/([a-z0-9][a-z0-9_-]*)$/);
-      if (p3) return json(await status(env, p3[1], 'p3', P3_WF));
+      if (p3) return json(await status(env, p3[1], 'kc', P3_WF));
       p3 = p.match(/^\/p3\/v\/([a-z0-9][a-z0-9_-]*)(?:\/(tai|bia|xem|ngang_tai|ngang_xem|bia_ngang))?$/);
-      if (p3) return videoProxy(req, env, p3[1], p3[2] === 'tai' ? '1' : p3[2] || '', 'p3');
-      if (p === '/api/p3/ds') return json(await dsPhim(env, new URL(req.url), 'p3-',
-        i => ({ file_ngang: i.file_ngang || '', khung: i.khung || 'doc', co_doc: i.co_doc !== false, script: i.script || '' }), nd));
+      if (p3) return videoProxy(req, env, p3[1], p3[2] === 'tai' ? '1' : p3[2] || '', 'kc');
+      if (p === '/api/p3/ds') return json(await dsPhim(env, new URL(req.url), 'kc-',
+        i => i.loai === 'phim3d' ? ({ file_ngang: i.file_ngang || '', khung: i.khung || 'doc', co_doc: i.co_doc !== false, script: i.script || '' }) : null, nd));
       if (p === '/api/p3/xoa' && req.method === 'POST') {
         const id = String((await req.json()).id || '').replace(/[^a-z0-9_-]/g, '');
         if (!nd.admin && (await acc(env, { op: 'chu_phim' }))[id] !== nd.u) return err('Phim này không phải của bạn.', 403);
-        const rel = id && await ghJson(env, `/releases/tags/p3-${id}`);
+        const rel = id && await ghJson(env, `/releases/tags/kc-${id}`);
         if (rel) {
           await gh(env, `/releases/${rel.id}`, { method: 'DELETE' });
-          await gh(env, `/git/refs/tags/p3-${id}`, { method: 'DELETE' });
+          await gh(env, `/git/refs/tags/kc-${id}`, { method: 'DELETE' });
         }
         return json({ ok: true });
       }

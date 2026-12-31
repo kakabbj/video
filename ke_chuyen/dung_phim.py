@@ -525,9 +525,33 @@ def dung(job, out):
     info = {'ok': True, 'loai': 'ke_chuyen', 'title': kb['ten'], 'seconds': round(tl['T'], 1), 'file': ten + '.mp4', 'file_ngang': ten + '_ngang_16x9.mp4' if len(ban) > 1 else '', 'khung': khung, 'chuong': tl.get('phan') or [], 'che': job.get('che') or 'duhoc', 'script': job['script'], 'canh_bao': kb['bao'], 'doc_chua_ro': [k for k in kt if k['diem'] < .8], 'cau_mat_tieng': [k['cau'] for k in kt if k.get('mat_tieng')], 'chua_kiem_giong': any(k.get('chua_kiem') for k in kt), 'phut_dung': round((time.time() - t0) / 60, 1)}
     json.dump(kt, open(os.path.join(out, 'kiem_tra_giong.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1); return info
 
+def dung_phim3d(job, out):
+    # Phim 3D dung chung may ke-chuyen: chay phim3d/dung.py roi doi ten tep
+    # ve dung chuan release kc- (video.mp4 / video_ngang.mp4 / bia.jpg).
+    import shutil, tempfile
+    work = tempfile.mkdtemp(prefix='phim3d_')
+    jf = os.path.join(work, 'job.json'); json.dump(job, open(jf, 'w', encoding='utf-8'), ensure_ascii=False)
+    r = subprocess.run([sys.executable, os.path.join(GOC, 'phim3d', 'dung.py'), jf], cwd=work)
+    info = json.load(open(os.path.join(work, 'out', 'info.json'), encoding='utf-8'))
+    if not info.get('ok'):
+        raise RuntimeError(info.get('error') or 'Máy dựng Phim 3D lỗi.')
+    nguon = os.path.join(work, 'out')
+    doc = os.path.join(nguon, info['file']) if info.get('co_doc') else None
+    ngang = os.path.join(nguon, info['file_ngang']) if info.get('file_ngang') else None
+    if not doc and not ngang:
+        ngang = os.path.join(nguon, info['file'])
+    shutil.copy(doc or ngang, os.path.join(out, 'video.mp4'))
+    if doc and ngang:
+        shutil.copy(ngang, os.path.join(out, 'video_ngang.mp4'))
+    bia = os.path.join(nguon, 'bia_doc.jpg' if doc else 'bia_ngang.jpg')
+    if os.path.exists(bia):
+        shutil.copy(bia, os.path.join(out, 'bia.jpg'))
+    json.dump({}, open(os.path.join(out, 'kiem_tra_giong.json'), 'w', encoding='utf-8'))
+    return info
+
 if __name__ == '__main__':
     job = json.load(open(sys.argv[1], encoding='utf-8')); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
-    try: info = dung(job, out)
+    try: info = dung_phim3d(job, out) if job.get('loai') == 'phim3d' else dung(job, out)
     except Exception as e:
         import traceback; traceback.print_exc(); info = {'ok': False, 'loai': 'ke_chuyen', 'error': ('' if isinstance(e, RuntimeError) else 'Máy dựng gặp lỗi, hãy bấm Thử dựng lại. Chi tiết: ') + str(e)[:400]}
     json.dump(info, open(os.path.join(out, 'info.json'), 'w', encoding='utf-8'), ensure_ascii=False); log(json.dumps({k: v for k, v in info.items() if k != 'script'}, ensure_ascii=False)); sys.exit(0 if info['ok'] else 1)
