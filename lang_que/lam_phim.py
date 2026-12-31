@@ -68,8 +68,23 @@ def parse(script):
         if m:
             if cur is None: cur = {'noi': '', 'anh': '', 'loi': []}; canh.append(cur)
             cur['loi'].append({'ten': 'KỂ', 'loi': m.group(1).strip(), 'giong': 'Ngọc Huyền'}); continue
+        # Kich ban tu do: dong mo ta canh / hanh dong ngoac don thanh canh moi,
+        # thoai khong co dong CANH truoc van dung duoc (tu tao canh).
+        m = re.match(r'(?:Cảnh|CẢNH)\s*\d+\s*[:.]\s*(.+)', l, re.I)
+        if m:
+            cur = {'noi': m.group(1).strip(), 'anh': m.group(1).strip(), 'loi': []}; canh.append(cur); continue
+        if re.match(r'^\(.+\)$', l) or re.match(r'^\[.+\]$', l):
+            if cur is None or cur['loi']:
+                cur = {'noi': l.strip('()[]'), 'anh': l.strip('()[]'), 'loi': []}; canh.append(cur)
+            continue
+        if re.match(r'(TẬP|Thể loại|Thời lượng|Bối cảnh|Đạo cụ|Nhân vật|TUYẾN|Ngoại|Nội|Âm thanh|TIẾNG|Nhạc)\s*[:.]', l, re.I):
+            if re.match(r'Bối cảnh\s*[:.]', l, re.I) and cur is None:
+                cur = {'noi': l.split(':',1)[1].strip(), 'anh': l.split(':',1)[1].strip(), 'loi': []}; canh.append(cur)
+            continue
         m = re.match(r'([^:(]{1,40}?)(?:\s*\([^)]*\))?\s*:\s*(.+)', l)
-        if m and cur is not None:
+        if m and len(m.group(1).split()) <= 4:
+            if cur is None:
+                cur = {'noi': 'làng quê', 'anh': 'sân nhà quê, bếp lửa ấm', 'loi': []}; canh.append(cur)
             ten_nv = m.group(1).strip()
             giong = None
             desc = nhanvat.get(ten_nv, '')
@@ -86,6 +101,11 @@ def parse(script):
                 giong = next((x for x in thu_tu if x not in da), thu_tu[0])
                 _giong_da[ten_nv] = (giong, cao, toc)
             cur['loi'].append({'ten': ten_nv, 'loi': m.group(2).strip(), 'giong': giong, 'cao': cao, 'toc': toc})
+            continue
+        if len(l.split()) >= 4:
+            if cur is None:
+                cur = {'noi': 'làng quê', 'anh': 'sân nhà quê, bếp lửa ấm', 'loi': []}; canh.append(cur)
+            cur['loi'].append({'ten': 'KỂ', 'loi': l, 'giong': 'Ngọc Huyền'})
     canh = [c for c in canh if c['loi']]
     return ten, nhanvat, canh
 

@@ -541,9 +541,17 @@ async function dsPhim(env, url, dau, mon, nd) {
     if (!info.ok) continue;
     const at = r.published_at || r.created_at;
     const pid = r.tag_name.slice(dau.length);
-    const chu = chuMap[pid] || '';
-    // Phim cu chua ghi chu chi admin thay, de o Phim cua admin; chu-app la admin dang nhap cu.
-    const cuaKhac = !!chu && chu !== nd.u && chu !== CHU;
+    let chu = chuMap[pid] || info.chu || info.owner || info.tai_khoan || '';
+    // Phim cu thieu chu: suy tu tieu de/kich ban (seri Muse phu), con lai dua sang
+    // tab Phim tai khoan khac chu khong de lan trong Phim cua admin.
+    if (!chu) {
+      const tt = (info.title || '') + ' ' + String(info.script || '').slice(0, 400);
+      const m = tt.match(/[\w.+-]+@thb\.id\.vn/i);
+      if (m) chu = m[0].toLowerCase();
+      else if (/Lịch sử Việt Nam tập|Danh nhân lịch sử tập/i.test(tt)) chu = 'muse-tomwise@thb.id.vn';
+      else chu = 'chưa ghi chủ (phim cũ)';
+    }
+    const cuaKhac = chu !== nd.u && chu !== CHU;
     if (khac ? !cuaKhac : (nd.admin ? cuaKhac : chu !== nd.u)) continue;
     // Khong gui kem kich ban trong danh sach (nang): bam Mo kich ban moi lay rieng 1 phim.
     items.push({ id: pid, title: info.title, seconds: info.seconds, at, ...(khac ? { chu } : {}), ...(dau === 'job-' ? { script: info.script || '' } : {}), ...mon(info) });

@@ -72,7 +72,12 @@ def ghep(tam, out):
         elif b=='ngang' and d.get('bia_ngang'): open(f'{out}/bia_ngang.jpg','wb').write(base64.b64decode(d['bia_ngang']))
     return {'ok': True, 'loai': 'anime', 'che': d['job'].get('che', ''), 'kieu': d['kb']['kieu'], 'title': d['kb']['ten'], 'seconds': round(d['T'], 1), 'file': ten + '.mp4' if 'doc' in ban else ten + '_ngang_16x9.mp4', 'file_ngang': ten + '_ngang_16x9.mp4' if 'ngang' in ban and 'doc' in ban else '', 'khung': khung, 'co_doc': 'doc' in ban, 'canh_bao': d['kb']['bao'][:30], 'bai': d['kb']['bai'][:3000], 'doc_chua_ro': d['doc_chua_ro'], 'cau_mat_tieng': d['cau_mat_tieng'], 'chua_kiem_giong': d['chua_kiem_giong'], 'phut_dung': round((time.time() - d['t0']) / 60, 1), 'script': d['job']['script']}
 def ghi(out, info): os.makedirs(out, exist_ok=True); json.dump(info, open(f'{out}/info.json', 'w', encoding='utf-8'), ensure_ascii=False)
-def loi_(e): traceback.print_exc(); return {'ok': False, 'loai': 'anime', 'error': ('' if isinstance(e, RuntimeError) else 'Máy dựng gặp lỗi, hãy bấm Thử dựng lại. Chi tiết: ') + str(e)[:400]}
+def loi_(e):
+    traceback.print_exc()
+    msg = re.sub(r'\s+', ' ', str(e)).strip()
+    msg = re.sub(r'Page\.evaluate:\s*', '', msg)
+    if len(msg) > 160: msg = msg[:160].rsplit(' ', 1)[0] + '…'
+    return {'ok': False, 'loai': 'anime', 'error': 'Máy dựng gặp lỗi, hãy bấm Thử dựng lại. ' + (msg if isinstance(e, RuntimeError) else '')}
 if __name__ == '__main__':
     A = sys.argv[1:]
     if A[0] == '--phan': phan(A[1], A[2] if '_' in A[2] else int(A[2])); sys.exit()
