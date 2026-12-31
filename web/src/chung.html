@@ -536,11 +536,11 @@ const laOGiong=s=>[...s.options].some(o=>/clone|Hải Đăng|Ngọc Huyền/.tes
 const gan=()=>{if(!ds)return;for(const s of document.querySelectorAll('select')){if(s.dataset.vn107||!laOGiong(s))continue;s.dataset.vn107='1';
  const g=document.createElement('optgroup');g.label='Giọng VieNeu (107 giọng)';
  for(const x of ds){const o=document.createElement('option');o.value=x.label;o.textContent=x.ten+' · '+x.mota;g.append(o)}
- s.append(g)}};
+ s.append(g);const mong=s.dataset.giong;if(mong&&[...s.options].some(o=>o.value===mong))s.value=mong}};
 const tai=async()=>{if(ds||dangTai)return;dangTai=true;try{const r=await fetch('/api/nghethu');const d=await r.json();
  ds=(d.items||[]).filter(x=>x.vieneu);window.GIONG_VIENEU107=ds;gan()}catch(e){}dangTai=false};
 // chỉ tải khi trang có ô chọn giọng (mở cái nào load cái đó)
-const kiem=()=>{if([...document.querySelectorAll('select')].some(laOGiong))tai();else gan()};
+const kiem=()=>{if(ds)gan();else if([...document.querySelectorAll('select')].some(laOGiong))tai()};
 new MutationObserver(kiem).observe(document.body,{childList:true,subtree:true});kiem();
 // nghe thử giọng VieNeu: phát mẫu chính thức
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!/Nghe thử/.test(b.textContent))return;
@@ -548,6 +548,6 @@ addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button'
  const g=(sel&&sel.value)||b.dataset.nghe||'';
  if(!String(g).startsWith('vieneu:')||!ds)return;
  const it=ds.find(x=>x.label===g);if(!it)return;
- e.preventDefault();e.stopImmediatePropagation();new Audio(it.src).play()},true);
+ e.preventDefault();e.stopImmediatePropagation();if(window._nghe107)window._nghe107.pause();window._nghe107=new Audio(it.src);window._nghe107.play().catch(()=>{b.textContent='▶ Nghe thử (bấm lại)'})},true);
 })();
 </script>

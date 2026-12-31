@@ -220,7 +220,7 @@ function hienGiongVai(k,kieuCua){const box=$('giongvai');if(!box)return;const ds
   t.append(bn,document.createElement('br'),sm);
   if(m.thu){sm.textContent='thú nuôi · '+(m.tieng||'tiếng kêu');const sp=document.createElement('span');sp.textContent='🔊 '+(m.tieng||'tiếng kêu của thú nuôi');d.append(t,sp);box.append(d);continue}
   const sel=document.createElement('select');sel.setAttribute('aria-label','Giọng '+ten);
-  for(const g of DS_GIONG)sel.add(new Option(g,g,false,g===m.giong));
+  sel.dataset.giong=m.giong;for(const g of DS_GIONG)sel.add(new Option(g,g,false,g===m.giong));if(window.GIONG_VIENEU107&&String(m.giong).startsWith('vieneu:')){const o=new Option(m.giong,m.giong,false,true);sel.add(o);sel.value=m.giong}
   sel.onchange=()=>{ghiGiongVai(ten,sel.value,kieuCua&&kieuCua(ten));sauDoiGiong()};
   const b=document.createElement('button');b.type='button';b.className='nho';b.textContent='▶ Nghe thử';
   b.onclick=()=>ngheThuGiong(sel.value);

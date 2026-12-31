@@ -1754,7 +1754,7 @@ export default {
         const r107 = await rawFile(env, 'engine/assets/giong_vieneu107.json');
         if (r107.ok) { try { for (const x of await r107.json())
           items.push({ label: 'vieneu:' + x.id, ten: x.ten, mota: x.gioi + ' · ' + x.vung + ' · ' + x.tuoi + ' · VieNeu',
-            cau: x.mota, src: x.mau, vieneu: true }); } catch (e) {} }
+            cau: x.mota, src: '/a/giong-vieneu/' + x.id + '.mp3', vieneu: true }); } catch (e) {} }
         return json({ items, running: false });
       }
       if (p === '/api/nghethu' && req.method === 'POST') {
@@ -1763,6 +1763,12 @@ export default {
       m = p.match(/^\/a\/giong-mau\/([a-z0-9_]+\.mp3)$/);
       if (m) {
         const r = await rawFile(env, 'engine/assets/giong_mau/' + m[1]);
+        if (!r.ok) return new Response('Không có mẫu giọng', { status: 404 });
+        return new Response(r.body, { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'private, max-age=86400' } });
+      }
+      m = p.match(/^\/a\/giong-vieneu\/([a-z0-9-]+\.mp3)$/);
+      if (m) {
+        const r = await rawFile(env, 'engine/assets/giong_vieneu107/' + m[1]);
         if (!r.ok) return new Response('Không có mẫu giọng', { status: 404 });
         return new Response(r.body, { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'private, max-age=86400' } });
       }
