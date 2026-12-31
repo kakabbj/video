@@ -43,7 +43,7 @@ cửa sổ -190 170 100 110
 đồ "chậu cây" 200 440 0
 đồ "cái ghế" 170 330 -30`;
 function khoiVe(L,cmd,l,A,o={}){l=l.replace(/#([0-9a-f])([0-9a-f])([0-9a-f])(?![0-9a-f])/gi,'#$1$1$2$2$3$3');const t=l.replace(/"[^"]*"/g,' '),c=(t.match(MAU_)||[]).map(x=>x.toLowerCase()),n=(t.replace(MAU_,' ').match(SO_)||[]).map(x=>parseFloat(x.replace(',','.'))),m=v=>v/100,mau_=c[0]||'#c9b8a0',du=k=>n.length>=k&&n.every(Number.isFinite);if(n.some(v=>Math.abs(v)>3000))return 0;
- if(o.canh&&/^(hộp|cầu|trụ|nón|chữ|đồ)$/.test(cmd)){const D=cmd==='đồ',x=n[0],y=D?0:n[1],z=D?n[1]:n[2],w=D?40:cmd==='hộp'||cmd==='chữ'?Math.abs(n[3])/2:Math.abs(n[3]),y0=D?0:cmd==='trụ'||cmd==='nón'?y:y-(cmd==='hộp'?Math.abs(n[4])/2:Math.abs(n[4]??n[3])),y1=D?90:cmd==='trụ'||cmd==='nón'?y+n[4]:2*y-y0;if(z<345&&y1>18&&y0<215&&x-w<(z<200?130:85)&&x+w>-(z<200?130:85))return 1;} // chừa chỗ cho nhân vật và ống kính
+ if(o.canh&&/^(hộp|cầu|trụ|nón|chữ|đồ)$/.test(cmd)){const D=cmd==='đồ',x=n[0],y=D?0:n[1],z=D?n[1]:n[2],w=D?40:cmd==='hộp'||cmd==='chữ'?Math.abs(n[3])/2:Math.abs(n[3]),y0=D?0:cmd==='trụ'||cmd==='nón'?y:y-(cmd==='hộp'?Math.abs(n[4])/2:Math.abs(n[4]??n[3])),y1=D?90:cmd==='trụ'||cmd==='nón'?y+n[4]:2*y-y0;if(z<345&&y1>18&&y0<215&&x-w<(z<200?130:85)&&x+w>-(z<200?130:85))return 'bo';} // khối bị loại vì chừa chỗ nhân vật: không tính là đã vẽ
  const b=(x0,y0,z0,x1,y1,z1)=>{if(o.canh&&y0<1.5&&y1>.15&&Math.max(x1-x0,z1-z0)>.15&&L.b.length<40)L.b.push([[x0,y0,z0],[x1,y1,z1]]);};
  if(cmd==='hộp'&&du(6)){const[x,y,z,w,h,d]=n.map(m),[a,e,f]=[w,h,d].map(v=>Math.max(.004,Math.abs(v))/2);L.hop(x-a,y-e,z-f,x+a,y+e,z+f,mau_,/gỗ/.test(l)?3:/gạch/.test(l)?.5:/vải/.test(l)?4:0);b(x-a,y-e,z-f,x+a,y+e,z+f);return 1;}
  if(cmd==='cầu'&&du(4)){const[x,y,z,r1,r2=r1,r3=r1]=n.map(m);L.mem(x,y,z,...[r1,r2,r3].map(v=>Math.max(.004,Math.abs(v))),mau_,/sáng/.test(l)?6:0,1);b(x-r1,y-r2,z-r3,x+r1,y+r2,z+r3);return 1;}
@@ -61,7 +61,7 @@ function docVe(s){for(const k of Object.keys(VAT))if(VAT[k].tu)delete VAT[k];for
  for(let i=0;i<D.length;i++){const l=D[i].trim().replace(/^(?:[-•*]\s+)/,''),m=l.match(/^VẼ\s+(ĐỒ|CẢNH)\s*:\s*(.+)$/i);if(m){b={loai:/cảnh/i.test(m[1])?'canh':'do',dau:m[2].split('|').map(x=>x.trim()),L:[],n:i};B.push(b);D[i]='';continue;}if(!b)continue;if(!l||l.startsWith('#')&&!/^#[0-9a-f]{6}/i.test(l)){D[i]='';continue;}const c=l.normalize('NFC').match(LENH_VE);if(c){if(b.L.length<140)b.L.push([c[1].toLowerCase(),l.normalize('NFC'),i]);D[i]='';}else b=null;}
  for(const b of B){const t=(b.dau[0]||'').normalize('NFC').toLowerCase().replace(/["'<>]/g,'').slice(0,40),y=b.dau.slice(1).join(' | ').toLowerCase();if(/^(nạnh|tóc|vẻ|ra vẻ|từng trải|liên minh|sụp đổ|chiến trường|hơi nước|mù mịt|cầm|ôm|kéo|khoác|chạy|biến)(\s|$)/.test(t)||/sụp đổ|ra vẻ|mù mịt/.test(t))continue; // tên cụm hành động/cảm xúc: không phải đồ/bối cảnh thật, bỏ khối vẽ rác
   if(!t||b.L.length<2){loi.push(`Dòng ${b.n+1}: bản vẽ "${b.dau[0]||''}" trống`);continue;}
-  const thu=new Luoi(),gia=()=>[0,0,1,1],opt={canh:b.loai==='canh'};let hong=0;for(const[c,l,i]of b.L){let k=0;try{k=khoiVe(thu,c,l,gia,opt);}catch(e){k=0;}if(k!==1)hong++;}if(hong>b.L.length*.5){loi.push(`Dòng ${b.n+1}: bản vẽ "${t}" sai dạng, chưa dùng được`);continue;}
+  const thu=new Luoi(),gia=()=>[0,0,1,1],opt={canh:b.loai==='canh'};let hong=0,that=0;for(const[c,l,i]of b.L){let k=0;try{k=khoiVe(thu,c,l,gia,opt);}catch(e){k=0;}if(k===1)that++;else hong++;}if(that<Math.min(6,b.L.length)||hong>b.L.length*.5){loi.push(`Dòng ${b.n+1}: bản vẽ "${t}" sai dạng, chưa dùng được`);continue;}
   const ma='tu_'+maBam(t+b.dau.join()+b.L.map(x=>x[1]).join());ten.push({loai:b.loai,ten:t,id:ma});
   if(b.loai==='do'){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<thu.v.length;i+=12){x0=Math.min(x0,thu.v[i]);x1=Math.max(x1,thu.v[i]);y0=Math.min(y0,thu.v[i+1]);y1=Math.max(y1,thu.v[i+1]);}const cam=/đặt|đất|sàn/.test(y)?'dat':/hai/.test(y)?'hai':/dài/.test(y)?'dai':/xách/.test(y)?'xach':'mot',to=Math.max(x1-x0,y1-y0),mx={mot:.42,hai:.62,dai:1.5,xach:.62,dat:2.2}[cam],mn={mot:.14,hai:.22,dai:.6,xach:.28,dat:.3}[cam];
    vat(ma,t,[t.replace(/^(cái|chiếc|con|cây|quả|tờ|bộ|đôi|tấm|bức) /,'')].filter(x=>x.length>2),cam,(L,A)=>{for(const[c,l]of b.L)try{khoiVe(L,c,l,A);}catch(e){}},{tu:1,co:to>mx?mx/to:to<mn?mn/to:1});}
@@ -74,7 +74,7 @@ function docVe(s){for(const k of Object.keys(VAT))if(VAT[k].tu)delete VAT[k];for
 // câu lệnh nhờ AI vẽ những thứ còn thiếu
 const lenhVe=(T,truyen='')=>`Bạn là họa sĩ dựng hình 3D bằng các khối đơn giản cho phim hoạt hình. Hãy vẽ những thứ sau:
 ${T.map(x=>`- ${x.loai==='canh'?'CẢNH':'ĐỒ'}: ${x.ten}${x.bu?` (buổi ${x.bu})`:''}`).join('\n')}
-${truyen?`\nDùng trong câu chuyện: ${truyen.slice(0,600)}\n`:''}
+${truyen?`\nDùng trong câu chuyện: ${truyen.slice(0,600)}\n`:''}${T.some(x=>/tắm|vệ sinh/.test(x.ten))?'Cảnh tắm phải có bể/chậu nước, gáo, gương, móc khăn, sàn gạch ướt.\n':''}${T.some(x=>/ngủ|buồng/.test(x.ten))?'Cảnh ngủ phải có giường, chăn gối, màn, tủ quần áo, đèn ngủ.\n':''}${T.some(x=>/bếp/.test(x.ten))?'Cảnh bếp phải có bếp lửa/bếp ga, nồi, chạn bát, bàn ghế.\n':''}
 ${HUONG_VE}
 
 VÍ DỤ ĐÚNG DẠNG:
@@ -86,6 +86,6 @@ function nhanVe(tl,x){const D=String(tl||'').normalize('NFC').split(/\r?\n/).map
  const chot=()=>{if(dau&&R.length>1)ra.push([dau,R]);dau=null;R=[];};
  for(const l of D){const m=l.match(/^VẼ\s+(ĐỒ|CẢNH)\s*:\s*(.+)$/i);if(m){chot();dau={loai:/cảnh/i.test(m[1])?'canh':'do',c:m[2].split('|').map(s=>s.trim())};}else if(dau&&LENH_VE.test(l))R.push(l.slice(0,160));}chot();
  const q=ra.find(r=>r[0].loai===x.loai&&r[0].c[0].toLowerCase()===ten)||ra.find(r=>r[0].loai===x.loai);if(!q)return null;
- const s=`VẼ ${x.loai==='canh'?'CẢNH':'ĐỒ'}: ${[ten,...q[0].c.slice(1)].join(' | ')}\n`+q[1].slice(0,60).join('\n');const g=[0,0,1,1],L=new Luoi();let tot=0;for(const l of q[1].slice(0,60)){try{if(khoiVe(L,l.match(LENH_VE)[1].toLowerCase(),l,()=>g,{canh:x.loai==='canh'})===1)tot++;}catch(e){}}return tot>=2&&tot>=q[1].length*.5?s:null;}
+ const s=`VẼ ${x.loai==='canh'?'CẢNH':'ĐỒ'}: ${[ten,...q[0].c.slice(1)].join(' | ')}\n`+q[1].slice(0,60).join('\n');const g=[0,0,1,1],L=new Luoi();let tot=0;for(const l of q[1].slice(0,60)){try{if(khoiVe(L,l.match(LENH_VE)[1].toLowerCase(),l,()=>g,{canh:x.loai==='canh'})===1)tot++;}catch(e){}}return tot>=Math.min(6,q[1].length)&&tot>=q[1].length*.5?s:null;}
 // bỏ một bản vẽ khỏi kịch bản
 function xoaVe(s,loai,ten){let bo_=0;return s.split(/\r?\n/).filter(l=>{const t=l.trim().normalize('NFC'),m=t.match(/^VẼ\s+(ĐỒ|CẢNH)\s*:\s*([^|]+)/i);if(m){bo_=(/cảnh/i.test(m[1])?'canh':'do')===loai&&m[2].trim().toLowerCase()===ten;return!bo_;}if(bo_&&LENH_VE.test(t))return false;if(t)bo_=0;return true;}).join('\n').trimEnd();}

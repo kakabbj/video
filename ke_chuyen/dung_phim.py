@@ -418,7 +418,7 @@ def tieng(ten):
         'tien': lambda: ghep(*[(k * .13, hinh(on(.1, 2500, 9000)), .16) for k in range(4)]), 'giay': lambda: ghep((0, hinh(on(.22, 1800, 8000)), .16), (.2, hinh(on(.16, 1800, 8000)), .1)),
         'tu': lambda: ghep((0, hinh(np.sin(2 * np.pi * (210 * t_(.6) + 60 * np.sin(5 * t_(.6)))) * .3 + on(.6, 200, 900) * .6), .18), (.55, np.sin(2 * np.pi * 95 * t) * np.exp(-16 * t), .4)),
         'tram': lambda: ghep((0, np.sin(2 * np.pi * (58 * t_(1.6) + 14 * np.exp(-9 * t_(1.6)))) * np.exp(-2.6 * t_(1.6)), .5), (0, hinh(on(1.2, 80, 400), 2), .12)), 'tach': lambda: not_(160, .25, 18) * .5, 'ting': lambda: ghep((0, not_(1046, .9), .24), (.09, not_(1318, .9), .24)),
-        'dau': lambda: ghep((0, np.sin(2 * np.pi * (70 * t + 25 * np.exp(-20 * t))) * np.exp(-11 * t), .75), (0, hinh(on(.08, 300, 3000)), .3)), 'boong': lambda: np.sin(2 * np.pi * (300 * t + 500 * t * t)) * np.exp(-9 * t) * .4, 'chot': lambda: ghep((0, hinh(on(.08, 300, 3000)), .25), (0, not_(233, .3, 9), .4), (.17, not_(175, 1.1, 3.2), .5)), 'nuoc': lambda: hinh(on(2.6, 900, 6000), .5) * .13, 'may': lambda: ghep(*[(k * .5, not_(95, .2, 20) + on(.2, 300, 2000) * np.exp(-30 * t_(.2)) * .5, .2) for k in range(5)]), 'vali': lambda: hinh(on(1.1, 150, 1200), .6) * .14,
+        'dau': lambda: ghep((0, np.sin(2 * np.pi * (70 * t + 25 * np.exp(-20 * t))) * np.exp(-11 * t), .75), (0, hinh(on(.08, 300, 3000)), .3)), 'boong': lambda: np.sin(2 * np.pi * (300 * t + 500 * t * t)) * np.exp(-9 * t) * .4, 'chot': lambda: ghep((0, hinh(on(.08, 300, 3000)), .25), (0, not_(233, .3, 9), .4), (.17, not_(175, 1.1, 3.2), .5)), 'nuoc': lambda: hinh(on(2.6, 900, 6000), .5) * .13, 'dong_ho': lambda: ghep(*[(k * .5, hinh(on(.03, 2500, 6000), .2) * .5, .12) for k in range(6)]), 'bep_lua': lambda: hinh(on(2.2, 1500, 7000), .4) * .16, 'ga_gay': lambda: ghep(*[(k * .28, np.sin(2 * np.pi * (900 + 500 * np.sin(np.pi * np.linspace(0, 1, int(.22 * SR)))) * t_(.22)) * np.sin(np.pi * np.linspace(0, 1, int(.22 * SR))) ** .7, .16) for k in range(3)]), 'may': lambda: ghep(*[(k * .5, not_(95, .2, 20) + on(.2, 300, 2000) * np.exp(-30 * t_(.2)) * .5, .2) for k in range(5)]), 'vali': lambda: hinh(on(1.1, 150, 1200), .6) * .14,
         'heo_un': lambda: ghep(*[(k, (np.sign(np.sin(2*np.pi*(150-60*t_(.16))*t_(.16)))*.28+np.sin(2*np.pi*(300-120*t_(.16))*t_(.16))*.22+hinh(on(.16,300,1800),1.2)*.25)*np.sin(np.pi*np.linspace(0,1,int(.16*SR)))**.7, .18) for k in (0,.22,.44)]),
         'cho_sua': lambda: ghep(*[(k, (np.sign(np.sin(2*np.pi*(520-180*t_(.13))*t_(.13)))*.22+hinh(on(.13,600,3500),1.2)*.3)*np.sin(np.pi*np.linspace(0,1,int(.13*SR)))**.7, .15) for k in (0,.2)]),
         'meo_keu': lambda: (np.sin(2*np.pi*(640+260*np.sin(np.pi*np.linspace(0,1,int(.45*SR))))*t_(.45))*.3)*np.sin(np.pi*np.linspace(0,1,int(.45*SR)))**.8,
@@ -453,6 +453,8 @@ def nen_tieng(loai, d):
             if i < n: y[i:e] += s[:e - i]
     elif loai == 'may_bay': y += on(d, 70, 420) * .16 + on(d, 600, 2500) * .02
     elif loai == 'bep': y += on(d, 1500, 7000) * .035 + on(d, 100, 600) * .04
+    elif loai == 'nuoc': y += on(d, 900, 6000) * .05 + on(d, 200, 900) * .03
+    elif loai == 'phong': y += on(d, 200, 1200) * .012
     k = min(int(.3 * SR), n // 3); y[:k] *= np.linspace(0, 1, k); y[-k:] *= np.linspace(1, 0, k); return y
 
 def tron_tieng(tl, giong, nhac, vol, work):

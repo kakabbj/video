@@ -2,12 +2,12 @@
 // docKB(chữ, {kieu, giongKe}) -> kb;  dungKB(kb, độ dài từng câu) -> TL;  veKB(giây) vẽ khung hình lên canvas C.
 const bo=s=>s.normalize('NFC').toLowerCase().trim(),coTu=(()=>{const C=new Map();return(s,w)=>{let r=C.get(w);if(!r){r=new RegExp('(^|[^\\p{L}])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'($|[^\\p{L}])','u');if(C.size>4000)C.clear();C.set(w,r)}return r.test(s)}})();
 const NOI_={ // tên gọi trong kịch bản
- san_nha_que:['sân nhà quê','sân nhà','nhà quê','ngoài sân','sân nhà ở quê','quê nhà','ở quê','về quê','vào sân','ra sân','giữa sân'],nha_que_trong:['trong nhà','nhà quê, trong nhà','mâm cơm','bữa cơm','trong nhà quê','nhà mẹ'],san_que_mua:['sân nhà quê mưa','sân mưa','sân nhà mưa','ngoài sân mưa'],nha_que_mat_dien:['trong nhà mất điện','nhà mất điện','mất điện','đêm mất điện'],bep_que:['bếp nhà quê','bếp quê','bếp lửa nhà quê','gian bếp củi','gian bếp','bếp củi','bếp lửa'],van_phong:['văn phòng','phòng tư vấn','trung tâm tư vấn','trung tâm du học','công ty','phòng họp','phòng phỏng vấn','phòng làm việc'],san_bay:['sân bay','nhà ga sân bay'],may_bay:['máy bay','trên máy bay'],pho_dem:['phố đêm','phố đài loan','chợ đêm','đường phố','phố','ngoài đường','đài bắc'],cua_hang:['cửa hàng tiện lợi','cửa hàng','siêu thị','quán trà sữa'],ga_tau:['ga tàu','sân ga','ga tàu điện','tàu điện','chuyến tàu','bến xe'],lop_hoc:['lớp học','phòng học','thư viện','giảng đường'],cong_truong:['cổng trường','trường đại học','sân trường','trường học','khuôn viên trường'],xuong:['xưởng','nhà máy','kho hàng','xưởng làm việc','xưởng đài loan'],
+ san_nha_que:['sân nhà quê','sân nhà','nhà quê','ngoài sân','sân nhà ở quê','quê nhà','ở quê','về quê','vào sân','ra sân','giữa sân'],nha_que_trong:['trong nhà','phòng khách quê','phòng khách nhà quê','nhà quê, trong nhà','mâm cơm','bữa cơm','trong nhà quê','nhà mẹ'],san_que_mua:['sân nhà quê mưa','sân mưa','sân nhà mưa','ngoài sân mưa'],nha_que_mat_dien:['trong nhà mất điện','nhà mất điện','mất điện','đêm mất điện'],bep_que:['bếp nhà quê','bếp quê nhà','gian bếp nhà quê','bếp quê','bếp lửa nhà quê','gian bếp củi','gian bếp','bếp củi','bếp lửa'],van_phong:['văn phòng','phòng tư vấn','trung tâm tư vấn','trung tâm du học','công ty','phòng họp','phòng phỏng vấn','phòng làm việc'],san_bay:['sân bay','nhà ga sân bay'],may_bay:['máy bay','trên máy bay'],pho_dem:['phố đêm','phố đài loan','chợ đêm','đường phố','phố','ngoài đường','đài bắc'],cua_hang:['cửa hàng tiện lợi','cửa hàng','siêu thị','quán trà sữa'],ga_tau:['ga tàu','sân ga','ga tàu điện','tàu điện','chuyến tàu','bến xe'],lop_hoc:['lớp học','phòng học','thư viện','giảng đường'],cong_truong:['cổng trường','trường đại học','sân trường','trường học','khuôn viên trường'],xuong:['xưởng','nhà máy','kho hàng','xưởng làm việc','xưởng đài loan'],
  phong_giat:['phòng giặt','máy giặt','tiệm giặt','chỗ giặt đồ','nhà giặt'],nha_ba_chu:['nhà bà chủ','nhà bà chủ nhà','nhà chủ nhà','phòng khách','nhà cô chủ'],
- canh_dong:['cánh đồng','ruộng lúa','đồng lúa','ngoài đồng','đường làng'],phong_tro:['phòng trọ','ký túc xá','phòng ngủ','căn phòng','nhà trọ','nhà tắm','phòng tắm','trong nhà tắm'],quan_mi:['quán mì','quán ăn','bếp quán','nhà hàng','quán mì bò','quán cơm','quán cà phê','quán'],
+ canh_dong:['cánh đồng','ruộng lúa','đồng lúa','ngoài đồng','đường làng'],phong_tro:['phòng trọ','ký túc xá','nhà trọ','phòng trọ đài loan'],nha_tam_que:['nhà tắm quê','nhà tắm','phòng tắm quê','phòng tắm','trong nhà tắm','chỗ tắm','nhà vệ sinh','phòng vệ sinh','buồng tắm'],phong_ngu_que:['phòng ngủ quê','phòng ngủ nhà quê','phòng ngủ','buồng ngủ','trước giờ ngủ','phòng ngủ của bà','phòng ngủ của mẹ'],quan_mi:['quán mì','quán ăn','bếp quán','nhà hàng','quán mì bò','quán cơm','quán cà phê','quán'],
  lang_da:['làng cổ','đầu làng','cổng làng','làng quê','trong làng','ngôi làng'],ngo_lang:['ngõ làng','ngõ nhỏ','trong ngõ','đầu ngõ','ngoài ngõ','ngõ'],truong_lang:['trường làng','trường quê','sân trường làng'],bo_de:['bờ đê','trên đê','đê làng'],gieng_nuoc:['giếng nước','bên giếng','giếng làng'],ruong_lua:['ruộng lúa','bờ ruộng','ngoài ruộng'],goc_da:['gốc đa','cây đa','dưới gốc đa'],cau_ao:['cầu ao','bờ ao làng'],nha_tranh:['nhà tranh','túp lều','căn nhà tranh','sân nhà tranh','lều tranh'],trong_nha_tranh:['trong nhà tranh','bếp lửa','trong lều','trong túp lều','bếp xưa'],rung_than:['rừng thần','rừng','khu rừng','rừng sâu','trong rừng'],ao_sen:['ao sen','đầm sen','bờ ao','ao'],ben_song:['bến sông','bờ sông','dòng sông','sông'],cho_que:['chợ quê','phiên chợ','chợ'],cung_vua:['cung vua','ngai vàng','trong cung','đại điện','hoàng cung'],san_rong:['sân rồng','trước cung điện','cung điện','sân đình','kinh thành','lễ hội'],hang_kho_bau:['hang kho báu','hang đá','hang động','hang','kho báu'],thuy_cung:['thủy cung','long cung','dưới biển','dưới nước','đáy biển'],nui_tien:['núi tiên','trên núi','cõi tiên','thiên đình','trên mây','đỉnh núi','tiên giới']};
-const NOI_GAN={'bệnh viện':'van_phong','phòng bệnh':'van_phong','ngân hàng':'van_phong','khách sạn':'van_phong','biệt thự':'nha_ba_chu','công trường':'xuong','xóm trọ':'phong_tro','sân thượng':'pho_dem','công viên':'cong_truong','hầm xe':'xuong','xe khách':'may_bay','taxi':'pho_dem','ô tô':'pho_dem','nhà vệ sinh':'phong_tro','vườn':'san_nha_que','biển':'ben_song','suối':'ben_song','đền':'lang_da','chùa':'lang_da','miếu':'lang_da'};
-const AMB={ngo_lang:'que',truong_lang:'que',bo_de:'que',gieng_nuoc:'que',ruong_lua:'que',goc_da:'que',cau_ao:'que',san_nha_que:'que',san_que_mua:'mua',nha_que_mat_dien:'dem',bep_que:'bep',canh_dong:'que',lang_da:'que',nha_tranh:'que',ao_sen:'que',ben_song:'que',rung_than:'dem',nui_tien:'que',san_bay:'san_bay',may_bay:'may_bay',pho_dem:'pho',cho_que:'pho',ga_tau:'pho',cong_truong:'que',xuong:'xuong',quan_mi:'bep',phong_tro:'mua',phong_giat:'xuong',trong_nha_tranh:'dem'};
+const NOI_GAN={'bệnh viện':'van_phong','phòng bệnh':'van_phong','ngân hàng':'van_phong','khách sạn':'van_phong','biệt thự':'nha_ba_chu','công trường':'xuong','xóm trọ':'phong_tro','sân thượng':'pho_dem','công viên':'cong_truong','hầm xe':'xuong','xe khách':'may_bay','taxi':'pho_dem','ô tô':'pho_dem','vườn':'san_nha_que','biển':'ben_song','suối':'ben_song','đền':'lang_da','chùa':'lang_da','miếu':'lang_da'};
+const AMB={ngo_lang:'que',truong_lang:'que',bo_de:'que',gieng_nuoc:'que',ruong_lua:'que',goc_da:'que',cau_ao:'que',san_nha_que:'que',san_que_mua:'mua',nha_que_mat_dien:'dem',bep_que:'bep',canh_dong:'que',lang_da:'que',nha_tranh:'que',ao_sen:'que',ben_song:'que',rung_than:'dem',nui_tien:'que',san_bay:'san_bay',may_bay:'may_bay',pho_dem:'pho',cho_que:'pho',ga_tau:'pho',cong_truong:'que',xuong:'xuong',quan_mi:'bep',phong_tro:'mua',nha_tam_que:'nuoc',phong_ngu_que:'dem',phong_giat:'xuong',trong_nha_tranh:'dem'};
 function timNoi(s){s=bo(s);if(KHO[s])return{id:s};let b=null,d=0;for(const[id,L]of Object.entries(NOI_))for(const n of[bo(KHO[id].ten),...L])if(n.length>d&&coTu(s,n)){d=n.length;b=id;}if(b)return{id:b};for(const[n,id]of Object.entries(NOI_GAN))if(coTu(s,n))return{id,gan:n};return null;}
 const timBuoi=(s,id)=>{s=bo(s);const w=/đêm|tối|khuya/.test(s)?'dem':/chiều|hoàng hôn/.test(s)?'chieu':/sáng|trưa|ban ngày|bình minh/.test(s)?'sang':null,B=KHO[id].buoi;return w&&B.includes(w)?w:B[0];};
 // đoán nét mặt, cử chỉ từ lời khi kịch bản không ghi
@@ -37,6 +37,7 @@ function loaiTuMoTa(ten,mo){
  if(/^(mẹ|má)(?=\s|$)/.test(bo(ten)))return'me';
  if(/^(bố|ba|cha)(?=\s|$)/.test(bo(ten)))return que?'bo_teo':'bo';
  if(/bác sĩ|thần y/.test(s))return'bac_si';
+ if(/^(sún|tí|tèo|tũn|bống|mít|khánh)(?=$|\s)/.test(bo(ten))&&!/bố|mẹ|bà|ông/.test(bo(ten)))return bo(ten).startsWith('sún')?'be_sun':/bống|mít/.test(bo(ten))?'be_gai':'be_trai_que';
  if(/cô gái|nữ thanh niên|thanh niên nữ/.test(s))return'nu';
  if(/chàng trai|nam thanh niên|thanh niên nam/.test(s))return'nam';
  if(/cô giáo/.test(s))return que?'co_giao_tre':'co_giao';
@@ -51,13 +52,16 @@ function loaiTuMoTa(ten,mo){
 function chuanTuDo(s){
  const D=s.split(/\r?\n/);
  const laThoai=l=>{l=l.trim().replace(/^(?:[-•*]\s+)/,'');if(/^\[/.test(l))return null;const m=l.match(/^([^:("]{1,30}?)\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/);
-   return m&&!META_TD.test(l)&&!LENH.test(l)&&!/^(cảnh|phân cảnh)\b/i.test(l)&&m[1].split(/\s+/).length<=4?m:null;};
+   return m&&!META_TD.test(l)&&!LENH.test(l)&&!/^(cảnh|phân cảnh|âm thanh|tiếng động|sfx|nhạc nền|hiệu ứng)\b/i.test(l)&&m[1].split(/\s+/).length<=4?m:null;};
  const coThoai=D.some(l=>laThoai(l)||/^\s*[-–]\s*\S/.test(l)&&/["“]/.test(l));
  // khai báo nhân vật + người nói
  const khai={},speakers=[];
  let trongNV=false;
+ const daoCuKhai=[];
  for(const raw of D){const l=raw.trim().replace(/^(?:[-•*]\s+)/,'');if(!l)continue;
   if(/^(tuyến nhân vật|nhân vật|dàn nhân vật|danh sách nhân vật|nhân vật chính)\s*:?\s*$/i.test(l)){trongNV=true;continue;}
+  let mNV;if(mNV=l.match(/^(?:nhân vật|dàn nhân vật|nhân vật chính)\s*:\s*(.+)$/i)){for(const phan of mNV[1].split(/[,;]/)){const ten=phan.trim().replace(/\s*\d+\s*tuổi.*$/,'').replace(/\s*[-–—].*$/,'').trim();if(ten&&ten.split(/\s+/).length<=4&&!khai[ten])khai[ten]=loaiTuMoTa(ten,phan);}continue;}
+  let mDC;if(mDC=l.match(/^đạo cụ(?: chính)?\s*:\s*(.+)$/i)){for(const phan of mDC[1].split(/[,;]/)){const t=phan.trim().replace(/\([^)]*\)/g,'').trim();if(t)daoCuKhai.push(t);}continue;}
   if(META_TD.test(l))continue; // Thể loại/Bối cảnh/Đạo cụ chính... không bao giờ là nhân vật
   const mKhai=l.match(/^([A-ZÀ-Ỹ][^:(\-–—]{0,28}?)\s*(?:\(([^)]*)\)|[-–—:]\s*(.+))$/);
   if(mKhai&&(trongNV||/\d+\s*tuổi/.test(l))&&!/^(cảnh|phân cảnh|ngoại|nội|int|ext)\b/i.test(l)){
@@ -70,23 +74,30 @@ function chuanTuDo(s){
  const KIN_TD=[['mẹ','me'],['má','me'],['bố','bo'],['cha','bo'],['bà','ba'],['ông','ong'],['chị','chi_gai_que'],['anh','ban_nam'],['chú','chu_hang_xom'],['cô','co_hang_xom'],['dì','co_hang_xom'],['bác','chu_hang_xom'],['con','be_trai'],['cháu','be_trai']];
  const nguoiTrong=(txt,tru)=>{const x=' '+bo(txt)+' ',R=[];
   for(const ten of tenDs)if(ten!==tru&&coTu(x,bo(ten)))R.push([x.indexOf(' '+bo(ten)+' '),ten]);
+  for(const ten of tenDs){const cuoi=bo(ten).split(' ').pop(),cung=tenDs.filter(t=>bo(t).split(' ').pop()===cuoi);if(ten!==tru&&cuoi.length>1&&(cung.length===1||/^(cu|bé|nhóc) /.test(bo(ten)))&&coTu(x,cuoi)&&!R.some(y=>y[1]===ten))R.push([x.indexOf(' '+cuoi+' '),ten]);}
   for(const[w,v]of KIN_TD)if(coTu(x,w)){const t=tenDs.find(t=>t!==tru&&(khai[t]===v||(v==='ba'&&khai[t]==='ba_tu')||bo(t)===w||bo(t).startsWith(w+' ')));if(t&&!R.some(y=>y[1]===t))R.push([x.indexOf(' '+w+' '),t]);}
   return R.sort((a,b)=>a[0]-b[0]).map(y=>y[1]);};
- const DONG=/chạy|đi |bước|vào |ra |tới|theo|ôm|cầm|bưng|bê|đưa|trao|múc|rót|nấu|nhóm|thổi|nướng|rửa|quét|ngồi|đứng|nằm|ngủ|cúi|vuốt|nắm tay|dắt|đạp xe|thả diều|gánh|nhặt|ăn |uống|bật|mở|đóng|thắp|xếp|gom|phơi|giặt|chẻ|hái|trồng|tưới|đánh|tát|khóc|cười|vẫy|chỉ|kéo|đẩy|leo|trèo|bơi|tắm|học|viết|đọc|chơi|nhảy|quỳ|lạy|chắp tay|lau|dụi|gọi điện|xem điện thoại|nhắn tin/;
+ const DONG=/chạy|đi |bước|vào |ra |tới|theo|ôm|cầm|bưng|bê|đưa|trao|múc|rót|nấu|nhóm|thổi|nướng|rửa|quét|ngồi|đứng|nằm|ngủ|cúi|vuốt|nắm tay|dắt|đạp xe|thả diều|gánh|nhặt|ăn |uống|bật|mở|đóng|thắp|xếp|gom|phơi|giặt|chẻ|hái|trồng|tưới|đánh|tát|khóc|cười|vẫy|chỉ|kéo|đẩy|leo|trèo|bơi|tắm|học|viết|đọc|chơi|nhảy|quỳ|lạy|chắp tay|lau|dụi|gọi điện|xem điện thoại|nhắn tin|chống nạnh|dội|kỳ lưng|quấn|chui|ngửi|hít|đeo|ngoái|vẫy tay|run|ôm vai|khoác vai|hơ tay|pha nước|múc nước|run cầm cập/;
  const R=[];let noiHien=null,nguoiCanh=[],chuCu=null,boiCanh=null,daCanh=false;
  const tenNoi=id=>NOI_[id]?NOI_[id][0]:id;
- const moCanh=(id,txt,nguoi)=>{if(id===noiHien&&daCanh)return;noiHien=id;daCanh=true;
+ const moCanh=(id,txt,nguoi,tenLa)=>{if(!tenLa&&id===noiHien&&daCanh)return;noiHien=tenLa?('la:'+tenLa):id;daCanh=true;
    const bu=/đêm|tối|khuya/.test(bo(txt))?', đêm':/chiều|hoàng hôn/.test(bo(txt))?', chiều':/sáng|bình minh/.test(bo(txt))?', sáng':'';
    const ds=nguoi&&nguoi.length?nguoi:nguoiCanh;
-   R.push(`CẢNH: ${tenNoi(id)}${bu}${ds.length?' | '+ds.join('; '):''}`);};
+   R.push(`CẢNH: ${tenLa||tenNoi(id)}${tenLa?'':bu}${ds.length?' | '+ds.join('; '):''}`);};
+ const MANH_NOI=/^(nhà tắm|phòng tắm|phòng ngủ|sau khi tắm|trước giờ ngủ|sáng hôm sau|tối hôm đó|hôm sau|trong nhà|ngoài sân|sân nhà|bếp nhà|hơi nước|mù mịt|gió mùa|đèn dầu|mâm cơm|ngõ làng|bếp lửa)(\s|$)/;
  const hanhDong=(txt)=>{ // mô tả -> [Tên: hành động] từng mệnh đề
    for(const cau of txt.split(/(?<=[.!?…])\s+/)){
     for(let md of cau.split(/,\s*/)){md=md.trim().replace(/[.!?…]+$/,'');if(md.length<3)continue;
+     if(MANH_NOI.test(bo(md))&&!nguoiTrong(md).length)continue; // mảnh tiêu đề cảnh, không phải cử chỉ
+     // tên riêng chưa khai đứng đầu mệnh đề + động từ: nhân vật mới (Sún chạy tới...)
+     let mTen=md.match(/^(\p{Lu}[\p{L}]+(?: \p{Lu}[\p{L}]+)?)\s+(chạy|đi|bước|ôm|ngồi|đứng|nằm|ngửi|vẫy|nhảy|cười|khóc|ăn|uống|cầm|bưng|đưa|kéo|đẩy|leo|trèo|bơi|tắm|học|chơi|dắt|đạp|thả|gánh|quét|rửa|nấu|nhặt|hít|run|ngoái|đeo|quấn|chui|múc|dội|kỳ)\b/u);
+     if(mTen&&!khai[mTen[1]]&&!tenDs.some(t=>bo(t).split(' ').pop()===bo(mTen[1]))&&!/^(Cả|Mọi|Sáng|Tối|Đêm|Chiều|Trời|Gió|Mưa|Nước|Bếp|Sân|Nhà|Phòng|Ngõ|Trong|Ngoài|Sau|Trước|Khi|Lúc|Rồi|Thế|Hôm|Âm|Tiếng)$/.test(mTen[1])){khai[mTen[1]]=loaiTuMoTa(mTen[1],md);tenDs.push(mTen[1]);}
+     if(/^(cả nhà|mọi người|cả gia đình)/.test(bo(md))&&DONG.test(bo(md))){for(const t of tenDs.filter(x=>!(VAI[khai[x]]||{}).thu)){R.push(`[${t}: ${md}]`);if(!nguoiCanh.includes(t))nguoiCanh=[...nguoiCanh,t];}continue;}
      const ng=nguoiTrong(md);let chu=ng[0]||null;
-     if(chuCu&&DONG.test(bo(md))&&bo(md).indexOf(bo(chu||''))!==0&&/^(cầm|bưng|bê|đưa|trao|chạy|đi|bước|ôm|ngồi|đứng|nắm|vuốt|bật|mở|đóng|ăn|uống|rửa|quét|nấu|dắt)/.test(bo(md)))chu=chuCu;
-     if(!chu&&chuCu&&DONG.test(bo(md)))chu=chuCu;
+     const batDong=/^(cầm|bưng|bê|đưa|trao|chạy|đi|bước|ôm|ngồi|đứng|nắm|vuốt|bật|mở|đóng|ăn|uống|rửa|quét|nấu|dắt|quấn|chui|ngửi|hít|đeo|ngoái|vẫy|run|múc|dội|kỳ|chống|pha|hơ|khoác|nằm|ngủ|cúi|nhảy|cười|khóc)/.test(bo(md));
+     if(chuCu&&batDong&&(!chu||bo(md).indexOf(bo(chu))>0))chu=chuCu;
      if(chu)chuCu=chu;
-     if(chu&&DONG.test(bo(md)))R.push(`[${chu}: ${md}]`);}}};
+     if(chu&&DONG.test(bo(md))){R.push(`[${chu}: ${md}]`);if(!nguoiCanh.includes(chu))nguoiCanh=[...nguoiCanh,chu];}}}};
  const locDauCau=(txt)=>{ // địa điểm mở đầu câu/mô tả mới đổi cảnh, nhắc giữa chừng thì không
    const dau=bo(txt).slice(0,64);
    if(!/^(sáng|trưa|chiều|tối|đêm|buổi|ngoài|trong|ở|tại|trên|dưới|bên|trước|sau|khi|lúc|rồi|thế là|hôm)/.test(dau)&&!timNoi(dau.split(',')[0]))return null;
@@ -98,15 +109,17 @@ function chuanTuDo(s){
     if(mKhai&&khai[mKhai[1].trim()]&&!/^(ngoại|nội|cảnh|phân cảnh)\b/i.test(l))continue;trongNV=false;}
   let m;
   if(m=l.match(/^(?:tập\s*\d+|tiêu đề|tên phim)\s*[:\-–]\s*(.+)/i)){R.push('TÊN: '+m[1].trim());continue;}
-  if(m=l.match(/^bối cảnh\s*[:\-–]\s*(.+)/i)){const q=timNoi(m[1]);if(q&&!q.gan)boiCanh=q.id;continue;}
+  if(m=l.match(/^bối cảnh\s*[:\-–]\s*(.+)/i)){const q=timNoi(m[1]);if(q&&!q.gan)boiCanh=q.id;else R.push('CẢNH: '+m[1].split(/[,|]/)[0].trim());continue;}
+  if(m=l.match(/^\(?\s*(?:âm thanh|tiếng động|sfx|hiệu ứng)\s*:\s*([^)]+)\)?\.?$/i)){R.push('TIẾNG: '+m[1].trim());continue;}
+  if(/^đạo cụ(?: chính)?\s*:/i.test(l))continue;
   if(META_TD.test(l))continue;
   if(LENH.test(l)&&!/^cảnh\s*\d+\s*[:.]/i.test(l)){R.push(l);if(/^cảnh\s*:/i.test(l))daCanh=true;continue;}
   if(/^\[.*\]$/.test(l)){R.push(l);continue;}
   if(m=l.match(/^(?:cảnh|phân cảnh)\s*(?:\d+)?\s*[:\-–.]\s*(.+)/i)||l.match(/^(?:ngoại|nội|int|ext)(?:\s*\/\s*(?:ngoại|nội))?\s*[.\-–—:]\s*(.+)$/i)){
     const desc=m[1],q=timNoi(desc),id=q&&!q.gan?q.id:boiCanh||'san_nha_que';
-    const nguoi=/cả nhà|mọi người/.test(bo(desc))?tenDs:nguoiTrong(desc);
-    if(nguoi.length)nguoiCanh=nguoi;
-    noiHien=null;moCanh(id,desc,nguoiCanh);if(coThoai)hanhDong(desc);continue;}
+    const nguoi=/cả nhà|mọi người/.test(bo(desc))?tenDs.filter(t=>!(VAI[khai[t]]||{}).thu):nguoiTrong(desc);
+    nguoiCanh=nguoi;chuCu=null; // cảnh mới: người của cảnh trước không tự theo sang
+    noiHien=null;moCanh(id,desc,nguoiCanh,q&&!q.gan?null:desc.split(/[,|]/)[0].trim());if(coThoai)hanhDong(desc);continue;}
   const mT=laThoai(l);
   if(mT&&!daCanh&&khai[mT[1].trim()]&&/tuổi|bé trai|bé gái|mẹ quê|bố quê|bà nội|ông nội|thiếu niên|học sinh|tính cách|ngoại hình/i.test(mT[3]))continue; // dòng giới thiệu nhân vật, không phải thoại
   if(mT){if(!daCanh&&boiCanh)moCanh(boiCanh,'',tenDs);
@@ -117,16 +130,17 @@ function chuanTuDo(s){
   if(/^\[?\s*(hết|kết thúc|the end)\b/i.test(l))continue;
   if(m=l.match(/^\((.+)\)\.?$/)){const t=m[1].trim();
     if(/^(âm thanh|tiếng)/i.test(t))R.push('TIẾNG: '+t.replace(/^(âm thanh|tiếng động)\s*:\s*/i,''));
-    else{const nguoi=/cả nhà|mọi người/.test(bo(t))?tenDs:nguoiTrong(t);if(nguoi.length)nguoiCanh=[...new Set([...nguoiCanh,...nguoi])];if(!daCanh&&boiCanh)moCanh(boiCanh,t,nguoiCanh);if(/chó|mèo|heo|lợn|gà|chim/.test(bo(t))){const ten=/chó mực/.test(bo(t))?'Chó mực':/con chó|chó/.test(bo(t))?'Chó nhà':/mèo/.test(bo(t))?'Mèo nhà':'Thú nuôi';if(!khai[ten]){khai[ten]=loaiTuMoTa(ten,t);tenDs.push(ten);}R.push('['+ten+': '+t+']');}else hanhDong(t);}continue;}
+    else{const nguoi=/cả nhà|mọi người/.test(bo(t))?tenDs.filter(x=>!(VAI[khai[x]]||{}).thu):nguoiTrong(t);if(nguoi.length)nguoiCanh=[...new Set([...nguoiCanh,...nguoi])];if(!daCanh&&boiCanh)moCanh(boiCanh,t,nguoiCanh);if(/chó|mèo|heo|lợn|gà|chim/.test(bo(t))){const ten=/chó mực/.test(bo(t))?'Chó mực':/con chó|chó/.test(bo(t))?'Chó nhà':/mèo/.test(bo(t))?'Mèo nhà':'Thú nuôi';if(!khai[ten]){khai[ten]=loaiTuMoTa(ten,t);tenDs.push(ten);}R.push('['+ten+': '+t+']');}else hanhDong(t);}continue;}
   if(m=l.match(/^(?:âm thanh|tiếng động|sfx)\s*:\s*(.+)$/i)){R.push('TIẾNG: '+m[1]);continue;}
   if(!coThoai){R.push(l);continue;} // truyện kể: giữ nguyên cho tuChia
   // dòng mô tả tự do: đổi cảnh nếu mở đầu bằng địa điểm/thời gian, còn lại diễn hành động
-  const loc=locDauCau(l),nguoi=/cả nhà|mọi người/.test(bo(l))?tenDs:nguoiTrong(l);
+  const loc=locDauCau(l),nguoi=/cả nhà|mọi người/.test(bo(l))?tenDs.filter(x=>!(VAI[khai[x]]||{}).thu):nguoiTrong(l);
   if(loc&&loc!==noiHien){if(nguoi.length)nguoiCanh=nguoi;moCanh(loc,l,nguoiCanh);}
   else if(nguoi.length)nguoiCanh=[...new Set([...nguoiCanh,...nguoi])];
   if(!daCanh&&boiCanh)moCanh(boiCanh,l,nguoiCanh);
   hanhDong(l);}
  // dòng VAI cho nhân vật đã nhận diện, chèn sau TÊN nếu có
+ if(daoCuKhai.length)R.push('ĐẠO CỤ: '+daoCuKhai.join(', '));
  const vaiLines=tenDs.map(t=>`VAI: ${t} = ${(VAI[khai[t]]||{}).ten||khai[t]}`);
  const iTen=R.findIndex(x=>/^TÊN\s*:/i.test(x));
  R.splice(iTen>=0?iTen+1:0,0,...vaiLines);
@@ -214,7 +228,7 @@ function docKB(s,o={}){
   const chon=thuTu.find(x=>!da.has(x)&&!G_KE.includes(x))||thuTu[0];giong[t]=chon;
   giongMeta[t]={giong:chon,nu:!!v.nu,tuoi,cao:{be:2,thieu:1,thanh:0,trung:-1,gia:-2}[tuoi],toc:{be:1.06,thieu:1.03,thanh:1,trung:.97,gia:.92}[tuoi]};return chon;};
  const THAY=[['nam','ban_nam','ban_nam2','tong_tai','tu_van'],['nu','ban_nu','ban_nu2','y_ta','co_giao'],['be_trai','be_trai_que','be_sun'],['be_gai','em_be_hang_xom'],['ba','ba_tu'],['ong','ong_noi'],['bo','bo_teo','chu_hang_xom','thay_giao'],['me','me_ngheo','co_hang_xom','ba_chu'],['chi_gai_que','ban_lua','ban_nu'],['trai_ngheo','hoang_tu','linh'],['co_tam','co_cam','cong_chua']],doiKieu=(m,t)=>{const da=Object.entries(vai).filter(([k])=>k!==t).map(x=>x[1]);if(!da.includes(m))return m;const L=THAY.find(L=>L.includes(m));return L&&L.find(x=>!da.includes(x))||m;};
- const thieu=(loai,ten)=>{ten=ten.normalize('NFC').toLowerCase().trim();const bu=loai==='canh'?(/đêm|tối/.test(ten)?'đêm':/chiều|hoàng hôn/.test(ten)?'chiều':'sáng'):'';ten=ten.replace(/[,.]?\s*(ban )?(sáng|trưa|chiều|tối|đêm|đêm mưa|ban ngày|hoàng hôn)(?=$|,).*$/,'').replace(/[(),"]/g,' ').replace(/\s+/g,' ').trim().slice(0,40);if(/^(tóc|nạnh|cao|thấp|vẻ|ra vẻ|từng trải|chặt|chân|tay|đầu|mặt|người|dáng|giọng|tuổi|liên minh|sụp đổ|chiến trường|hơi nước|mù mịt|âm thanh|tiếng|cầm|ôm|kéo|khoác)(\s|$)/.test(ten))return;if(loai==='do'&&(ten.split(/\s+/).length>4||/chạy|biến|ra vẻ|sụp đổ|tràn|đầy ắp|mù mịt/.test(ten)))return;if(ten.length>1&&!kb.thieu.some(x=>x.ten===ten&&x.loai===loai))kb.thieu.push({loai,ten,bu});},gan=(o,g)=>{for(const k of['do','doc','kinh','non','sac','tuoi','nhac','thu'])if(g[k]!==undefined)o[k]=g[k];(g.thieu||[]).forEach(t=>thieu('do',t));return o;};
+ const thieu=(loai,ten)=>{ten=ten.normalize('NFC').toLowerCase().trim();const bu=loai==='canh'?(/đêm|tối/.test(ten)?'đêm':/chiều|hoàng hôn/.test(ten)?'chiều':'sáng'):'';ten=ten.replace(/[,.]?\s*(ban )?(sáng|trưa|chiều|tối|đêm|đêm mưa|ban ngày|hoàng hôn)(?=$|,).*$/,'').replace(/[(),"]/g,' ').replace(/\s+/g,' ').trim().slice(0,40);if(/^(tóc|nạnh|cao|thấp|vẻ|ra vẻ|từng trải|chặt|chân|tay|đầu|mặt|người|dáng|giọng|tuổi|liên minh|sụp đổ|chiến trường|hơi nước|mù mịt|âm thanh|tiếng|cầm|ôm|kéo|khoác)(\s|$)/.test(ten))return;if(loai==='do'&&(ten.split(/\s+/).length>4||/chạy|biến|ra vẻ|sụp đổ|tràn|đầy ắp|mù mịt|bước vào|bước ra|đi vào|đi ra|nhẹ tay|cho (cu |bé |anh |chị |em |mẹ|bố|bà|ông)|^(nước|sún|tèo|mẹ|bố|bà|ông|anh|chị|em)$/.test(ten)||Object.keys(kb.vai||{}).some(v=>bo(v)===ten)))return;if(ten.length>1&&!kb.thieu.some(x=>x.ten===ten&&x.loai===loai))kb.thieu.push({loai,ten,bu});},gan=(o,g)=>{for(const k of['do','doc','kinh','non','sac','tuoi','nhac','thu'])if(g[k]!==undefined)o[k]=g[k];(g.thieu||[]).forEach(t=>thieu('do',t));return o;};
  const lay=t=>{t=sachTen(t);t=BI[bo(t)]||t;const k=Object.keys(vai).find(x=>bo(x)===bo(t));if(k)return k;let m=timVai(t);if(!m){bao(`chưa biết "${t}" là ai, tạm dùng Bạn nam. Thêm dòng VAI: ${t} = kiểu nhân vật`);m='ban_nam';}vai[t]=doiKieu(m,t);return t;};
  const tach=t=>t.split(/;|,(?![^(]*\))/).map(p=>p.match(/^\s*([^(]+?)\s*(?:\((.*)\))?\s*$/)).filter(Boolean).map(z=>{const g=docNgoac(z[2]);if(g.la.length)bao(`chưa có cử chỉ "${g.la.join(', ')}", bỏ qua`);return gan({ten:lay(z[1]),e:g.e,cu:g.cu,tx:z[2]||''},g);});
  const laThu=t=>!!(VAI[vai[t]]||{}).thu,loaiThu=t=>(VAI[vai[t]]||{}).thu;
@@ -237,6 +251,8 @@ function docKB(s,o={}){
   else if(m=l.match(/^CÓ\s*:\s*(.+)/i))tach(m[1]).forEach(p=>{canh().ds.push(p.ten);if(p.e||p.cu.length)c.muc.push({k:'lam',...p});});
   else if(m=l.match(/^(VÀO|RA)\s*:\s*(.+)/i))tach(m[2]).forEach(p=>them({k:bo(m[1])==='ra'?'ra':'vao',...p}));
   else if(m=l.match(/^TIẾNG\s*:\s*(.+)/i)){if(/nhạc|bếp lửa/.test(bo(m[1])))kb.nhac='nhe_nhang';them({k:'tieng',s:m[1]});}
+  else if(m=l.match(/^\(?\s*(?:Âm thanh|Tiếng động|SFX|Hiệu ứng)\s*:\s*([^)]+)\)?\.?$/i))them({k:'tieng',s:m[1].trim()});
+  else if(m=l.match(/^ĐẠO CỤ(?: chính)?\s*:\s*(.+)/i)){for(const t of m[1].split(/[,;]/)){const x=t.trim().replace(/\([^)]*\)/g,'').trim();if(x&&!timDo(x))thieu('do',x);}}
   else if(m=l.match(/^(?:CHỮ|DẤU)\s*:\s*(.+)/i))them({k:'chu',s:m[1]});else if(m=l.match(/^XOÁY\s*:\s*(.+)/i))them({k:'xoay',s:m[1]});
   else if(m=l.match(/^KẾT\s*:\s*(.+)/i))them({k:'ket',s:m[1].split('|').map(x=>x.trim()).filter(Boolean)});
   else if(m=l.match(/^NGHĨ\s*(?:\(([^)]*)\))?\s*:\s*(.+)/i))them({k:'nghi',ten:m[1]?lay(m[1]):null,s:m[2]});
@@ -295,7 +311,7 @@ let KB_,TL_,ENV_=[];const ENVs=t=>{const i=t*60,a=i|0;return tr(ENV_[a]||0,ENV_[
 const RONG=1080;
 // tìm chỗ đứng trống trong cảnh
 function choDung(S,n){const thu=S.thu||[0,0,3],[,X,Z]=thu,V=(S.vat||[]).filter(([a,b])=>b[1]>.12&&a[1]<1.5&&(b[0]-a[0])<5),cz=(S.cam&&S.cam.z)??-1,f=(S.cam&&S.cam.f)||1330;const dung_=(x,z,r=.24)=>{let p=0;for(const[a,b]of V){const dx=Math.max(a[0]-x,0,x-b[0]),dz=Math.max(a[2]-z,0,z-b[2]),q=Math.hypot(dx,dz);if(q<r)p+=6+(r-q)*20;}for(const[a,b]of V)if(b[1]>.75&&b[2]<z&&a[2]>cz+.5){const k=(z-cz)/((a[2]+b[2])/2-cz),l=cz===0?0:0,x0=a[0]*k,x1=b[0]*k;if(x>x0-.12&&x<x1+.12)p+=5;}return p;};
- const kc=(n===1?0:n===2?1.02:n===3?.86:n===4?.68:n===5?.56:.48)*(W>H?1.45:1);let best=null;for(let cx=-1;cx<=1.01;cx+=.1)for(let dz=-.5;dz<=.51;dz+=.1){const P=[];let c=Math.abs(cx-(n===1?X:X*.4))*1.3+Math.abs(dz)*1.2;for(let i=0;i<n;i++){const x=cx+(i-(n-1)/2)*kc,z0=Z+dz+(n===3&&i===1?.22:n>3?(i%2?.20:0):0);let b=null;for(const e of[0,.2,-.2,.4]){const q=dung_(x,z0+e)+Math.abs(e)*2;if(!b||q<b[0])b=[q,z0+e];}const ria=(b[1]-cz)*W/2/f*.98-.36;if(Math.abs(x)>ria)c+=(Math.abs(x)-ria)*14;c+=b[0];P.push({x,z:b[1]});}if(!best||c<best[0])best=[c,P];}
+ const kc=(n===1?0:n===2?1.02:n===3?.86:n===4?.68:n===5?.56:n===6?.48:.42)*(W>H?1.45:1);let best=null;for(let cx=-1;cx<=1.01;cx+=.1)for(let dz=-.5;dz<=.51;dz+=.1){const P=[];let c=Math.abs(cx-(n===1?X:X*.4))*1.3+Math.abs(dz)*1.2;for(let i=0;i<n;i++){const x=cx+(i-(n-1)/2)*kc,z0=Z+dz+(n===3&&i===1?.22:n>3?(i%2?.20:0):0);let b=null;for(const e of[0,.2,-.2,.4]){const q=dung_(x,z0+e)+Math.abs(e)*2;if(!b||q<b[0])b=[q,z0+e];}const ria=(b[1]-cz)*W/2/f*.98-.36;if(Math.abs(x)>ria)c+=(Math.abs(x)-ria)*14;c+=b[0];P.push({x,z:b[1]});}if(!best||c<best[0])best=[c,P];}
  // khoảng đi ngang được
  return best[1].map(p=>{const di_=s=>{let d=0;while(d<1.5&&dung_(p.x+s*(d+.1),p.z,.2)<.5)d+=.1;return p.x+s*d;};const ria=(p.z-cz)*W/2/f*.9-.30;return{...p,tr:Math.min(p.x,Math.max(-ria,di_(-1))),ph:Math.max(p.x,Math.min(ria,di_(1)))};});}
 const CANH_={};function layCanh(id,b){const k=id+':'+b;if(CANH_[k]){CANH_[k].dung_=performance.now();return CANH_[k];}const L=Object.entries(CANH_);if(L.length>=3){const[x,S]=L.sort((a,b)=>a[1].dung_-b[1].dung_)[0],g=S.P.g;for(const q of[S.P.tC,S.P.tN,S.P.tA])g.deleteTexture(q);g.deleteFramebuffer(S.P.fb);g.deleteVertexArray(S.P.vao);g.deleteProgram(S.P.p);g.deleteProgram(S.P.e);delete CANH_[x];}const S=moCanh(id,b);S.dung_=performance.now();return CANH_[k]=S;}
@@ -311,15 +327,15 @@ function aiDeo(s,T,ke){const f=x=>x.normalize('NFC').toLowerCase().replace(/[^\p
 const LAY=x=>{const o={};for(const k of['do','doc','kinh','non'])if(x[k]!==undefined)o[k]=x[k];return o;};
 // Cử chỉ theo cảm xúc + hành động nhắc trong lời thoại: người nói không đứng im như tranh.
 const CU_CAM={het:['giơ tay','vỗ tay'],ngac:['giật mình','che miệng'],gian:['chống nạnh','chỉ tay'],vua:['chống nạnh','chỉ tay'],cuoi:['che miệng','vỗ tay'],buon:['thở dài','cúi chào'],khoc:['lau nước mắt','che miệng'],lanh:['khoanh tay','chỉ tay'],n:['đưa tay','gật đầu']};
-const CU_LOI=[['quét sân',/quét sân|quét nhà|phụ .* quét/],['đạp xe',/đạp xe|tập xe|đi xe đạp/],['thả diều',/thả diều|chơi diều/],['gánh',/gánh hàng|gánh nước|quang gánh/],['bê bát',/bưng bát|bê bát|cầm bát|múc chè|rót nước/],['ăn',/ăn chè|ăn khoai|ăn cơm|ăn bánh|ăn đi|uống nước/],['cúi nhặt',/nhặt|cúi xuống|vớt lên/],['đứng dậy',/đứng dậy|đứng lên|bật dậy/],['ngồi',/ngồi xuống|ngồi đây|ngồi đi|ngồi cạnh/],['đưa tay',/đưa đây|đưa cho|đưa đài|bật đài|bật thử|bật lên|mở đài|vặn|thay pin|lắp pin|đóng cửa|đóng chặt|chốt cửa|khóa cửa|cửa nhà tắm|cửa phòng tắm|thắp đèn|cầm rổ|bưng|trao|đắp khăn|đắp chăn|vuốt tóc|xoa đầu|kéo tay/],['làm việc',/gom quần áo|gom đồ|gom áo|gom ngay|gom đây|phụ .* một tay|nấu|dọn|rửa|nhóm bếp|thổi lửa|thổi nhẹ|nướng|nhặt rau|phơi|giặt|chẻ củi|xếp khoai|dắt xe/],['chỉ tay',/kia kìa|chỉ tay|nhìn kìa|đấy đấy/],['ôm',/ôm đài|ôm lấy|ôm chầm|ôm vào|ôm bố|ôm mẹ|nắm tay/],['vẫy tay',/tạm biệt|vẫy tay/],['nhảy mừng',/reo lên|nhảy lên|tỉnh rồi|kêu rồi/],['bước tới',/chạy vào nhà|chạy ra sân|chạy theo|bước vào|đi vào|ra đóng|vào đóng/]];
+const CU_LOI=[['dội nước',/dội nước|dội lên đầu|múc gáo/],['kỳ lưng',/kỳ lưng|chà lưng/],['quấn khăn',/quấn khăn|trùm khăn/],['chui chăn',/chui (vào )?chăn|đắp chăn/],['ngửi áo',/ngửi (cổ )?áo|ngửi ngửi/],['hít hà',/hít hà/],['ôm vai',/ôm vai|khoác vai/],['đeo cặp',/đeo cặp|khoác cặp/],['chống nạnh',/chống nạnh/],['run',/run cầm cập|run rẩy|đứng run/],['vẫy tay',/vẫy tay|ngoái lại vẫy/],['quét sân',/quét sân|quét nhà|phụ .* quét/],['đạp xe',/đạp xe|tập xe|đi xe đạp/],['thả diều',/thả diều|chơi diều/],['gánh',/gánh hàng|gánh nước|quang gánh/],['bê bát',/bưng bát|bê bát|cầm bát|múc chè|rót nước/],['ăn',/ăn chè|ăn khoai|ăn cơm|ăn bánh|ăn đi|uống nước/],['cúi nhặt',/nhặt|cúi xuống|vớt lên/],['đứng dậy',/đứng dậy|đứng lên|bật dậy/],['ngồi',/ngồi xuống|ngồi đây|ngồi đi|ngồi cạnh/],['đưa tay',/đưa đây|đưa cho|đưa đài|bật đài|bật thử|bật lên|mở đài|vặn|thay pin|lắp pin|đóng cửa|đóng chặt|chốt cửa|khóa cửa|cửa nhà tắm|cửa phòng tắm|thắp đèn|cầm rổ|bưng|trao|đắp khăn|đắp chăn|vuốt tóc|xoa đầu|kéo tay/],['làm việc',/gom quần áo|gom đồ|gom áo|gom ngay|gom đây|phụ .* một tay|nấu|dọn|rửa|nhóm bếp|thổi lửa|thổi nhẹ|nướng|nhặt rau|phơi|giặt|chẻ củi|xếp khoai|dắt xe/],['chỉ tay',/kia kìa|chỉ tay|nhìn kìa|đấy đấy/],['ôm',/ôm đài|ôm lấy|ôm chầm|ôm vào|ôm bố|ôm mẹ|nắm tay/],['vẫy tay',/tạm biệt|vẫy tay/],['nhảy mừng',/reo lên|nhảy lên|tỉnh rồi|kêu rồi/],['bước tới',/chạy vào nhà|chạy ra sân|chạy theo|bước vào|đi vào|ra đóng|vào đóng/]];
 // Ai diễn động từ trong lời: người được gọi tên/mệnh lệnh trong câu thì người đó diễn,
 // không phải người nói. Trả {cu, ai} hoặc null.
 const hanhDongLoi=(loi,aiNoi,P)=>{const s=bo(loi||''),m=CU_LOI.find(([,r])=>r.test(s));if(!m)return null;let ai=aiNoi;for(const ten of Object.keys(P)){if(ten===aiNoi)continue;const t=bo(ten);if(new RegExp('(^|[,\\s])'+t+'([,\\s]|$)').test(s)){ai=ten;break;}}return{cu:m[0],ai};};
 const cuTheoCam=(e,loi,dem)=>{const s=bo(loi||''),m=CU_LOI.find(([,r])=>r.test(s));if(m)return[m[0]];const L=CU_CAM[e]||CU_CAM.n;return[L[dem%L.length]];};
 const PHAN_UNG={het:['gật đầu','che miệng'],ngac:['che miệng','giật mình'],gian:['lắc đầu','gật đầu'],vua:['che miệng','lắc đầu'],cuoi:['gật đầu','che miệng'],buon:['gật đầu','thở dài'],khoc:['che miệng','gật đầu'],lanh:['gật đầu','suy nghĩ'],n:['gật đầu','suy nghĩ']};
 function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],noi:[],am:[],phude:[],nguoi:[]};let t=0;const am=(t,ten,to=1)=>tl.am.push({t:Math.max(0,t),ten,to}),ke=kb.kieu==='ke';
- kb.canh.forEach((c,ci)=>{const t0=t,P={},D=KHO[c.id],nhom=ke?null:c.ds.filter(a=>!(VAI[kb.vai[a]]||{}).thu).slice(0,6),thuDs=c.ds.filter(a=>(VAI[kb.vai[a]]||{}).thu),thuEv=[],QUE=/^(me|bo|ba|ong|me_ngheo)$/,maXa=c.ds.find(a=>{const n=NHA[kb.vai[a]];return n&&n!==c.id&&!QUE.test(kb.vai[a])&&c.muc.some(x=>(x.ten===a||x.ai===a)&&DTHOAI(x));}),goi=c.muc.some(x=>(x.cu||[]).includes('gọi điện')||(x.nguoi||[]).some(p=>p.cu.includes('gọi điện')))||c.muc.some(x=>x.hien&&/gọi điện|a ?lô|gọi video/i.test(x.hien)),coQ=c.ds.some(a=>QUE.test(kb.vai[a])),haiNoi=c.hai&&c.hai.id!==c.id?c.hai:goi&&coQ&&c.ds.some(a=>!QUE.test(kb.vai[a]))&&!/que|dong|nha_tranh/.test(c.id)?{id:'nha_que_trong'}:!ke&&maXa&&c.ds.length>1?{id:NHA[kb.vai[maXa]]}:null,benB=a=>!!haiNoi&&(c.hai&&c.hai.id!==c.id?(coQ?QUE.test(kb.vai[a]):a!==c.ds[0]):maXa&&haiNoi.id!=='nha_que_trong'?a===maXa:QUE.test(kb.vai[a]));const them=(a,x)=>P[a]=P[a]||{ten:a,vat:[],kinhT:[[-1,kinh[a]||0]],nonT:[[-1,non[a]||0]],ben:benB(a)?1:0,vai:kb.vai[a]||'nam',s:(a.length*7+a.charCodeAt(0)*3+ci)%19,ev:[],mat:[],hien:[],di:[],noi:[],...x};
-  const xepNhom=L=>{if(haiNoi&&L.length>1&&L.some(a=>benB(a))&&L.some(a=>!benB(a))){xepNhom(L.filter(benB));xepNhom(L.filter(a=>!benB(a)));return;}const n=Math.min(6,L.length),Q=choCua(L.length&&benB(L[0])?haiNoi.id:c.id,Math.max(n,3));L.slice(0,6).forEach((a,i)=>{them(a);if(P[a].cho)return;const da=Object.values(P).filter(q=>q.cho&&q.ben===P[a].ben);let q=Q[i]||Q[0];if(da.length)q=[...Q].sort((u,v)=>Math.min(...da.map(d=>Math.abs(d.cho.x-v.x)))-Math.min(...da.map(d=>Math.abs(d.cho.x-u.x))))[0];P[a].cho={...q};P[a].cho0={...q};P[a].huong=q.x<-.05?-.52:q.x>.05?.52:0;});};
+ kb.canh.forEach((c,ci)=>{const t0=t,P={},D=KHO[c.id],nhom=ke?null:c.ds.filter(a=>!(VAI[kb.vai[a]]||{}).thu).slice(0,8),thuDs=c.ds.filter(a=>(VAI[kb.vai[a]]||{}).thu),thuEv=[],QUE=/^(me|bo|ba|ong|me_ngheo)$/,maXa=c.ds.find(a=>{const n=NHA[kb.vai[a]];return n&&n!==c.id&&!QUE.test(kb.vai[a])&&c.muc.some(x=>(x.ten===a||x.ai===a)&&DTHOAI(x));}),goi=c.muc.some(x=>(x.cu||[]).includes('gọi điện')||(x.nguoi||[]).some(p=>p.cu.includes('gọi điện')))||c.muc.some(x=>x.hien&&/gọi điện|a ?lô|gọi video/i.test(x.hien)),coQ=c.ds.some(a=>QUE.test(kb.vai[a])),haiNoi=c.hai&&c.hai.id!==c.id?c.hai:goi&&coQ&&c.ds.some(a=>!QUE.test(kb.vai[a]))&&!/que|dong|nha_tranh/.test(c.id)?{id:'nha_que_trong'}:!ke&&maXa&&c.ds.length>1?{id:NHA[kb.vai[maXa]]}:null,benB=a=>!!haiNoi&&(c.hai&&c.hai.id!==c.id?(coQ?QUE.test(kb.vai[a]):a!==c.ds[0]):maXa&&haiNoi.id!=='nha_que_trong'?a===maXa:QUE.test(kb.vai[a]));const them=(a,x)=>P[a]=P[a]||{ten:a,vat:[],kinhT:[[-1,kinh[a]||0]],nonT:[[-1,non[a]||0]],ben:benB(a)?1:0,vai:kb.vai[a]||'nam',s:(a.length*7+a.charCodeAt(0)*3+ci)%19,ev:[],mat:[],hien:[],di:[],noi:[],...x};
+  const xepNhom=L=>{if(haiNoi&&L.length>1&&L.some(a=>benB(a))&&L.some(a=>!benB(a))){xepNhom(L.filter(benB));xepNhom(L.filter(a=>!benB(a)));return;}const n=Math.min(8,L.length),Q=choCua(L.length&&benB(L[0])?haiNoi.id:c.id,Math.max(n,3));L.slice(0,8).forEach((a,i)=>{them(a);if(P[a].cho)return;const da=Object.values(P).filter(q=>q.cho&&q.ben===P[a].ben);let q=Q[i]||Q[0];if(da.length)q=[...Q].sort((u,v)=>Math.min(...da.map(d=>Math.abs(d.cho.x-v.x)))-Math.min(...da.map(d=>Math.abs(d.cho.x-u.x))))[0];P[a].cho={...q};P[a].cho0={...q};P[a].huong=q.x<-.05?-.52:q.x>.05?.52:0;});};
   const vaoSau=new Set(c.muc.filter(x=>x.k==='vao').map(x=>x.ten));if(!ke){xepNhom(nhom);nhom.forEach(a=>{if(!vaoSau.has(a))P[a].hien.push([t0,1e9]);});}thuDs.forEach(ten=>am(t0+.35,TIENG_THU[(VAI[kb.vai[ten]]||{}).thu]||'heo_un',.7));
   const shot=(a,b,x)=>{const s={t0:a,t1:b,ci,...x};tl.shots.push(s);return s;},cu=(a,t,g,cat)=>{const p=P[a];if(!p)return;if(g.do!==undefined||cat)p.vat.push([t,g.do||null,g.doc,cat]);if(g.kinh)p.kinhT.push([t,kinh[a]=g.kinh]);if(g.non)p.nonT.push([t,non[a]=g.non]);if(g.cu&&g.cu.length||cat)p.ev.push({t,cu:g.cu||[],cat});if(g.e)p.mat.push([t,g.e]);};
   let dem=0,truoc='',cuoiKe=null;t+=.12;const co_=()=>Object.values(P).filter(p=>p.hien.some(([a,b])=>a<=t+.01&&b>t));
@@ -332,10 +348,10 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
     for(const q of Object.values(P))if(q.ten!==p.ten&&q.cho&&q.ben===p.ben&&coTu(s,bo(q.ten)))return q;
     for(const[w,v]of KIN)if(coTu(s,w)){const q=Object.values(P).find(q=>q.ten!==p.ten&&q.cho&&q.ben===p.ben&&q.vai===v);if(q)return q;}
     return null;};
-  const dichDi=(p,tx,cu)=>{
+  const dichDi=(p,tx,cu,goi)=>{
     if(!p||!p.cho)return null;
     const s=bo(tx||''),coCu=(cu||[]).some(k=>['đi','chạy','bước tới','đi vào'].includes(k));
-    const dongTu=/(bước tới|bước lại gần|tiến lại|đi tới|đi lại gần|chạy tới|chạy lại|chạy theo|đuổi theo|chạy vào|chạy ra|bước vào|bước ra|đi vào|đi ra|vào nhà|ra sân|ra đóng|vào đóng|tới cho|tới ngồi cạnh|ngồi cạnh|bưng[^,]*tới|mang[^,]*tới|đưa[^,]*tới|tránh mưa|rời đi|bỏ đi|đi khỏi|đội mưa|lên đường|đi bộ|cuốc bộ|đi mãi|bước đi)/.test(s);
+    const dongTu=/(chui vào chăn|ngồi cạnh|quấn khăn ngồi|chạy ra ngõ|đeo cặp chạy|bước tới|bước lại gần|tiến lại|đi tới|đi lại gần|chạy tới|chạy lại|chạy theo|đuổi theo|chạy vào|chạy ra|bước vào|bước ra|đi vào|đi ra|vào nhà|ra sân|ra đóng|vào đóng|tới cho|tới ngồi cạnh|ngồi cạnh|bưng[^,]*tới|mang[^,]*tới|đưa[^,]*tới|tránh mưa|rời đi|bỏ đi|đi khỏi|đội mưa|lên đường|đi bộ|cuốc bộ|đi mãi|bước đi)/.test(s);
     if(!dongTu&&!coCu)return null;
     if(!s&&coCu){ // kịch bản cũ chỉ ghi cử chỉ: bước tới = tới người gần nhất, đi/chạy trần thì đứng yên
       if(!(cu||[]).includes('bước tới'))return null;
@@ -343,12 +359,13 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
       return q?{x:q.cho.x+(p.cho.x<q.cho.x?-.58:.58),dich:'tới '+q.ten,nguoi:q}:null;}
     if(!dongTu)return null; // chữ trong ngoặc không có động từ đi thật (vd "cầm áo vào ngực") thì không đi
     const q=nguoiDich(p,s);
-    if(/ngồi cạnh/.test(s)&&!q)return null;
+    if(/(ngồi cạnh|chui vào chăn cạnh|quấn khăn ngồi cạnh)/.test(s)&&!q){const khac=Object.values(P).filter(z=>z.ten!==p.ten&&z.cho&&z.ben===p.ben).sort((a,b)=>Math.abs(a.cho.x-p.cho.x)-Math.abs(b.cho.x-p.cho.x));const m=khac[0];return m?{x:m.cho.x+(p.cho.x<m.cho.x?-.58:.58),dich:'ngồi cạnh '+m.ten,nguoi:m}:null;}
     if(q&&!/(cửa sổ|cửa|cổng|bếp|sân)(\s|,|$)/.test(s.split(q.ten.toLowerCase())[0].slice(-24)))
       return{x:q.cho.x+(p.cho.x<q.cho.x?-.58:.58),dich:'tới '+q.ten,nguoi:q};
     if(coTu(s,'cửa sổ')||coTu(s,'cửa')||coTu(s,'cổng'))return{x:p.cho.x<0?p.cho.tr+.12:p.cho.ph-.12,dich:'tới cửa'};
     if(coTu(s,'bếp'))return{x:p.cho.tr+.25,dich:'tới bếp'};
     if(coTu(s,'sân')&&/(chạy|bước|đi|ra)/.test(s))return{x:p.cho.x<0?p.cho.tr+.3:p.cho.ph-.3,dich:'ra sân'};
+    if(/(ngõ|cổng|đường|chợ|trường|giếng|bờ ao|bờ đê|bến)/.test(s)&&/(chạy|bước|đi|ra|tới|về)/.test(s))return{x:p.cho.x<0?p.cho.tr+.25:p.cho.ph-.25,dich:'ra ngõ'};
     if(/(vào nhà|vào trong|tránh mưa|chạy vào|đi vào nhà)/.test(s)){
       const khac=Object.values(P).filter(z=>z.ten!==p.ten&&z.cho&&z.ben===p.ben);
       if(khac.length){const cx=khac.reduce((a,z)=>a+z.cho.x,0)/khac.length;return{x:cx,dich:'vào nhà'};}
@@ -362,10 +379,10 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
     if(/(lên đường|đi bộ|cuốc bộ|đi mãi|bước đi)/.test(s)){const kh=Object.values(P).filter(z=>z.ten!==p.ten&&z.cho);const sg=kh.length&&kh.reduce((a,z)=>a+z.cho.x,0)/kh.length>p.cho.x?-1:1;return{ra:1,x:p.cho.x+sg*2.1,dich:'lên đường'};}
     if(/(bước tới|bước lại gần|tiến lại|đi tới|chạy tới|chạy lại|ngồi cạnh|tới cho)/.test(s)){
       const khac=Object.values(P).filter(z=>z.ten!==p.ten&&z.cho&&z.ben===p.ben).sort((a,b)=>Math.abs(a.cho.x-p.cho.x)-Math.abs(b.cho.x-p.cho.x));
-      const m=khac[0];return m?{x:m.cho.x+(p.cho.x<m.cho.x?-.58:.58),dich:'tới '+m.ten,nguoi:m}:null;}
+      const m=goi&&goi.ten!==p.ten&&goi.cho?goi:khac[0];return m?{x:m.cho.x+(p.cho.x<m.cho.x?-.58:.58),dich:'tới '+m.ten,nguoi:m}:null;}
     return null;};
-  const diCoMucDich=(p,t,d,tx,cu)=>{
-    const D=dichDi(p,tx,cu);if(!D)return false;
+  const diCoMucDich=(p,t,d,tx,cu,goi)=>{
+    const D=dichDi(p,tx,cu,goi);if(!D)return false;
     const chay=/chạy|đuổi/.test(bo(tx||''))||(cu||[]).includes('chạy');
     let x0=p.cho.x,x1=D.x;
     const vaoCanh=D.vao||(/(bước vào|đội mưa)/.test(bo(tx||''))&&t-t0<3);
@@ -379,7 +396,7 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
           if(sc>bs){bs=sc;best=cx;}}
         x1=best;}}
     const dist=Math.abs(x1-x0);
-    if(!vaoCanh&&dist<.18)return false; // đã ở đúng đích rồi thì đứng yên, không đi lại
+    if(!vaoCanh&&dist<.18){if(!chay)return false;x0=x1+(x1<0?.85:-.85);} // đã ở đúng đích rồi thì đứng yên, trừ chạy tới phải thấy chạy
     const dur=vaoCanh?1.6:Math.max(.8,Math.min(Math.max(d,.8),dist/(chay?1.35:.72)));
     p.di.push({t,d:dur,x0,x1,chay,dich:D.dich,het:t+dur});
     if(D.ra)p.hien=p.hien.map(([a,b,c])=>a<=t&&b>t?[a,t+dur,c]:[a,b,c]);
@@ -394,10 +411,10 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
   let bang=null,lam=[],lamCho=[],lastAi=null,lastLam=null;
   c.muc.forEach((x,i)=>{const d=x.i!==undefined?dai[x.i]:0,nghi=ke?.16:.24;
    if(x.k==='thu'){thuEv.push({t:t+.15,ten:x.ten,hd:x.hd,neo:x.neo||lastLam||lastAi||c.ds.find(a=>a!==x.ten&&!(VAI[kb.vai[a]]||{}).thu)});if(x.keu)am(t+.2,TIENG_THU[(VAI[kb.vai[x.ten]]||{}).thu]||'heo_un',.9);return;}
-   if(x.k==='lam'){lastLam=x.ten;if(!ke){if(!P[x.ten]){them(x.ten);}const y=choThoai(x,i);if(y&&(x.cu||[]).length&&!(x.cu||[]).includes('tát')){lamCho.push({ten:x.ten,cu:x.cu,do:x.do,doc:x.doc,e:x.e,tx:x.tx});return;}cu(x.ten,t+(x.cung?.15:0),{...LAY(x),e:x.e,cu:x.cu});if(!P[x.ten].cho)xepNhom([x.ten]);diCoMucDich(P[x.ten],t,1.6,x.tx,x.cu);if((x.cu||[]).includes('đưa tay')&&x.do&&P[x.ten].cho){const b=Object.values(P).find(q=>q.ten!==x.ten&&q.cho&&q.hien.length&&q.ben===P[x.ten].ben);if(b){b.vat.push([t+.65,x.do,x.doc]);P[x.ten].vat.push([t+.65,null]);b.ev.push({t:t+.55,cu:['đưa tay']});}}if((x.cu||[]).includes('ôm')&&P[x.ten].cho){const b=Object.values(P).find(p=>p.ten!==x.ten&&p.cho&&p.hien.length&&p.ben===P[x.ten].ben);if(b){const p=P[x.ten],s=p.cho.x<b.cho.x?-1:1;const x1o=b.cho.x+s*.56;if(Math.abs(x1o-p.cho.x)>=.18){p.di.push({t,d:.9,x0:p.cho.x,x1:x1o,dich:'tới ôm '+b.ten,het:t+.9});p.cho.x=x1o;}(p.huongT=p.huongT||[]).push([t+.9,s*1.15]);p.huong=s*1.15;(b.huongT=b.huongT||[]).push([t+.9,-s*.8]);b.huong=-s*.8;b.ev.push({t:t+.5,cu:['ôm']});}}if((x.cu||[]).includes('tát'))am(t+.2,'dau',1.2);{const e=x.cung?.9:1.3;shot(t,t+e,{k:(x.cu||[]).some(k=>['nhảy mừng','giơ tay','quỳ','đi','chạy'].includes(k))?'rong':'can',ai:[x.ten]});t+=e;}}else lam.push(x);return;}
+   if(x.k==='lam'){lastLam=x.ten;if(!ke){if(!P[x.ten]){them(x.ten);}const y=choThoai(x,i);if(y&&(x.cu||[]).length&&!(x.cu||[]).includes('tát')){lamCho.push({ten:x.ten,cu:x.cu,do:x.do,doc:x.doc,e:x.e,tx:x.tx});return;}cu(x.ten,t+(x.cung?.15:0),{...LAY(x),e:x.e,cu:x.cu});if(!P[x.ten].cho)xepNhom([x.ten]);diCoMucDich(P[x.ten],t,1.6,x.tx,x.cu);if((x.cu||[]).includes('đưa tay')&&x.do&&P[x.ten].cho){const b=Object.values(P).find(q=>q.ten!==x.ten&&q.cho&&q.hien.length&&q.ben===P[x.ten].ben);if(b){b.vat.push([t+.65,x.do,x.doc]);P[x.ten].vat.push([t+.65,null]);b.ev.push({t:t+.55,cu:['đưa tay']});}}if((x.cu||[]).includes('ôm')&&P[x.ten].cho){const b=nguoiDich(P[x.ten],x.tx)||Object.values(P).find(p=>p.ten!==x.ten&&p.cho&&p.hien.length&&p.ben===P[x.ten].ben);if(b){const p=P[x.ten],s=p.cho.x<b.cho.x?-1:1;const x1o=b.cho.x+s*.56;if(Math.abs(x1o-p.cho.x)>=.18){p.di.push({t,d:.9,x0:p.cho.x,x1:x1o,dich:'tới ôm '+b.ten,het:t+.9});p.cho.x=x1o;}(p.huongT=p.huongT||[]).push([t+.9,s*1.15]);p.huong=s*1.15;(b.huongT=b.huongT||[]).push([t+.9,-s*.8]);b.huong=-s*.8;b.ev.push({t:t+.5,cu:['ôm']});}}if((x.cu||[]).includes('tát'))am(t+.2,'dau',1.2);{const e=x.cung?.9:1.3;shot(t,t+e,{k:(x.cu||[]).some(k=>['nhảy mừng','giơ tay','quỳ','đi','chạy'].includes(k))?'rong':'can',ai:[x.ten]});t+=e;}}else lam.push(x);return;}
    if(x.k==='vao'){if(P[x.ten]){const p=P[x.ten],s=p.cho.x<0?-1:1;p.hien.push([t,1e9]);p.di.push({t,d:1.7,x0:p.cho.x+s*1.9,x1:p.cho.x,dich:'vào cảnh',het:t+1.7});cu(x.ten,t+1.5,{...LAY(x),e:x.e,cu:x.cu});for(let k=0;k<4;k++)am(t+.2+k*.4,'buoc',.7);const e=choThoai(x,i)?1.5:1.9;shot(t,t+e,{k:'rong'});t+=e;dem++;}return;}
    if(x.k==='ra'){if(P[x.ten]){const p=P[x.ten],s=p.cho.x<0?-1:1;p.di.push({t,d:1.9,x0:p.cho.x,x1:p.cho.x+s*2.1,dich:'rời cảnh',het:t+1.9});p.cho.x=p.cho.x+s*2.1;p.hien[p.hien.length-1][1]=t+1.9;shot(t,t+1.7,{k:'rong'});t+=1.7;}return;}
-   if(x.k==='tieng'){const s=bo(x.s||'');am(t,/mua|nuoc|tam|doi|gao|song|ao/.test(s)?'nuoc':/gio|bao/.test(s)?'vut':/cua/.test(s)?'dong_cua':/chuong|dong ho/.test(s)?'ting':/cho|sua/.test(s)?'cho_sua':/ga /.test(s)?'ga_cuc':/chim/.test(s)?'chim_hot':'vut_nhe',.8);shot(t,t+.9,{k:'rong'});t+=.9;return;}
+   if(x.k==='tieng'){const s=bo(x.s||'');const DS=[[/nước dội|dội nước|nước ào|tắm|gáo nước|nước chảy|suối|sông/,['nuoc',.9]],[/gió|bão/,['vut',.7]],[/bếp lửa|lửa nổ|tí tách/,['bep_lua',.8]],[/đồng hồ|tích tắc/,['dong_ho',.8]],[/gà gáy/,['ga_gay',.9]],[/gà/,['ga_cuc',.8]],[/chim/,['chim_hot',.8]],[/chó|sủa/,['cho_sua',.8]],[/mèo/,['meo_keu',.8]],[/chuông/,['ting',.8]],[/cửa/,['dong_cua',.7]],[/mưa/,['mua_roi',.8]],[/kêu oai oái|kêu la/,['vut_nhe',.5]]];let da=0;for(const[re,[ten,to]]of DS)if(re.test(s)){am(t+da*.35,ten,to);da++;}if(!da)am(t,'vut_nhe',.6);shot(t,t+.9,{k:'rong'});t+=.9;return;}
    if(x.k==='bang'){bang=x;x.t=t;am(t,'giay',1);return;}if(x.k==='hang'){x.b.hien=x.b.hien||[];x.b.hien[x.j]=t+.1;am(t+.1,'tach',.8);const y=c.muc[i+1];if(!y||y.i===undefined&&y.k!=='hang'){shot(t,t+1.1,{k:'bang',b:x.b});t+=1.1;}return;}
    if(x.k==='chu'||x.k==='nghi'){const L=x.k==='nghi'?`“${x.s}”`:x.s;if(bang){shot(t,t+1.5,{k:'bang',b:bang,dau:L});am(t,'dau',.8);t+=1.5;return;}shot(t,t+1.8,{k:x.ten&&P[x.ten]?'can':'rong',ai:x.ten?[x.ten]:undefined,chu:L});t+=1.8;return;}
    if(x.k==='xoay'){shot(t,t+1.5,{k:'xoay',chu:x.s});am(t,'vut',1);t+=1.5;return;}
@@ -407,17 +424,18 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
    const v=t+(i===0||c.muc.slice(0,i).every(y=>y.i===undefined)?.22:.05),het=v+d+nghi,y0=t;tl.noi.push({t:v,i:x.i});const ph=PHAN(x.hien),tong=ph.reduce((a,p)=>a+p.length+4,0);let q=v;ph.forEach((p,k)=>{const e=k===ph.length-1?v+d+.12:q+d*(p.length+4)/tong;tl.phude.push({t0:q-(k?0:.06),t1:e,s:x.k==='noi'?(k?'':'“')+p+(k===ph.length-1?'”':''):p,noi:x.k==='noi'});q=e;});
    if(x.k==='noi'){lastAi=x.ai;if(!P[x.ai])them(x.ai);const p=P[x.ai];if(!p.cho)xepNhom([x.ai]);p.noi.push([v,v+d]);const e=x.e||doanE(x.hien)||'n';
      const hd=hanhDongLoi(x.hien,x.ai,P),cho=lamCho.splice(0);
-     const g0=x.cu&&x.cu.length?x.cu:hd&&hd.ai===x.ai?[hd.cu]:cuTheoCam(e,x.hien,dem),g=[...g0.filter(k=>k!=='nói'),'nói'];
+     const gCho=[...new Set(cho.filter(lc=>lc.ten===x.ai).flatMap(lc=>lc.cu||[]))];
+     const g0=gCho.length?gCho:x.cu&&x.cu.length?x.cu:hd&&hd.ai===x.ai?[hd.cu]:cuTheoCam(e,x.hien,dem),g=[...g0.filter(k=>k!=='nói'),'nói'];
      cu(x.ai,v-.05,{...LAY(x),e,cu:g});diCoMucDich(p,v,d,x.tx,g0);
      // hành động trong ngoặc vuông diễn CÙNG lúc câu thoại, kéo dài suốt câu
-     for(const lc of cho){if(!P[lc.ten])continue;const q=P[lc.ten];if(lc.ten!==x.ai)q.ev.push({t:v,cu:lc.cu});if(lc.do!==undefined&&lc.do)q.vat.push([v,lc.do,lc.doc]);diCoMucDich(q,v,d,lc.tx,lc.cu);if(lc.cu.includes('đưa tay')&&lc.do&&q.cho){const b=Object.values(P).find(z=>z.ten!==lc.ten&&z.cho&&z.hien.length&&z.ben===q.ben);if(b){const tg=v+Math.min(d*.6,1.6);b.vat.push([tg,lc.do,lc.doc]);q.vat.push([tg,null]);b.ev.push({t:tg-.1,cu:['đưa tay']});}}if(lc.ten!==x.ai)q.ev.push({t:v+d+.15,cu:[]});}
+     for(const lc of cho){if(!P[lc.ten])continue;const q=P[lc.ten];if(lc.ten!==x.ai&&lc.cu&&lc.cu.length)q.ev.push({t:v,cu:lc.cu});if(lc.do!==undefined&&lc.do)q.vat.push([v,lc.do,lc.doc]);diCoMucDich(q,v,d,lc.tx,lc.cu,p);if(lc.cu.includes('đưa tay')&&lc.do&&q.cho){const b=Object.values(P).find(z=>z.ten!==lc.ten&&z.cho&&z.hien.length&&z.ben===q.ben);if(b){const tg=v+Math.min(d*.6,1.6);b.vat.push([tg,lc.do,lc.doc]);q.vat.push([tg,null]);b.ev.push({t:tg-.1,cu:['đưa tay']});}}if(lc.ten!==x.ai)q.ev.push({t:v+d+.15,cu:[]});}
      // động từ nhắc người khác: người đó diễn suốt câu, người nói chỉ tay/đưa tay
      if(hd&&hd.ai!==x.ai&&P[hd.ai]){const q=P[hd.ai];q.ev.push({t:v,cu:[hd.cu]});if(hd.cu==='bước tới'||/(ra đóng|vào đóng|chạy vào nhà|chạy ra sân|chạy theo)/.test(bo(x.hien)))diCoMucDich(q,v,d,x.hien,['bước tới']);q.ev.push({t:v+d+.15,cu:[]});}
-     const giu=['gọi điện','quỳ','ngồi','bê bát','ăn','xem điện thoại','làm việc','khoanh tay','đạp xe','thả diều','gánh','quét sân'];
+     const giu=['gọi điện','quỳ','ngồi','bê bát','ăn','xem điện thoại','làm việc','khoanh tay','đạp xe','thả diều','gánh','quét sân','dội nước','kỳ lưng','quấn khăn','chui chăn','ngửi áo','hít hà','ôm','ôm vai','chống nạnh','run','đeo cặp'];
      if(d>2.6&&!hd&&!cho.length){const g2=cuTheoCam(e,x.hien,dem+1);p.ev.push({t:v+d*.55,cu:[...g2.filter(k=>k!==g0[0]),'nói']});}
      if(!giu.includes(g0[0]))p.ev.push({t:v+d+.15,cu:[]});
      // người nghe phản ứng + quay nhìn người nói, không đứng im
-     const nghe=co_().filter(q=>q.ten!==x.ai&&q.cho&&q.ben===p.ben);
+     const nghe=co_().filter(q=>q.ten!==x.ai&&q.cho&&q.ben===p.ben&&!cho.some(lc=>lc.ten===q.ten));
      nghe.forEach((q,j)=>{const L=PHAN_UNG[e]||PHAN_UNG.n;q.ev.push({t:v+.35+j*.22,cu:[L[(dem+j)%L.length]]});q.mat.push([v+.3,e==='cuoi'?'cuoi':e==='ngac'?'ngac':'n']);(q.nhinT=q.nhinT||[]).push([v+.25,Math.max(-.3,Math.min(.3,(p.cho.x-q.cho.x)*.35))]);q.ev.push({t:v+d+.2,cu:[]});});
      // không bước tới-lui mỗi câu: chỉ đi khi lời/ngoặc vuông có hành động đi thật
      const sl=co_().length;let k=sl>1?(dem===0?'rong':['rong','nhom','trung','nhom'][dem%4]):['rong','trung'][dem%2];if(['khoc','gian'].includes(e)&&dem>0&&dem%3===0)k='can';if(k==='can'&&truoc==='can'+x.ai)k='trung';truoc=k+x.ai;

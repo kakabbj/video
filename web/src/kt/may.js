@@ -70,7 +70,10 @@ const maVai = s => { s = bo(s); if (/^cu\s/.test(s)) return 'be_trai';
   if (/^(bố|ba|cha)(\s|$)/.test(s)) return 'bo_que';
   if (/^(bà nội|bà ngoại|cụ bà|bà)(\s|$)/.test(s)) return 'dan_ba';
   if (/^(ông nội|ông ngoại|cụ ông|ông)(\s|$)/.test(s)) return 'ong_hang_xom'; if (/^(be gai|em gai|co be)\b/.test(s)) return 'be_gai'; if (/^(be trai|cau be|thang be|nhoc)\b/.test(s)) return 'be_trai'; if (laTenRac(s)) return 'dan_thuong'; if (KIEU_TEN_THAT[s]) return KIEU_TEN_THAT[s]; if (BI_DANH[s]) return BI_DANH[s]; let b = null, d = 0; for (const [, L] of KHO) for (const [ma, ten] of L) { const n = bo(ten); if (n === s) return ma; const k = n.startsWith(s) || s.startsWith(n) || n.includes(s) ? s.length : 0; if (k > d) { d = k; b = ma; } } return b || taoKieu(s); };
-const maNoi = s => { s = bo(s); let b = null, d = 0; for (const [ma, L] of Object.entries(NOI)) for (const n of [ma, ...L]) if (s.includes(n) && n.length > d) { d = n.length; b = ma; } return b; };
+const maNoi = s => { s = bo(s); let b = null, d = 0, bn = ''; for (const [ma, L] of Object.entries(NOI)) for (const n of [ma, ...L]) if (s.includes(n) && n.length > d) { d = n.length; b = ma; bn = n; }
+  // phòng chức năng (tắm/ngủ/vệ sinh/giặt) mà nền khớp không đúng chức năng -> coi như chưa có, để app tự vẽ, không thay cảnh sai
+  for (const f of ['tắm', 'vệ sinh', 'ngủ', 'giặt']) if (s.includes(f) && !bn.includes(f)) return null;
+  return b; };
 // ---- AI TEXT VIẾT CODE VẼ CẢNH / ĐẠO CỤ THIẾU (không cần AI vẽ ảnh) ----
 // Cảnh thêm: hàm (g,W,H,t)=>{...} vẽ TOÀN BỘ nền 2420x1351 (W,H), sàn trống ở giữa dưới cho nhân vật đứng.
 // Đạo cụ thêm: hàm (g,c,t)=>{...} như do_vat.js. Code AI viết phải qua kiemTraCodeVe trước khi chạy/lưu.
