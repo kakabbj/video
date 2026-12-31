@@ -177,18 +177,25 @@ function veHanhDong(g,cam,L,t,canhId){
     for(let i=0;i<8;i++){const u=((t*3.4+i/8)%1);g.fillStyle=`rgba(232,200,152,${.95*(1-u)})`;
      g.save();g.translate(x+Math.sin(i*9)*70*s*u,y-26*s-Math.sin(u*Math.PI)*66*s);g.rotate(i+u*5);g.fillRect(-9*s,-4*s,18*s,8*s);g.restore();}
     g.restore();}
-   else if(h==='chan_phu'){ // nằm trên giường: gối dưới đầu, nệm ngang, chăn phủ theo trục thân ngực->chân
-    const nguc=diem(n,1),ax=chan[0]-nguc[0],ay=chan[1]-nguc[1],L=Math.max(180*s,Math.hypot(ax,ay)),ux=ax/(Math.hypot(ax,ay)||1),uy=ay/(Math.hypot(ax,ay)||1),px=-uy,py=ux,w=150*s;
-    const P=(a,b)=>[nguc[0]+ux*a+px*b,nguc[1]+uy*a+py*b];
-    g.save(); // nệm + khung giường dưới thân
-    g.fillStyle='#8a5a30';g.beginPath();const m=[P(-190*s,-w-24*s),P(L+70*s,-w-24*s),P(L+70*s,w+34*s),P(-190*s,w+34*s)];g.moveTo(m[0][0],m[0][1]);m.slice(1).forEach(q=>g.lineTo(q[0],q[1]));g.closePath();g.fill();
-    g.fillStyle='#f2e4c8';g.beginPath();const m2=[P(-180*s,-w-8*s),P(L+58*s,-w-8*s),P(L+58*s,w+16*s),P(-180*s,w+16*s)];g.moveTo(m2[0][0],m2[1-1][1]);m2.slice(1).forEach(q=>g.lineTo(q[0],q[1]));g.closePath();g.fill();
-    g.fillStyle='#fff8ec';g.beginPath();g.ellipse(dau[0],dau[1]+34*s,105*s,42*s,Math.atan2(uy,ux),0,7);g.fill(); // gối
+   else if(h==='chan_phu'){ // nằm ngủ: gối thấp dưới đầu + chăn NGANG phủ thân, không khối nệm/chăn dọc che người
+    const nguc=diem(n,1),cx=hong[0],top=nguc[1]+34*s,bw=210*s,bh=150*s;
+    g.save(); // gối: elip thấp rộng sau đầu, đầu nằm trên gối
+    g.fillStyle='#fff8ec';g.beginPath();g.ellipse(dau[0],dau[1]+52*s,118*s,34*s,0,0,7);g.fill();
     g.strokeStyle='#d8c8a8';g.lineWidth=5*s;g.stroke();
-    g.fillStyle='#c96a7a';g.beginPath();const q=[P(-24*s,-w),P(L+44*s,-w),P(L+44*s,w),P(-24*s,w)];g.moveTo(q[0][0],q[0][1]);q.slice(1).forEach(z=>g.lineTo(z[0],z[1]));g.closePath();g.fill();
-    g.strokeStyle='rgba(232,168,180,.9)';g.lineWidth=15*s;for(const f of[.18,.42,.66,.88]){const a=P(L*f,-w+8*s),b=P(L*f,w-8*s);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}
-    g.fillStyle='#f6e8ec';g.beginPath();const e=[P(-24*s,-w),P(26*s,-w),P(26*s,w),P(-24*s,w)];g.moveTo(e[0][0],e[0][1]);e.slice(1).forEach(z=>g.lineTo(z[0],z[1]));g.closePath();g.fill();
-    g.strokeStyle='#8a3a4a';g.lineWidth=6*s;g.beginPath();g.moveTo(q[0][0],q[0][1]);q.slice(1).forEach(z=>g.lineTo(z[0],z[1]));g.closePath();g.stroke();g.restore();}
+    g.fillStyle='rgba(216,200,168,.55)';g.beginPath();g.ellipse(dau[0],dau[1]+62*s,104*s,22*s,0,0,7);g.fill();
+    // chăn: dải ngang bo góc từ ngực xuống, mép trên cong, nếp gấp ngang — thân dưới chăn, đầu/vai lộ rõ
+    const grd=g.createLinearGradient(0,top,0,top+bh);grd.addColorStop(0,'#d87a8c');grd.addColorStop(1,'#b04a62');
+    g.fillStyle=grd;g.beginPath();
+    g.moveTo(cx-bw,top+26*s);g.quadraticCurveTo(cx,top-16*s,cx+bw,top+26*s);
+    g.lineTo(cx+bw-14*s,top+bh);g.quadraticCurveTo(cx,top+bh+22*s,cx-bw+14*s,top+bh);g.closePath();g.fill();
+    g.strokeStyle='#8a3a4a';g.lineWidth=6*s;g.stroke();
+    g.strokeStyle='rgba(246,200,210,.85)';g.lineWidth=11*s;g.lineCap='round';
+    for(const f of[.30,.58,.84]){g.beginPath();g.moveTo(cx-bw+26*s,top+bh*f);
+     g.quadraticCurveTo(cx,top+bh*f-14*s,cx+bw-26*s,top+bh*f);g.stroke();}
+    g.fillStyle='#f6e8ec';g.beginPath(); // mép gấp chăn sáng ngay dưới ngực
+    g.moveTo(cx-bw+8*s,top+24*s);g.quadraticCurveTo(cx,top-12*s,cx+bw-8*s,top+24*s);
+    g.lineTo(cx+bw-16*s,top+52*s);g.quadraticCurveTo(cx,top+20*s,cx-bw+16*s,top+52*s);g.closePath();g.fill();
+    g.restore();}
    else if(h==='khan_quan'){const x=hong[0],y=dau[1]+66*s,w=128*s,hh=104*s;
     g.save();g.fillStyle='rgba(240,248,252,.94)';g.beginPath();g.roundRect(x-w/2,y,w,hh,22*s);g.fill();
     g.strokeStyle='#b8d4e2';g.lineWidth=5*s;g.beginPath();g.roundRect(x-w/2,y,w,hh,22*s);g.stroke();

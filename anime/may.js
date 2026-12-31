@@ -505,9 +505,9 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
     if(mCanh){const q=hienDs.find(p=>!nam.includes(p)&&(coTu(bo(mCanh[1]),bo(p.ten))||bo(p.ten).startsWith(bo(mCanh[1]).split(' ')[0])));if(q)nam.push(q);}
     if(c.id==='phong_ngu_que'&&nam.length<2){const q=hienDs.find(p=>!nam.includes(p)&&/^(ba|ong)/.test(p.vai||''));if(q)nam.push(q);}
     nam=nam.slice(0,2);
-    nam.forEach((p,i)=>{datCho(p,i?1.78:.88,4.28,0);p.ev.unshift({t:t0,cu:['nằm','chui chăn']});p.vat=p.vat.filter(v=>v[1]!=='khan');});
+    nam.forEach((p,i)=>{datCho(p,i?1.78:.88,4.05,0);p.ev.unshift({t:t0,cu:['nằm','chui chăn']});p.vat=[];}); // nằm giường: bỏ mọi đạo cụ cầm tay (cặp/xe...) tránh vật lạ
     const conLai=hienDs.filter(p=>!nam.includes(p));
-    conLai.forEach((p,i)=>{datCho(p,-.25-i*.70,3.30+i*.42,-.55);p.ev=p.ev.map(e=>({...e,cu:(e.cu||[]).filter(k=>k!=='chui chăn'&&k!=='nằm')}));});
+    conLai.forEach((p,i)=>{datCho(p,-.55-i*.72,3.92+i*.18,-.55);p.vat=p.vat.filter(v=>!['cap_sach','xe_dap'].includes(v[1]));p.ev=p.ev.map(e=>({...e,cu:(e.cu||[]).filter(k=>k!=='chui chăn'&&k!=='nằm')}));});
     for(const s of tl.shots)if(s.ci===ci&&!['ket','chu','xoay','bang','hinh'].includes(s.k)){s.k='nhom';s.ai=hienDs.map(p=>p.ten);}
    }
    // trạng thái giữ suốt cảnh
