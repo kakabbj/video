@@ -1241,7 +1241,7 @@ export default {
       if (canQuyen && nd.trang_thai !== 'duyet')
         return err('Tài khoản chưa kích hoạt email hoặc đã bị chủ app thu hồi quyền làm phim.', 403);
       let reqPhut = 0;
-      if (req.method === 'POST' && /^\/api\/(kt|kc|ph|am|p3|lq)\/tao$|^\/api\/tao$/.test(p)) {
+      if (req.method === 'POST' && /^\/api\/(kt|kc|ph|am|p3|lq|test)\/tao$|^\/api\/tao$/.test(p)) {
         const b = await req.clone().json().catch(() => ({}));
         const chu = String(b.script || b.kich_ban || b.kb || '').split(/\s+/).filter(Boolean).length;
         reqPhut = Math.max(0.5, Math.round((chu / 230) * 10) / 10);
@@ -1567,6 +1567,41 @@ export default {
           await gh(env, `/git/refs/tags/kc-${id}`, { method: 'DELETE' });
         }
         return json({ ok: true });
+      }
+      // ---------- PHIM TEST: form nhập kịch bản, chọn thể loại/skill test, tạo thử ----------
+      // Không phải nơi lưu phim: dựng xong trả link xem/tải ngay trong form.
+      if (p === '/api/test/tao' && req.method === 'POST') {
+        if (!nd.admin) return err('Phim test chỉ admin dùng.', 403);
+        const d = await req.json(), script = String(d.script || '');
+        if (script.trim().length < 20) return err('Kịch bản quá ngắn.');
+        if (script.length > 24000) return err('Kịch bản test dài quá, hãy rút ngắn hoặc chia tập.');
+        const theLoai = ['sketch', 'kich_tinh', 'anime'].includes(d.the_loai) ? d.the_loai : 'sketch';
+        const id = 'test' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const khung = ['doc', 'ngang', 'ca'].includes(d.khung) ? d.khung : 'ca';
+        const nhac = String(d.nhac || 'nhe_nhang').replace(/[^a-z0-9_]/g, '').slice(0, 30);
+        let wf, job, loaiLuu;
+        if (theLoai === 'sketch') {
+          wf = KC_WF; loaiLuu = 'kc';
+          job = JSON.stringify({ id, loai: 'sketch_test', chu: nd.u, script, khung, nhac });
+        } else if (theLoai === 'anime') {
+          wf = AM_WF; loaiLuu = 'am';
+          job = JSON.stringify({ id, script, che: 'ke', khung, nhac, nhac_vol: 50 });
+        } else {
+          wf = KT_WF; loaiLuu = 'kt';
+          job = JSON.stringify({ id, script, khung, nhac, nhac_vol: 50 });
+        }
+        const r = await gh(env, `/actions/workflows/${wf}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
+        if (!r.ok) return err('GitHub không nhận lệnh dựng test (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
+        await acc(env, { op: 'ghi_phim', id, chu: nd.u, loai: loaiLuu, phut: reqPhut });
+        return json({ ok: true, id, the_loai: theLoai,
+          xem: `/${loaiLuu}/v/${id}/xem`, ngang_xem: `/${loaiLuu}/v/${id}/ngang_xem` });
+      }
+      {
+        const tt = p.match(/^\/api\/test\/trangthai\/(sketch|kich_tinh|anime)\/([a-z0-9][a-z0-9_-]*)$/);
+        if (tt) {
+          const bang = { sketch: ['kc', KC_WF], kich_tinh: ['kt', KT_WF], anime: ['am', AM_WF] }[tt[1]];
+          return json(await status(env, tt[2], bang[0], bang[1]));
+        }
       }
       // ---------- PHIM KỊCH TÍNH ----------
       let kt = p.match(/^\/kt\/(nhan_vat|kho|do_vat|may|tieng_data)\.js$/);

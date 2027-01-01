@@ -1,34 +1,88 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Phim test</title><style>
 body{margin:0;background:#f7f3e9;color:#17130f;font:16px/1.5 system-ui,sans-serif}
-main{max-width:980px;margin:0 auto;padding:28px 20px 60px}h1{margin:0 0 6px;font-size:30px}.sub{color:#5d554c;margin:0 0 22px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
-.card{background:#fffdf6;border:1.5px solid #e3d7bd;border-radius:16px;padding:16px}
-.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0 0 12px;color:#5d554c;font-size:14px}
-button{min-height:46px;padding:10px 18px;border:0;border-radius:12px;background:#c8202c;color:#fff;font:700 15px system-ui;cursor:pointer}
-button[disabled]{opacity:.5}.all{background:#17130f;margin-bottom:18px}
-#bao{margin:16px 0;font-weight:700}.film{background:#fffdf6;border:1.5px solid #e3d7bd;border-radius:14px;padding:13px 16px;margin:10px 0;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.film a{color:#a31621;font-weight:700}
+main{max-width:980px;margin:0 auto;padding:28px 20px 60px}h1{margin:0 0 6px;font-size:30px}.sub{color:#5d554c;margin:0 0 18px}
+.card{background:#fffdf6;border:1.5px solid #e3d7bd;border-radius:16px;padding:18px;margin:14px 0}
+label{font-weight:700;display:block;margin:12px 0 6px}
+select,textarea{width:100%;box-sizing:border-box;border:1.5px solid #d8c9a8;border-radius:12px;padding:12px;font:15px/1.55 system-ui;background:#fff}
+textarea{min-height:330px;resize:vertical}
+.hang{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+button{min-height:48px;padding:11px 20px;border:0;border-radius:12px;background:#c8202c;color:#fff;font:700 15px system-ui;cursor:pointer}
+button[disabled]{opacity:.5}.phu{background:#17130f}.mau{background:#efe4cb;color:#17130f;min-height:42px;padding:8px 14px}
+#bao{margin:16px 0;font-weight:700;white-space:pre-wrap}
+.thanh{height:12px;background:#eadfc6;border-radius:99px;overflow:hidden;display:none;margin:10px 0}
+.thanh i{display:block;height:100%;width:8%;background:#c8202c;border-radius:99px;transition:width .6s}
+video{width:100%;max-height:72vh;background:#000;border-radius:14px}
+a{color:#a31621;font-weight:700}.link{display:flex;gap:16px;flex-wrap:wrap;margin:12px 0}
+.goi{color:#5d554c;font-size:14px}
 </style></head><body><main>
-<h1>🧪 Phim test</h1><p style="color:#8a6d1a">Thử nghiệm vẽ mới chỉ ở tab này. Kho dữ liệu và phim thật chỉ dùng mục đã duyệt ở đây.</p>
-<p class="sub">Cảnh mẫu dựng một chạm để kiểm tra độ mượt: kéo pháo, đào hầm, chạy, giặt áo, cắm cờ, đối thoại. Phim dựng thật bằng máy của app, giới hạn tài khoản vẫn áp dụng (admin không giới hạn).</p>
-<button class="all" id="tatca">Dựng tất cả cảnh test</button>
-<div class="grid" id="ds"></div>
-<div id="bao"></div>
-<h2>Phim test đã dựng</h2><div id="phim">Đang tải…</div>
+<h1>🧪 Phim test</h1>
+<p class="sub">Nhập kịch bản, chọn thể loại / skill test, bấm tạo thử. Máy GitHub dựng, xong hiện link xem ngay tại đây. Tab này không phải nơi lưu phim.</p>
+
+<div class="card">
+  <div class="hang">
+    <div><label for="theloai">Thể loại / skill test</label>
+      <select id="theloai">
+        <option value="sketch" selected>Sketch 2D — mượt như mẫu GitHub, bối cảnh làng quê</option>
+        <option value="kich_tinh">Kịch tính — máy dựng hiện tại</option>
+        <option value="anime">Anime — máy vẽ hiện tại</option>
+      </select></div>
+    <div><label for="khung">Khung hình</label>
+      <select id="khung">
+        <option value="ca" selected>Dọc và ngang</option>
+        <option value="ngang">Ngang 16:9</option>
+        <option value="doc">Dọc 9:16</option>
+      </select></div>
+    <div><label for="nhac">Nhạc nền</label>
+      <select id="nhac">
+        <option value="nhe_nhang" selected>Nhẹ nhàng</option>
+        <option value="tuoi_sang">Tươi sáng</option>
+        <option value="tram_lang">Trầm lắng</option>
+      </select></div>
+  </div>
+
+  <label>Kịch bản mẫu (bấm để nạp vào ô, sửa thoải mái)</label>
+  <div class="link" id="mau"></div>
+
+  <label for="kb">Kịch bản</label>
+  <textarea id="kb" spellcheck="false"></textarea>
+  <p class="goi">Định dạng: TÊN: … · VAI: Tên = mô tả, giọng … · CẢNH: nơi chốn, thời gian | người có mặt · Tên (nét mặt, hành động): thoại · TIẾNG: chó sủa. Thú nuôi chỉ kêu, không nói tiếng người.</p>
+  <button id="tao">🎬 Tạo thử</button>
+  <div class="thanh" id="thanh"><i id="phantram"></i></div>
+  <div id="bao"></div>
+  <div id="ketqua"></div>
+</div>
 </main><script>
 const MAU=[
-['Test mẫu Điện Biên','Vẽ giống phim mẫu: kéo pháo, đào hầm, địch hoảng, cắm cờ, cờ hoàng hôn. Xem bản ngang.',`TÊN: Test mẫu Điện Biên Phủ
-KIỂU: nhiều vai đối thoại
-VAI: Anh Hùng = bộ đội; Anh Dũng = pháo binh
-CẢNH: đồi pháo
-CÓ: Anh Hùng (kiên quyết); Anh Dũng (gian)
-Anh Hùng (kiên quyết, kéo pháo): Một hai ba, kéo pháo lên đồi nào!
-Anh Dũng (gian, đào hầm): Đào hầm sâu xuống, tránh pháo địch!
-Anh Hùng (hô vang, xung phong): Địch hoảng rồi, xung phong lên!
-Anh Dũng (cười, cắm cờ): Cắm cờ lên đỉnh đồi, chiến thắng rồi!
-KẾT: Điện Biên Phủ | Xem tiếp tập sau`],
-['Kéo pháo','Đội kéo pháo gồng mình lên dốc, pháo lăn theo dây kéo.',`TÊN: Test kéo pháo
+['Sketch: Cao thủ trêu chó',`TÊN: Cao thủ trêu chó
+VAI: Mẹ = mẹ quê 38 tuổi, giọng Thoa clone; Tèo = bé trai 9 tuổi, giọng Khánh clone; Chị Lụa = chị gái 13 tuổi; Bố = bố quê 40 tuổi, giọng Tuấn clone
+CẢNH: cổng ngõ làng, buổi sáng | Mẹ, Tèo, Chị Lụa, Bố
+TIẾNG: chó sủa
+Mẹ (ngạc nhiên, chỉ tay): Tèo ơi, con Vện nhà bác Tư lại nằm chắn cổng rồi kìa!
+Tèo (tự hào, cúi xuống nhặt sỏi): Mẹ yên tâm, con học được chiêu cúi xuống nhặt sỏi, chó sợ chạy mất dép!
+Chị Lụa (cười, chê bai): Anh nói hay lắm, lần trước anh chạy trước cả con chó đấy.
+Bố (kiên quyết): Thằng Tèo nói đúng đấy, chó chỉ sợ người cúi xuống thôi.
+CẢNH: sân nhà quê mái ngói, buổi chiều | Mẹ, Tèo, Chị Lụa, Bố
+Mẹ (cười, vẫy tay): Thế bố làm mẫu cho cả nhà xem đi, bố cao thủ lắm mà.
+Bố (xấu hổ, gãi đầu): Ừ thì... hôm nay bố đau lưng, để hôm khác nhé.
+Tèo (thắc mắc): Bố đau lưng thật hay bố sợ con Vện thế bố?
+Chị Lụa (cười, vỗ tay): Cả nhà mình, lý thuyết điểm mười, thực hành chạy trước chó!`],
+['Sketch: Bếp quê tối đông',`TÊN: Bếp quê tối đông
+VAI: Bà Tư = bà già 70 tuổi, giọng Bà Ú clone; Tèo = bé trai 9 tuổi, giọng Khánh clone; Mẹ = mẹ quê 38 tuổi, giọng Thoa clone
+CẢNH: bếp quê, tối mùa đông | Bà Tư, Tèo, Mẹ
+Tèo (run, ôm củ khoai nướng): Bà ơi, khoai nướng thơm quá mà tay con lạnh cóng rồi!
+Bà Tư (thương, đắp khăn): Lại đây bà ủ tay cho, cháu bà ngoan nhất xóm.
+Mẹ (cười, bưng nồi chè): Chè đậu xanh chín rồi, cả nhà ăn cho ấm bụng nhé.
+Tèo (vui, vỗ tay): Mai con phụ mẹ nhóm bếp, con lớn rồi mà!
+Bà Tư (cười): Lớn thì lớn, vẫn là cháu bé của bà thôi.`],
+['Sketch: Chợ quê',`TÊN: Phiên chợ quê
+VAI: Chị Lụa = chị gái 13 tuổi; Mẹ = mẹ quê 38 tuổi, giọng Thoa clone; Bác bán hàng = nữ trưởng thành
+CẢNH: chợ quê, buổi sáng | Chị Lụa, Mẹ, Bác bán hàng
+Chị Lụa (hào hứng, chỉ tay): Mẹ ơi, sạp vải kia có màu hồng đẹp quá!
+Mẹ (cười): Tết này mẹ may cho con áo mới, nhưng phải học giỏi đã nhé.
+Bác bán hàng (cười, vẫy tay): Hai mẹ con vào xem đi, vải mới về sáng nay đấy!
+Chị Lụa (tự hào): Con hứa học giỏi, Tết con mặc áo mới đi chợ với mẹ.`],
+['Kịch tính: Kéo pháo',`TÊN: Test kéo pháo
 KIỂU: nhiều vai đối thoại
 VAI: Anh Hùng = bộ đội; Anh Dũng = pháo binh
 CẢNH: đồi pháo
@@ -37,81 +91,46 @@ Anh Hùng (kiên quyết, kéo pháo): Kéo pháo lên đồi nào, một hai ba
 TIẾNG: trống trận
 Anh Dũng (gian, kéo pháo): Pháo nặng quá, anh em gồng lên!
 Anh Hùng (hô vang): Sắp tới đỉnh rồi, kéo nữa đi!
-KẾT: Kéo pháo xong | Xem tiếp tập sau`],
-['Đào hầm','Xẻng bổ đất bay, hố sâu dần, đống đất cao dần.',`TÊN: Test đào hầm
-KIỂU: nhiều vai đối thoại
-VAI: Anh Hùng = bộ đội; Anh Dũng = pháo binh
-CẢNH: hầm hào
-CÓ: Anh Hùng (kiên quyết); Anh Dũng (bình tĩnh)
-Anh Hùng (kiên quyết, đào hầm): Đào hầm sâu xuống, tránh pháo địch!
-Anh Dũng (bình tĩnh, đào hầm): Đất cứng quá, đào tiếp đi anh!
-TIẾNG: pháo nổ
-Anh Hùng (hô vang): Hầm xong rồi, anh em xuống hầm!
-KẾT: Đào hầm xong | Xem tiếp tập sau`],
-['Chạy xung phong','Chạy 8 tư thế, tay vung ngược chân, thân nhấp nhô.',`TÊN: Test chạy
-KIỂU: nhiều vai đối thoại
-VAI: Anh Hùng = bộ đội; Anh Dũng = pháo binh
-CẢNH: chiến trường
-CÓ: Anh Hùng (kiên quyết); Anh Dũng (gian)
-Anh Hùng (kiên quyết, xung phong): Xung phong lên đồi, theo tôi!
-TIẾNG: súng nổ
-Anh Dũng (gian, xung phong): Chạy nhanh lên, sắp tới rồi!
-Anh Hùng (hô vang): Chiến thắng rồi anh em ơi!
-TIẾNG: reo hò
-KẾT: Xung phong xong | Xem tiếp tập sau`],
-['Giặt áo nấu cơm','Hành động đời thường: chậu bọt, nồi cơm bốc hơi.',`TÊN: Test giặt áo
-KIỂU: nhiều vai đối thoại
-VAI: Linh = nữ nghèo; Nam = chàng rể
-CẢNH: nhà quê
-CÓ: Linh (thương); Nam (cười)
-Linh (thương, giặt áo): Áo này bẩn quá, em giặt cho anh nhé.
-Nam (cười, nấu cơm): Anh nấu cơm đây, sắp chín rồi.
-Linh (cười): Cơm thơm quá, ăn thôi anh!
-KẾT: Giặt áo xong | Xem tiếp tập sau`],
-['Cắm cờ','Cờ đỏ dựng lên đỉnh đồi, đội reo hò.',`TÊN: Test cắm cờ
-KIỂU: nhiều vai đối thoại
-VAI: Anh Hùng = bộ đội; Anh Dũng = pháo binh
-CẢNH: đỉnh đồi
-CÓ: Anh Hùng (tự hào); Anh Dũng (cười)
-Anh Hùng (tự hào, cắm cờ): Cắm cờ lên đỉnh đồi nào!
-TIẾNG: reo hò
-Anh Dũng (cười, hô vang): Cờ đỏ tung bay rồi!
-KẾT: Cắm cờ xong | Xem tiếp tập sau`],
-['Đối thoại','Hai vai nói chuyện, tay giữ yên, mặt biểu cảm.',`TÊN: Test đối thoại
-KIỂU: nhiều vai đối thoại
-VAI: Linh = nữ nghèo; Tổng tài = tổng tài
-CẢNH: phòng tổng tài
-CÓ: Linh (lo lắng); Tổng tài (lạnh lùng)
-Linh (lo lắng): Anh gọi em lên có việc gì vậy?
-Tổng tài (lạnh lùng, chỉ tay): Ngồi xuống, tôi có chuyện muốn nói.
-TIẾNG: cả sảnh ồ lên
-Linh (sốc): Thật sao anh, em không tin nổi!
-KẾT: Đối thoại xong | Xem tiếp tập sau`]];
-const ds=document.getElementById('ds'),bao=document.getElementById('bao');
+KẾT: Kéo pháo xong | Xem tiếp tập sau`]];
+const $=id=>document.getElementById(id),bao=$('bao'),ketqua=$('ketqua');
+$('kb').value=MAU[0][1];
+MAU.forEach(m=>{const b=document.createElement('button');b.className='mau';b.textContent=m[0];
+ b.onclick=()=>{$('kb').value=m[1];if(m[0].startsWith('Kịch tính'))$('theloai').value='kich_tinh';else $('theloai').value='sketch';bao.textContent='Đã nạp kịch bản mẫu: '+m[0]};$('mau').append(b)});
 async function api(p,b){const r=await fetch(p,{signal:AbortSignal.timeout(30000),...(b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Lỗi '+r.status);return d}
-async function dung(i,btn){btn.disabled=true;bao.textContent='Đang gửi dựng: '+MAU[i][0]+'…';
- try{const d=await api('/api/kt/tao',{script:MAU[i][2],khung:'ca',nhac:'tram_lang'});
-  bao.textContent='Đang dựng '+MAU[i][0]+' (mã '+d.id+'), chờ máy dựng…';theo(d.id,MAU[i][0]);
- }catch(e){bao.textContent='Lỗi dựng '+MAU[i][0]+': '+e.message;btn.disabled=false}}
-async function theo(id,ten){for(let i=0;i<120;i++){await new Promise(k=>setTimeout(k,8000));
- try{const d=await api('/api/kt/trangthai/'+id);
-  if(d.state==='xong'){bao.textContent='Xong '+ten+'!';taiPhim();return}
-  if(d.state==='loi'){bao.textContent='Dựng lỗi '+ten+': '+(d.error||'');return}
-  bao.textContent='Đang dựng '+ten+'… '+(d.phan_tram?d.phan_tram+'%':'');
- }catch(e){}}bao.textContent='Dựng '+ten+' lâu hơn thường, xem danh sách phim bên dưới sau ít phút.';taiPhim()}
-MAU.forEach((m,i)=>{const c=document.createElement('div');c.className='card';
- c.innerHTML='<h3></h3><p></p>';c.querySelector('h3').textContent=m[0];c.querySelector('p').textContent=m[1];
- const b=document.createElement('button');b.textContent='Dựng cảnh này';b.onclick=()=>dung(i,b);c.append(b);ds.append(c)});
-document.getElementById('tatca').onclick=async e=>{e.target.disabled=true;
- for(let i=0;i<MAU.length;i++){await dung(i,document.createElement('button'))}e.target.disabled=false};
-async function taiPhim(){try{const d=await api('/api/kt/ds');const L=(d.phim||d.ds||d.items||d||[]).filter(x=>/^Test /.test(x.ten||x.title||''));
- const host=document.getElementById('phim');
- if(!L.length){host.textContent='Chưa có phim test nào. Bấm dựng một cảnh ở trên.';return}
- host.replaceChildren(...L.map(x=>{const id=x.id||x.ma,div=document.createElement('div');div.className='film';
-  const t=document.createElement('b');t.textContent=x.ten||x.title||id;
-  const a=document.createElement('a');a.href='/kt/v/'+id+'/xem';a.textContent='▶ Xem phim';
-  const a2=document.createElement('a');a2.href='/kt/v/'+id+'/tai';a2.textContent='Tải về';
-  div.append(t,a,a2);return div}));
-}catch(e){const h=document.getElementById('phim');h.innerHTML='';const p=document.createElement('p');p.textContent='Chưa tải được danh sách: '+e.message;h.append(p);const b=document.createElement('button');b.textContent='Thử lại';b.onclick=()=>{h.textContent='Đang tải…';taiPhim()};h.append(b)}}
-taiPhim();
+function tienDo(pct){$('thanh').style.display='block';$('phantram').style.width=Math.min(96,Math.max(8,pct))+'%'}
+$('tao').onclick=async()=>{
+ const script=$('kb').value.trim();
+ if(script.length<20){bao.textContent='Viết kịch bản trước đã.';return}
+ $('tao').disabled=true;ketqua.replaceChildren();tienDo(8);
+ bao.textContent='Đang gửi kịch bản cho máy GitHub dựng thử…';
+ try{
+  const d=await api('/api/test/tao',{script,the_loai:$('theloai').value,khung:$('khung').value,nhac:$('nhac').value});
+  bao.textContent='Máy GitHub đang dựng (mã '+d.id+'). Cứ để trang này, xong sẽ hiện link xem.';
+  theo(d);
+ }catch(e){bao.textContent='Lỗi: '+e.message;$('tao').disabled=false;$('thanh').style.display='none'}
+};
+async function theo(d){
+ for(let i=0;i<180;i++){
+  await new Promise(k=>setTimeout(k,8000));tienDo(12+i*0.7);
+  try{
+   const s=await api('/api/test/trangthai/'+d.the_loai+'/'+d.id);
+   if(s.state==='xong'){xong(d,s);return}
+   if(s.state==='loi'||s.state==='huy'){bao.textContent='Dựng lỗi: '+(s.error||s.state);$('tao').disabled=false;$('thanh').style.display='none';return}
+   bao.textContent=(s.state==='cho'?'Máy GitHub đang xếp hàng…':'Máy GitHub đang dựng…')+' mã '+d.id;
+  }catch(e){}
+ }
+ bao.textContent='Dựng lâu hơn thường. Link xem khi xong: '+location.origin+'/lam-phim'+d.xem;
+ $('tao').disabled=false;
+}
+function xong(d,s){
+ $('thanh').style.display='none';$('tao').disabled=false;
+ bao.textContent='Xong! '+(s.info&&s.info.title?s.info.title:'Phim test')+(s.info&&s.info.seconds?' · '+s.info.seconds+' giây':'');
+ const xem='/lam-phim'+d.xem,ngang='/lam-phim'+d.ngang_xem;
+ const v=document.createElement('video');v.controls=true;v.playsInline=true;v.src=xem;
+ const div=document.createElement('div');div.className='link';
+ const a=document.createElement('a');a.href=xem;a.textContent='▶ Xem dọc';a.target='_blank';
+ const a2=document.createElement('a');a2.href=ngang;a2.textContent='▶ Xem ngang';a2.target='_blank';
+ const a3=document.createElement('a');a3.href=xem.replace('/xem','/tai');a3.textContent='Tải về';
+ div.append(a,a2,a3);ketqua.replaceChildren(v,div);
+}
 </script></body></html>
