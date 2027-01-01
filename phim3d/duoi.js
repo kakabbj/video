@@ -21,20 +21,32 @@ export function sinhCanhDuoi(o={}){
     : ['duoi_sat','dam','duoi_sat','laze','nhay','thoat'];
   const xe = TEN[o.xe]||'xe buýt', quai = TEN[o.quai]||'quái khổng lồ';
   const y = String(o.yTuong||'').trim();
+  const Xe = xe[0].toUpperCase()+xe.slice(1), Quai = quai[0].toUpperCase()+quai.slice(1);
   const mau = [
-    `${quai[0].toUpperCase()+quai.slice(1)} xuất hiện, ${xe} tăng tốc bỏ chạy!`,
+    `${Quai} xuất hiện, ${xe} tăng tốc bỏ chạy!`,
     `Quái đuổi sát phía sau, ${xe} lạng qua từng khúc cua!`,
     `Một cú tấn công hụt trong gang tấc, bụi bay mù mịt!`,
-    `${xe} lao vút đi, quái gầm lên đuổi theo không buông!`,
+    `${Xe} lao vút đi, quái gầm lên đuổi theo không buông!`,
     `Khoảng cách càng lúc càng gần, nguy hiểm quá!`,
-    `${xe} bứt tốc đoạn cuối, quái hụt hơi phía sau!`,
+    `${Xe} bứt tốc đoạn cuối, quái hụt hơi phía sau!`,
     `Quái tung chiêu cuối cùng, ${xe} né được trong tích tắc!`,
-    `Thoát rồi! ${xe} lao về phía trước, bỏ quái lại sau lưng!`,
+    `Thoát rồi! ${Xe} lao về phía trước, bỏ quái lại sau lưng!`,
+  ];
+  const them = [
+    `Tiếng gầm vang cả con đường, ${xe} không dám chậm lại!`,
+    `${Xe} ôm cua gắt, quái trượt dài phía sau!`,
+    `Chỉ còn vài mét nữa thôi, quái sắp chạm tới ${xe}!`,
+    `${Xe} phóng qua đoạn đường trống, bỏ xa quái một đoạn!`,
   ];
   const canh = [];
   for(let i=0;i<n;i++){
     const map = o.kieu==='hanh_trinh' ? maps[i%4] : (o.map||'pho');
-    let chu = mau[Math.min(mau.length-1, Math.floor(i/Math.max(1,n-1)*(mau.length-1)))];
+    let chu;
+    if(n<=mau.length) chu = mau[Math.round(i*(mau.length-1)/Math.max(1,n-1))];
+    else if(i===0) chu = mau[0];
+    else if(i===n-1) chu = mau[mau.length-1];
+    else chu = (i%2 ? them[(i>>1)%them.length]
+                     : mau[1+Math.floor((i-1)/Math.max(1,n-2)*(mau.length-2))]);
     if(i===0 && y) chu = y.length>90 ? y.slice(0,90) : y;
     canh.push({chu, map, goc:gocs[i%gocs.length], hanhDong:acts[i%acts.length]});
   }
