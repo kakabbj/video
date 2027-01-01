@@ -488,10 +488,10 @@ function segPho(i){const g=new THREE.Group();
   if(i%3===1){const bn=propModel('bien',4.2,-9.9,-3,0);if(bn)g.add(bn)}
   const coneM=propModel('cone',.78,(i%2?4.9:-4.9),R(-6,6),0);if(coneM){coneM.userData.vat='cone';g.add(coneM)}
   if(i%2===1){const rao=propModel('rao_real',1.05,5.1,R(-5,5),0)||propModel('rao',1.05,5.1,R(-5,5),Math.PI/2);if(rao){rao.userData.vat='rao';g.add(rao)}}
-  if(i%3===2){const hy=propModel('hydrant',.95,-6.6,R(-6,6),R(0,6.28));if(hy){hy.userData.vat='cone';g.add(hy)}}
+  if(i%3===2){const hy=propModel('hydrant',.95,-6.6,R(-6,6),R(0,6.28));if(hy){hy.userData.vat='hydrant';g.add(hy)}}
   if(i%2===0){const ac=propModel('aircon',1.1,(i%4===0?-10.3:10.3),R(-5,5),i%4===0?Math.PI/2:-Math.PI/2);
     if(ac){ac.position.y=R(3.5,7);g.add(ac)}}
-  const xeDau=trafficModel(i,i%2?4.35:-4.35,R(-5,5),i%2?1:-1);if(xeDau){xeDau.userData.vat='traffic';xeDau.userData.huong=i%2?1:-1;g.add(xeDau)}
+  const xeDau=trafficModel(i,i%2?4.35:-4.35,R(-5,5),i%2?1:-1);if(xeDau){xeDau.userData.vat='traffic';xeDau.userData.huong=i%2?1:-1;xeDau.userData.idx=i%MODEL_TRAFFIC.length;g.add(xeDau)}
   for(const sd of[-1,1]){const via=box(3.4,.24,SEG,pavingMat(),sd*7.2,.12,0);g.add(via);g.add(box(.34,.3,SEG,lam(0xd8d2c2),sd*5.65,.15,0))}
   return g}
 function segCau(i){const g=new THREE.Group(),steel=std(0xb3402e,.45,.55),conc=lam(0xb8bcc2);
@@ -509,7 +509,7 @@ function segSamac(i){const g=new THREE.Group(),sand=lam(0xe3c078),sand2=lam(0xd4
   for(const sd of[-1,1]){const dune=cone(R(9,15),R(3.5,6.5),i%2?sand:sand2,sd*R(17,26),0,R(-6,6),9);
     dune.scale.z=1.7;g.add(dune);
     const xr=propModel(i%2?'xuong_rong':'xuong_rong_nho',R(3.2,4.6),sd*R(8.5,11),R(-6,6),R(0,6.28));
-    if(xr)g.add(xr);
+    if(xr){xr.userData.vat='cay';g.add(xr)}
     else if(i%2===0){const cac=new THREE.Group(),cm=lam(0x2e7d4f);
       cac.add(cyl(.32,.38,3.2,cm,0,1.6,0,9));
       cac.add(cyl(.2,.22,1.3,cm,.75,2.2,0,8));cac.add(cyl(.2,.22,1.1,cm,-.75,1.9,0,8));
@@ -534,9 +534,9 @@ function segTuyet(i){const g=new THREE.Group();
     pile.scale.y=.42;g.add(pile);
     const mtn=cone(R(13,20),R(13,20),lam(0xdfe9f5),sd*R(34,48),0,R(-8,8),7);g.add(mtn)}
   if(i%2===0){const sdDen=i%4===0?-1:1;
-    const denT=propModel('den_cong',6.6,sdDen*6.2,3,sdDen<0?Math.PI/2:-Math.PI/2);
-    g.add(denT||lamp(sdDen*6.2,3))}
-  const xeDauT=trafficModel(i+2,i%2?-4.35:4.35,R(-5,5),i%2?-1:1);if(xeDauT){xeDauT.userData.vat='traffic';xeDauT.userData.huong=i%2?-1:1;g.add(xeDauT)}
+    const denT=propModel('den_cong',6.6,sdDen*6.2,3,sdDen<0?Math.PI/2:-Math.PI/2)||lamp(sdDen*6.2,3);
+    denT.userData.vat='den';g.add(denT)}
+  const xeDauT=trafficModel(i+2,i%2?-4.35:4.35,R(-5,5),i%2?-1:1);if(xeDauT){xeDauT.userData.vat='traffic';xeDauT.userData.huong=i%2?-1:1;xeDauT.userData.idx=(i+2)%MODEL_TRAFFIC.length;g.add(xeDauT)}
   return g}
 const SEG_FN={pho:segPho,cau:segCau,samac:segSamac,tuyet:segTuyet};
 const GROUND_C={pho:0x6a7a52,cau:0x8a929c,samac:0xe3c078,tuyet:0xeef4fb};
@@ -546,10 +546,15 @@ function buildMap(map){
   if(segGroup){scene.remove(segGroup);segGroup.traverse(o=>{if(o.geometry&&!o.userData.dungChung)o.geometry.dispose()})}
   segGroup=new THREE.Group(); flags=[]; vatList=[];
   for(let i=0;i<SEGN;i++){const g=SEG_FN[map](i);g.userData.base=-i*SEG;segGroup.add(g);
-    for(const ch of g.children)if(ch.userData.vat)
-      vatList.push({obj:ch,seg:g,loai:ch.userData.vat,huong:ch.userData.huong||1,
-        x:ch.position.x,z:ch.position.z,y:ch.position.y,rot:ch.rotation.y,
-        r:ch.userData.vat==='nha'?4.5:ch.userData.vat==='traffic'?2.2:ch.userData.vat==='cay'?1.1:.8})}
+    for(const ch of g.children)if(ch.userData.vat){
+      const loaiVat=ch.userData.vat, tm=MODEL_TRAFFIC[ch.userData.idx||0];
+      const nua=loaiVat==='traffic'?{x:tm.rong/2,y:tm.cao/2,z:tm.dai/2}
+        :loaiVat==='rao'?{x:1.05,y:.52,z:.42}:loaiVat==='cone'?{x:.34,y:.39,z:.34}
+        :loaiVat==='hydrant'?{x:.34,y:.48,z:.34}:loaiVat==='den'?{x:.32,y:3.3,z:.32}
+        :loaiVat==='cay'?{x:.42,y:3.4,z:.42}:loaiVat==='da'?{x:.8,y:.55,z:.8}:{x:.8,y:.8,z:.8};
+      vatList.push({obj:ch,seg:g,loai:loaiVat,huong:ch.userData.huong||1,idx:ch.userData.idx||0,
+        x:ch.position.x,z:ch.position.z,y:ch.position.y,rot:ch.rotation.y,nua,
+        r:loaiVat==='traffic'?2.2:loaiVat==='cay'?1.1:.8})}}
   scene.add(segGroup);
   groundMat.color.set(GROUND_C[map]); ground.visible=map!=='cau'; water.visible=map==='cau';
   road.visible=true;
@@ -752,6 +757,8 @@ const laneAt=tt=>Math.sin(tt*.62)*2.1+Math.sin(tt*1.7)*.35;
 const vatNem=new THREE.Group();vatNem.visible=false;scene.add(vatNem);
 const denNem=new THREE.Group();denNem.visible=false;scene.add(denNem);
 (function(){const m=std(0x39424a,.45,.7);
+const trong=new THREE.Group();trong.position.y=-3.2;denNem.add(trong);
+const denNemGoc=denNem;denNem.add=(...a)=>trong.add(...a);
   denNem.add(cyl(.09,.13,6.4,m,0,3.2,0,8));
   denNem.add(box(2.2,.12,.12,m,1,6.35,0));
   denNem.add(sph(.24,new THREE.MeshStandardMaterial({color:0xffe2ae,emissive:0xffb45e,emissiveIntensity:2}),2.05,6.25,0))})();
@@ -789,9 +796,11 @@ function suKienVaCham(){
     else if(['dap_vo','giat_dien','quat_duoi','truot_nga'].includes(act)){
       const te=acc+d*.55;
       ev.push({te,loai:'dap_dat',side,i,x:laneAt(te)*.55,z:6.5})}
-    else if(['can_tha','lao_vo','leo_nha'].includes(act)){
+    else if(act==='leo_nha'){const te=acc+d*.55;
+      ev.push({te,loai:'hut_duong',side,i,x:side*9.6,z:6})}
+    else if(['can_tha','lao_vo'].includes(act)){
       const te=acc+d*.55;
-      ev.push({te,loai:'trung_xe',side,i,x:laneAt(te)+side*1.1,z:.5})}
+      ev.push({te,loai:'trung_xe',side,i,x:laneAt(te)+side*1.1,z:1.4})}
     else if(['gam','phun_muc','quet_mat'].includes(act)){
       const te=acc+d*.5;
       ev.push({te,loai:'hut_duong',side,i,x:laneAt(te)-side*2.8,z:3.5})}
@@ -818,7 +827,7 @@ function buildQuaiModel(kind){
   const meta=MODEL_QUAI[kind],g=new THREE.Group(),o=cloneTemplate(tpl);g.add(o);
   if(!tpl.animations.length)ganBienDangMem(o,meta);
   const P={chi:[],matPos:new THREE.Vector3(0,meta.cao*.8,-tpl.size.z*.32)};
-  g.userData.P=P;g.userData.gapThem=meta.gapThem||0;g.userData.modelThat=true;
+  g.userData.P=P;g.userData.gapThem=meta.gapThem||0;g.userData.modelThat=true;g.userData.size=tpl.size;
   const xuong={};o.traverse(x=>{if(x.isBone)xuong[x.name]=x});
   g.userData.xuong=xuong;
   if(tpl.animations.length){
@@ -861,8 +870,299 @@ function canhAt(t){const cs=canhList();let acc=0;
     acc+=d}
   return{c:cs[0],i:0,ph:0,d:6,start:0}}
 const SPEED=17;
+/* ===== SOLVER VA CHAM XAC DINH (ham cua t, seek/4 luong dung khop) =====
+   Collider: hop bao xe/dao cu, tru tron than quai, cau bao theo xuong
+   (tay/chan/dau/ham/duoi/xuc tu). Swept: vat bat dau ne/hat truoc khi
+   be mat cham nhau dung quang duong vat di trong thoi gian phan ung,
+   contact constraint day tach khoi be mat, dan dao co nay + ma sat. */
+const kep=(v,a,b)=>Math.max(a,Math.min(b,v));
+let baoCaoVC=[], evHienTai=null, shakeVC=0;
+function ghiVC(cap,xuyen){if(xuyen>.004)baoCaoVC.push({cap,xuyen:+xuyen.toFixed(3)})}
+function nuaXeChinh(){const m=MODEL_XE[opts.xe];
+  return{x:m.rong/2+Math.abs(Math.sin(xeObj.rotation.y))*m.dai/2,y:m.cao/2,z:m.dai/2}}
+function coQuai(){const s=(quaiObj&&quaiObj.userData.size)||{x:6,y:9.5,z:6};
+  return{r:kep(Math.max(s.x,s.z)*.38,2.1,3.4),front:s.z*.425,cao:s.y,rong:s.x,dai:s.z}}
+function quaiXGoc(tt){return kep(laneAt(tt)*.55+Math.sin(tt*.62+.7)*1.6,-6.3,6.3)}
+function banKinhXuong(ten){
+  if(/^Hand/.test(ten))return .78; if(/^Foot/.test(ten))return .3;
+  if(/^Arm\d+_4/.test(ten))return .34; if(/^Arm\d+_3/.test(ten))return .44;
+  if(ten==='Head')return 1.12; if(ten==='Jaw')return .62;
+  if(/^Tail3/.test(ten))return .42; if(/^Spine/.test(ten)&&opts.quai==='ranbien')return 1.05;
+  if(ten==='Body'&&opts.quai==='ranbien')return 1.15;
+  return 0}
+function diemXuong(tenList){const xu=(quaiObj&&quaiObj.userData.xuong)||{};
+  for(const n of tenList)if(xu[n]){const v=new THREE.Vector3();
+    xu[n].getWorldPosition(v);return v}return null}
+/* Dan dao vat nem: bay -> cham dat dung restY -> nay tat dan + truot ma sat.
+   Goc vat o tam, extentY chan xoay quet xuyen mat duong. */
+function nemVat(obj,tu,den,ph,ph0,ph1,cao,half,rotDau,rotCuoi,dCanh,side){
+  const extentY=r=>half.x*Math.abs(Math.sin(r.z))+half.y*Math.abs(Math.cos(r.z)*Math.cos(r.x))
+    +half.z*Math.abs(Math.sin(r.x));
+  if(ph<ph1){const u=kep((ph-ph0)/(ph1-ph0),0,1);
+    obj.position.lerpVectors(tu,den,u);
+    obj.position.y=tu.y+(den.y-tu.y)*u+Math.sin(u*Math.PI)*cao;
+    const e=u*u*(3-2*u);
+    obj.rotation.set(rotDau.x+(rotCuoi.x-rotDau.x)*e+Math.sin(u*Math.PI)*1.15,
+      rotDau.y+(rotCuoi.y-rotDau.y)*e,
+      rotDau.z+(rotCuoi.z-rotDau.z)*e+Math.sin(u*Math.PI)*.8*side);
+    obj.position.y=Math.max(obj.position.y,extentY(obj.rotation));
+  }else{const age=(ph-ph1)*dCanh;
+    const truot=1-Math.exp(-age*1.7);
+    obj.position.set(den.x+side*1.25*truot,0,den.z+2.3*truot);
+    obj.rotation.set(rotCuoi.x+Math.sin(age*9)*.16*Math.exp(-age*2.4),rotCuoi.y,
+      rotCuoi.z+Math.sin(age*7.4)*.13*Math.exp(-age*2.2));
+    obj.position.y=Math.max(extentY(obj.rotation),
+      den.y+Math.abs(Math.sin(age*6.8))*1.05*Math.exp(-age*2.5))}
+}
+/* Tinh truoc vi tri moi vat trong doan duong: hat/do/ne theo thoi diem cham */
+function tinhVat(t){
+  const cq=coQuai(),hx=nuaXeChinh();
+  for(const v of vatList){const wz=v.seg.position.z+v.z;v.wz=wz;
+    v._x=v.x;v._y=v.y;v._z=v.z;v._rx=0;v._ry=v.rot;v._rz=0;
+    if(v.loai==='traffic'){
+      const contactWz=quaiObj.position.z-cq.front-v.nua.z;
+      const age=(wz-contactWz)/SPEED, dx=v.x-quaiObj.position.x;
+      if(age>-.55&&Math.abs(dx)<cq.r+v.nua.x+1.7){
+        let dir=dx>=0?1:-1; const p=smooth(-.55,-.02,age); /* day du khoang trong truoc khi cham */
+        const extX0=v.nua.x+v.nua.z*.5, gioi0=curMap==='pho'?10.45-extX0:8.6-extX0;
+        if(Math.abs(quaiObj.position.x+dir*(cq.r+v.nua.x+.32))>gioi0)dir=-dir; /* ket giua quai va nha: hat vao giua duong */
+        const dichX=quaiObj.position.x+dir*(cq.r+v.nua.x+.32);
+        v._x=tron(v.x,dichX,p);
+        const a0=Math.max(0,age);
+        v._ry=v.rot+dir*.52*(1-Math.exp(-a0*3.2))*Math.exp(-a0*.75);
+        v._rz=dir*.15*Math.sin(a0*7)*Math.exp(-a0*2.4);
+        const extX=v.nua.x*Math.cos(v._ry-v.rot)+v.nua.z*Math.abs(Math.sin(v._ry-v.rot));
+        const gioi=curMap==='pho'?10.45-extX:8.6-extX;
+        v._x=kep(v._x,-gioi,gioi);
+        v._y=v.y+Math.abs(Math.sin(v._rz))*v.nua.x;
+      }
+    }else if(['cone','rao','hydrant','da'].includes(v.loai)){
+      const rVat=Math.max(v.nua.x,v.nua.z);
+      const contactXe=xeObj.position.z-hx.z-rVat, ageXe=(wz-contactXe)/SPEED;
+      const contactQuai=quaiObj.position.z-cq.front-rVat, ageQuai=(wz-contactQuai)/SPEED;
+      const latXe=Math.abs(v.x-laneAt(t-ageXe)), latQuai=Math.abs(v.x-quaiXGoc(t-ageQuai));
+      let age=99,hitX=0;
+      if(latXe<hx.x+rVat&&ageXe<ageQuai+.4){age=ageXe;hitX=laneAt(t-ageXe)}
+      else if(latQuai<cq.r+rVat){age=ageQuai;hitX=quaiXGoc(t-ageQuai)}
+      const shockAge=(evHienTai&&evHienTai.loai==='dap_dat')?t-evHienTai.te:99;
+      if(age>90&&shockAge>=0&&shockAge<1.4&&Math.hypot(v.x-quaiObj.position.x,wz-quaiObj.position.z)<10){
+        age=shockAge;hitX=quaiObj.position.x}
+      if(age>=0&&age<6){
+        const dir=(v.x>=hitX?1:-1), nang=v.loai==='rao'?0.45:v.loai==='da'?0.55:1;
+        const vx=dir*(2.6+1.6*nang), vz=4.4*nang+.8, vy=(3.4+1.5*nang);
+        v._x=v.x+vx*(1-Math.exp(-age*1.7))/1.7;
+        v._z=v.z+vz*(1-Math.exp(-age*2))/2;
+        let yBay=vy*age-4.9*age*age; const tLand=vy/4.9;
+        if(age>tLand){const a2=age-tLand;yBay=Math.max(0,vy*.36*a2-4.9*a2*a2)}
+        v._rx=(v.loai==='rao'?.25:1.45)*(1-Math.exp(-age*2.1))+Math.sin(age*8.5)*.28*Math.exp(-age*2);
+        v._rz=dir*(v.loai==='rao'?1.32:1.1)*(1-Math.exp(-age*2));
+        v._ry=v.rot+dir*.7*(1-Math.exp(-age*1.8));
+        const extY=v.nua.y*Math.abs(Math.cos(v._rx)*Math.cos(v._rz))
+          +v.nua.x*Math.abs(Math.sin(v._rz))+v.nua.z*Math.abs(Math.sin(v._rx));
+        v._y=Math.max(yBay,extY-v.nua.y*Math.cos(v._rx)*Math.cos(v._rz),0);
+        const gioi=curMap==='pho'?10.45-v.nua.x:9;
+        v._x=kep(v._x,-gioi,gioi);
+      }
+    }else if(v.loai==='cay'||v.loai==='den'){
+      const contactWz=quaiObj.position.z-cq.front-.4;
+      const age=(wz-contactWz)/SPEED;
+      const lat=Math.abs(v.x-quaiXGoc(t-age));
+      if(age>-.3&&lat<cq.r+2.5){
+        const p=smooth(-.3,1.15,age);
+        v._rx=-p*(v.loai==='den'?1.42:1.06); /* do ve phia truoc, ngon dung tren tan/canh */
+        v._rz=Math.sign(v.x||1)*p*.1;
+      }
+    }
+  }
+}
+function giaiVaCham(t,c,act,ph,i,dCanh){
+  baoCaoVC=[];shakeVC=0;
+  const evs=suKienVaCham();evHienTai=null;
+  for(const e of evs)if(t>=e.te&&t-e.te<2.8&&(!evHienTai||e.te>evHienTai.te))evHienTai=e;
+  const hx=nuaXeChinh(),cq=coQuai(),side=Math.sign(Math.sin(i*2.3))||1;
+  /* --- than quai: khong xuyen nha/lan can/than cay-den/xe chinh --- */
+  const maxX=curMap==='pho'?10.45-cq.r:curMap==='cau'?Math.max(1.6,5.9-cq.r*.82):7.4-cq.r*.4;
+  const kepThanQuai=()=>{
+    quaiObj.position.x=kep(quaiObj.position.x,-maxX,maxX);
+    for(const v of vatList){if(v.loai!=='cay'&&v.loai!=='den')continue;
+      const dz=(v.seg.position.z+v.z)-quaiObj.position.z;
+      if(Math.abs(dz)<cq.front+7.5){
+        const w=1-smooth(cq.front,cq.front+7.5,Math.abs(dz));
+        const limit=Math.abs(v.x)-cq.r-.38;
+        if(limit>0&&Math.abs(quaiObj.position.x)>limit)
+          quaiObj.position.x=tron(quaiObj.position.x,Math.sign(quaiObj.position.x)*limit,w);
+      }}
+    for(const v of vatList){if(v.loai!=='traffic')continue;
+      const dz=(v.seg.position.z+v.z)-quaiObj.position.z;
+      if(Math.abs(dz)<cq.front+v.nua.z+9&&Math.sign(quaiObj.position.x)===Math.sign(v.x)){
+        const w=1-smooth(cq.front+v.nua.z,cq.front+v.nua.z+9,Math.abs(dz));
+        const limit=Math.abs(v.x)-cq.r-v.nua.x-.28;
+        if(limit>0&&Math.abs(quaiObj.position.x)>limit)
+          quaiObj.position.x=tron(quaiObj.position.x,Math.sign(quaiObj.position.x)*limit,w);
+      }}};
+  kepThanQuai();
+  const dayThanKhoiXe=()=>{
+    const frontZ=quaiObj.position.z-cq.front,rearZ=xeObj.position.z+hx.z;
+    if(frontZ<rearZ+.18&&Math.abs(quaiObj.position.x-xeObj.position.x)<cq.r+hx.x)
+      quaiObj.position.z+=rearZ+.18-frontZ;
+  };
+  dayThanKhoiXe();
+  quaiObj.updateMatrixWorld(true);xeObj.updateMatrixWorld(true);
+  /* --- chieu cham dung be mat: tay/dau nham diem cham + ban kinh chi --- */
+  const keoQuai=(diem,dich,w,capKeo=3.2)=>{
+    if(!diem||w<=0)return;
+    const d=dich.clone().sub(diem);
+    if(d.length()>capKeo)d.setLength(capKeo);
+    quaiObj.position.add(d.multiplyScalar(w));
+    quaiObj.updateMatrixWorld(true);
+  };
+  const tay=diemXuong(['Hand_R','Forearm_R','Arm_R']);
+  const dau=diemXuong(['Head','Neck']);
+  if(act==='dam'&&tay){
+    const hit=((i*7)%3)!==0;
+    const dich=hit?new THREE.Vector3(xeObj.position.x+side*hx.x*.45,hx.y*1.45,xeObj.position.z+hx.z+.78)
+      :new THREE.Vector3(xeObj.position.x+side*3.15,.78,xeObj.position.z+hx.z+2.1);
+    keoQuai(tay,dich,smooth(.3,.5,ph)*(1-smooth(.52,.72,ph))*.95,4.8);
+  }else if((act==='can_tha'||act==='lao_vo')&&dau){
+    const dich=new THREE.Vector3(xeObj.position.x,hx.y*2+.25,xeObj.position.z+hx.z+1.05);
+    keoQuai(dau,dich,smooth(.36,.55,ph)*(1-smooth(.64,.88,ph))*.94,5.6);
+  }else if(act==='dap_vo'&&tay&&opts.quai==='kaiju'){
+    keoQuai(tay,new THREE.Vector3(xeObj.position.x+side*3.1,.78,xeObj.position.z+hx.z+2),
+      smooth(.32,.55,ph)*(1-smooth(.58,.8,ph))*.9);
+  }else if(act==='nho_den'&&tay&&denNem.visible&&ph<.34){
+    keoQuai(tay,new THREE.Vector3(denNem.position.x,4.15,denNem.position.z),
+      smooth(.08,.3,ph)*.85);
+  }
+  kepThanQuai();
+  dayThanKhoiXe();
+  quaiObj.updateMatrixWorld(true);
+  /* --- cau bao xuong: dat/nha/xe chinh khong xuyen --- */
+  const xu=quaiObj.userData.xuong||{};
+  let nangDat=0;
+  for(const ten in xu){const r=banKinhXuong(ten);if(!r)continue;
+    const v=new THREE.Vector3();xu[ten].getWorldPosition(v);
+    if(v.y<r)nangDat=Math.max(nangDat,r-v.y);
+  }
+  if(nangDat>0){quaiObj.position.y+=nangDat;quaiObj.updateMatrixWorld(true)}
+  const dayCauKhoiXe=(diem,r)=>{
+    if(!diem)return;
+    const cx0=kep(diem.x,xeObj.position.x-hx.x,xeObj.position.x+hx.x);
+    const cy0=kep(diem.y,0,hx.y*2),cz0=kep(diem.z,xeObj.position.z-hx.z,xeObj.position.z+hx.z);
+    const d=new THREE.Vector3(diem.x-cx0,diem.y-cy0,diem.z-cz0);
+    const dist=d.length();
+    if(dist<r){if(dist<.001)d.set(0,.35,1).normalize();
+      quaiObj.position.add(d.normalize().multiplyScalar(r-dist));
+      quaiObj.updateMatrixWorld(true)}
+  };
+  dayCauKhoiXe(diemXuong(['Hand_R']),.78);
+  dayCauKhoiXe(diemXuong(['Hand_L']),.78);
+  dayCauKhoiXe(diemXuong(['Head']),1.12);
+  dayCauKhoiXe(diemXuong(['Jaw']),.62);
+  /* tay/dau/duoi khong xuyen mat tien nha */
+  if(curMap==='pho')for(const ten of['Hand_R','Hand_L','Head','Tail3']){
+    const v=diemXuong([ten]);if(!v)continue;const r=banKinhXuong(ten)||.6;
+    if(Math.abs(v.x)>10.45-r)
+      quaiObj.position.x-=Math.sign(v.x)*(Math.abs(v.x)-(10.45-r));
+  }
+  kepThanQuai();
+  dayThanKhoiXe();quaiObj.updateMatrixWorld(true);
+  /* quai da chot vi tri: tinh vat phu hat/do theo dung diem cham,
+     roi xe chinh ne du khoang trong, cuoi cung day tay/dau khoi xe lai */
+  tinhVat(t);
+  /* --- xe chinh: trong long duong, ne xe phu/dao cu/vat nem du khoang trong --- */
+  const gioiXe=5.5-hx.x-.06;
+  xeObj.position.x=kep(xeObj.position.x,-gioiXe,gioiXe);
+  const vatCan=[];
+  for(const v of vatList){
+    if(v.loai==='traffic')vatCan.push([v._x,v.wz,v.nua.x,v.nua.z]);
+    else if(['cone','rao','hydrant'].includes(v.loai)&&v._rx===0&&v._rz===0)
+      vatCan.push([v._x,v.wz,v.nua.x,v.nua.z]);
+  }
+  if(vatNem.visible)vatCan.push([vatNem.position.x,vatNem.position.z,1.05,2.4]);
+  if(denNem.visible&&ph>.72)vatCan.push([denNem.position.x,denNem.position.z,3.1,.4]);
+  const mongMuon=xeObj.position.x, khoangCam=[];let wMax=0;
+  for(const[ox,oz,halfX,halfZ]of vatCan){
+    const dz=Math.abs(oz-xeObj.position.z),clear=hx.x+halfX+.13;
+    if(dz>hx.z+halfZ+4.2)continue;
+    const w=1-smooth(hx.z+halfZ,hx.z+halfZ+4.2,dz);
+    if(Math.abs(mongMuon-ox)<clear)wMax=Math.max(wMax,w);
+    if(dz<=hx.z+halfZ+.6)khoangCam.push([ox-clear,ox+clear]); /* cam cung chi khi sap chong that */
+  }
+  if(khoangCam.length){
+    const ungVien=[mongMuon,-gioiXe,gioiXe];
+    for(const[a,b]of khoangCam)ungVien.push(a-.02,b+.02);
+    const hopLe=ungVien.filter(x=>Math.abs(x)<=gioiXe
+      &&khoangCam.every(([a,b])=>x<=a||x>=b));
+    if(hopLe.length){
+      const dich=hopLe.sort((a,b)=>Math.abs(a-mongMuon)-Math.abs(b-mongMuon))[0];
+      xeObj.position.x=tron(mongMuon,dich,Math.max(wMax,
+        khoangCam.some(([a,b])=>mongMuon>a&&mongMuon<b)?1:0));
+      xeObj.rotation.y+=(xeObj.position.x>mongMuon?-.045:.045)*wMax;
+    }
+  }
+  xeObj.position.x=kep(xeObj.position.x,-gioiXe,gioiXe);
+  dayCauKhoiXe(diemXuong(['Hand_R']),.78);
+  dayCauKhoiXe(diemXuong(['Head']),1.12);
+  kepThanQuai();dayThanKhoiXe();quaiObj.updateMatrixWorld(true);
+  /* --- xuc tu khop + vat nem: dat/tuong/xe chinh --- */
+  const dayCauVat=(obj,r)=>{
+    if(curMap==='pho')obj.position.x=kep(obj.position.x,-(10.45-r),10.45-r);
+    obj.position.y=Math.max(obj.position.y,r);
+    const cx0=kep(obj.position.x,xeObj.position.x-hx.x,xeObj.position.x+hx.x);
+    const cy0=kep(obj.position.y,0,hx.y*2),cz0=kep(obj.position.z,xeObj.position.z-hx.z,xeObj.position.z+hx.z);
+    const d=new THREE.Vector3(obj.position.x-cx0,obj.position.y-cy0,obj.position.z-cz0);
+    if(d.length()<r){if(d.length()<.001)d.set(0,1,.4);
+      obj.position.add(d.normalize().multiplyScalar(r-d.length()||r))}
+  };
+  if(xucTuKhop.visible)xucTuDot.forEach((d,k)=>dayCauVat(d,.78-k*.065));
+  if(vatNem.visible)dayCauVat(vatNem,1.15);
+  if(denNem.visible)dayCauVat(denNem,.42);
+  for(const m2 of tenLua)if(m2.visible){m2.position.y=Math.max(m2.position.y,.2);
+    if(curMap==='pho')m2.position.x=kep(m2.position.x,-10.2,10.2)}
+  /* --- bao cao xuyen con lai (test tu dong doc) --- */
+  const chongHop=(ax,az,ahx,ahz,bx,bz,bhx,bhz)=>
+    Math.min(ahx+bhx-Math.abs(ax-bx),ahz+bhz-Math.abs(az-bz));
+  for(const v of vatList){
+    if(v.loai==='traffic'){
+      ghiVC('xe-xephu',chongHop(xeObj.position.x,xeObj.position.z,hx.x,hx.z,v._x,v.wz,v.nua.x,v.nua.z));
+      const extX=v.nua.x*Math.cos(v._ry-v.rot)+v.nua.z*Math.abs(Math.sin(v._ry-v.rot));
+      if(curMap==='pho')ghiVC('xephu-nha',Math.abs(v._x)+extX-10.45);
+      const dq=Math.hypot(v._x-quaiObj.position.x,(v.wz)-(quaiObj.position.z));
+      ghiVC('quai-xephu',cq.r+v.nua.x-dq>0&&Math.abs(v.wz-quaiObj.position.z)<cq.front+v.nua.z
+        ?Math.min(cq.r+v.nua.x-Math.abs(v._x-quaiObj.position.x),
+                  cq.front+v.nua.z-Math.abs(v.wz-quaiObj.position.z)):0);
+    }else if(['cone','rao','hydrant'].includes(v.loai)&&v._rx===0&&v._rz===0){
+      ghiVC('xe-daocu',chongHop(xeObj.position.x,xeObj.position.z,hx.x,hx.z,v._x,v.wz,v.nua.x,v.nua.z));
+    }else if(v.loai==='cay'||v.loai==='den'){
+      if(Math.abs(v.wz-quaiObj.position.z)<cq.front+.4)
+        ghiVC('quai-than-cayden',cq.r+.38-Math.abs(v.x-quaiObj.position.x));
+    }
+  }
+  if(curMap==='pho')ghiVC('quai-nha',Math.abs(quaiObj.position.x)+cq.r-10.45);
+  ghiVC('xe-leduong',Math.abs(xeObj.position.x)+hx.x-5.5);
+  ghiVC('quai-xe',(xeObj.position.z+hx.z+.18)-(quaiObj.position.z-cq.front)>0
+    &&Math.abs(quaiObj.position.x-xeObj.position.x)<cq.r+hx.x
+    ?(xeObj.position.z+hx.z+.18)-(quaiObj.position.z-cq.front):0);
+  for(const ten in xu){const r=banKinhXuong(ten);if(!r)continue;
+    const v=new THREE.Vector3();xu[ten].getWorldPosition(v);
+    ghiVC('xuong-'+ten+'-dat',r-v.y);
+    if(curMap==='pho')ghiVC('xuong-'+ten+'-nha',Math.abs(v.x)+r-10.45);
+  }
+  const tay2=diemXuong(['Hand_R']),dau2=diemXuong(['Head']);
+  const khoangCauHop=(diem,r)=>{if(!diem)return 0;
+    const cx0=kep(diem.x,xeObj.position.x-hx.x,xeObj.position.x+hx.x);
+    const cy0=kep(diem.y,0,hx.y*2),cz0=kep(diem.z,xeObj.position.z-hx.z,xeObj.position.z+hx.z);
+    return r-Math.hypot(diem.x-cx0,diem.y-cy0,diem.z-cz0)};
+  ghiVC('tay-xe',khoangCauHop(tay2,.78));
+  ghiVC('dau-xe',khoangCauHop(dau2,1.12));
+  if(xucTuKhop.visible)xucTuDot.forEach((d,k)=>{
+    ghiVC('xuctu-dat',(.78-k*.065)-d.position.y);
+    if(curMap==='pho')ghiVC('xuctu-nha',Math.abs(d.position.x)+(.78-k*.065)-10.45)});
+  if(vatNem.visible)ghiVC('vatnem-dat',1.15-vatNem.position.y>0&&ph>.72?1.15-vatNem.position.y:0);
+  return evHienTai;
+}
 function worldAt(t){
-  const {c,i,ph}=canhAt(t);
+  const {c,i,ph,d:dCanh}=canhAt(t);
   buildMap(c.map||opts.map); buildActors();
   const s=t*SPEED;
   roadT.offset.y=s/(340/26);
@@ -874,14 +1174,9 @@ function worldAt(t){
   const lane=laneAt(t);
   const act=c.hanhDong||'duoi_sat';
   const ne=(act==='dam'||act==='laze')?Math.sin(ph*Math.PI)*2.6*Math.sign(Math.sin(i*2.3)||1):0;
-  let xeX=lane+ne;
-  for(const v of vatList){if(v.loai!=='traffic')continue;
-    const wz=v.seg.position.z+v.z;
-    if(wz>-14&&wz<7&&Math.abs(v.x-xeX)<3)
-      xeX+=(xeX>=v.x?1:-1)*(3-Math.abs(v.x-xeX))*.85}
-  xeX=Math.max(-3.55,Math.min(3.55,xeX));
+  let xeX=Math.max(-3.55,Math.min(3.55,lane+ne));
   xeObj.position.set(xeX,Math.abs(Math.sin(t*11))*.05,-2);
-  xeObj.rotation.set(Math.sin(t*9)*.008,Math.cos(t*.62)*.14,-Math.cos(t*.62)*.05);
+  xeObj.rotation.set(Math.sin(t*9)*.008,Math.cos(t*.62)*.05,-Math.cos(t*.62)*.05);
   const wr=xeObj.userData.banKinhBanh||(opts.xe==='buyt'||opts.xe==='tai'||opts.xe==='cuuho'?.52:.4);
   for(const w of xeObj.userData.wheels)w.rotation.x=-s/wr;
   if(xeObj.userData.den){const f=Math.floor(t*7)%2;
@@ -889,12 +1184,13 @@ function worldAt(t){
     xeObj.userData.den[1].material.emissiveIntensity=f?.25:4}
   /* quái: đuổi sau xe, khoảng cách theo hành động */
   const P=quaiObj.userData.P;
-  let gap=15.5-Math.sin(ph*Math.PI)*3.4;              // 13.5 -> 10.3 sát nhất
+  let gap=15.5-Math.sin(ph*Math.PI)*3.4;
+  if(['dam','can_tha','lao_vo','dap_vo'].includes(act))gap-=Math.sin(ph*Math.PI)*4.4; /* lao toi de tay/dau cham dung xe */
   if(act==='thoat')gap=15.5+ph*7;
   if(act==='duoi_sat')gap=14-Math.sin(ph*Math.PI)*2.6;
   gap+=quaiObj.userData.gapThem||0;
   const run=Math.sin(t*5.2);
-  let qy=Math.abs(run)*(opts.quai==='bachtuoc'?.55:.3);
+  let qy=Math.abs(run)*(opts.quai==='bachtuoc'?.34:.16);
   if(act==='nhay')qy+=Math.sin(Math.min(1,Math.max(0,(ph-.12)/.73))*Math.PI)*3.4;
   if(act==='vung')qy+=Math.abs(Math.sin(t*7))*.3;
   let quaiX=lane*.55+Math.sin(t*.62+.7)*1.6;
@@ -947,6 +1243,7 @@ function worldAt(t){
     quaiObj.rotation.y+=Math.sin(t*2.7)*.06;
     if(opts.quai==='bachtuoc'){quaiObj.rotation.z+=Math.sin(t*3.1)*.09;
       quaiObj.position.y+=Math.abs(Math.sin(t*4.2))*.22}}
+  quaiObj.updateMatrixWorld(true);xeObj.updateMatrixWorld(true);
   /* ===== CHIEU DA DANG: chuan bi -> tung -> cham dung diem -> hau qua ===== */
   const chuan=smooth(.04,.3,ph), tung=smooth(.3,.55,ph), hau=smooth(.55,1,ph);
   const sideChieu=Math.sign(Math.sin(i*2.3))||1;
@@ -963,14 +1260,12 @@ function worldAt(t){
     const b=xu['Head']||xu['Neck'];
     if(b){const v=new THREE.Vector3();b.getWorldPosition(v);return v}
     return new THREE.Vector3(quaiObj.position.x,8.4,quaiObj.position.z-3)};
-  const bayVat=(obj,tu,den,u,cao=5)=>{ /* dan dao: cham dung diem den o u=1 */
-    obj.position.lerpVectors(tu,den,u);
-    obj.position.y+=Math.sin(u*Math.PI)*cao;
-    obj.rotation.set(u*4.6,u*2.8,u*3.4)};
   const xeNemObj=()=>{if(!vatNem.children.length){
       const tpl=daNap.get('traffic:0');
-      vatNem.add(tpl?cloneTemplate(tpl):buildXe('dua'))}
+      const trong=new THREE.Group();trong.position.y=-.95;
+      trong.add(tpl?cloneTemplate(tpl):buildXe('dua'));vatNem.add(trong)}
     return vatNem};
+  const HALF_NEM={x:1.05,y:.95,z:2.4}, HALF_DEN={x:.16,y:3.2,z:.16};
   if(act==='gam'){ /* gam: dau ngua, ham mo, rung cam + xe lac */
     quaiObj.rotation.x+=Math.sin(ph*Math.PI)*.3;
     quaiObj.position.y+=Math.sin(ph*Math.PI)*.5;
@@ -979,22 +1274,25 @@ function worldAt(t){
   }else if(act==='cuon_nem'||act==='leo_nha'||act==='dap_vo'){
     /* xuc tu khop: chuoi dot noi tu than toi diem cham (xe phu / mat nha / mat duong) */
     xucTuKhop.visible=true;
-    const dich=act==='leo_nha'?new THREE.Vector3(sideChieu*10.1,7.5,quaiObj.position.z-6)
-      :act==='dap_vo'?diemDuong
-      :new THREE.Vector3(xeObj.position.x-sideChieu*4.1,1.1,xeObj.position.z+7);
-    if(act==='leo_nha'){quaiObj.position.x=tron(quaiObj.position.x,sideChieu*6.4,chuan);
-      quaiObj.position.y+=chuan*3.4;quaiObj.rotation.z+=sideChieu*chuan*.42}
+    let dich=act==='leo_nha'?new THREE.Vector3(sideChieu*(10.45-.26),7.5,quaiObj.position.z-6)
+      :act==='dap_vo'?new THREE.Vector3(diemDuong.x,.26,diemDuong.z)
+      :new THREE.Vector3(sideChieu*4.35,2.16,xeObj.position.z+7);
+    if(act==='leo_nha'){quaiObj.position.x=tron(quaiObj.position.x,sideChieu*7.0,chuan);
+      quaiObj.position.y+=chuan*2.7;quaiObj.rotation.z+=sideChieu*chuan*.5}
+    if(act==='cuon_nem'&&ph>.3){const o=xeNemObj();o.visible=true;
+      if(ph<.55){const nang=smooth(.34,.55,ph);
+        o.position.set(dich.x,tron(.95,5.6,nang),dich.z);
+        o.rotation.set(nang*.4,0,nang*.5*sideChieu);
+        dich=o.position.clone().add(new THREE.Vector3(0,1.21,0))} /* dau xuc tu bam noc xe khi nhac */
+      else nemVat(o,new THREE.Vector3(sideChieu*4.35,5.6,xeObj.position.z+7),
+        new THREE.Vector3(sideChieu*2.85,1.23,xeObj.position.z-12),ph,.55,.72,5.2,HALF_NEM,
+        new THREE.Euler(.4,0,.5*sideChieu),new THREE.Euler(0,sideChieu*.4,sideChieu*1.35),dCanh,sideChieu)}
     const vao=tung; /* 0..1 xuc tu duoi ra cham dich o ph=.55 */
     for(let k=0;k<xucTuDot.length;k++){const u=k/(xucTuDot.length-1);
       const pos=gocQuai.clone().lerp(dich,Math.min(1,u*vao+ (1-vao)*u*.25));
       pos.y+=Math.sin(u*Math.PI)*(2.2-tung*1.4)+Math.sin(t*6-k)*0.14*u;
       pos.x+=Math.sin(t*5.2-k*1.1)*.2*u;
       xucTuDot[k].position.copy(pos)}
-    if(act==='cuon_nem'&&ph>.3){const o=xeNemObj();o.visible=true;
-      const nem=smooth(.55,.82,ph);
-      if(nem<=0){o.position.copy(dich);o.rotation.set(0,0,Math.sin(t*9)*.06)}
-      else bayVat(o,dich.clone().setY(2.6),
-        new THREE.Vector3(xeObj.position.x+sideChieu*2.6,.6,xeObj.position.z-13),nem,6.5)}
     if(act==='dap_vo'&&ph>.5)quaiObj.position.y-=hau*.3;
   }else if(act==='phun_muc'){
     muc.visible=ph>.28&&ph<.9;
@@ -1006,28 +1304,30 @@ function worldAt(t){
       mp.needsUpdate=true}
     quaiObj.rotation.x+=Math.sin(ph*Math.PI)*.22;
   }else if(act==='nho_den'){
-    denNem.visible=ph>.12;
+    denNem.visible=ph>.1;
     if(denNem.visible){const tay=tayPhai();
-      if(ph<.55){ /* nam dung than den, nho len */
-        denNem.position.set(tay.x-.4,Math.max(0,(chuan-.25)*4.4),tay.z);
-        denNem.rotation.z=sideChieu*(chuan*.9);
-        denNem.rotation.x=-tung*.7}
-      else bayVat(denNem,tay.clone(),
-        new THREE.Vector3(xeObj.position.x+sideChieu*1.6,.4,xeObj.position.z-9),
-        smooth(.55,.85,ph),4.5)}
+      const gocDen=new THREE.Vector3(sideChieu*6.2,3.2,quaiObj.position.z-4.6);
+      if(ph<.34){denNem.position.copy(gocDen);denNem.rotation.set(0,0,0)}
+      else if(ph<.55){const nho=smooth(.34,.55,ph);
+        denNem.position.lerpVectors(gocDen,new THREE.Vector3(tay.x,Math.max(4.6,tay.y+.6),tay.z-1.1),nho);
+        denNem.rotation.set(-nho*.55,0,sideChieu*nho*.6)}
+      else nemVat(denNem,new THREE.Vector3(tay.x,Math.max(4.6,tay.y+.6),tay.z-1.1),
+        new THREE.Vector3(sideChieu*2.55,.42,xeObj.position.z-9),ph,.55,.72,4.2,HALF_DEN,
+        new THREE.Euler(-.55,0,sideChieu*.6),new THREE.Euler(0,sideChieu*.3,sideChieu*1.45),dCanh,sideChieu)}
     quaiObj.rotation.y+=sideChieu*Math.sin(ph*Math.PI)*.3;
   }else if(act==='nem_xe'){
-    const o=xeNemObj();o.visible=ph>.1;
+    const o=xeNemObj();o.visible=ph>.08;
     if(o.visible){const tay=tayPhai();
-      if(ph<.55){const nang=smooth(.12,.5,ph);
-        o.position.set(tay.x-sideChieu*1.2,tron(1,8.6,nang),tay.z);
-        o.rotation.set(nang*.5,0,nang*.35)}
-      else bayVat(o,new THREE.Vector3(tay.x,8.6,tay.z),
-        new THREE.Vector3(xeObj.position.x+sideChieu*2.4,.7,xeObj.position.z-12),
-        smooth(.55,.85,ph),3.5)}
+      const dauXe=new THREE.Vector3(sideChieu*4.35,.95,quaiObj.position.z-4.4);
+      if(ph<.55){const nang=smooth(.14,.52,ph);
+        o.position.lerpVectors(dauXe,new THREE.Vector3(tay.x,8.7,tay.z-1.3),nang);
+        o.rotation.set(nang*.45,0,nang*.4*sideChieu)}
+      else nemVat(o,new THREE.Vector3(tay.x,8.7,tay.z-1.3),
+        new THREE.Vector3(sideChieu*2.85,1.23,xeObj.position.z-12),ph,.55,.72,3.4,HALF_NEM,
+        new THREE.Euler(.45,0,.4*sideChieu),new THREE.Euler(0,sideChieu*.4,sideChieu*1.35),dCanh,sideChieu)}
   }else if(act==='truot_nga'){
     const nga=Math.sin(Math.min(1,ph*1.15)*Math.PI);
-    quaiObj.rotation.x-=nga*.95;quaiObj.position.y-=nga*2.6;
+    quaiObj.rotation.x-=nga*.78;quaiObj.position.y-=nga*2.1;
     quaiObj.position.z+=nga*3.2;quaiObj.rotation.z+=nga*.35*sideChieu;
   }else if(act==='ten_lua'){
     tenLua.forEach((m2,k)=>{const u=smooth(.28+k*.13,.72+k*.1,ph);
@@ -1053,7 +1353,7 @@ function worldAt(t){
   }else if(act==='can_tha'||act==='lao_vo'){
     const vo=smooth(.18,.55,ph), tha=smooth(.68,.92,ph);
     quaiObj.position.z-=vo*6.2*(1-tha*.7);
-    quaiObj.rotation.x+=vo*.42*(1-tha);
+    quaiObj.rotation.x+=vo*.6*(1-tha);
     quaiObj.position.y-=vo*1.1*(1-tha);
     if(act==='can_tha'&&ph>.5&&ph<.82){ /* ham can dung noc duoi xe, nhac xe len */
       const lift=Math.sin(smooth(.5,.82,ph)*Math.PI);
@@ -1065,6 +1365,7 @@ function worldAt(t){
     quaiObj.rotation.y+=Math.sin(quay*Math.PI)*1.25*sideChieu;
     quaiObj.position.x+=Math.sin(quay*Math.PI)*sideChieu*1.6;
   }
+  giaiVaCham(t,c,act,ph,i,dCanh);
   /* laze / phun lửa */
   const firing=(act==='laze'||act==='phun'||act==='quet_mat')&&ph>.22&&ph<.82;
   laser.visible=laser2.visible=firing;
@@ -1073,7 +1374,7 @@ function worldAt(t){
     else if(P.mat)P.mat.getWorldPosition(from);
     else if(P.matPos)from.copy(P.matPos).applyMatrix4(quaiObj.matrixWorld);
     else from.set(quaiObj.position.x,8,quaiObj.position.z-3);
-    const hit=new THREE.Vector3(xeObj.position.x+(act==='phun'?Math.sin(t*13)*2.6:act==='quet_mat'?Math.sin(ph*Math.PI*2)*4.6:4.3),.25,xeObj.position.z+6.2);
+    const hit=new THREE.Vector3(kep(xeObj.position.x+(act==='phun'?Math.sin(t*13)*2.6:act==='quet_mat'?Math.sin(ph*Math.PI*2)*4.6:4.3),-5.1,5.1),.25,xeObj.position.z+6.2);
     const mid=from.clone().add(hit).multiplyScalar(.5),dir=hit.clone().sub(from),len=dir.length();
     for(const L of[laser,laser2]){L.position.copy(mid);L.scale.set(1,len,1);
       L.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize())}
@@ -1102,52 +1403,12 @@ function worldAt(t){
      Vat nho (cone/rao/hydrant) bi xe/quai cham la vang xoay; xe phu bi quai cham
      truot ngang + xoay; cay/den/da bi quai quet rung + bui; nha quai khong xuyen
      (kep quaiX o tren) va quet sat la bui/manh vo roi. Moi thu ham cua t. */
-  let shakeBoost=0;
-  const evs=suKienVaCham();
-  let evGan=null;
-  for(const e of evs)if(t>=e.te&&t-e.te<2.8&&(!evGan||e.te>evGan.te))evGan=e;
-  const shockAge=(evGan&&evGan.loai==='dap_dat')?t-evGan.te:99;
-  for(const v of vatList){
-    const wz=v.seg.position.z+v.z, o=v.obj;
-    o.position.set(v.x,v.y,v.z);o.rotation.set(0,v.rot,0);
-    if(v.loai==='cone'||v.loai==='rao'){
-      let hitBy=null;
-      if(Math.abs(wz-quaiObj.position.z)<3.6&&Math.abs(v.x-quaiObj.position.x)<3.8)hitBy=quaiObj.position;
-      else if(Math.abs(wz-xeObj.position.z)<4.6&&Math.abs(v.x-xeObj.position.x)<1.8)hitBy=xeObj.position;
-      else if(shockAge<1.2&&Math.hypot(v.x-quaiObj.position.x,wz-quaiObj.position.z)<10)hitBy=quaiObj.position;
-      if(hitBy){/* vat ly dan dao xac dinh: van toc dau + trong luc + nay + ma sat truot */
-        const age=Math.max(0,(wz-hitBy.z+3.6)/SPEED),dir=(v.x>=hitBy.x?1:-1);
-        const vx=dir*(3.4+v.r*2.2),vz=5.5,vy0=4.6+v.r*1.6;
-        let y=v.y+vy0*age-4.9*age*age,land=vy0/4.9;
-        if(age>land){const a2=age-land;y=v.y+Math.abs(vy0*.42*a2-4.9*a2*a2)*.6}
-        const slide=vx*(1-Math.exp(-age*1.6))/1.6;
-        o.position.x=v.x+slide;
-        o.position.z=v.z+vz*(1-Math.exp(-age*1.9))/1.9;
-        o.position.y=Math.max(v.y,y);
-        o.rotation.set(age*6.4,v.rot+age*3.1,dir*age*4.3)}
-    }else if(v.loai==='traffic'){
-      const dqx=v.x-quaiObj.position.x,dqz=wz-quaiObj.position.z;
-      if(Math.abs(dqz)<5.5&&Math.abs(dqx)<4.4){ /* xung luc: xe phu vang ngang, xoay theo mo-men, ma sat dung dan */
-        const age=Math.max(0,(dqz+5.5)/SPEED),dir=dqx>=0?1:-1;
-        const slide=dir*5.2*(1-Math.exp(-age*2.1))/2.1;
-        o.position.x=Math.max(-4.6,Math.min(4.6,v.x+slide));
-        o.position.y=v.y+Math.abs(Math.sin(Math.min(age*3,3.1)))*.22*Math.exp(-age*2);
-        o.rotation.y=v.rot+dir*.95*(1-Math.exp(-age*2.6))*Math.exp(-age*.55);
-        o.rotation.z=dir*.2*Math.sin(age*7)*Math.exp(-age*2.4)}
-      else if(Math.abs(wz-xeObj.position.z)<9&&Math.abs(v.x-xeObj.position.x)<3.2){
-        /* xe phu phanh/ne khi xe chinh ap sat */
-        const pr=1-Math.abs(wz-xeObj.position.z)/9;
-        o.position.x=v.x+(v.x>=xeObj.position.x?1:-1)*pr*1.1;
-        o.rotation.y=v.rot+(v.x>=xeObj.position.x?1:-1)*pr*.14}
-    }else if(v.loai==='cay'||v.loai==='den'||v.loai==='da'){
-      const d=Math.hypot(v.x-quaiObj.position.x,wz-quaiObj.position.z);
-      if(d<4.6){const pr=1-d/4.6; /* quai quet: rung manh, khong do xuyen */
-        o.rotation.z=Math.sin(t*26+v.x)*.09*pr;
-        o.rotation.x=Math.cos(t*22+v.z)*.05*pr}
-    }
-  }
+  let shakeBoost=shakeVC;
+  const evGan=evHienTai;
+  for(const v of vatList){const o=v.obj;
+    o.position.set(v._x,v._y,v._z);o.rotation.set(v._rx,v._ry,v._rz)}
   /* quet nha: quai sat mat tien nha la bui + manh vo roi o diem quet */
-  const quetNha=curMap==='pho'&&Math.abs(quaiObj.position.x)>5.4;
+  const quetNha=curMap==='pho'&&Math.abs(quaiObj.position.x)>5.9;
   /* su kien dap: nut duong + manh vo + bui no + xe rung/vang lan khi trung */
   crack.visible=crack2.visible=false;debris.visible=false;burst.visible=false;shock.visible=false;
   if(evGan){const age=t-evGan.te;
@@ -1182,7 +1443,7 @@ function worldAt(t){
       xeObj.position.y+=Math.abs(Math.sin(age*13))*.2*Math.exp(-age*3)}
   }
   /* hu hong xe tich luy: khoi den + nghieng nhe sau moi cu trung */
-  const soTrung=evs.filter(e=>e.loai==='trung_xe'&&t>e.te).length;
+  const soTrung=suKienVaCham().filter(e=>e.loai==='trung_xe'&&t>e.te).length;
   if(soTrung>0){smoke.visible=true;
     const sp=smoke.geometry.attributes.position;
     for(let j=0;j<200;j++){const sd=smokeSeed[j],pp=(t*.55+sd)%1;
@@ -1214,13 +1475,14 @@ function worldAt(t){
   const midX=(xeObj.position.x+quaiObj.position.x)/2;
   const pho=curMap==='pho';
   if(goc==='truoc'){pos=doc?[-5.2,2.7,-21]:[-5.8,2.5,-16.5];look=[midX*.7,3.6,4]}
-  else if(goc==='ngang'){pos=pho?(doc?[-6.2,6.2,-15.5]:[-6,5.6,-13.5]):(doc?[-18,4.2,4]:[-15,3.6,3]);look=pho?[midX*.6,3.2,5]:[midX*.6,3.4,2.5]}
+  else if(goc==='ngang'){pos=pho?(doc?[-5.4,6.2,-15.5]:[-5.1,5.6,-13.5]):(doc?[-18,4.2,4]:[-15,3.6,3]);look=pho?[midX*.6,3.2,5]:[midX*.6,3.4,2.5]}
   else if(goc==='cao'){pos=pho?(doc?[-7.5,18,24]:[-7.8,15,18]):(doc?[-12,17,22]:[-12.5,14.5,17]);look=[midX*.6,1.5,-3]}
   else if(goc==='thap'){pos=doc?[4.9,1.5,-17]:[5.4,1.15,-12];look=[midX*.7,3.8,5]}
   else{pos=doc?[7.5,9.5,30]:[10.5,9.2,26];look=[midX*.65,2.2,-6]} // sau lưng quái
   camera.fov=(doc?66:56)+slam*5+shakeBoost*9;camera.updateProjectionMatrix();
   // lia nhẹ trong cảnh cho sống
   pos[0]+=Math.sin(ph*Math.PI*2+i)*1.1;pos[1]+=Math.sin(ph*Math.PI)*.7;
+  if(pho)pos[0]=kep(pos[0],-8.4,8.4);
   camera.position.set(pos[0]+shx,pos[1]+shy,pos[2]);
   camera.lookAt(look[0],look[1],look[2]);
   sun.position.set(camera.position.x-30,42,camera.position.z-34);
@@ -1266,6 +1528,12 @@ const readyPromise=Promise.race([
   Promise.allSettled(napCanThiet()),
   new Promise(res=>setTimeout(res,opts.choModel?60000:8000))]).then(()=>true);
 return {ready:readyPromise, opts, duration, canhList,
+  kiemTra:t=>{worldAt(Math.max(0,t));return baoCaoVC.slice()},
+  trangThai:t=>{worldAt(Math.max(0,t));return{xe:xeObj.position.toArray().map(v=>+v.toFixed(2)),
+    quai:quaiObj.position.toArray().map(v=>+v.toFixed(2)),
+    vat:vatList.filter(v=>Math.abs(v.wz)<18).map(v=>[v.loai,+v._x.toFixed(2),+v.wz.toFixed(2)]),
+    nem:vatNem.visible?[vatNem.position.toArray().map(v=>+v.toFixed(2)),[vatNem.rotation.x,vatNem.rotation.y,vatNem.rotation.z].map(v=>+v.toFixed(2))]:null,
+    den:denNem.visible?[denNem.position.toArray().map(v=>+v.toFixed(2)),[denNem.rotation.x,denNem.rotation.y,denNem.rotation.z].map(v=>+v.toFixed(2))]:null}},
   setTime:t=>renderAt(t),
   setOpts(patch){Object.assign(opts,patch||{});tinhCo();napCanThiet()},
   chup:()=>comp.toDataURL('image/jpeg',.9),

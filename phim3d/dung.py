@@ -237,7 +237,7 @@ def ghep_tieng(tep, nghi, tam, tong):
     return ra
 
 
-def tao_tieng_duoi(tong, bat_dau, hanh_dong, tam):
+def tao_tieng_duoi(tong, bat_dau, hanh_dong, tam, quai='bachtuoc'):
     """Tiếng động cơ + gió + quái gầm/đập/laze sinh bằng code, khớp từng cảnh."""
     import array, random, wave
     sr = 48000
@@ -256,20 +256,44 @@ def tao_tieng_duoi(tong, bat_dau, hanh_dong, tam):
         i0 = int(t0 * sr); i1 = min(n, i0 + int(dai * sr))
         for i in range(i0, i1):
             a[i] += fn((i - i0) / sr) * vol
-    # buoc chan quai: thud tram theo nhip chay 5.2 rad/s (~0.83 buoc/giay x2 chan)
+    # buoc chan/xuc tu quai theo nhip chay 5.2 rad/s, chat tieng theo loai quai
     tb = 0.3
     while tb < tong:
-        them(tb, 0.28, lambda t: math.sin(2*math.pi*40*t) * math.exp(-t*11) * 0.5)
+        if quai in ('bachtuoc', 'xuctu'):  # xuc tu dap uot + bong bong
+            them(tb, 0.34, lambda t: (math.sin(2*math.pi*(58-30*t)*t) * 0.42
+                 + rnd.uniform(-1, 1) * math.exp(-t*16) * 0.22) * math.exp(-t*7))
+        elif quai == 'ranbien':  # truon si si
+            them(tb, 0.5, lambda t: rnd.uniform(-1, 1) * math.sin(math.pi*min(1, t/0.5)) * 0.13)
+        elif quai == 'robot':  # chan kim loai coong
+            them(tb, 0.3, lambda t: (math.sin(2*math.pi*44*t) * 0.5
+                 + math.sin(2*math.pi*523*t) * math.exp(-t*26) * 0.16
+                 + math.sin(2*math.pi*887*t) * math.exp(-t*34) * 0.1) * math.exp(-t*10))
+        else:  # chan thit tram
+            them(tb, 0.28, lambda t: math.sin(2*math.pi*40*t) * math.exp(-t*11) * 0.5)
         tb += math.pi / 5.2
+    GAM = {  # (tan so dau, tan so cuoi, hai bac, nhieu) theo tung quai
+        'bachtuoc': (72, 38, 0.10, 0.20), 'xuctu': (78, 42, 0.10, 0.18),
+        'xanh': (95, 50, 0.20, 0.10), 'kaiju': (62, 32, 0.14, 0.12),
+        'khunglong': (88, 44, 0.24, 0.08), 'ranbien': (150, 70, 0.06, 0.26),
+        'robot': (120, 60, 0.30, 0.05)}
+    f_dau, f_cuoi, hai, nhieu_gam = GAM.get(quai, GAM['xanh'])
+    def gam_fn(t, dai=1.25):
+        f = f_dau + (f_cuoi - f_dau) * min(1, t/dai)
+        return (math.sin(2*math.pi*f*t) * 0.34 + math.sin(2*math.pi*f*2.02*t) * hai
+                + rnd.uniform(-1, 1) * nhieu_gam) * math.sin(math.pi*min(1, t/dai))**1.5
+    def manh_vo(t0, vol=0.3):  # manh vo/manh kinh roi lac cach sau va cham
+        for k in range(7):
+            them(t0 + 0.12 + k*0.11 + rnd.random()*0.05, 0.16,
+                 lambda t, f=1900+rnd.random()*2600: math.sin(2*math.pi*f*t) * math.exp(-t*42) * vol)
+        them(t0 + 0.1, 0.8, lambda t: rnd.uniform(-1, 1) * math.exp(-t*5.5) * vol * 0.55)
+    def whoosh(t0, dai=0.9, vol=0.2):  # vat bay qua
+        them(t0, dai, lambda t: rnd.uniform(-1, 1) * math.sin(math.pi*min(1, t/dai))**2 * vol)
     # còi xe đầu phim
     for t0 in (0.25, 0.75):
         them(t0, 0.32, lambda t: math.sin(2*math.pi*392*t) * 0.16 * min(1, t*30) * min(1, (0.32-t)*20))
     for idx, (t0, act) in enumerate(zip(bat_dau, hanh_dong)):
-        # quái gầm đầu mỗi cảnh
-        them(t0 + 0.05, 1.25, lambda t: (
-            math.sin(2*math.pi*(95-42*t)*t) * 0.34 +
-            math.sin(2*math.pi*(190-80*t)*t) * 0.16 +
-            rnd.uniform(-1, 1) * 0.10) * math.sin(math.pi * min(1, t/1.25))**1.5)
+        # quái gầm đầu mỗi cảnh, đúng chất từng quái
+        them(t0 + 0.05, 1.25, lambda t: gam_fn(t))
         dai_canh = (bat_dau[idx+1] - t0) if idx + 1 < len(bat_dau) else max(3.0, tong - t0)
         if act == 'dam':
             # khop suKienVaCham trong duoi.js: trung xe khi (idx*7)%3!=0, con lai hut mat duong
@@ -282,6 +306,9 @@ def tao_tieng_duoi(tong, bat_dau, hanh_dong, tam):
                     rnd.uniform(-1, 1) * math.exp(-t*13) * 0.55))
                 them(t0 + dai_canh*0.5 + 0.12, 0.55, lambda t:
                     rnd.uniform(-1, 1) * math.exp(-t*5) * 0.22)  # keo xoc than xe
+                manh_vo(t0 + dai_canh*0.5, 0.34)  # kinh vo + manh roi
+                them(t0 + dai_canh*0.42, 0.5, lambda t:  # lop xe ret khi ne
+                    math.sin(2*math.pi*(1150+700*t)*t) * math.sin(math.pi*min(1, t/0.5)) * 0.07)
             else:  # dap hut xuong duong: thud + nut vo
                 them(t0 + dai_canh*0.5, 0.85, lambda t: (
                     math.sin(2*math.pi*46*t) * math.exp(-t*7) * 1.0 +
@@ -309,10 +336,16 @@ def tao_tieng_duoi(tong, bat_dau, hanh_dong, tam):
                 rnd.uniform(-1, 1) * math.exp(-t*18) * 0.3)
         elif act in ('cuon_nem','nem_xe','nho_den','ten_lua'):
             # vat nem/ten lua cham duong o ph .72: no + kim loai vo
+            whoosh(t0 + dai_canh*0.55, dai_canh*0.17, 0.22)
             them(t0 + dai_canh*0.72, 1.0, lambda t: (
                 math.sin(2*math.pi*50*t) * math.exp(-t*7) * 1.0 +
                 math.sin(2*math.pi*860*t) * math.exp(-t*18) * 0.28 +
                 rnd.uniform(-1, 1) * math.exp(-t*12) * 0.6))
+            manh_vo(t0 + dai_canh*0.72, 0.3)
+            for dt_nay, vol_nay in ((0.46, 0.45), (0.92, 0.24)):  # nay lai dung nhip hinh
+                them(t0 + dai_canh*0.72 + dt_nay, 0.4, lambda t, v=vol_nay: (
+                    math.sin(2*math.pi*56*t) * math.exp(-t*10) * v
+                    + rnd.uniform(-1, 1) * math.exp(-t*16) * v * 0.5))
             if act == 'ten_lua':
                 for k in range(3):
                     them(t0 + dai_canh*(0.30+0.13*k), 0.7, lambda t:
@@ -322,20 +355,40 @@ def tao_tieng_duoi(tong, bat_dau, hanh_dong, tam):
             them(t0 + dai_canh*0.55, 0.95, lambda t: (
                 math.sin(2*math.pi*48*t) * math.exp(-t*7) * 0.95 +
                 rnd.uniform(-1, 1) * math.exp(-t*14) * 0.55))
+            manh_vo(t0 + dai_canh*0.55, 0.26)
             if act == 'giat_dien':
                 them(t0 + dai_canh*0.55, 0.8, lambda t:
                     (1 if rnd.random() > 0.5 else -1) * 0.16 * math.exp(-t*4))
-        elif act in ('gam','phun_muc','quet_mat'):
-            them(t0 + dai_canh*0.5, 0.8, lambda t: (
-                math.sin(2*math.pi*(82-30*t)*t) * 0.5 +
-                rnd.uniform(-1, 1) * 0.14) * math.sin(math.pi*min(1,t/0.8)))
+            elif act == 'can_tha':  # ham can + kim loai keo xoc
+                them(t0 + dai_canh*0.5, 0.7, lambda t:
+                    math.sin(2*math.pi*(210-90*t)*t) * math.sin(math.pi*min(1, t/0.7)) * 0.2)
+            elif act == 'quat_duoi':
+                whoosh(t0 + dai_canh*0.3, dai_canh*0.25, 0.26)
+            elif act == 'truot_nga':  # truot dai truoc khi dap
+                them(t0 + dai_canh*0.22, dai_canh*0.33, lambda t:
+                    rnd.uniform(-1, 1) * math.sin(math.pi*min(1, t/(dai_canh*0.33))) * 0.17)
+            elif act == 'leo_nha':  # xuc tu bam tuong + gach vo
+                them(t0 + dai_canh*0.3, 0.9, lambda t:
+                    rnd.uniform(-1, 1) * math.exp(-t*3.2) * 0.16)
+        elif act == 'gam':
+            them(t0 + dai_canh*0.28, 1.7, lambda t: gam_fn(t, 1.7) * 1.5)
+        elif act == 'phun_muc':  # phun uot xi xi
+            them(t0 + dai_canh*0.28, dai_canh*0.5, lambda t:
+                rnd.uniform(-1, 1) * math.sin(math.pi*min(1, t/(dai_canh*0.5))) * 0.2
+                + math.sin(2*math.pi*64*t) * math.sin(math.pi*min(1, t/(dai_canh*0.5))) * 0.12)
+        elif act == 'quet_mat':  # bip quet khoa muc tieu
+            for k in range(3):
+                them(t0 + dai_canh*(0.3+0.16*k), 0.22, lambda t, k=k:
+                    math.sin(2*math.pi*(880+440*k)*t) * math.sin(math.pi*min(1, t/0.22)) * 0.1)
         elif act == 'thoat':
             them(t0 + dai_canh*0.55, 0.4, lambda t: math.sin(2*math.pi*440*t) * 0.14 * min(1, t*30) * min(1, (0.4-t)*20))
+    peak = max(0.001, max(abs(x) for x in a))
+    he = 0.92 / peak if peak > 0.92 else 1.0
     ra = tam / "sfx_duoi.wav"
     with wave.open(str(ra), "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
         w.writeframes(b"".join(
-            int(max(-1.0, min(1.0, x)) * 30000).to_bytes(2, "little", signed=True) for x in a))
+            int(math.tanh(x * he * 1.15) * 30000).to_bytes(2, "little", signed=True) for x in a))
     return ra
 
 
@@ -348,14 +401,16 @@ def tron_nhac(giong_wav, nhac, tong, tam, sfx=None):
         if co_nhac:
             cmd += ["-stream_loop", "-1", "-i", str(f)]
         cmd += ["-i", str(sfx)]
-        fc = "[0:a]volume=1.0[g];"
-        mix = "[g]"
-        k = 1
-        if co_nhac:
-            fc += f"[1:a]volume=0.10,atrim=0:{tong:.3f}[n];"; mix += "[n]"; k = 2
-        fc += f"[{k}:a]volume=0.85,atrim=0:{tong:.3f}[s];" + mix + "[s]" + \
-            f"amix=inputs={k+1}:duration=first:dropout_transition=0:normalize=0," + \
-            "loudnorm=I=-14:TP=-1.5:LRA=11[a]"
+        if co_nhac:  # nhac tu ha khi SFX lon (sidechain), thuyet minh giu ro
+            fc = (f"[0:a]volume=1.0[g];[1:a]volume=0.07,atrim=0:{tong:.3f}[n0];"
+                  f"[2:a]volume=0.85,atrim=0:{tong:.3f},asplit=2[s][sk];"
+                  "[n0][sk]sidechaincompress=threshold=0.07:ratio=7:attack=8:release=320[n];"
+                  "[g][n][s]amix=inputs=3:duration=first:dropout_transition=0:normalize=0,"
+                  "loudnorm=I=-14:TP=-1.5:LRA=11[a]")
+        else:
+            fc = (f"[0:a]volume=1.0[g];[1:a]volume=0.85,atrim=0:{tong:.3f}[s];"
+                  "[g][s]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,"
+                  "loudnorm=I=-14:TP=-1.5:LRA=11[a]")
         cmd += ["-filter_complex", fc, "-map", "[a]", "-c:a", "aac", "-b:a", "160k", str(ra)]
         chay(cmd)
         return ra
@@ -477,7 +532,8 @@ def main():
         for d in dai_cau:
             bat_dau.append(acc); acc += d
         sfx = tao_tieng_duoi(tong, bat_dau,
-                             [str(c.get("hanh_dong") or "duoi_sat") for c in canh_duoi], tam)
+                             [str(c.get("hanh_dong") or "duoi_sat") for c in canh_duoi], tam,
+                             duoi.get("quai") or "bachtuoc")
     giong_wav = ghep_tieng(tep, nghi, tam, tong)
     tieng = tron_nhac(giong_wav, re.sub(r"[^a-z0-9_]", "", str(job.get("nhac") or "tram_lang")), tong, tam, sfx=sfx)
     khung = job.get("khung") if job.get("khung") in ("doc", "ngang", "ca") else "ca"
