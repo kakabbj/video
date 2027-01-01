@@ -469,7 +469,7 @@ def main():
                              "sss", "particles", "volumetric", "blur", "grading"]},
             }
             thu = tam / f"khung_{b}"
-            n = render_khung(opts, tong, fps, thu, so_luong=int(os.environ.get("SO_LUONG", "2" if che_do in ("phim", "duoi") else "4")))
+            n = render_khung(opts, tong, fps, thu, so_luong=int(os.environ.get("SO_LUONG", "2" if che_do == "phim" else "4")))
             log(f"Bản {b}: {n} khung")
             mp4 = out / (ten + ".mp4" if b == "doc" else ten + "_ngang_16x9.mp4")
             chay([FF, "-v", "error", "-y", "-framerate", str(fps), "-i", str(thu / "f%05d.jpg"),
