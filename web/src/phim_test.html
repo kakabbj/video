@@ -23,9 +23,21 @@ a{color:#a31621;font-weight:700}.link{display:flex;gap:16px;flex-wrap:wrap;margi
   <div class="hang">
     <div><label for="theloai">Thể loại / skill test</label>
       <select id="theloai">
-        <option value="sketch" selected>Sketch 2D — mượt như mẫu GitHub, bối cảnh làng quê</option>
-        <option value="kich_tinh">Kịch tính — máy dựng hiện tại</option>
-        <option value="anime">Anime — máy vẽ hiện tại</option>
+        <optgroup label="Máy sẵn có">
+          <option value="sketch" selected>Sketch 2D — mượt như mẫu GitHub, bối cảnh làng quê</option>
+          <option value="kich_tinh">Kịch tính — máy dựng hiện tại</option>
+          <option value="anime">Anime — máy vẽ hiện tại</option>
+        </optgroup>
+        <optgroup label="8 thể loại theo tiembang.click/skill (bản test mô phỏng phong cách)">
+          <option value="nv3d_nen2d">Nhân vật 3D trên nền 2D</option>
+          <option value="combat_anime">Phim combat anime</option>
+          <option value="roblox_dark">Roblox Cinematic Dark Fantasy</option>
+          <option value="ke_sach">Kể chuyện sách</option>
+          <option value="dong_vat">Phim động vật</option>
+          <option value="hai_rick">Hài Rick's Clips</option>
+          <option value="ma_dem_mua">Chuyện ma đêm mưa</option>
+          <option value="xuong_anime2d">Xưởng anime 2D</option>
+        </optgroup>
       </select></div>
     <div><label for="khung">Khung hình</label>
       <select id="khung">
@@ -50,6 +62,7 @@ a{color:#a31621;font-weight:700}.link{display:flex;gap:16px;flex-wrap:wrap;margi
   </div>
   <p class="goi" id="uoc"></p>
 
+  <p class="goi" id="huong"></p>
   <label>Kịch bản mẫu (bấm để nạp vào ô, sửa thoải mái)</label>
   <div class="link" id="mau"></div>
 
@@ -62,7 +75,9 @@ a{color:#a31621;font-weight:700}.link{display:flex;gap:16px;flex-wrap:wrap;margi
   <div id="ketqua"></div>
 </div>
 </main><script>
-const MAU=[
+const GHI_CHU_SKILL='Skill gốc theo tiembang.click/skill: đã xin để lấy, chưa có repo công khai — bản test này mô phỏng phong cách bằng máy sẵn có gần nhất, chưa phải skill gốc.';
+const THE_LOAI={
+sketch:{huong:'Máy dựng: Sketch 2D (bối cảnh làng quê). Thoại nhiều vai, nét mặt + hành động trong ngoặc, thú nuôi chỉ kêu bằng dòng TIẾNG.',mau:[
 ['Sketch: Cao thủ trêu chó',`TÊN: Cao thủ trêu chó
 VAI: Mẹ = mẹ quê 38 tuổi, giọng Thoa clone; Tèo = bé trai 9 tuổi, giọng Khánh clone; Chị Lụa = chị gái 13 tuổi; Bố = bố quê 40 tuổi, giọng Tuấn clone
 CẢNH: cổng ngõ làng, buổi sáng | Mẹ, Tèo, Chị Lụa, Bố
@@ -90,7 +105,8 @@ CẢNH: chợ quê, buổi sáng | Chị Lụa, Mẹ, Bác bán hàng
 Chị Lụa (hào hứng, chỉ tay): Mẹ ơi, sạp vải kia có màu hồng đẹp quá!
 Mẹ (cười): Tết này mẹ may cho con áo mới, nhưng phải học giỏi đã nhé.
 Bác bán hàng (cười, vẫy tay): Hai mẹ con vào xem đi, vải mới về sáng nay đấy!
-Chị Lụa (tự hào): Con hứa học giỏi, Tết con mặc áo mới đi chợ với mẹ.`],
+Chị Lụa (tự hào): Con hứa học giỏi, Tết con mặc áo mới đi chợ với mẹ.`]]},
+kich_tinh:{huong:'Máy dựng: Kịch tính. Dùng CÓ: để xếp người trong cảnh, KỂ (Tên): cho lời kể nội tâm, CHỮ: / XOÁY: cho chữ lớn chuyển cảnh.',mau:[
 ['Kịch tính: Kéo pháo',`TÊN: Test kéo pháo
 KIỂU: nhiều vai đối thoại
 VAI: Anh Hùng = bộ đội; Anh Dũng = pháo binh
@@ -100,9 +116,143 @@ Anh Hùng (kiên quyết, kéo pháo): Kéo pháo lên đồi nào, một hai ba
 TIẾNG: trống trận
 Anh Dũng (gian, kéo pháo): Pháo nặng quá, anh em gồng lên!
 Anh Hùng (hô vang): Sắp tới đỉnh rồi, kéo nữa đi!
-KẾT: Kéo pháo xong | Xem tiếp tập sau`]];
+KẾT: Kéo pháo xong | Xem tiếp tập sau`]]},
+anime:{huong:'Máy dựng: Anime. Thoại nhiều vai, dòng [Tên: hành động] cho động tác không thoại, mỗi cảnh ghi rõ nơi chốn + người có mặt.',mau:[
+['Anime: Tan học',`TÊN: Tan học chiều mưa
+VAI: An = học sinh nữ; Bình = học sinh nam
+CẢNH: cổng trường, buổi chiều | An, Bình
+[An: chạy tới, che cặp]
+An (hốt hoảng): Mưa to quá, tớ quên ô ở nhà rồi!
+Bình (cười, đưa ô): Cầm ô của tớ này, nhà tớ ngay đầu ngõ thôi.
+An (ngại): Thế cậu ướt hết mất...
+Bình (vênh, chạy đi): Anh hùng thì không sợ mưa, chỉ sợ mẹ mắng thôi!
+KẾT: Chiếc ô đi lạc | Mai nhớ trả ô nhé`]]},
+nv3d_nen2d:{nhac:'tuoi_sang',khung:'ngang',huong:'Máy dựng gần nhất: Phim 3D (nhân vật 3D diễn trên bối cảnh dựng sẵn). Viết CẢNH 1:, thoại dạng Tên: (hành động) lời thoại, động tác riêng bằng [Tên: chạy tới]. '+GHI_CHU_SKILL,mau:[
+['Nhân vật 3D trên nền 2D: Robot bước ra khỏi tranh',`TÊN: Robot bước ra khỏi tranh
+VAI: Bíp = robot nhỏ tò mò, giọng Khánh clone
+VAI: Mai = bé gái 10 tuổi, giọng Mít clone
+CẢNH 1: sân nhà quê, buổi sáng | Bíp, Mai
+ÂM THANH: tiếng chim hót
+Mai: (chỉ tay vào bức tranh vẽ trên tường) Ơ, con robot trong tranh vừa nháy mắt với mình!
+[Bíp: nhảy ra khỏi tranh, vẫy tay]
+Bíp: (hào hứng) Xin chào! Tớ là Bíp, tớ ở trong tranh mười năm rồi, hôm nay mới dám bước ra!
+Mai: (ngạc nhiên) Cậu tròn tròn, bóng bóng, khác hẳn tranh vẽ phẳng lì!
+Bíp: (xoay một vòng) Vì tớ là nhân vật ba chiều mà, quay hướng nào cũng thấy được!
+CẢNH 2: vườn nhà quê, buổi chiều | Bíp, Mai
+[Mai: chạy tới cây ổi, vẫy tay]
+Mai: (cười) Vậy cậu trèo cây hái ổi với tớ đi, tranh vẽ thì không trèo được đâu!
+Bíp: (nhảy lên) Được! Nhưng tối tớ phải về lại trong tranh, không là mẹ cậu tưởng đồ chơi biết đi đấy!`]]},
+combat_anime:{nhac:'tuoi_sang',khung:'ngang',huong:'Máy dựng gần nhất: Anime. Combat nhịp nhanh: câu thoại ngắn, hét chiêu thức, dòng [Tên: hành động] cho đòn đánh, TIẾNG: cho tiếng kiếm/nổ. '+GHI_CHU_SKILL,mau:[
+['Phim combat anime: Kiếm gió đấu khiên lửa',`TÊN: Kiếm gió đấu khiên lửa
+VAI: Ren = kiếm sĩ trẻ; Kira = nữ pháp sư lửa
+CẢNH: sân đấu trên núi, hoàng hôn | Ren, Kira
+TIẾNG: gió thổi mạnh
+Kira (cười lạnh, giơ tay): Ren, hôm nay cậu không qua nổi khiên lửa của tôi đâu!
+[Ren: lao tới, vung kiếm]
+Ren (hét): Kiếm gió, phá!
+TIẾNG: kiếm va vào khiên lửa
+Kira (ngạc nhiên, lùi lại): Nhanh thật... nhưng chưa đủ!
+[Kira: nhảy lên, vung tay]
+Kira (hét): Mưa lửa, rơi xuống!
+Ren (kiên quyết, xoay kiếm): Vậy thì tôi chém cả cơn mưa này!
+[Ren: nhảy lên cao, chém xuống]
+TIẾNG: nổ lớn
+Kira (thở dốc, cười): Được... trận này, cậu thắng.
+Ren (cười, đưa tay): Thắng thua gì, mai đấu tiếp nhé!
+KẾT: Kiếm gió thắng khiên lửa | Tập sau: đấu trường băng`]]},
+roblox_dark:{nhac:'tram_lang',khung:'ngang',huong:'Máy dựng gần nhất: Phim 3D, cảnh đêm. Phong cách khối vuông cinematic tối: lâu đài, sương, quái bóng; thoại ngắn, nhiều dòng [Tên: hành động] và ÂM THANH. '+GHI_CHU_SKILL,mau:[
+['Roblox Cinematic Dark Fantasy: Hiệp sĩ khối vuông',`TÊN: Hiệp sĩ khối vuông và lâu đài sương
+VAI: Kai = hiệp sĩ trẻ, giọng Nam thanh niên clone
+VAI: Luna = phù thủy nhỏ, giọng Hương clone
+CẢNH 1: lâu đài tối, đêm sương mù | Kai, Luna
+ÂM THANH: gió rít qua tháp đá
+Luna: (run, cầm đèn) Kai ơi, cổng lâu đài tự mở kìa... mình quay về đi?
+Kai: (kiên quyết, rút kiếm) Viên ngọc ánh sáng ở trong đó. Không lấy được, cả làng chìm trong sương mãi.
+[Kai: bước vào cổng, giơ kiếm]
+ÂM THANH: tiếng gầm xa
+Luna: (hốt hoảng) Cậu nghe không? Có thứ gì đang thức dậy!
+CẢNH 2: đại sảnh lâu đài, đêm | Kai, Luna
+[Kai: chạy tới, chém kiếm]
+Kai: (hét) Luna, thắp đèn lên! Quái bóng sợ ánh sáng!
+[Luna: giơ đèn cao, vẫy tay]
+Luna: (hét) Sáng lên nào!
+ÂM THANH: tiếng quái gầm rồi tan biến
+Kai: (thở phào) Thấy chưa, bóng tối cũng phải nhường đường thôi.`]]},
+ke_sach:{nhac:'nhe_nhang',huong:'Máy dựng gần nhất: Anime, chế độ một người kể. Dòng KỂ: là lời kể chuyện sách, sau dấu | ghi nhân vật diễn theo lời kể. '+GHI_CHU_SKILL,mau:[
+['Kể chuyện sách: Hạt giống trong cuốn sách cũ',`TÊN: Hạt giống trong cuốn sách cũ
+KIỂU: một người kể
+VAI: Người kể = giọng kể chuyện; Bé Na = bé gái 8 tuổi; Ông ngoại = ông già hiền
+NGƯỜI KỂ: Người kể
+CẢNH: phòng đọc sách, buổi chiều
+KỂ: Trong cuốn sách cũ của ông ngoại, có một hạt giống nhỏ nằm ép giữa hai trang giấy đã ố vàng. | Bé Na (ngạc nhiên, cầm sách)
+KỂ: Bé Na hỏi, hạt giống ngủ trong sách bao lâu rồi hả ông? | Bé Na (thắc mắc, chỉ tay); Ông ngoại (cười)
+KỂ: Ông bảo, nó ngủ từ ngày ông còn bé hơn cả cháu bây giờ. | Ông ngoại (ấm áp, xoa đầu)
+CẢNH: vườn nhà, buổi sáng
+KỂ: Hai ông cháu đem hạt giống ra vườn, đào một lỗ nhỏ và tưới nước thật nhẹ. | Bé Na (cúi xuống, đào đất); Ông ngoại (cầm bình tưới)
+KỂ: Mỗi sáng, Na đều chạy ra vườn chào hạt giống trước khi đi học. | Bé Na (vui, vẫy tay)
+KỂ: Và một buổi sáng, từ mặt đất nâu, một mầm xanh nhỏ xíu đội đất chui lên, như cuốn sách cũ vừa mở thêm một trang mới. | Bé Na (mừng rỡ, vỗ tay); Ông ngoại (cười)
+KẾT: Hạt giống thức dậy | Mai lại kể tiếp nhé`]]},
+dong_vat:{nhac:'tuoi_sang',huong:'Máy dựng gần nhất: Sketch 2D. Động vật chỉ kêu bằng dòng TIẾNG (sủa, meo, hót), không nói tiếng người; người dẫn chuyện bằng thoại. '+GHI_CHU_SKILL,mau:[
+['Phim động vật: Mực và Mun giữ sân',`TÊN: Mực và Mun giữ sân
+VAI: Bé Tí = bé trai 7 tuổi, giọng Khánh clone; Mẹ = mẹ quê 35 tuổi, giọng Thoa clone
+CẢNH: sân nhà quê, buổi sáng | Bé Tí, Mẹ
+TIẾNG: chó sủa
+Bé Tí (cười, chỉ tay): Mẹ ơi, Mực lại sủa con gà trống nhà bác Tư kìa!
+TIẾNG: gà gáy
+Mẹ (cười): Nó giữ sân giỏi lắm, gà lạ vào là nó báo ngay.
+TIẾNG: mèo kêu
+Bé Tí (ngạc nhiên): Mun cũng leo lên mái nhà rồi, hai đứa chia nhau canh sân luôn!
+Mẹ (vẫy tay): Thế thì mẹ yên tâm đi chợ, sân nhà có hai vệ sĩ rồi.
+TIẾNG: chó sủa vui
+Bé Tí (vỗ tay): Mực ơi, Mun ơi, trưa nay thưởng mỗi đứa một miếng cá nhé!`]]},
+hai_rick:{nhac:'tuoi_sang',khung:'doc',huong:'Máy dựng gần nhất: Sketch 2D, clip hài ngắn nhịp nhanh: mở đầu gây tò mò trong 3 giây, thoại qua lại ngắn, chốt một câu punchline ở cuối. '+GHI_CHU_SKILL,mau:[
+['Hài Rick\'s Clips: Sửa xe ba phút',`TÊN: Sửa xe ba phút
+VAI: Chú Rích = thợ sửa xe vui tính 45 tuổi, giọng Tuấn clone; Tèo = bé trai 9 tuổi, giọng Khánh clone
+CẢNH: tiệm sửa xe đầu ngõ, buổi sáng | Chú Rích, Tèo
+Tèo (hốt hoảng, dắt xe): Chú Rích ơi, xe cháu kêu cọc cọc, sửa ba phút xong không chú?
+Chú Rích (tự hào, vỗ ngực): Ba phút là chú còn kịp uống trà. Đưa đây!
+TIẾNG: tiếng cờ lê rơi
+Chú Rích (ngơ, gãi đầu): Ủa... cái ốc này ở đâu ra vậy ta?
+Tèo (cười): Chú tháo ra mà chú hỏi cháu?
+Chú Rích (vênh): Thợ giỏi là thợ biết hỏi. Giờ lắp lại nè, một, hai...
+TIẾNG: chuông xe kêu leng keng
+Tèo (mừng rỡ, vỗ tay): Hết kêu rồi! Chú giỏi thật!
+Chú Rích (cười): Xe hết kêu, còn chú thì bắt đầu kêu... đói!`]]},
+ma_dem_mua:{nhac:'tram_lang',huong:'Máy dựng gần nhất: Kịch tính. Chuyện ma đêm mưa: TIẾNG mưa/sấm, KỂ (Tên): cho lời kể rùng rợn, CHỮ: cho chữ lớn, kết có cú lật nhẹ. '+GHI_CHU_SKILL,mau:[
+['Chuyện ma đêm mưa: Tiếng gõ cửa lúc nửa đêm',`TÊN: Tiếng gõ cửa lúc nửa đêm
+KIỂU: nhiều vai đối thoại
+VAI: Lan = cô gái trẻ ở trọ; Bà chủ nhà = bà già 65 tuổi
+CẢNH: phòng trọ nhỏ, đêm mưa
+CÓ: Lan (sợ)
+TIẾNG: mưa rào và sấm xa
+KỂ (Lan): Đêm đó mưa như trút, và đúng mười hai giờ, có tiếng gõ cửa ba lần, chậm rãi.
+Lan (run, ôm gối): Ai... ai đấy ạ?
+TIẾNG: tiếng gõ cửa ba lần
+Lan (sợ, lùi lại): Bà chủ ơi, bà có nghe tiếng gõ không?
+CẢNH: hành lang nhà trọ, đêm mưa
+CÓ: Lan (sợ); Bà chủ nhà (bình tĩnh)
+Bà chủ nhà (cười): Gõ ba lần là gió đập tấm tôn sau nhà đấy con.
+Lan (thở phào): Trời ơi, con tưởng ma thật chứ!
+Bà chủ nhà (nghiêm): Ma thì không gõ cửa đâu con. Ma là nó đứng sẵn trong phòng rồi.
+CHỮ: ĐÊM MƯA CHƯA KẾT THÚC
+KẾT: Tiếng gõ cửa | Đêm mai mưa tiếp`]]},
+xuong_anime2d:{nhac:'tuoi_sang',huong:'Máy dựng gần nhất: Anime. Xưởng anime 2D: cảnh trong xưởng vẽ, nhân vật bước ra từ bản vẽ, thoại về nghề vẽ; dòng [Tên: hành động] cho động tác vẽ. '+GHI_CHU_SKILL,mau:[
+['Xưởng anime 2D: Nhân vật chưa tô màu',`TÊN: Nhân vật chưa tô màu
+VAI: Hana = họa sĩ trẻ; Piko = nhân vật anime nhỏ
+CẢNH: xưởng vẽ anime, buổi tối | Hana, Piko
+[Hana: cúi xuống, vẽ]
+Hana (mệt, thở dài): Còn một nhân vật nữa chưa tô màu, mai là hạn nộp rồi...
+TIẾNG: giấy sột soạt
+Piko (vẫy tay): Chị Hana ơi, tô cho em màu áo đỏ nhé, em thích nổi bật!
+Hana (sốc, lùi lại): Em... em bước ra khỏi bản vẽ được à?
+Piko (cười, xoay một vòng): Chị vẽ em có chân mà, không đi thì phí!
+[Hana: cầm bút, tô màu]
+Hana (cười): Vậy ngồi yên, chị tô áo đỏ cho em, tô xong là em thành ngôi sao của tập này.
+Piko (tự hào, giơ tay): Ngôi sao xin cảm ơn xưởng vẽ!
+KẾT: Áo đỏ lên hình | Tập sau Piko đi học`]]}
+};
 const $=id=>document.getElementById(id),bao=$('bao'),ketqua=$('ketqua');
-$('kb').value=MAU[0][1];
+$('kb').value=THE_LOAI.sketch.mau[0][1];
 function uocTinh(){
  const thoai=$('kb').value.split('\n').filter(d=>/^[^:=]{1,40}(\([^)]*\))?\s*:/.test(d)&&!/^(TÊN|VAI|CẢNH|TIẾNG|KIỂU|CÓ|KẾT)\s*:/i.test(d))
   .map(d=>d.slice(d.indexOf(':')+1)).join(' ');
@@ -112,8 +262,15 @@ function uocTinh(){
   (muc&&Math.abs(giay-muc)>muc*0.35?' Lệch nhiều so với mục tiêu '+fmt(muc)+' — thêm/bớt thoại cho gần mục tiêu.':'');
 }
 $('kb').addEventListener('input',uocTinh);$('dodai').addEventListener('change',uocTinh);uocTinh();
-MAU.forEach(m=>{const b=document.createElement('button');b.className='mau';b.textContent=m[0];
- b.onclick=()=>{$('kb').value=m[1];if(m[0].startsWith('Kịch tính'))$('theloai').value='kich_tinh';else $('theloai').value='sketch';uocTinh();bao.textContent='Đã nạp kịch bản mẫu: '+m[0]};$('mau').append(b)});
+function doiTheLoai(){
+ const t=THE_LOAI[$('theloai').value]||THE_LOAI.sketch;
+ $('huong').textContent=t.huong;
+ $('nhac').value=t.nhac||'nhe_nhang';
+ $('khung').value=t.khung||'ca';
+ $('mau').replaceChildren(...t.mau.map(m=>{const b=document.createElement('button');b.className='mau';b.textContent=m[0];
+  b.onclick=()=>{$('kb').value=m[1];uocTinh();bao.textContent='Đã nạp kịch bản mẫu: '+m[0]};return b}));
+}
+$('theloai').addEventListener('change',doiTheLoai);doiTheLoai();
 async function api(p,b){const r=await fetch(p,{signal:AbortSignal.timeout(30000),...(b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Lỗi '+r.status);return d}
 function tienDo(pct){$('thanh').style.display='block';$('phantram').style.width=Math.min(96,Math.max(8,pct))+'%'}
 $('tao').onclick=async()=>{

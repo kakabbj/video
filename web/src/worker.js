@@ -1575,21 +1575,34 @@ export default {
         const d = await req.json(), script = String(d.script || '');
         if (script.trim().length < 20) return err('Kịch bản quá ngắn.');
         if (script.length > 24000) return err('Kịch bản test dài quá, hãy rút ngắn hoặc chia tập.');
-        const theLoai = ['sketch', 'kich_tinh', 'anime'].includes(d.the_loai) ? d.the_loai : 'sketch';
+        // 8 the loai theo tiembang.click/skill: skill goc da xin de lay, chua co repo
+        // cong khai nen ban test mo phong phong cach bang may san co gan nhat.
+        const MAY_TEST = { sketch: 'sketch', dong_vat: 'sketch', hai_rick: 'sketch',
+          anime: 'anime', combat_anime: 'anime', ke_sach: 'anime', xuong_anime2d: 'anime',
+          kich_tinh: 'kich_tinh', ma_dem_mua: 'kich_tinh',
+          nv3d_nen2d: 'phim3d', roblox_dark: 'phim3d' };
+        const theLoai = MAY_TEST[d.the_loai] ? d.the_loai : 'sketch';
+        const may = MAY_TEST[theLoai];
         const id = 'test' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         const khung = ['doc', 'ngang', 'ca'].includes(d.khung) ? d.khung : 'ca';
         const nhac = String(d.nhac || 'nhe_nhang').replace(/[^a-z0-9_]/g, '').slice(0, 30);
         const doDai = [0, 30, 60, 120, 300].includes(+d.do_dai) ? +d.do_dai : 0;
         let wf, job, loaiLuu;
-        if (theLoai === 'sketch') {
+        if (may === 'sketch') {
           wf = KC_WF; loaiLuu = 'kc';
-          job = JSON.stringify({ id, loai: 'sketch_test', chu: nd.u, script, khung, nhac, do_dai: doDai });
-        } else if (theLoai === 'anime') {
+          job = JSON.stringify({ id, loai: 'sketch_test', chu: nd.u, script, khung, nhac, do_dai: doDai, the_loai_test: theLoai });
+        } else if (may === 'anime') {
           wf = AM_WF; loaiLuu = 'am';
-          job = JSON.stringify({ id, script, che: 'ke', khung, nhac, nhac_vol: 50, do_dai: doDai });
+          job = JSON.stringify({ id, script, che: 'ke', khung, nhac, nhac_vol: 50, do_dai: doDai, the_loai_test: theLoai });
+        } else if (may === 'phim3d') {
+          wf = P3_WF; loaiLuu = 'kc';
+          job = JSON.stringify({ id, loai: 'phim3d', chu: nd.u, script, khung, nhac, che_do: 'phim',
+            canh: theLoai === 'roblox_dark' ? 'dem' : 'ngay', giong: 'Ngọc Huyền',
+            canh_mac_dinh: theLoai === 'roblox_dark' ? 'lâu đài tối, đêm sương mù' : 'sân nhà quê, buổi sáng',
+            the_loai_test: theLoai });
         } else {
           wf = KT_WF; loaiLuu = 'kt';
-          job = JSON.stringify({ id, script, khung, nhac, nhac_vol: 50, do_dai: doDai });
+          job = JSON.stringify({ id, script, khung, nhac, nhac_vol: 50, do_dai: doDai, the_loai_test: theLoai });
         }
         const r = await gh(env, `/actions/workflows/${wf}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng test (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
@@ -1598,9 +1611,12 @@ export default {
           xem: `/${loaiLuu}/v/${id}/xem`, ngang_xem: `/${loaiLuu}/v/${id}/ngang_xem` });
       }
       {
-        const tt = p.match(/^\/api\/test\/trangthai\/(sketch|kich_tinh|anime)\/([a-z0-9][a-z0-9_-]*)$/);
+        const tt = p.match(/^\/api\/test\/trangthai\/(sketch|kich_tinh|anime|nv3d_nen2d|combat_anime|roblox_dark|ke_sach|dong_vat|hai_rick|ma_dem_mua|xuong_anime2d)\/([a-z0-9][a-z0-9_-]*)$/);
         if (tt) {
-          const bang = { sketch: ['kc', KC_WF], kich_tinh: ['kt', KT_WF], anime: ['am', AM_WF] }[tt[1]];
+          const bang = { sketch: ['kc', KC_WF], dong_vat: ['kc', KC_WF], hai_rick: ['kc', KC_WF],
+            nv3d_nen2d: ['kc', P3_WF], roblox_dark: ['kc', P3_WF],
+            kich_tinh: ['kt', KT_WF], ma_dem_mua: ['kt', KT_WF],
+            anime: ['am', AM_WF], combat_anime: ['am', AM_WF], ke_sach: ['am', AM_WF], xuong_anime2d: ['am', AM_WF] }[tt[1]];
           return json(await status(env, tt[2], bang[0], bang[1]));
         }
       }
