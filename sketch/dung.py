@@ -5,7 +5,7 @@ Dùng máy vẽ vendored MIT yenceesanjeev/2d-character-sketch (scripts/),
 giọng VieNeu/clone sẵn có của app, bối cảnh làng quê Việt nhiều lớp.
 Chạy trên GitHub Actions qua máy ke-chuyen (job loai='sketch_test').
 """
-import copy, json, os, re, shutil, subprocess, sys, time, unicodedata
+import base64, copy, json, os, re, shutil, subprocess, sys, time, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GOC = os.path.dirname(HERE)
@@ -479,7 +479,7 @@ def dung_sketch(job, out):
     subprocess.run([FF, '-v', 'error', '-y', '-ss', '1', '-i', os.path.join(out, 'video.mp4'),
                     '-frames:v', '1', '-q:v', '3', os.path.join(out, 'bia.jpg')],
                    check=False, timeout=120)
-    if khung == 'ca':
+    if khung in ('ca', 'ngang'):
         subprocess.run([FF, '-v', 'error', '-y', '-ss', '1', '-i', ngang,
                         '-frames:v', '1', '-q:v', '3', os.path.join(out, 'bia_ngang.jpg')],
                        check=False, timeout=120)
@@ -489,10 +489,18 @@ def dung_sketch(job, out):
             'seconds': round(giay, 1), 'file': ten_file,
             'file_ngang': (slug(ten_phim, 'phim_test_sketch') + '_ngang_16x9.mp4') if khung == 'ca' else '',
             'khung': khung, 'co_doc': co_doc, 'script': job.get('script') or '',
+            'do_dai_muc_tieu': job.get('do_dai') or 0,
             'canh_bao': [], 'doc_chua_ro': [k['cau'] for k in kt if k['diem'] < .8],
             'cau_mat_tieng': [k['cau'] for k in kt if k.get('mat_tieng')],
             'chua_kiem_giong': any(k.get('chua_kiem') for k in kt),
             'phut_dung': round((time.time() - t0) / 60, 1)}
-    json.dump(kt, open(os.path.join(out, 'kiem_tra_giong.json'), 'w', encoding='utf-8'),
-              ensure_ascii=False, indent=1)
+    # Workflow ke-chuyen không tải riêng bia_ngang.jpg lên release nên đóng
+    # gói base64 vào kiem_tra_giong.json, worker giải ra khi xin /bia_ngang
+    # (cùng cách máy phim3d đang dùng).
+    goi = {'giong': kt}
+    bn = os.path.join(out, 'bia_ngang.jpg')
+    if os.path.exists(bn):
+        goi['bia_ngang_b64'] = base64.b64encode(open(bn, 'rb').read()).decode()
+    json.dump(goi, open(os.path.join(out, 'kiem_tra_giong.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False)
     return info

@@ -39,7 +39,16 @@ a{color:#a31621;font-weight:700}.link{display:flex;gap:16px;flex-wrap:wrap;margi
         <option value="tuoi_sang">Tươi sáng</option>
         <option value="tram_lang">Trầm lắng</option>
       </select></div>
+    <div><label for="dodai">Độ dài mục tiêu</label>
+      <select id="dodai">
+        <option value="0" selected>Theo kịch bản</option>
+        <option value="30">Khoảng 30 giây</option>
+        <option value="60">Khoảng 1 phút</option>
+        <option value="120">Khoảng 2 phút</option>
+        <option value="300">Khoảng 5 phút</option>
+      </select></div>
   </div>
+  <p class="goi" id="uoc"></p>
 
   <label>Kịch bản mẫu (bấm để nạp vào ô, sửa thoải mái)</label>
   <div class="link" id="mau"></div>
@@ -94,8 +103,17 @@ Anh Hùng (hô vang): Sắp tới đỉnh rồi, kéo nữa đi!
 KẾT: Kéo pháo xong | Xem tiếp tập sau`]];
 const $=id=>document.getElementById(id),bao=$('bao'),ketqua=$('ketqua');
 $('kb').value=MAU[0][1];
+function uocTinh(){
+ const thoai=$('kb').value.split('\n').filter(d=>/^[^:=]{1,40}(\([^)]*\))?\s*:/.test(d)&&!/^(TÊN|VAI|CẢNH|TIẾNG|KIỂU|CÓ|KẾT)\s*:/i.test(d))
+  .map(d=>d.slice(d.indexOf(':')+1)).join(' ');
+ const tu=thoai.split(/\s+/).filter(Boolean).length, giay=Math.round(tu/2.5), muc=+$('dodai').value;
+ const fmt=s=>s>=60?Math.floor(s/60)+' phút '+(s%60?s%60+' giây':''):s+' giây';
+ $('uoc').textContent='Ước tính từ lời thoại: khoảng '+fmt(giay)+' ('+tu+' từ).'+
+  (muc&&Math.abs(giay-muc)>muc*0.35?' Lệch nhiều so với mục tiêu '+fmt(muc)+' — thêm/bớt thoại cho gần mục tiêu.':'');
+}
+$('kb').addEventListener('input',uocTinh);$('dodai').addEventListener('change',uocTinh);uocTinh();
 MAU.forEach(m=>{const b=document.createElement('button');b.className='mau';b.textContent=m[0];
- b.onclick=()=>{$('kb').value=m[1];if(m[0].startsWith('Kịch tính'))$('theloai').value='kich_tinh';else $('theloai').value='sketch';bao.textContent='Đã nạp kịch bản mẫu: '+m[0]};$('mau').append(b)});
+ b.onclick=()=>{$('kb').value=m[1];if(m[0].startsWith('Kịch tính'))$('theloai').value='kich_tinh';else $('theloai').value='sketch';uocTinh();bao.textContent='Đã nạp kịch bản mẫu: '+m[0]};$('mau').append(b)});
 async function api(p,b){const r=await fetch(p,{signal:AbortSignal.timeout(30000),...(b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Lỗi '+r.status);return d}
 function tienDo(pct){$('thanh').style.display='block';$('phantram').style.width=Math.min(96,Math.max(8,pct))+'%'}
 $('tao').onclick=async()=>{
@@ -104,7 +122,7 @@ $('tao').onclick=async()=>{
  $('tao').disabled=true;ketqua.replaceChildren();tienDo(8);
  bao.textContent='Đang gửi kịch bản cho máy GitHub dựng thử…';
  try{
-  const d=await api('/api/test/tao',{script,the_loai:$('theloai').value,khung:$('khung').value,nhac:$('nhac').value});
+  const d=await api('/api/test/tao',{script,the_loai:$('theloai').value,khung:$('khung').value,nhac:$('nhac').value,do_dai:+$('dodai').value});
   bao.textContent='Máy GitHub đang dựng (mã '+d.id+'). Cứ để trang này, xong sẽ hiện link xem.';
   theo(d);
  }catch(e){bao.textContent='Lỗi: '+e.message;$('tao').disabled=false;$('thanh').style.display='none'}
@@ -131,6 +149,7 @@ function xong(d,s){
  const a=document.createElement('a');a.href=xem;a.textContent='▶ Xem dọc';a.target='_blank';
  const a2=document.createElement('a');a2.href=ngang;a2.textContent='▶ Xem ngang';a2.target='_blank';
  const a3=document.createElement('a');a3.href=xem.replace('/xem','/tai');a3.textContent='Tải về';
- div.append(a,a2,a3);ketqua.replaceChildren(v,div);
+ const a4=document.createElement('a');a4.href=xem.replace('/xem','/bia_ngang');a4.textContent='Bìa ngang';a4.target='_blank';
+ div.append(a,a2,a3,a4);ketqua.replaceChildren(v,div);
 }
 </script></body></html>

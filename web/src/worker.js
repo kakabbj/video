@@ -1579,16 +1579,17 @@ export default {
         const id = 'test' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         const khung = ['doc', 'ngang', 'ca'].includes(d.khung) ? d.khung : 'ca';
         const nhac = String(d.nhac || 'nhe_nhang').replace(/[^a-z0-9_]/g, '').slice(0, 30);
+        const doDai = [0, 30, 60, 120, 300].includes(+d.do_dai) ? +d.do_dai : 0;
         let wf, job, loaiLuu;
         if (theLoai === 'sketch') {
           wf = KC_WF; loaiLuu = 'kc';
-          job = JSON.stringify({ id, loai: 'sketch_test', chu: nd.u, script, khung, nhac });
+          job = JSON.stringify({ id, loai: 'sketch_test', chu: nd.u, script, khung, nhac, do_dai: doDai });
         } else if (theLoai === 'anime') {
           wf = AM_WF; loaiLuu = 'am';
-          job = JSON.stringify({ id, script, che: 'ke', khung, nhac, nhac_vol: 50 });
+          job = JSON.stringify({ id, script, che: 'ke', khung, nhac, nhac_vol: 50, do_dai: doDai });
         } else {
           wf = KT_WF; loaiLuu = 'kt';
-          job = JSON.stringify({ id, script, khung, nhac, nhac_vol: 50 });
+          job = JSON.stringify({ id, script, khung, nhac, nhac_vol: 50, do_dai: doDai });
         }
         const r = await gh(env, `/actions/workflows/${wf}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng test (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
