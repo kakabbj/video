@@ -825,7 +825,7 @@ async function videoProxy(req, env, id, dl, loai = 'job') {
   if (dl === 'xem') dl = ''; if (dl === 'ngang_xem') dl = 'ngang';
   const rel = await ghJson(env, `/releases/tags/${loai}-${id}`);
   const ngang = String(dl).startsWith('ngang'), la169 = a => a.name.endsWith('_ngang_16x9.mp4');
-  const asset = rel && (rel.assets || []).find(a => dl === 'bia_ngang' ? a.name === 'bia_ngang.jpg' : dl === 'bia' ? a.name.endsWith('.jpg') : a.name.endsWith('.mp4') && la169(a) === ngang);
+  const asset = rel && (rel.assets || []).find(a => dl === 'bia_ngang' ? a.name === 'bia_ngang.jpg' : dl === 'bia' ? a.name === 'bia.jpg' : a.name.endsWith('.mp4') && la169(a) === ngang);
   if (!asset) return new Response('Chưa có video', { status: 404 });
   const r = await gh(env, `/releases/assets/${asset.id}`, { headers: { accept: 'application/octet-stream' }, redirect: 'manual' });
   const loc = r.headers.get('location');
@@ -1592,7 +1592,7 @@ export default {
       }
       k = p.match(/^\/api\/kc\/trangthai\/([a-z0-9][a-z0-9_-]*)$/);
       if (k) return json(await status(env, k[1], 'kc', KC_WF));
-      k = p.match(/^\/kc\/v\/([a-z0-9][a-z0-9_-]*)(?:\/(tai|bia|ngang|ngang_tai|xem|ngang_xem))?$/);
+      k = p.match(/^\/kc\/v\/([a-z0-9][a-z0-9_-]*)(?:\/(tai|bia|bia_ngang|ngang|ngang_tai|xem|ngang_xem))?$/);
       if (k) return videoProxy(req, env, k[1], k[2] === 'tai' ? '1' : k[2] || '', 'kc');
       if (p === '/api/kc/ds') return json(await dsPhim(env, new URL(req.url), 'kc-', i => ({ ngang: !!i.file_ngang, khung: i.khung || (i.file_ngang ? 'ca_hai' : 'doc'), che: i.che || 'duhoc', chuong: i.chuong || [] }), nd));
       if (p === '/api/kc/xoa' && req.method === 'POST') {

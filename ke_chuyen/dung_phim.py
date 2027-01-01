@@ -558,6 +558,9 @@ def dung_phim3d(job, out):
     bia = os.path.join(nguon, 'bia_doc.jpg' if doc else 'bia_ngang.jpg')
     if os.path.exists(bia):
         shutil.copy(bia, os.path.join(out, 'bia.jpg'))
+    bia_n = os.path.join(nguon, 'bia_ngang.jpg')
+    if doc and ngang and os.path.exists(bia_n):
+        shutil.copy(bia_n, os.path.join(out, 'bia_ngang.jpg'))
     json.dump({}, open(os.path.join(out, 'kiem_tra_giong.json'), 'w', encoding='utf-8'))
     return info
 
