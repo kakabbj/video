@@ -261,7 +261,7 @@ function sinhMauDuoi(bao=true){
  veCanhDuoi();capNhat();
  if(bao)$('bao').textContent='Đã sinh kịch bản mẫu '+canhDuoi.length+' cảnh. Bấm từng cảnh để xem trước, sửa nếu muốn, rồi Dựng phim.'}
 const TEN_GOC={sau:'sau lưng quái',truoc:'trước mặt xe',ngang:'ngang hông',cao:'trên cao',thap:'thấp sát đường'};
-const TEN_ACT={duoi_sat:'đuổi sát',dam:'quái đập',laze:'bắn laze',phun:'phun lửa',nhay:'quái nhảy',thoat:'xe thoát',vung:'quái vụng về'};
+const TEN_ACT=(window.__TEN_ACT)||{duoi_sat:'đuổi sát',dam:'quái đập',laze:'bắn laze',phun:'phun lửa',nhay:'quái nhảy',thoat:'xe thoát',vung:'quái vụng về',gam:'quái gầm',cuon_nem:'xúc tu cuốn ném xe',dap_vo:'đập vỡ đường',leo_nha:'leo bám nhà',phun_muc:'phun mực',nho_den:'nhổ đèn quật',nem_xe:'ném xe phụ',truot_nga:'trượt ngã bật dậy',ten_lua:'bắn tên lửa',giat_dien:'giậm xung điện',quet_mat:'mắt quét laze',can_tha:'cắn tha xe',quat_duoi:'quật đuôi',lao_vo:'lao vồ cắn'};
 const TEN_MAP={pho:'phố',cau:'cầu',samac:'sa mạc',tuyet:'tuyết'};
 function veCanhDuoi(){const host=$('canhduoi');if(!host)return;host.innerHTML='';
  canhDuoi.forEach((c,i)=>{
@@ -275,7 +275,7 @@ function veCanhDuoi(){const host=$('canhduoi');if(!host)return;host.innerHTML=''
   bDuoc.onclick=()=>{duyetDuoi.add(i);veCanhDuoi()};
   const bSua=document.createElement('button');bSua.textContent='Sửa cảnh này';
   bSua.onclick=()=>{const gocs=['sau','truoc','ngang','cao','thap'];
-   const acts=['duoi_sat','dam','laze','phun','nhay','thoat','vung'];
+   const acts=(DUOI&&DUOI.HANH_DONG_QUAI&&DUOI.HANH_DONG_QUAI[$('duoi_quai').value])||['duoi_sat','dam','laze','phun','nhay','thoat','vung'];
    c.goc=gocs[(gocs.indexOf(c.goc)+1)%gocs.length];
    c.hanhDong=acts[(acts.indexOf(c.hanhDong)+1)%acts.length];
    duyetDuoi.delete(i);lechThoiGian=i*6+0.4;veCanhDuoi();capNhat();
@@ -323,7 +323,7 @@ $('duoi_ai').onclick=async()=>{
    +'Đúng định dạng sau, không giải thích, không markdown:\nTÊN: tên phim ngắn\n'
    +'CẢNH 1 [sau|duoi_sat|'+o.map+']: câu thuyết minh ngắn dưới 16 chữ\n'
    +'Yêu cầu: đúng '+n+' cảnh, góc máy chọn trong sau/truoc/ngang/cao/thap đổi nhau, '
-   +'hành động chọn trong duoi_sat/dam/laze/phun/nhay/thoat/vung, map chọn trong pho/cau/samac/tuyet'
+   +('hành động chọn trong '+((DUOI&&DUOI.HANH_DONG_QUAI&&DUOI.HANH_DONG_QUAI[o.quai])||[]).join('/')+', mỗi cảnh một hành động khác, không trùng liên tiếp, map chọn trong pho/cau/samac/tuyet')
    +(o.kieu==='hanh_trinh'?' (đổi map qua các cảnh)':' (giữ map '+o.map+')')
    +', câu cuối xe thoát được, lời thuyết minh hào hứng kiểu video viral.';
   const kq=await window.aiCall(prompt);
@@ -331,7 +331,7 @@ $('duoi_ai').onclick=async()=>{
   const td=txt.match(/^TÊN:\s*(.+)$/im);if(td)$('tieude').value=td[1].trim().slice(0,80);
   const ds=[];
   for(const line of txt.split('\n')){
-   const m=line.match(/CẢNH\s*\d+\s*\[\s*(sau|truoc|ngang|cao|thap)\s*\|\s*(duoi_sat|dam|laze|phun|nhay|thoat|vung)\s*\|\s*(pho|cau|samac|tuyet)\s*\]\s*:\s*(.+)/i);
+   const m=line.match(/CẢNH\s*\d+\s*\[\s*(sau|truoc|ngang|cao|thap)\s*\|\s*(duoi_sat|dam|laze|phun|nhay|thoat|vung|gam|cuon_nem|dap_vo|leo_nha|phun_muc|nho_den|nem_xe|truot_nga|ten_lua|giat_dien|quet_mat|can_tha|quat_duoi|lao_vo)\s*\|\s*(pho|cau|samac|tuyet)\s*\]\s*:\s*(.+)/i);
    if(m)ds.push({goc:m[1].toLowerCase(),hanhDong:m[2].toLowerCase(),map:m[3].toLowerCase(),chu:m[4].trim().slice(0,160)})}
   if(ds.length<3)throw Error('AI trả chưa đúng định dạng');
   canhDuoi=ds.slice(0,15);duyetDuoi=new Set();

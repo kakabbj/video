@@ -307,6 +307,28 @@ def tao_tieng_duoi(tong, bat_dau, hanh_dong, tam):
                 rnd.uniform(-1, 1) * math.sin(math.pi * min(1, t/0.9)) * 0.16)
             them(t0 + dai_canh*0.55, 0.4, lambda t:
                 rnd.uniform(-1, 1) * math.exp(-t*18) * 0.3)
+        elif act in ('cuon_nem','nem_xe','nho_den','ten_lua'):
+            # vat nem/ten lua cham duong o ph .72: no + kim loai vo
+            them(t0 + dai_canh*0.72, 1.0, lambda t: (
+                math.sin(2*math.pi*50*t) * math.exp(-t*7) * 1.0 +
+                math.sin(2*math.pi*860*t) * math.exp(-t*18) * 0.28 +
+                rnd.uniform(-1, 1) * math.exp(-t*12) * 0.6))
+            if act == 'ten_lua':
+                for k in range(3):
+                    them(t0 + dai_canh*(0.30+0.13*k), 0.7, lambda t:
+                        rnd.uniform(-1, 1) * math.sin(math.pi*min(1,t/0.7)) * 0.22)
+        elif act in ('dap_vo','giat_dien','quat_duoi','truot_nga','can_tha','lao_vo','leo_nha'):
+            # cham o ph .55
+            them(t0 + dai_canh*0.55, 0.95, lambda t: (
+                math.sin(2*math.pi*48*t) * math.exp(-t*7) * 0.95 +
+                rnd.uniform(-1, 1) * math.exp(-t*14) * 0.55))
+            if act == 'giat_dien':
+                them(t0 + dai_canh*0.55, 0.8, lambda t:
+                    (1 if rnd.random() > 0.5 else -1) * 0.16 * math.exp(-t*4))
+        elif act in ('gam','phun_muc','quet_mat'):
+            them(t0 + dai_canh*0.5, 0.8, lambda t: (
+                math.sin(2*math.pi*(82-30*t)*t) * 0.5 +
+                rnd.uniform(-1, 1) * 0.14) * math.sin(math.pi*min(1,t/0.8)))
         elif act == 'thoat':
             them(t0 + dai_canh*0.55, 0.4, lambda t: math.sin(2*math.pi*440*t) * 0.14 * min(1, t*30) * min(1, (0.4-t)*20))
     ra = tam / "sfx_duoi.wav"

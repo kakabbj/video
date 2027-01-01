@@ -1529,7 +1529,7 @@ export default {
             chu: String((c && c.chu) || '').slice(0, 160),
             map: ['pho','cau','samac','tuyet'].includes(c && c.map) ? c.map : 'pho',
             goc: ['sau','truoc','ngang','cao','thap'].includes(c && c.goc) ? c.goc : 'sau',
-            hanh_dong: ['duoi_sat','dam','laze','phun','nhay','thoat','vung'].includes(c && c.hanh_dong) ? c.hanh_dong : 'duoi_sat',
+            hanh_dong: ['duoi_sat','dam','laze','phun','nhay','thoat','vung','gam','cuon_nem','dap_vo','leo_nha','phun_muc','nho_den','nem_xe','truot_nga','ten_lua','giat_dien','quet_mat','can_tha','quat_duoi','lao_vo'].includes(c && c.hanh_dong) ? c.hanh_dong : 'duoi_sat',
           })).filter(c => c.chu),
         } : null;
         const job = JSON.stringify({ id, loai: 'phim3d', chu: nd.u, tieu_de: String(d.tieu_de || 'Phố Việt 3D').slice(0, 80),

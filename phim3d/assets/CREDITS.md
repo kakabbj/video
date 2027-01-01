@@ -143,3 +143,8 @@ Tổng: 56 file GLB, 5.98 MiB (chưa tính texture/License.txt). Mỗi GLB < 8MB
 - Chưa có bản realistic dùng được: nhà phố nguyên khối (facade Poly Haven là kit rời từng mảnh),
   thông/cây realistic (bin geometry hàng trăm MB), quái có animation realistic.
   Các phần đó giữ model Kenney/Quaternius hiện có, gom tiếp khi có nguồn nhẹ hơn.
+
+## Bổ sung đợt đại tu realistic 01/01/2027 (real2/)
+- Quái rigged vinish.dev CC BY 4.0 (credit bắt buộc, có trong asset.copyright từng GLB): kraken.glb (51 joint, Idle/Writhe/Attack/Rise), troll.glb (43 joint, Idle/Walk/Run/Attack/Roar/Die), tyrannosaurus-rex.glb (35 joint, Run/Bite/Roar...), walking-mech.glb (node khớp, không clip).
+- Texture mặt tiền ambientCG CC0 (Lennart Demes): Facade021A/Facade024A/Facade017 diffuse; PavingStones070 vỉa hè; lá cây Leaf003 alpha CC0.
+- Nguồn trả phí KHÔNG mua (liệt kê để Tom quyết): Kraken rigged itch.io 5.40 USD, City Street Asset Pack 9.99 USD, Realistic Istanbul City 20.99 USD, Unity Modern City Street Pack 4.99 USD, CGTrader T-Rex rigged 25/12 USD.
