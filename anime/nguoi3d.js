@@ -145,7 +145,7 @@ void main(){vec2 p=gl_FragCoord.xy;ivec2 g=ivec2(p)/8;if(texelFetch(PR,g,0).r<0.
 // BẢNG VAI: thêm người mới chỉ cần thêm một dòng. Mỗi màu: [chỗ sáng, chỗ tối]
 const VAI={
  nam:{toc:0,da:['#fac299','#b87075'],ao:['#f5f2e6','#9499cc'],quan:['#33549e','#1a245c'],giay:['#ed4033','#851a38'],toc_:['#281d24','#110d18'],co:['#296bdb','#1a3385']},
- me:{toc:1,taydai:1,non:1,da:['#efb489','#a9656a'],ao:['#9a4f9e','#4f2a6e'],quan:['#2c2a3c','#14121f'],giay:['#d98a4a','#7a4030'],toc_:['#2f262b','#15101a'],co:['#7d3d84','#43225c'],khan:['#f3dda0','#b08a6a']},
+ me:{toc:1,taydai:1,da:['#efb489','#a9656a'],ao:['#9a4f9e','#4f2a6e'],quan:['#2c2a3c','#14121f'],giay:['#d98a4a','#7a4030'],toc_:['#2f262b','#15101a'],co:['#7d3d84','#43225c'],khan:['#f3dda0','#b08a6a']},
  chu_quan:{toc:2,bung:.16,tapde:1,da:['#eeb088','#aa6266'],ao:['#eef0ee','#9096c0'],quan:['#4a4a5c','#23233a'],giay:['#3a3a48','#1a1a28'],toc_:['#3a3338','#1a161f'],co:['#d8dcdc','#8a90b8'],khan:['#d63a30','#7d1a38'],tap:['#c23a34','#6e1a3a']}};
 VAI.nam_lam={...VAI.nam,tapde:1,tap:['#2f5f7a','#1a2a52']}; // chàng trai lúc làm thêm, đeo tạp dề
 const _h=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
