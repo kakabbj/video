@@ -785,31 +785,40 @@ async function phSaveUser(env, list, sha, message) {
 // ---------- trạng thái một video ----------
 async function status(env, id, loai = 'job', wf = WF, tenRun) {
   const rel = await ghJson(env, `/releases/tags/${loai}-${id}`);
+  let info = null;
   if (rel) {
-    let info = {};
+    info = {};
     try { info = JSON.parse(rel.body || '{}'); } catch (e) { info = {}; }
     const mp4 = (rel.assets || []).find(a => a.name.endsWith('.mp4'));
     if (info.ok && mp4) return { state: 'xong', info, name: mp4.name };
     if (info.ok && Array.isArray(info.anh) && info.anh.length) return { state: 'xong', info };
-    if (!info.dang_dung) return { state: 'loi', error: info.error || 'Máy dựng dừng mà không ghi lý do. Bấm Dựng phim lại, nếu vẫn lỗi hãy gửi mã phim ' + id + ' để kiểm tra.' };
+    // Loi/thieu mp4 van phai kem info: nut "Mo kich ban" o moi tab lay
+    // info.script tu day; thieu info la o kich ban bi xoa trang im lang
+    // du body release co script (vd phim ok nhung khong co asset mp4).
+    if (!info.dang_dung) return { state: 'loi', info, error: info.error || (info.ok
+      ? 'Bản dựng ghi đã xong nhưng chưa thấy file video (mp4) kèm theo. Kịch bản vẫn mở được bằng nút Mở kịch bản, mã phim ' + id + '.'
+      : 'Máy dựng dừng mà không ghi lý do. Bấm Dựng phim lại, nếu vẫn lỗi hãy gửi mã phim ' + id + ' để kiểm tra.') };
     // Release giu cho cua lang que tao truoc khi may dung chay: chua phai loi,
     // phai xem trang thai run ben duoi (dang dung / cho / loi that).
   }
+  // Dang cho/dang dung: kem info gon (bo script cho poll nhe); ket thuc
+  // (huy/loi) kem info day du de mo lai duoc kich ban cua phim hong.
+  const infoGon = info ? { ...info, script: undefined } : undefined;
   const runs = await ghJson(env, `/actions/workflows/${wf}/runs?per_page=20`);
   const run = (runs && runs.workflow_runs || []).find(r => (r.display_title || '') === (tenRun || `${loai} ${id}`));
-  if (!run) return { state: 'cho' };
-  if (run.status === 'completed' && run.conclusion === 'cancelled') return { state: 'huy' };
+  if (!run) return { state: 'cho', info: infoGon };
+  if (run.status === 'completed' && run.conclusion === 'cancelled') return { state: 'huy', info: info || undefined };
   if (run.status === 'completed' && run.conclusion !== 'success') {
     // máy chưa chạy bước nào = GitHub chặn tài khoản (thường do thanh toán), không phải lỗi phần mềm
     const js = await ghJson(env, `/actions/runs/${run.id}/jobs`);
     if (js && js.jobs && js.jobs.length && js.jobs.every(j => j.conclusion === 'failure' && !(j.steps || []).length))
-      return { state: 'loi', error: 'GitHub chưa cho máy dựng chạy, thường do thẻ thanh toán bị từ chối. Kịch bản của anh không sai. Mở mục Billing trên GitHub để xử lý rồi dựng lại.', url: 'https://github.com/settings/billing' };
+      return { state: 'loi', info: info || undefined, error: 'GitHub chưa cho máy dựng chạy, thường do thẻ thanh toán bị từ chối. Kịch bản của anh không sai. Mở mục Billing trên GitHub để xử lý rồi dựng lại.', url: 'https://github.com/settings/billing' };
     const buocHong = ((js && js.jobs) || []).flatMap(j => j.steps || []).find(st => st.conclusion === 'failure');
-    return { state: 'loi', error: run.conclusion === 'startup_failure' || run.conclusion === 'failure' && !run.run_started_at
+    return { state: 'loi', info: info || undefined, error: run.conclusion === 'startup_failure' || run.conclusion === 'failure' && !run.run_started_at
       ? 'GitHub Actions không chạy được (kho riêng tư cần thanh toán, hãy đặt kho ở chế độ Public).'
       : 'Máy dựng lỗi ở bước “' + (buocHong ? buocHong.name : run.conclusion) + '”. Bấm Dựng phim lại; nếu vẫn lỗi, mở Actions xem dòng đỏ cuối cùng.', url: run.html_url };
   }
-  return { state: run.status === 'queued' ? 'cho' : 'dang', url: run.html_url, since: run.run_started_at || run.created_at };
+  return { state: run.status === 'queued' ? 'cho' : 'dang', info: infoGon, url: run.html_url, since: run.run_started_at || run.created_at };
 }
 
 async function videoProxy(req, env, id, dl, loai = 'job') {

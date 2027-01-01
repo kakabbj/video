@@ -58,17 +58,27 @@ function veLoc(){
 function nutChu(ten,fn,chinh){const b=el('button','nut'+(chinh?' chinh':''),ten);b.type='button';b.onclick=fn;return b}
 async function moKichBan(i){
  const hop=el('div','hop'),trong=el('div'),h=el('h3','',i.title||'Kịch bản'),ta=document.createElement('textarea');
- ta.readOnly=true;ta.value='Đang tải kịch bản…';
+ ta.readOnly=true;
  const hang=el('div','hang');
  const chep=nutChu('Chép kịch bản',async()=>{try{await navigator.clipboard.writeText(ta.value);chep.textContent='Đã chép ✓'}catch{ta.select();document.execCommand('copy');chep.textContent='Đã chép ✓'}},true);
+ const lai=nutChu('Thử lại',()=>taiKb());
  const dong=nutChu('Đóng',()=>hop.remove());
- hang.append(chep,dong);trong.append(h,ta,hang);hop.append(trong);
+ hang.append(chep,lai,dong);trong.append(h,ta,hang);hop.append(trong);
  hop.onclick=e=>{if(e.target===hop)hop.remove()};document.body.append(hop);
- try{
-  let kb=i.script||'';
-  if(!kb){const st=await api(i.loai.tt+i.id);kb=(st.info&&st.info.script)||''}
-  ta.value=kb||'Phim này không lưu kịch bản kèm theo.';
- }catch(e){ta.value='Chưa lấy được kịch bản: '+e.message}
+ async function taiKb(){
+  ta.value='Đang tải kịch bản…';chep.disabled=true;lai.disabled=true;chep.textContent='Chép kịch bản';
+  try{
+   // Lay thang trangthai (body release) truoc, script trong danh sach chi
+   // la ban du phong: danh sach co the tu cache, script o do co the cu/thieu.
+   const st=await api(i.loai.tt+i.id);
+   const kb=(st.info&&(st.info.script||st.info.kich_ban||st.info.kb))||st.script||i.script||'';
+   if(!String(kb).trim())throw Error('bản dựng không kèm kịch bản (trạng thái: '+(st.state||'?')+(st.error?'; '+st.error:'')+')');
+   ta.value=kb;chep.disabled=false;
+  }catch(e){
+   ta.value='Chưa lấy được kịch bản phim “'+(i.title||i.id)+'” (mã '+i.loai.ma+'-'+i.id+'): '+e.message+'\nBấm Thử lại; nếu vẫn vậy, gửi mã phim này để kiểm tra bản dựng trên GitHub.';
+  }finally{lai.disabled=false}
+ }
+ taiKb();
 }
 function ve(){
  const ds=$('ds');ds.replaceChildren();

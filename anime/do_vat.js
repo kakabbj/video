@@ -48,3 +48,11 @@ function xeMay(L,x,z,c='#d8453a',s=1,h=1){const X=a=>x+a*s*h,Y=a=>a*s,Z=a=>z+a*s
 function voi(L,x,y,z,r,c='#c9ccd6',o={}){L.tien(x,y,z,[[r,0],[r,o.h||.3]],c,o.m||0,{n:o.n||20});L.tien(x,y+(o.h||.3),z,[[r,0],[0,0]],c,o.m||0,{n:o.n||20});}
 function da(L,x,y,z,r,c='#8f94a4',s=1){const R=sr(s*17+3),f=[1+R()*.4,.6+.4*R(),.9];L.mem(x,y+r*f[1]*.5,z,r*f[0],r*f[1],r*f[2],c,13,.75,p=>[p[0]+Math.sin(p[1]*9/r*.3+s)*r*.12,p[1]+Math.sin(p[0]*8/r*.3+s)*r*.10,p[2]]);}
 function vali(L,x,z,c='#e08a2c',s=1){L.mem(x,.40*s,z,.27*s,.36*s,.15*s,c,0,.25);L.b.push([[x-.25*s,.05,z-.13*s],[x+.25*s,.76*s,z+.13*s]]);for(const k of[-.16,-.05,.06,.17])L.hop(x+(k-.008)*s,.1*s,z-.158*s,x+(k+.008)*s,.70*s,z-.145*s,mix(c,'#3a1a20',.35));for(const a of[-.1,.08])L.hop(x+a*s,.74*s,z,x+(a+.02)*s,1.02*s,z+.02*s,'#4a4458');L.hop(x-.10*s,1.0*s,z-.005,x+.10*s,1.03*s,z+.025,'#2a2636');}
+// cổng sắt song dọc (đặt đất, gốc giữa đáy) + thang tre dựng sát tường
+function congSat(L,x,z,w=1.7,h=1.85,c='#3a4048'){for(const s of[-1,1]){L.hop(x+s*w/2-.045,0,z-.045,x+s*w/2+.045,h+.10,z+.045,'#6a4630',3);L.mem(x+s*w/2,h+.15,z,.07,.06,.07,'#8a5a34',3,.8);}
+ L.hop(x-w/2,.06,z-.025,x+w/2,.13,z+.025,c);L.hop(x-w/2,h-.16,z-.025,x+w/2,h-.09,z+.025,c);L.hop(x-w/2,h*.52,z-.02,x+w/2,h*.52+.055,z+.02,c);
+ const n=Math.max(5,Math.round(w/.16));for(let i=0;i<=n;i++){const X=x-w/2+w*i/n;L.ong([X,.08,z],[X,h-.10,z],.016,.016,c,0,7);L.ong([X,h-.10,z],[X,h+.02,z],.015,.003,c,0,7);}
+ L.hop(x-.05,h*.46,z-.06,x+.16,h*.46+.07,z-.035,'#8a94a4');L.mem(x+.20,h*.50,z-.05,.035,.035,.02,'#c9ccd6',0,.9);}
+function thangTre(L,x,z,h=2.35,c='#7fa04c'){for(const s of[-1,1]){L.ong([x+s*.27,0,z],[x+s*.24,h,z-.30],.035,.030,c,0,9);
+  for(let i=1;i<6;i++){const y=h*i/6;L.ong([x+s*(.27-.03*i/6),y-.035,z-.30*i/6],[x+s*(.27-.03*i/6),y+.035,z-.30*i/6],.038,.038,'#5a7a3a',0,9);}}
+ const n=Math.floor(h/.34);for(let i=1;i<=n;i++){const y=i*.34,zz=z-.30*y/h;L.ong([x-.27,y,zz],[x+.27,y,zz],.026,.026,'#94b45a',0,8);}}
