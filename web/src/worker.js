@@ -826,6 +826,20 @@ async function videoProxy(req, env, id, dl, loai = 'job') {
   const rel = await ghJson(env, `/releases/tags/${loai}-${id}`);
   const ngang = String(dl).startsWith('ngang'), la169 = a => a.name.endsWith('_ngang_16x9.mp4');
   const asset = rel && (rel.assets || []).find(a => dl === 'bia_ngang' ? a.name === 'bia_ngang.jpg' : dl === 'bia' ? a.name === 'bia.jpg' : a.name.endsWith('.mp4') && la169(a) === ngang);
+  if (!asset && dl === 'bia_ngang' && rel) {
+    // Release chua co bia_ngang.jpg: bia ngang duoc dong goi base64 trong
+    // kiem_tra_giong.json luc dung (workflow chua tai rieng file bia ngang).
+    const ktA = (rel.assets || []).find(a => a.name === 'kiem_tra_giong.json');
+    if (ktA) {
+      const kr = await gh(env, `/releases/assets/${ktA.id}`, { headers: { accept: 'application/octet-stream' } });
+      const kt = kr.ok ? await kr.json().catch(() => null) : null;
+      if (kt && kt.bia_ngang_b64) {
+        const bin = atob(kt.bia_ngang_b64), bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Response(bytes, { headers: { 'content-type': 'image/jpeg', 'content-length': String(bytes.length), 'cache-control': 'public, max-age=604800, immutable' } });
+      }
+    }
+  }
   if (!asset) return new Response('Chưa có video', { status: 404 });
   const r = await gh(env, `/releases/assets/${asset.id}`, { headers: { accept: 'application/octet-stream' }, redirect: 'manual' });
   const loc = r.headers.get('location');

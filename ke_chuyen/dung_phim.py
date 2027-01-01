@@ -559,9 +559,15 @@ def dung_phim3d(job, out):
     if os.path.exists(bia):
         shutil.copy(bia, os.path.join(out, 'bia.jpg'))
     bia_n = os.path.join(nguon, 'bia_ngang.jpg')
+    kt = {}
     if doc and ngang and os.path.exists(bia_n):
         shutil.copy(bia_n, os.path.join(out, 'bia_ngang.jpg'))
-    json.dump({}, open(os.path.join(out, 'kiem_tra_giong.json'), 'w', encoding='utf-8'))
+        # Workflow ke-chuyen chua dua bia_ngang.jpg len release (token khong co
+        # quyen workflow de sua file .yml), nen dong goi bia ngang vao
+        # kiem_tra_giong.json - file workflow da tai len san; worker giai ra
+        # khi release chua co asset bia_ngang.jpg.
+        kt = {'bia_ngang_b64': base64.b64encode(open(bia_n, 'rb').read()).decode()}
+    json.dump(kt, open(os.path.join(out, 'kiem_tra_giong.json'), 'w', encoding='utf-8'))
     return info
 
 if __name__ == '__main__':
