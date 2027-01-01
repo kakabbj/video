@@ -1521,7 +1521,7 @@ export default {
         const duoi = cheDo === 'duoi' ? {
           map: ['pho','cau','samac','tuyet'].includes(duoiRaw.map) ? duoiRaw.map : 'pho',
           xe: ['buyt','tai','canhsat','cuuho','dua'].includes(duoiRaw.xe) ? duoiRaw.xe : 'buyt',
-          quai: ['bachtuoc','xanh','robot','khunglong'].includes(duoiRaw.quai) ? duoiRaw.quai : 'bachtuoc',
+          quai: ['bachtuoc','xanh','robot','khunglong','kaiju','ranbien','xuctu'].includes(duoiRaw.quai) ? duoiRaw.quai : 'bachtuoc',
           kieu: ['ruot','hanh_trinh','chien_dau','hai'].includes(duoiRaw.kieu) ? duoiRaw.kieu : 'ruot',
           do_dai: [30,60,90].includes(+duoiRaw.do_dai) ? +duoiRaw.do_dai : 60,
           y_tuong: String(duoiRaw.y_tuong || '').slice(0, 300),

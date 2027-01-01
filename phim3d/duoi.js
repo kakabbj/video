@@ -15,7 +15,10 @@ export const HANH_DONG_QUAI={
   bachtuoc:['duoi_sat','cuon_nem','dap_vo','phun_muc','leo_nha','gam','dam','thoat'],
   xanh:['duoi_sat','nho_den','nem_xe','dam','gam','truot_nga','nhay','thoat'],
   robot:['duoi_sat','ten_lua','laze','giat_dien','quet_mat','dam','nhay','thoat'],
-  khunglong:['duoi_sat','can_tha','quat_duoi','lao_vo','gam','dam','nhay','thoat']};
+  khunglong:['duoi_sat','can_tha','quat_duoi','lao_vo','gam','dam','nhay','thoat'],
+  kaiju:['duoi_sat','dam','gam','nem_xe','nhay','dap_vo','nho_den','thoat'],
+  ranbien:['duoi_sat','lao_vo','phun_muc','gam','dap_vo','cuon_nem','nhay','thoat'],
+  xuctu:['duoi_sat','cuon_nem','leo_nha','phun_muc','dap_vo','gam','dam','thoat']};
 export const TEN_HANH_DONG={duoi_sat:'đuổi sát',dam:'quái đập',laze:'bắn laze',phun:'phun lửa',
   nhay:'quái nhảy',thoat:'xe thoát',vung:'quái vụng về',gam:'quái gầm rung đường',
   cuon_nem:'xúc tu cuốn ném xe',dap_vo:'đập vỡ mặt đường',leo_nha:'leo bám tòa nhà',
@@ -170,10 +173,13 @@ const MODEL_XE = {
   cuuho:{f:'realistic/box-ambulance-truck.glb',dai:6.6,rong:2.5,cao:3.2,den:3.25},
   dua:{f:'realistic/classic-rally-car.glb',dai:4.7,rong:2.05,cao:1.6}};
 const MODEL_QUAI = {
-  bachtuoc:{f:'real2/kraken.glb',cao:9.5,clip:'Writhe',clipDam:'Attack',rig:1,kind:0,amp:1},
-  xanh:{f:'real2/troll.glb',cao:9.5,clip:'Run',clipDam:'Attack',rig:1},
-  robot:{f:'real2/walking-mech.glb',cao:10.5,mech:1},
-  khunglong:{f:'real2/tyrannosaurus-rex.glb',cao:9.5,clip:'Run',clipDam:'Bite',gapThem:1.2,rig:1}};
+  bachtuoc:{f:'mint/kraken.glb',cao:9.5,clip:'Run',clipDam:'Attack',rig:1,kind:0,amp:1},
+  xanh:{f:'mint/ogre.glb',cao:9.5,clip:'Run',clipDam:'Attack',rig:1},
+  robot:{f:'mint/robot.glb',cao:10.5,clip:'Run',clipDam:'Attack',rig:1},
+  khunglong:{f:'mint/trex.glb',cao:9.5,clip:'Run',clipDam:'Attack',gapThem:1.2,rig:1},
+  kaiju:{f:'mint/kaiju.glb',cao:10.5,clip:'Run',clipDam:'Attack',rig:1},
+  ranbien:{f:'mint/serpent.glb',cao:11,clip:'Run',clipDam:'Attack',rig:1},
+  xuctu:{f:'mint/tentacled.glb',cao:9.5,clip:'Run',clipDam:'Attack',rig:1,kind:0,amp:1}};
 /* Bien dang mem procedural tren model tinh: xuc tu vay theo song, tay/chan/ham/duoi
    chuyen dong theo nhip chay, than phap phong — het cung do ca khoi. uT/uSlam dung
    chung, set theo t tuyet doi nen 4 luong dung khop nhau. */
@@ -758,7 +764,7 @@ const tenLua=[];for(let i=0;i<3;i++){const g=new THREE.Group();
     blending:THREE.AdditiveBlending,depthWrite:false}),0,0,1.25,10);
   lua.rotation.x=Math.PI/2;g.add(lua);g.visible=false;scene.add(g);tenLua.push(g)}
 const xucTuKhop=new THREE.Group();xucTuKhop.visible=false;scene.add(xucTuKhop);
-const xucTuDot=[];{const skin=std(0x6e2a26,.42),skin2=std(0x7d3830,.45);
+const xucTuDot=[];{const skin=std(0x4a2c26,.42),skin2=std(0x55332c,.45);
   for(let i=0;i<9;i++){const d=sph(.78-i*.065,i%2?skin2:skin);xucTuKhop.add(d);xucTuDot.push(d)}}
 const muc=points(220,.5,0x10131a,.92);
 const dien=points(220,.16,0x7fd4ff,.95,true);
