@@ -60,8 +60,9 @@ const opts = Object.assign({map:'pho', xe:'buyt', quai:'bachtuoc', kieu:'ruot', 
 let W=1440,H=810,CW=1920,CH=1080;
 const cx = comp.getContext('2d');
 const renderer = new THREE.WebGLRenderer({canvas:gl, antialias:false, preserveDrawingBuffer:true});
-renderer.setPixelRatio(1); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFShadowMap;
+renderer.setPixelRatio(1); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(58, 16/9, .1, 420);
 const rnd = (s=>()=>((s=(s*16807)%2147483647)/2147483647))(987654321);
@@ -86,9 +87,9 @@ scene.add(new THREE.Mesh(new THREE.SphereGeometry(300,24,14), new THREE.ShaderMa
   fragmentShader:`varying vec3 vW;uniform vec3 top,mid,bot;void main(){float h=clamp(vW.y,-.05,1.);
    vec3 c=mix(bot,mid,smoothstep(0.,.16,h));c=mix(c,top,smoothstep(.14,.5,h));gl_FragColor=vec4(c,1.);}`})));
 const sun = new THREE.DirectionalLight(0xffe0b8,2.4); sun.position.set(-30,42,-40);
-sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); sun.shadow.bias=-.0005;
+sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); sun.shadow.bias=-.0005; sun.shadow.normalBias=.04;
 Object.assign(sun.shadow.camera,{left:-32,right:32,top:40,bottom:-40,near:5,far:180});
-scene.add(sun, sun.target, new THREE.HemisphereLight(0xbcd3ff,0x4a4038,1.05));
+scene.add(sun, sun.target, new THREE.HemisphereLight(0xbcd3ff,0x4a4038,1.25));
 scene.fog = new THREE.Fog(0x8fa3c8, 70, 230);
 
 /* ---------- đường + mặt đất ---------- */
@@ -109,6 +110,112 @@ ground.rotation.x=-Math.PI/2; ground.position.set(0,-.06,-40); ground.receiveSha
 const waterMat = new THREE.MeshStandardMaterial({color:0x1d6f9e,roughness:.18,metalness:.35});
 const water = new THREE.Mesh(new THREE.PlaneGeometry(340,340), waterMat);
 water.rotation.x=-Math.PI/2; water.position.set(0,-3.2,-40); water.visible=false; scene.add(water);
+
+
+/* ---------- kho model 3D thật (GLB, CC0/CC-BY — xem assets/CREDITS.md) ----------
+   Model lỗi tải -> fallback khối code cũ, không kẹt. Mặt trước model đều +Z,
+   xoay PI cho xe/quái chạy về -Z như quy ước cũ. */
+const MODEL_XE = {
+  buyt:{f:'vehicles-extra/bus.glb',dai:9.6,rong:2.7,cao:3.15,tint:0xffe9b8},
+  tai:{f:'kenney-car-kit/delivery.glb',dai:7.6,rong:2.6,cao:3.3},
+  canhsat:{f:'kenney-car-kit/police.glb',dai:4.9,rong:2.15,cao:1.95,den:1.98},
+  cuuho:{f:'kenney-car-kit/ambulance.glb',dai:6.4,rong:2.5,cao:3.15,den:3.2},
+  dua:{f:'kenney-car-kit/race.glb',dai:4.7,rong:2.05,cao:1.45}};
+const MODEL_QUAI = {
+  bachtuoc:{f:'monsters/octopus.glb',cao:9,tint:0xa55fd6},
+  xanh:{f:'monsters/orc.glb',cao:9,clip:'Run',clipDam:'Punch'},
+  robot:{f:'monsters/robot.glb',cao:9,clip:'Robot_Running',clipDam:'Robot_Punch'},
+  khunglong:{f:'monsters/t-rex.glb',cao:10,clip:'TRex_Run',clipDam:'TRex_Attack',gapThem:5.5}};
+const MODEL_TRAFFIC = ['sedan','taxi','suv','van','hatchback-sports','firetruck','truck','sedan-sports']
+  .map(n=>({f:'kenney-car-kit/'+n+'.glb',dai:4.6,rong:2.1,cao:1.9}));
+const MODEL_PROP = {
+  nha_a:'kenney-city-kit-commercial/building-a.glb',nha_b:'kenney-city-kit-commercial/building-b.glb',
+  nha_c:'kenney-city-kit-commercial/building-c.glb',nha_e:'kenney-city-kit-commercial/building-e.glb',
+  nha_g:'kenney-city-kit-commercial/building-g.glb',nha_i:'kenney-city-kit-commercial/building-i.glb',
+  nha_k:'kenney-city-kit-commercial/building-k.glb',nha_n:'kenney-city-kit-commercial/building-n.glb',
+  thap_a:'kenney-city-kit-commercial/building-skyscraper-a.glb',
+  thap_c:'kenney-city-kit-commercial/building-skyscraper-c.glb',
+  nha_pho_a:'kenney-city-kit-suburban/building-type-a.glb',nha_pho_b:'kenney-city-kit-suburban/building-type-b.glb',
+  nha_pho_c:'kenney-city-kit-suburban/building-type-c.glb',nha_pho_e:'kenney-city-kit-suburban/building-type-e.glb',
+  cay_lon:'kenney-city-kit-suburban/tree-large.glb',cay_nho:'kenney-city-kit-suburban/tree-small.glb',
+  den_cong:'kenney-city-kit-roads/light-curved.glb',den_giao_thong:'kenney-city-kit-roads/traffic-light.glb',
+  cone:'kenney-city-kit-roads/construction-cone.glb',rao:'kenney-city-kit-roads/construction-barrier.glb',
+  bien:'kenney-city-kit-roads/sign-highway.glb',tru_cau:'kenney-city-kit-roads/bridge-pillar.glb',
+  cay_soi:'kenney-nature-kit/tree_oak.glb',cay_dua:'kenney-nature-kit/tree_palmTall.glb',
+  thong:'kenney-nature-kit/tree_pineTallA_detailed.glb',thong_tron:'kenney-nature-kit/tree_pineRoundA.glb',
+  xuong_rong:'kenney-nature-kit/cactus_tall.glb',xuong_rong_nho:'kenney-nature-kit/cactus_short.glb',
+  da:'kenney-nature-kit/rock_largeA.glb',da_cao:'kenney-nature-kit/rock_tallA.glb',
+  vach:'kenney-nature-kit/cliff_large_rock.glb',bui:'kenney-nature-kit/plant_bushDetailed.glb'};
+const NHA_PHO=['nha_a','nha_b','nha_c','nha_e','nha_g','nha_i','nha_k','nha_n','thap_a','thap_c'];
+const PROP_THEO_MAP={pho:[...NHA_PHO,'cay_soi','cay_dua','cay_lon','den_cong','den_giao_thong','cone','rao','bien'],
+  cau:['tru_cau','cone','rao','den_cong','cay_dua'],
+  samac:['xuong_rong','xuong_rong_nho','da','da_cao','vach','bui'],
+  tuyet:['thong','thong_tron','nha_pho_a','nha_pho_b','nha_pho_c','nha_pho_e','den_cong','cay_lon']};
+let gltfLoader=null, skeletonClone=null, loaderSanSang=null;
+function moLoader(){
+  if(!loaderSanSang)loaderSanSang=Promise.all([import('./gltf.js'),import('./gltf-skeleton.js')])
+    .then(([a,b])=>{gltfLoader=new a.GLTFLoader();skeletonClone=b.clone;return true})
+    .catch(e=>{console.warn('gltf loader loi, dung khoi code',e);return false});
+  return loaderSanSang}
+const khoTemplate=new Map(), daNap=new Map();
+function chuanHoaModel(gltf,meta){
+  const inner=gltf.scene;
+  if(meta.quay!==false)inner.rotation.y=Math.PI;
+  const wrap=new THREE.Group();wrap.add(inner);
+  let bb=new THREE.Box3().setFromObject(wrap);const sz=bb.getSize(new THREE.Vector3());
+  let sx,sy,szz;
+  if(meta.dai){const s=meta.dai/Math.max(.001,sz.z);
+    sx=Math.min(s,(meta.rong||9)/Math.max(.001,sz.x));
+    sy=Math.min(s,(meta.cao||9)/Math.max(.001,sz.y));szz=s}
+  else{const s=(meta.cao||1)/Math.max(.001,sz.y);sx=sy=szz=s}
+  inner.scale.set(sx,sy,szz);
+  bb=new THREE.Box3().setFromObject(wrap);
+  const c=bb.getCenter(new THREE.Vector3());
+  inner.position.x-=c.x;inner.position.z-=c.z;inner.position.y-=bb.min.y;
+  bb=new THREE.Box3().setFromObject(wrap);
+  wrap.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.dungChung=true;
+    const ms=Array.isArray(o.material)?o.material:[o.material];
+    for(const m of ms){if(m&&m.map)m.map.anisotropy=4;
+      if(m&&'roughness' in m)m.roughness=Math.max(m.roughness,.5)}}});
+  if(meta.tint)wrap.traverse(o=>{if(o.isMesh){o.material=o.material.clone();
+    if(o.material.color)o.material.color.set(meta.tint)}});
+  return {obj:wrap,animations:gltf.animations||[],size:bb.getSize(new THREE.Vector3())}}
+function napModel(key,file,meta){
+  if(khoTemplate.has(key))return khoTemplate.get(key);
+  const pr=moLoader().then(ok=>ok?gltfLoader.loadAsync(opts.assetBase+file):null)
+    .then(g=>g?chuanHoaModel(g,meta):null)
+    .then(tpl=>{if(tpl){daNap.set(key,tpl);
+        if(key.startsWith('xe:')&&opts.xe===key.slice(3))curXe='';
+        if(key.startsWith('quai:')&&opts.quai===key.slice(5))curQuai='';
+        if(key.startsWith('prop:')||key.startsWith('traffic:'))curMap='';}
+      return tpl})
+    .catch(e=>{console.warn('model loi',file,e);return null});
+  khoTemplate.set(key,pr);return pr}
+function napCanThiet(){
+  const jobs=[napModel('xe:'+opts.xe,MODEL_XE[opts.xe].f,MODEL_XE[opts.xe]),
+              napModel('quai:'+opts.quai,MODEL_QUAI[opts.quai].f,MODEL_QUAI[opts.quai])];
+  const maps=new Set(canhList().map(c=>c.map||opts.map));maps.add(opts.map);
+  for(const m of maps)for(const k of (PROP_THEO_MAP[m]||[]))
+    jobs.push(napModel('prop:'+k,MODEL_PROP[k],{cao:1,quay:false}));
+  if(maps.has('pho')||maps.has('tuyet'))
+    MODEL_TRAFFIC.forEach((t,i)=>jobs.push(napModel('traffic:'+i,t.f,t)));
+  return jobs}
+function cloneTemplate(tpl){
+  const o=(tpl.animations.length&&skeletonClone)?skeletonClone(tpl.obj):tpl.obj.clone(true);
+  o.traverse(x=>{if(x.isMesh)x.userData.dungChung=true});
+  return o}
+function propModel(key,cao,x,z,rotY=0,tuyetTrang=false){
+  const tpl=daNap.get('prop:'+key);if(!tpl)return null;
+  const o=cloneTemplate(tpl);o.scale.setScalar(cao);
+  o.position.set(x,0,z);o.rotation.y=rotY;
+  if(tuyetTrang)o.traverse(m=>{if(m.isMesh){m.material=m.material.clone();
+    if(m.material.color)m.material.color.lerp(new THREE.Color(0xf4f8ff),.62)}});
+  return o}
+function trafficModel(i,x,z,huong){
+  const tpl=daNap.get('traffic:'+(i%MODEL_TRAFFIC.length));if(!tpl)return null;
+  const o=cloneTemplate(tpl);o.position.set(x,0,z);
+  o.rotation.y=huong>0?Math.PI:0; /* huong>0: chay -Z cung chieu xe chinh (model da xoay PI) */
+  return o}
 
 /* ---------- kho cảnh theo map (đoạn lặp 16m x 9) ---------- */
 const SEG=16, SEGN=9, TOTAL=SEG*SEGN;
@@ -139,9 +246,23 @@ function lamp(x,z){const g=new THREE.Group(),m=std(0x3c4448,.5,.6);
   const bulb=sph(.2,new THREE.MeshStandardMaterial({color:0xffe2ae,emissive:0xffb45e,emissiveIntensity:2.2}),x>0?-2.2:2.2,6.45,0);
   g.add(bulb);g.position.set(x,0,z);return g}
 function segPho(i){const g=new THREE.Group();
-  g.add(building(-1,i),building(1,i+3));
-  g.add(tree(-8.9,R(-5,5),R(.6,.8)),tree(8.9,R(-5,5),R(.6,.8)));
-  if(i%2===0)g.add(lamp(i%4===0?-6.2:6.2,3));
+  const nhaTrai=propModel(NHA_PHO[i%NHA_PHO.length],R(11,16),-16.5,0,Math.PI/2);
+  const nhaPhai=propModel(NHA_PHO[(i+4)%NHA_PHO.length],R(11,16),16.5,0,-Math.PI/2);
+  if(nhaTrai&&nhaPhai){g.add(nhaTrai,nhaPhai);
+    const nha2=propModel(NHA_PHO[(i+7)%NHA_PHO.length],R(9,13),-17.5,SEG/2,Math.PI/2);
+    if(nha2)g.add(nha2);
+  }else g.add(building(-1,i),building(1,i+3));
+  const cay1=propModel(i%2?'cay_soi':'cay_dua',R(5,6.2),-9.7,R(-5,5),R(0,6.28));
+  const cay2=propModel(i%2?'cay_dua':'cay_lon',R(4.8,6),9.7,R(-5,5),R(0,6.28));
+  g.add(cay1||tree(-8.9,R(-5,5),R(.6,.8)),cay2||tree(8.9,R(-5,5),R(.6,.8)));
+  const sdDen=i%4===0?-1:1;
+  const den=propModel('den_cong',6.6,sdDen*6.2,3,sdDen<0?Math.PI/2:-Math.PI/2);
+  if(i%2===0)g.add(den||lamp(sdDen*6.2,3));
+  if(i%3===0){const tg=propModel('den_giao_thong',4.6,6.4,-4,0);if(tg)g.add(tg)}
+  if(i%3===1){const bn=propModel('bien',4.2,-9.9,-3,0);if(bn)g.add(bn)}
+  const coneM=propModel('cone',.78,(i%2?4.9:-4.9),R(-6,6),0);if(coneM)g.add(coneM);
+  if(i%2===1){const rao=propModel('rao',1.05,5.1,R(-5,5),Math.PI/2);if(rao)g.add(rao)}
+  const xeDau=trafficModel(i,i%2?4.35:-4.35,R(-5,5),i%2?1:-1);if(xeDau)g.add(xeDau);
   for(const sd of[-1,1])g.add(box(3.4,.24,SEG,lam(0x9a8d7c),sd*7.2,.12,0));
   return g}
 function segCau(i){const g=new THREE.Group(),steel=std(0xb3402e,.45,.55),conc=lam(0xb8bcc2);
@@ -151,31 +272,48 @@ function segCau(i){const g=new THREE.Group(),steel=std(0xb3402e,.45,.55),conc=la
     if(i%3===0){g.add(box(1.1,17,1.1,steel,sd*6.6,8.5,0));
       for(let j=0;j<5;j++){const cab=cyl(.045,.045,15,steel,sd*6.1,9,-6+j*3,5);
         cab.rotation.x=(j-2)*.42;g.add(cab)}}}
-  if(i%3===0)g.add(box(14.4,1,1.1,steel,0,16.4,0));
+  if(i%3===0){g.add(box(14.4,1,1.1,steel,0,16.4,0));
+    for(const sd of[-1,1]){const tru=propModel('tru_cau',13,sd*8.6,0,0);if(tru){tru.position.y=-6;g.add(tru)}}}
+  const coneC=propModel('cone',.78,(i%2?4.9:-4.9),R(-6,6),0);if(coneC)g.add(coneC);
   return g}
 function segSamac(i){const g=new THREE.Group(),sand=lam(0xe3c078),sand2=lam(0xd4ab5e);
   for(const sd of[-1,1]){const dune=cone(R(9,15),R(3.5,6.5),i%2?sand:sand2,sd*R(17,26),0,R(-6,6),9);
     dune.scale.z=1.7;g.add(dune);
-    if(i%2===0){const cac=new THREE.Group(),cm=lam(0x2e7d4f);
+    const xr=propModel(i%2?'xuong_rong':'xuong_rong_nho',R(3.2,4.6),sd*R(8.5,11),R(-6,6),R(0,6.28));
+    if(xr)g.add(xr);
+    else if(i%2===0){const cac=new THREE.Group(),cm=lam(0x2e7d4f);
       cac.add(cyl(.32,.38,3.2,cm,0,1.6,0,9));
       cac.add(cyl(.2,.22,1.3,cm,.75,2.2,0,8));cac.add(cyl(.2,.22,1.1,cm,-.75,1.9,0,8));
       cac.position.set(sd*R(8.5,11),0,R(-6,6));g.add(cac)}
-    const rock=sph(R(.7,1.4),lam(0x9a7a5c),sd*R(7.5,10),.3,R(-7,7));rock.scale.y=.6;g.add(rock)}
+    const daM=propModel(i%3?'da':'da_cao',i%3?R(.5,.9):R(1.3,2.1),sd*R(7.5,10),R(-7,7),R(0,6.28));
+    if(daM)g.add(daM);
+    else{const rock=sph(R(.7,1.4),lam(0x9a7a5c),sd*R(7.5,10),.3,R(-7,7));rock.scale.y=.6;g.add(rock)}
+    const buiM=propModel('bui',R(.8,1.25),sd*R(6.8,8.4),R(-7,7),R(0,6.28));if(buiM)g.add(buiM)}
+  if(i%3===0){const vachM=propModel('vach',R(3.2,4.6),(i%2?24:-24),R(-4,4),R(0,6.28));if(vachM)g.add(vachM)}
   return g}
 function segTuyet(i){const g=new THREE.Group();
-  g.add(tree(-7.6,R(-6,6),R(1,1.35),true),tree(7.6,R(-6,6),R(1,1.35),true));
-  if(i%2)g.add(tree(-11,R(-6,6),R(1.2,1.6),true),tree(11,R(-6,6),R(1.2,1.6),true));
+  const thong1=propModel('thong',R(7.5,10),-7.6,R(-6,6),R(0,6.28),true);
+  const thong2=propModel('thong_tron',R(7,9.5),7.6,R(-6,6),R(0,6.28),true);
+  g.add(thong1||tree(-7.6,R(-6,6),R(1,1.35),true),thong2||tree(7.6,R(-6,6),R(1,1.35),true));
+  if(i%2){const t3=propModel('thong_tron',R(9,12),-11.5,R(-6,6),R(0,6.28),true);
+    const t4=propModel('thong',R(9,12),11.5,R(-6,6),R(0,6.28),true);
+    g.add(t3||tree(-11,R(-6,6),R(1.2,1.6),true),t4||tree(11,R(-6,6),R(1.2,1.6),true))}
+  if(i%3===0){const nhaT=propModel(['nha_pho_a','nha_pho_b','nha_pho_c','nha_pho_e'][i%4],R(6.5,8),-15,0,Math.PI/2);
+    if(nhaT)g.add(nhaT)}
   for(const sd of[-1,1]){const pile=sph(R(1.6,2.6),lam(0xf4f8ff),sd*R(6.8,8.6),-.4,R(-7,7));
     pile.scale.y=.42;g.add(pile);
     const mtn=cone(R(13,20),R(13,20),lam(0xdfe9f5),sd*R(34,48),0,R(-8,8),7);g.add(mtn)}
-  if(i%2===0)g.add(lamp(i%4===0?-6.2:6.2,3));
+  if(i%2===0){const sdDen=i%4===0?-1:1;
+    const denT=propModel('den_cong',6.6,sdDen*6.2,3,sdDen<0?Math.PI/2:-Math.PI/2);
+    g.add(denT||lamp(sdDen*6.2,3))}
+  const xeDauT=trafficModel(i+2,i%2?-4.35:4.35,R(-5,5),i%2?-1:1);if(xeDauT)g.add(xeDauT);
   return g}
 const SEG_FN={pho:segPho,cau:segCau,samac:segSamac,tuyet:segTuyet};
 const GROUND_C={pho:0x6a7a52,cau:0x8a929c,samac:0xe3c078,tuyet:0xeef4fb};
 let curMap='';
 function buildMap(map){
   if(map===curMap&&segGroup)return; curMap=map;
-  if(segGroup){scene.remove(segGroup);segGroup.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+  if(segGroup){scene.remove(segGroup);segGroup.traverse(o=>{if(o.geometry&&!o.userData.dungChung)o.geometry.dispose()})}
   segGroup=new THREE.Group(); flags=[];
   for(let i=0;i<SEGN;i++){const g=SEG_FN[map](i);g.userData.base=-i*SEG;segGroup.add(g)}
   scene.add(segGroup);
@@ -353,9 +491,39 @@ laser2.visible=false;scene.add(laser2);
 
 /* ---------- nhân vật chính ---------- */
 let xeObj=null, quaiObj=null, curXe='', curQuai='';
+function buildXeModel(kind){
+  const tpl=daNap.get('xe:'+kind);if(!tpl)return null;
+  const meta=MODEL_XE[kind],g=new THREE.Group(),o=cloneTemplate(tpl);g.add(o);
+  const ws=[];o.traverse(x=>{if(/wheel/i.test(x.name))ws.push(x)});
+  if(!ws.length){ /* buyt 1 mesh: gan banh code quay duoc */
+    for(const [x,z] of [[-1.28,-3.1],[1.28,-3.1],[-1.28,3.1],[1.28,3.1]]){
+      const w=wheel(.52);w.position.set(x,.52,z);g.add(w);ws.push(w)}}
+  g.userData.wheels=ws;g.userData.banKinhBanh=kind==='dua'?.42:.52;
+  if(meta.den){g.userData.den=[
+    box(.55,.24,.5,new THREE.MeshStandardMaterial({color:0xff2233,emissive:0xff2233,emissiveIntensity:3}),-.42,meta.den,0),
+    box(.55,.24,.5,new THREE.MeshStandardMaterial({color:0x2266ff,emissive:0x2266ff,emissiveIntensity:3}),.42,meta.den,0)];
+    g.userData.den.forEach(d=>g.add(d))}
+  return g}
+function buildQuaiModel(kind){
+  const tpl=daNap.get('quai:'+kind);if(!tpl)return null;
+  const meta=MODEL_QUAI[kind],g=new THREE.Group(),o=cloneTemplate(tpl);g.add(o);
+  const P={chi:[],matPos:new THREE.Vector3(0,meta.cao*.8,-tpl.size.z*.32)};
+  g.userData.P=P;g.userData.gapThem=meta.gapThem||0;g.userData.modelThat=true;
+  if(tpl.animations.length){
+    const mixer=new THREE.AnimationMixer(o);
+    const tim=n=>tpl.animations.find(a=>a.name.endsWith('|'+n)||a.name===n);
+    const clipChay=tim(meta.clip)||tpl.animations[0];
+    const clipDam=tim(meta.clipDam)||clipChay;
+    const aChay=mixer.clipAction(clipChay),aDam=mixer.clipAction(clipDam);
+    aChay.play();aDam.play();aDam.weight=0;
+    g.userData.mixer=mixer;g.userData.aChay=aChay;g.userData.aDam=aDam;
+    g.userData.clipDamDur=clipDam.duration||1}
+  return g}
 function buildActors(){
-  if(opts.xe!==curXe){curXe=opts.xe;if(xeObj)scene.remove(xeObj);xeObj=buildXe(opts.xe);scene.add(xeObj)}
-  if(opts.quai!==curQuai){curQuai=opts.quai;if(quaiObj)scene.remove(quaiObj);quaiObj=buildQuai(opts.quai);scene.add(quaiObj)}
+  if(opts.xe!==curXe){curXe=opts.xe;if(xeObj)scene.remove(xeObj);
+    xeObj=buildXeModel(opts.xe)||buildXe(opts.xe);scene.add(xeObj)}
+  if(opts.quai!==curQuai){curQuai=opts.quai;if(quaiObj)scene.remove(quaiObj);
+    quaiObj=buildQuaiModel(opts.quai)||buildQuai(opts.quai);scene.add(quaiObj)}
 }
 function tinhCo(){const ngang=opts.khung==='ngang';CW=ngang?1920:1080;CH=ngang?1080:1920;
   const q={thap:.5,vua:.75,cao:1}[opts.chatLuong]||.75;
@@ -396,7 +564,7 @@ function worldAt(t){
   const ne=(act==='dam'||act==='laze')?Math.sin(ph*Math.PI)*2.6*Math.sign(Math.sin(i*2.3)||1):0;
   xeObj.position.set(lane+ne,Math.abs(Math.sin(t*11))*.05,-2);
   xeObj.rotation.set(Math.sin(t*9)*.008,Math.cos(t*.62)*.14,-Math.cos(t*.62)*.05);
-  const wr=opts.xe==='buyt'||opts.xe==='tai'||opts.xe==='cuuho'?.52:.4;
+  const wr=xeObj.userData.banKinhBanh||(opts.xe==='buyt'||opts.xe==='tai'||opts.xe==='cuuho'?.52:.4);
   for(const w of xeObj.userData.wheels)w.rotation.x=-s/wr;
   if(xeObj.userData.den){const f=Math.floor(t*7)%2;
     xeObj.userData.den[0].material.emissiveIntensity=f?4:.25;
@@ -406,6 +574,7 @@ function worldAt(t){
   let gap=13.5-Math.sin(ph*Math.PI)*3.2;              // 13.5 -> 10.3 sát nhất
   if(act==='thoat')gap=13.5+ph*7;
   if(act==='duoi_sat')gap=12.2-Math.sin(ph*Math.PI)*2.4;
+  gap+=quaiObj.userData.gapThem||0;
   const run=Math.sin(t*5.2);
   let qy=Math.abs(run)*.55;
   if(act==='nhay')qy+=Math.sin(ph*Math.PI)*3.4;
@@ -413,6 +582,13 @@ function worldAt(t){
   quaiObj.position.set(lane*.55+Math.sin(t*.62+.7)*1.6,qy,-2+gap);
   quaiObj.rotation.set(Math.sin(t*5.2)*.045,Math.cos(t*.62)*.08,Math.sin(t*5.2)*.06);
   if(act==='vung')quaiObj.rotation.z+=Math.sin(t*7)*.16;
+  /* animation model that: pose theo t tuyet doi (4 luong dung khop nhau) */
+  if(quaiObj.userData.mixer){const U=quaiObj.userData;
+    const danh=(act==='dam'||act==='laze'||act==='phun')&&ph>.15&&ph<.85;
+    U.aChay.weight=danh?0:1;U.aDam.weight=danh?1:0;
+    U.aChay.time=t*1.55;
+    U.aDam.time=danh?((ph-.15)/.7)*U.clipDamDur:0;
+    U.mixer.update(0)}
   /* chi quái vung theo nhịp chạy + chiêu */
   const slam=(act==='dam')?Math.pow(Math.sin(ph*Math.PI),1.6):0;
   P.chi.forEach((arm,k)=>{
@@ -431,12 +607,17 @@ function worldAt(t){
   if(P.jaw)P.jaw.position.y=(opts.quai==='xanh'?7.35:-.95)-Math.abs(Math.sin(t*2.6))*.34;
   if(P.mouth)P.mouth.scale.y=.75+Math.abs(Math.sin(t*2.6))*.55;
   if(P.duoi)P.duoi.rotation.z=Math.sin(t*3.4)*.28;
+  if(quaiObj.userData.modelThat){quaiObj.rotation.x-=slam*.3;
+    if(opts.quai==='bachtuoc'){quaiObj.rotation.z+=Math.sin(t*3.1)*.09;
+      quaiObj.position.y+=Math.abs(Math.sin(t*4.2))*.22}}
   /* laze / phun lửa */
   const firing=(act==='laze'||act==='phun')&&ph>.22&&ph<.82;
   laser.visible=laser2.visible=firing;
   if(firing){const from=new THREE.Vector3();
-    if(opts.quai==='robot'&&P.chi[0].userData.muzzle)P.chi[0].userData.muzzle.getWorldPosition(from);
-    else if(P.mat)P.mat.getWorldPosition(from);else from.set(quaiObj.position.x,8,quaiObj.position.z-3);
+    if(opts.quai==='robot'&&P.chi[0]&&P.chi[0].userData.muzzle)P.chi[0].userData.muzzle.getWorldPosition(from);
+    else if(P.mat)P.mat.getWorldPosition(from);
+    else if(P.matPos)from.copy(P.matPos).applyMatrix4(quaiObj.matrixWorld);
+    else from.set(quaiObj.position.x,8,quaiObj.position.z-3);
     const hit=new THREE.Vector3(xeObj.position.x+(act==='phun'?Math.sin(t*13)*1.6:1.9),.25,xeObj.position.z+3.4);
     const mid=from.clone().add(hit).multiplyScalar(.5),dir=hit.clone().sub(from),len=dir.length();
     for(const L of[laser,laser2]){L.position.copy(mid);L.scale.set(1,len,1);
@@ -470,10 +651,10 @@ function worldAt(t){
   const midX=(xeObj.position.x+quaiObj.position.x)/2;
   const pho=curMap==='pho';
   if(goc==='truoc'){pos=doc?[-5.5,3.4,-24]:[-6.2,3.1,-19];look=[midX*.7,3.4,4]}
-  else if(goc==='ngang'){pos=pho?(doc?[-8.4,6.2,13]:[-8.2,4.9,9.5]):(doc?[-21,5,5]:[-17.5,4.2,3.5]);look=[midX*.6,3.4,2.5]}
+  else if(goc==='ngang'){pos=pho?(doc?[-7.8,6.2,15]:[-7.8,5.4,13.5]):(doc?[-21,5,5]:[-17.5,4.2,3.5]);look=[midX*.6,3.4,2.5]}
   else if(goc==='cao'){pos=pho?(doc?[-7.5,18,24]:[-7.8,15,18]):(doc?[-12,17,22]:[-12.5,14.5,17]);look=[midX*.6,1.5,-3]}
   else if(goc==='thap'){pos=doc?[5.2,2.0,-20]:[5.8,1.5,-14];look=[midX*.7,3.4,5]}
-  else{pos=doc?[7.2,7.6,30]:[8.6,7.4,24];look=[midX*.7,2.4,-4]} // sau lưng quái
+  else{pos=doc?[7.2,8.4,30]:[9.4,8.6,25];look=[midX*.7,2.2,-4]} // sau lưng quái
   // lia nhẹ trong cảnh cho sống
   pos[0]+=Math.sin(ph*Math.PI*2+i)*1.1;pos[1]+=Math.sin(ph*Math.PI)*.7;
   camera.position.set(pos[0]+shx,pos[1]+shy,pos[2]);
@@ -512,9 +693,12 @@ function renderAt(t){
   drawOverlay(t,c);
 }
 buildMap(opts.map); buildActors(); tinhCo();
-return {ready:Promise.resolve(true), opts, duration, canhList,
+const readyPromise=Promise.race([
+  Promise.allSettled(napCanThiet()),
+  new Promise(res=>setTimeout(res,opts.choModel?60000:8000))]).then(()=>true);
+return {ready:readyPromise, opts, duration, canhList,
   setTime:t=>renderAt(t),
-  setOpts(patch){Object.assign(opts,patch||{});tinhCo()},
+  setOpts(patch){Object.assign(opts,patch||{});tinhCo();napCanThiet()},
   chup:()=>comp.toDataURL('image/jpeg',.9),
   renderer};
 }

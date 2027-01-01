@@ -1441,8 +1441,8 @@ export default {
         return json({ ok: true });
       }
       // ---------- PHIM 3D (phố Việt dựng bằng code, xem trước WebGL, dựng trên GitHub) ----------
-      let p3 = p.match(/^\/p3\/(may|phim|duoi|kichban|three\.module|three\.core)\.js$/) ||
-               p.match(/^\/p3\/assets\/(sedan\.glb|Textures\/colormap\.png)$/);
+      let p3 = p.match(/^\/p3\/(may|phim|duoi|kichban|three\.module|three\.core|gltf|gltf-skeleton|gltf-buffer)\.js$/) ||
+               p.match(/^\/p3\/assets\/([a-z0-9_-]+(?:\/[a-z0-9_-]+)*\.(?:glb|png))$/i);
       if (p3) {
         const tep = p3[1] ? `phim3d/${p3[1]}.js` : `phim3d/assets/${p3[2]}`;
         const ct = p.endsWith('.js') ? 'text/javascript; charset=utf-8'

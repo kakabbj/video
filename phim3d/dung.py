@@ -463,7 +463,7 @@ def main():
                 "canhDuoi": ([{"chu": str(c["chu"])[:160], "map": c.get("map") or duoi.get("map") or "pho",
                            "goc": c.get("goc") or "sau", "hanhDong": c.get("hanh_dong") or "duoi_sat"}
                           for c in canh_duoi] if che_do == "duoi" else None),
-                "assetBase": "assets/",
+                "assetBase": "assets/", "choModel": True,
                 "kyThuat": {k: (job.get("ky_thuat") or {}).get(k) is not False for k in
                             ["noise", "normal", "roughness", "ao", "hdri", "shadow", "reflection",
                              "sss", "particles", "volumetric", "blur", "grading"]},
