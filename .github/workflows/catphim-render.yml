@@ -1,0 +1,38 @@
+name: Cat phim FFmpeg
+run-name: "catphim ${{ inputs.job_id }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Ma job xuat thb Cat Phim"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: catphim-${{ inputs.job_id }}
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Lay ma dung
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: catphim
+
+      - name: Cai FFmpeg
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          ffmpeg -version | head -1
+
+      - name: Dung video
+        env:
+          JOB_ID: ${{ inputs.job_id }}
+          CATPHIM_RENDER_KEY: ${{ secrets.CATPHIM_RENDER_KEY }}
+        run: python3 catphim/render.py
