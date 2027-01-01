@@ -46,12 +46,49 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--do);heig
 <main>
 <div>
 <section><h2>Phim 3D</h2>
-<div class=chon id=chedo><button data-v=phim aria-pressed=true>Phim nhiều cảnh</button><button data-v=xe aria-pressed=false>Cảnh phố xe</button><button data-v=khoe aria-pressed=false>Khoe 12 kỹ thuật</button></div>
+<div class=chon id=chedo><button data-v=phim aria-pressed=true>Phim nhiều cảnh</button><button data-v=duoi aria-pressed=false>👹 Xe bị quái đuổi</button><button data-v=xe aria-pressed=false>Cảnh phố xe</button><button data-v=khoe aria-pressed=false>Khoe 12 kỹ thuật</button></div>
 <div id=xem>
 <canvas id=glphim class=gl></canvas><canvas id=compphim></canvas>
 <canvas id=glxe class=gl hidden></canvas><canvas id=compxe hidden></canvas>
+<canvas id=glduoi class=gl hidden></canvas><canvas id=compduoi hidden></canvas>
 </div>
 <p id=trangthai role=status style="margin-top:10px;font-weight:700">Đang tải…</p>
+<div id=duoiopt hidden>
+<p style="margin-top:10px">Kho dựng sẵn: 4 map · 5 xe · 4 quái. Nêu ý tưởng, chọn nhanh, AI viết kịch bản, duyệt từng cảnh rồi dựng.</p>
+<label>Ý tưởng<input id=duoi_y placeholder="vd: quái bạch tuộc đuổi xe buýt qua phố lúc hoàng hôn"></label>
+<div class=hang id=duoi_goiy>
+<button data-y="Quái khổng lồ đuổi xe qua phố, suýt bắt được mấy lần">Đuổi qua phố</button>
+<button data-y="Xe chở học sinh chạy trốn quái trên cầu">Chạy trên cầu</button>
+<button data-y="Quái robot bắn laze, xe tải né trong sa mạc">Laze sa mạc</button>
+</div>
+<div class=hai>
+<label>Map / bối cảnh<select id=duoi_map>
+<option value=pho>🏙️ Phố thành phố</option><option value=cau>🌉 Cầu qua sông</option>
+<option value=samac>🏜️ Sa mạc</option><option value=tuyet>❄️ Phố tuyết</option></select></label>
+<label>Xe<select id=duoi_xe>
+<option value=buyt>🚌 Xe buýt</option><option value=tai>🚚 Xe tải</option>
+<option value=canhsat>🚓 Xe cảnh sát</option><option value=cuuho>🚑 Xe cứu hộ</option>
+<option value=dua>🏎️ Xe đua</option></select></label>
+<label>Quái<select id=duoi_quai>
+<option value=bachtuoc>🐙 Bạch tuộc khổng lồ</option><option value=xanh>👹 Quái xanh lá</option>
+<option value=robot>🤖 Robot khổng lồ</option><option value=khunglong>🦖 Khủng long</option></select></label>
+<label>Kiểu truyện<select id=duoi_kieu>
+<option value=ruot>Rượt đuổi thoát thân</option><option value=hanh_trinh>Hành trình qua nhiều map</option>
+<option value=chien_dau>Quái tấn công dồn dập</option><option value=hai>Hài hước, quái vụng về</option></select></label>
+<label>Độ dài<select id=duoi_dai>
+<option value=30>Khoảng 30 giây</option><option value=60 selected>Khoảng 1 phút</option>
+<option value=90>Khoảng 1 phút rưỡi</option></select></label>
+</div>
+<div class=hang>
+<button id=duoi_ai>✨ AI viết kịch bản</button>
+<button id=duoi_mau>🎲 Sinh kịch bản mẫu</button>
+</div>
+<h3>Duyệt từng cảnh</h3>
+<div id=canhduoi></div>
+<div class=hang style="margin-top:10px">
+<button id=duoi_het>Làm hết luôn (duyệt hết + dựng)</button>
+</div>
+</div>
 <div id=xeopt hidden>
 <div class=chon id=canhxe><button data-v=dem aria-pressed=true>🌃 Đêm mưa neon</button><button data-v=ngay aria-pressed=false>🌇 Chiều nắng</button></div>
 <label>Góc máy<select id=goc><option value=tu_dong>Tự động đổi góc</option><option value=sau>Sau xe</option><option value=truoc>Trước xe</option><option value=ngang>Ngang xe</option><option value=thap>Thấp sát đường</option><option value=cao>Cao toàn cảnh</option></select></label>
@@ -176,7 +213,8 @@ const CANH_MAC={gia_dinh:'làng quê, sân nhà, buổi sáng',trong_nha:'trong 
  bien:'biển, bến thuyền, buổi chiều',nui:'núi rừng, buổi sáng',dong:'đồng ruộng, buổi chiều',
  van_phong:'văn phòng, buổi sáng',pho:'phố Việt, vỉa hè, buổi chiều'};
 let KICH=null,MAU={},GIONG=[];
-let mayPhim=null,mayXe=null,kyThuat={},giongVai={};
+let mayPhim=null,mayXe=null,mayDuoi=null,DUOI=null,kyThuat={},giongVai={};
+let canhDuoi=[],duyetDuoi=new Set(),lechThoiGian=0;
 if((navigator.hardwareConcurrency||4)<=4||/Android|iPhone/.test(navigator.userAgent)&&screen.width<430)$('chatluong').value='thap';
 const chon=(id,fn)=>{const h=$(id);h.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  for(const x of h.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);fn(b.dataset.v)})};
@@ -196,20 +234,112 @@ function optsXe(){return{canh:giaTri('canhxe'),tocDo:+$('tocdo').value,gocMay:$(
  tieuDe:$('tieude').value.trim()||'Phố Việt 3D',
  kichBan:$('kb').value.split('\n').map(x=>x.trim()).filter(Boolean),kyThuat:{...kyThuat}}}
 let cheDoHien='phim';
+function optsDuoi(){return{map:$('duoi_map').value,xe:$('duoi_xe').value,quai:$('duoi_quai').value,
+ kieu:$('duoi_kieu').value,doDai:+$('duoi_dai').value,yTuong:$('duoi_y').value.trim(),
+ khung:$('khungxem').value,chatLuong:$('chatluong').value,
+ tieuDe:$('tieude').value.trim()||'Xe bị quái đuổi',canh:canhDuoi.length?canhDuoi:null,
+ kichBan:$('kb').value.split('\n').map(x=>x.trim()).filter(Boolean)}}
 function capNhat(){const doc=$('khungxem').value==='doc';
- $('compphim').classList.toggle('doc',doc);$('compxe').classList.toggle('doc',doc);
+ $('compphim').classList.toggle('doc',doc);$('compxe').classList.toggle('doc',doc);$('compduoi').classList.toggle('doc',doc);
  if(cheDoHien==='phim'&&mayPhim)mayPhim.setOpts(optsPhim());
- if(cheDoHien!=='phim'&&mayXe)mayXe.setOpts(optsXe())}
+ if(cheDoHien==='duoi'&&mayDuoi)mayDuoi.setOpts(optsDuoi());
+ if((cheDoHien==='xe'||cheDoHien==='khoe')&&mayXe)mayXe.setOpts(optsXe())}
+async function moDuoi(){if(mayDuoi)return;
+ DUOI=await import('/p3/duoi.js');
+ if(!canhDuoi.length)sinhMauDuoi(false);
+ mayDuoi=DUOI.taoMayDuoi($('glduoi'),$('compduoi'),Object.assign({assetBase:'/p3/assets/'},optsDuoi()));
+ await mayDuoi.ready;veCanhDuoi()}
+function sinhMauDuoi(bao=true){
+ const o={map:$('duoi_map').value,xe:$('duoi_xe').value,quai:$('duoi_quai').value,
+  kieu:$('duoi_kieu').value,doDai:+$('duoi_dai').value,yTuong:$('duoi_y').value.trim()};
+ canhDuoi=DUOI?DUOI.sinhCanhDuoi(o):[];
+ duyetDuoi=new Set();
+ $('kb').value=canhDuoi.map(c=>c.chu).join('\n');
+ if(!$('tieude').value.trim()||$('tieude').value==='Gáo nước buổi sáng')
+  $('tieude').value='Xe bị quái đuổi';
+ veCanhDuoi();capNhat();
+ if(bao)$('bao').textContent='Đã sinh kịch bản mẫu '+canhDuoi.length+' cảnh. Bấm từng cảnh để xem trước, sửa nếu muốn, rồi Dựng phim.'}
+const TEN_GOC={sau:'sau lưng quái',truoc:'trước mặt xe',ngang:'ngang hông',cao:'trên cao',thap:'thấp sát đường'};
+const TEN_ACT={duoi_sat:'đuổi sát',dam:'quái đập',laze:'bắn laze',phun:'phun lửa',nhay:'quái nhảy',thoat:'xe thoát',vung:'quái vụng về'};
+const TEN_MAP={pho:'phố',cau:'cầu',samac:'sa mạc',tuyet:'tuyết'};
+function veCanhDuoi(){const host=$('canhduoi');if(!host)return;host.innerHTML='';
+ canhDuoi.forEach((c,i)=>{
+  const row=document.createElement('div');
+  row.style.cssText='border:1px solid var(--vien);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff';
+  row.innerHTML='<b>Cảnh '+(i+1)+'</b> <small>'+esc(TEN_MAP[c.map]||c.map)+' · góc '+esc(TEN_GOC[c.goc]||c.goc)+' · '+esc(TEN_ACT[c.hanhDong]||c.hanhDong)+(duyetDuoi.has(i)?' · ✅ đã duyệt':'')+'</small><div style="margin:4px 0 8px">'+esc(c.chu)+'</div>';
+  const hang=document.createElement('div');hang.className='hang';
+  const bXem=document.createElement('button');bXem.textContent='▶ Xem cảnh';
+  bXem.onclick=()=>{lechThoiGian=i*6+0.4;$('trangthai').textContent='Đang xem trước cảnh '+(i+1)};
+  const bDuoc=document.createElement('button');bDuoc.textContent=duyetDuoi.has(i)?'✅ Được':'Được';
+  bDuoc.onclick=()=>{duyetDuoi.add(i);veCanhDuoi()};
+  const bSua=document.createElement('button');bSua.textContent='Sửa cảnh này';
+  bSua.onclick=()=>{const gocs=['sau','truoc','ngang','cao','thap'];
+   const acts=['duoi_sat','dam','laze','phun','nhay','thoat','vung'];
+   c.goc=gocs[(gocs.indexOf(c.goc)+1)%gocs.length];
+   c.hanhDong=acts[(acts.indexOf(c.hanhDong)+1)%acts.length];
+   duyetDuoi.delete(i);lechThoiGian=i*6+0.4;veCanhDuoi();capNhat();
+   $('bao').textContent='Cảnh '+(i+1)+' đã đổi góc '+TEN_GOC[c.goc]+', hành động '+TEN_ACT[c.hanhDong]+'. Xem trước rồi bấm Được.'};
+  hang.append(bXem,bDuoc,bSua);row.append(hang);host.append(row)});
+ if(canhDuoi.length){const p=document.createElement('p');
+  p.textContent='Đã duyệt '+duyetDuoi.size+'/'+canhDuoi.length+' cảnh. Chưa duyệt hết vẫn dựng được, hoặc bấm Làm hết luôn.';
+  host.append(p)}}
 async function moXe(){if(mayXe)return;
  const {taoMay}=await import('/p3/may.js');
  mayXe=taoMay($('glxe'),$('compxe'),Object.assign({assetBase:'/p3/assets/'},optsXe()));
  await mayXe.ready}
-chon('chedo',async v=>{cheDoHien=v;
- $('xeopt').hidden=v==='phim';$('phimopt').hidden=v!=='phim';
+chon('chedo',async v=>{cheDoHien=v;lechThoiGian=0;
+ $('xeopt').hidden=!(v==='xe'||v==='khoe');$('duoiopt').hidden=v!=='duoi';
+ $('phimopt').hidden=v!=='phim';
  $('nhanvat').hidden=v!=='phim';$('khoanv').hidden=v!=='phim';
- $('compphim').hidden=v!=='phim';$('compxe').hidden=v==='phim';
- if(v!=='phim'){try{await moXe()}catch(e){$('trangthai').textContent='Máy này không mở được WebGL 3D.'}}
+ $('compphim').hidden=v!=='phim';$('compxe').hidden=!(v==='xe'||v==='khoe');
+ $('compduoi').hidden=v!=='duoi';
+ $('go').textContent=v==='duoi'?'Dựng phim Xe bị quái đuổi':'Dựng phim 3D';
+ if(v==='duoi'){$('nhac').value='tuoi_sang';
+  try{await moDuoi()}catch(e){$('trangthai').textContent='Máy này không mở được WebGL 3D.'}}
+ if(v==='xe'||v==='khoe'){try{await moXe()}catch(e){$('trangthai').textContent='Máy này không mở được WebGL 3D.'}}
  capNhat()});
+for(const id of['duoi_map','duoi_xe','duoi_quai','duoi_kieu','duoi_dai'])
+ $(id).addEventListener('change',()=>{if(cheDoHien==='duoi'){sinhMauDuoi(false);capNhat()}});
+$('duoi_y').addEventListener('input',capNhat);
+$('duoi_goiy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ $('duoi_y').value=b.dataset.y;
+ if(/cầu/.test(b.dataset.y))$('duoi_map').value='cau';
+ if(/sa mạc/.test(b.dataset.y)){$('duoi_map').value='samac';$('duoi_quai').value='robot';$('duoi_xe').value='tai'}
+ sinhMauDuoi(false);capNhat()});
+$('duoi_mau').onclick=()=>sinhMauDuoi(true);
+$('duoi_het').onclick=()=>{canhDuoi.forEach((c,i)=>duyetDuoi.add(i));veCanhDuoi();$('go').click()};
+$('duoi_ai').onclick=async()=>{
+ $('duoi_ai').disabled=true;$('bao').textContent='Đang gọi AI viết kịch bản quái đuổi…';
+ try{
+  if(!window.aiCall)throw Error('AI chưa sẵn sàng');
+  const o=optsDuoi();
+  const tenMap=$('duoi_map').selectedOptions[0].textContent,tenXe=$('duoi_xe').selectedOptions[0].textContent,
+        tenQuai=$('duoi_quai').selectedOptions[0].textContent,tenKieu=$('duoi_kieu').selectedOptions[0].textContent;
+  const n=Math.max(4,Math.min(15,Math.round(o.doDai/6)));
+  const prompt='Viết kịch bản phim hoạt hình 3D "xe bị quái khổng lồ đuổi" dài khoảng '+o.doDai+' giây.\n'
+   +'Ý tưởng: '+(o.yTuong||'quái đuổi xe, suýt bắt được mấy lần rồi xe thoát')+'\n'
+   +'Map: '+tenMap+'; Xe: '+tenXe+'; Quái: '+tenQuai+'; Kiểu truyện: '+tenKieu+'.\n'
+   +'Đúng định dạng sau, không giải thích, không markdown:\nTÊN: tên phim ngắn\n'
+   +'CẢNH 1 [sau|duoi_sat|'+o.map+']: câu thuyết minh ngắn dưới 16 chữ\n'
+   +'Yêu cầu: đúng '+n+' cảnh, góc máy chọn trong sau/truoc/ngang/cao/thap đổi nhau, '
+   +'hành động chọn trong duoi_sat/dam/laze/phun/nhay/thoat/vung, map chọn trong pho/cau/samac/tuyet'
+   +(o.kieu==='hanh_trinh'?' (đổi map qua các cảnh)':' (giữ map '+o.map+')')
+   +', câu cuối xe thoát được, lời thuyết minh hào hứng kiểu video viral.';
+  const kq=await window.aiCall(prompt);
+  const txt=String(kq.text||'').replace(/```[a-z]*\n?/g,'').trim();
+  const td=txt.match(/^TÊN:\s*(.+)$/im);if(td)$('tieude').value=td[1].trim().slice(0,80);
+  const ds=[];
+  for(const line of txt.split('\n')){
+   const m=line.match(/CẢNH\s*\d+\s*\[\s*(sau|truoc|ngang|cao|thap)\s*\|\s*(duoi_sat|dam|laze|phun|nhay|thoat|vung)\s*\|\s*(pho|cau|samac|tuyet)\s*\]\s*:\s*(.+)/i);
+   if(m)ds.push({goc:m[1].toLowerCase(),hanhDong:m[2].toLowerCase(),map:m[3].toLowerCase(),chu:m[4].trim().slice(0,160)})}
+  if(ds.length<3)throw Error('AI trả chưa đúng định dạng');
+  canhDuoi=ds.slice(0,15);duyetDuoi=new Set();
+  $('kb').value=canhDuoi.map(c=>c.chu).join('\n');
+  veCanhDuoi();capNhat();
+  $('bao').textContent=(window.aiLastNote||'AI đã viết xong.')+' Duyệt từng cảnh rồi bấm Dựng phim.';
+ }catch(e){sinhMauDuoi(false);
+  $('bao').textContent='AI chưa viết được ('+e.message+'), app đã tự sinh kịch bản mẫu theo lựa chọn, cứ duyệt rồi dựng.'}
+ $('duoi_ai').disabled=false};
 chon('canhxe',capNhat);
 for(const id of['goc','chatluong','khungxem','giong'] )$(id).addEventListener('change',capNhat);
 $('tocdo').addEventListener('input',()=>{$('tocdoso').textContent=(+$('tocdo').value).toFixed(1).replace('.',',')+'×';capNhat()});
@@ -219,7 +349,10 @@ for(const id of['drift','hud'])$(id).addEventListener('click',()=>{const b=$(id)
 let henDoc=null;
 $('tieude').addEventListener('input',capNhat);
 $('kb').addEventListener('input',()=>{clearTimeout(henDoc);
- henDoc=setTimeout(()=>{docNhanVat();capNhat()},450)});
+ henDoc=setTimeout(()=>{if(cheDoHien==='duoi'){
+   const lines=$('kb').value.split('\n').map(x=>x.trim()).filter(Boolean);
+   lines.forEach((chu,i)=>{if(canhDuoi[i])canhDuoi[i].chu=chu});
+   veCanhDuoi()}else docNhanVat();capNhat()},450)});
 $('theloai').addEventListener('change',()=>{
  const mau=MAU[$('theloai').value];if(!mau)return;
  $('kb').value=mau;
@@ -304,19 +437,22 @@ Yêu cầu: 2-3 cảnh, 3-5 nhân vật khác nhau rõ, 8-14 câu thoại, mỗi
  $('trangthai').textContent='';
  const t0=performance.now();
  (function lap(now){if(!document.hidden){
-   const may=cheDoHien==='phim'?mayPhim:mayXe;
-   if(may)may.setTime(((now-t0)/1000)%Math.max(6,may.duration()))}
+   const may=cheDoHien==='phim'?mayPhim:cheDoHien==='duoi'?mayDuoi:mayXe;
+   if(may)may.setTime((((now-t0)/1000)+lechThoiGian)%Math.max(6,may.duration()))}
   requestAnimationFrame(lap)})(t0);
 }catch(e){console.error(e);$('trangthai').textContent='Máy này không mở được WebGL 3D: '+e.message}})();
 $('go').onclick=async()=>{$('go').disabled=true;$('bao').textContent='Đang gửi máy dựng…';
  try{
   const che=giaTri('chedo');
   const d=await api('/api/p3/tao',{tieu_de:$('tieude').value.trim()||'Phim 3D',
-   script:$('kb').value,giong:$('giong').value,nhac:$('nhac').value,khung:$('khung').value,
+   script:che==='duoi'&&canhDuoi.length?canhDuoi.map(c=>c.chu).join('\n'):$('kb').value,giong:$('giong').value,nhac:$('nhac').value,khung:$('khung').value,
    canh:giaTri('canhxe'),toc_do:+$('tocdo').value,goc_may:$('goc').value,
    drift:$('drift').getAttribute('aria-pressed')==='true',
    hud:$('hud').getAttribute('aria-pressed')==='true',
    che_do:che,ky_thuat:kyThuat,khoa:khoaGui(),
+   duoi:che==='duoi'?{map:$('duoi_map').value,xe:$('duoi_xe').value,quai:$('duoi_quai').value,
+    kieu:$('duoi_kieu').value,do_dai:+$('duoi_dai').value,y_tuong:$('duoi_y').value.trim().slice(0,300),
+    canh:canhDuoi.map(c=>({chu:c.chu,map:c.map,goc:c.goc,hanh_dong:c.hanhDong}))}:null,
    canh_mac_dinh:CANH_MAC[$('theloai').value]||CANH_MAC.gia_dinh});
   $('bao').textContent='Đã gửi dựng. Phim xong sẽ hiện ở danh sách dưới.';
   theoDoi(d.id);taiDs(true);

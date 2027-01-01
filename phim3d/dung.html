@@ -6,8 +6,9 @@
 <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
 <script type="module">
 const job0=window.__job||{};
-const mod=await import(job0.opts&&job0.opts.may==='phim'?'./phim.js':'./may.js');
-const taoMay=mod.taoMayPhim||mod.taoMay;
+const mayLoai=job0.opts&&job0.opts.may;
+const mod=await import(mayLoai==='phim'?'./phim.js':mayLoai==='duoi'?'./duoi.js':'./may.js');
+const taoMay=mod.taoMayPhim||mod.taoMayDuoi||mod.taoMay;
 const job=window.__job||{};
 const may=taoMay(document.getElementById('gl'),document.getElementById('comp'),
  Object.assign({assetBase:'assets/'},job.opts||{}));

@@ -1417,7 +1417,7 @@ export default {
         return json({ ok: true });
       }
       // ---------- PHIM 3D (phố Việt dựng bằng code, xem trước WebGL, dựng trên GitHub) ----------
-      let p3 = p.match(/^\/p3\/(may|phim|kichban|three\.module|three\.core)\.js$/) ||
+      let p3 = p.match(/^\/p3\/(may|phim|duoi|kichban|three\.module|three\.core)\.js$/) ||
                p.match(/^\/p3\/assets\/(sedan\.glb|Textures\/colormap\.png)$/);
       if (p3) {
         const tep = p3[1] ? `phim3d/${p3[1]}.js` : `phim3d/assets/${p3[2]}`;
@@ -1429,7 +1429,7 @@ export default {
       }
       if (p === '/api/p3/tao' && req.method === 'POST') {
         const d = await req.json();
-        const cheDo = ['khoe','xe'].includes(d.che_do) ? d.che_do : 'phim';
+        const cheDo = ['khoe','xe','duoi'].includes(d.che_do) ? d.che_do : 'phim';
         const script = String(d.script || '').slice(0, 16000);
         const cau = script.split('\n').map(x => x.trim()).filter(Boolean);
         if (cheDo !== 'khoe' && !cau.length) return err('Viết kịch bản trước đã.');
@@ -1438,6 +1438,21 @@ export default {
         const ky = {};
         for (const k of ['noise','normal','roughness','ao','hdri','shadow','reflection','sss','particles','volumetric','blur','grading'])
           ky[k] = !d.ky_thuat || d.ky_thuat[k] !== false;
+        const duoiRaw = (cheDo === 'duoi' && d.duoi && typeof d.duoi === 'object') ? d.duoi : {};
+        const duoi = cheDo === 'duoi' ? {
+          map: ['pho','cau','samac','tuyet'].includes(duoiRaw.map) ? duoiRaw.map : 'pho',
+          xe: ['buyt','tai','canhsat','cuuho','dua'].includes(duoiRaw.xe) ? duoiRaw.xe : 'buyt',
+          quai: ['bachtuoc','xanh','robot','khunglong'].includes(duoiRaw.quai) ? duoiRaw.quai : 'bachtuoc',
+          kieu: ['ruot','hanh_trinh','chien_dau','hai'].includes(duoiRaw.kieu) ? duoiRaw.kieu : 'ruot',
+          do_dai: [30,60,90].includes(+duoiRaw.do_dai) ? +duoiRaw.do_dai : 60,
+          y_tuong: String(duoiRaw.y_tuong || '').slice(0, 300),
+          canh: (Array.isArray(duoiRaw.canh) ? duoiRaw.canh.slice(0, 15) : []).map(c => ({
+            chu: String((c && c.chu) || '').slice(0, 160),
+            map: ['pho','cau','samac','tuyet'].includes(c && c.map) ? c.map : 'pho',
+            goc: ['sau','truoc','ngang','cao','thap'].includes(c && c.goc) ? c.goc : 'sau',
+            hanh_dong: ['duoi_sat','dam','laze','phun','nhay','thoat','vung'].includes(c && c.hanh_dong) ? c.hanh_dong : 'duoi_sat',
+          })).filter(c => c.chu),
+        } : null;
         const job = JSON.stringify({ id, loai: 'phim3d', chu: nd.u, tieu_de: String(d.tieu_de || 'Phố Việt 3D').slice(0, 80),
           script, giong: String(d.giong || 'Ngọc Huyền').slice(0, 40),
           nhac: String(d.nhac || 'tram_lang').replace(/[^a-z0-9_]/g, '').slice(0, 30),
@@ -1445,7 +1460,7 @@ export default {
           canh: d.canh === 'ngay' ? 'ngay' : 'dem',
           toc_do: Math.min(2, Math.max(0.4, +d.toc_do || 1)),
           goc_may: ['tu_dong','sau','truoc','ngang','cao','thap'].includes(d.goc_may) ? d.goc_may : 'tu_dong',
-          drift: d.drift === true, hud: d.hud === true, che_do: cheDo, ky_thuat: ky,
+          drift: d.drift === true, hud: d.hud === true, che_do: cheDo, ky_thuat: ky, duoi,
           canh_mac_dinh: String(d.canh_mac_dinh || 'làng quê, sân nhà, buổi sáng').slice(0, 120),
           khoa: (d.khoa && typeof d.khoa === 'object' && !Array.isArray(d.khoa))
             ? Object.fromEntries(Object.entries(d.khoa).slice(0, 24).map(([ten, k]) =>

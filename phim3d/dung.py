@@ -237,9 +237,77 @@ def ghep_tieng(tep, nghi, tam, tong):
     return ra
 
 
-def tron_nhac(giong_wav, nhac, tong, tam):
+def tao_tieng_duoi(tong, bat_dau, hanh_dong, tam):
+    """Tiếng động cơ + gió + quái gầm/đập/laze sinh bằng code, khớp từng cảnh."""
+    import array, random, wave
+    sr = 48000
+    n = int(tong * sr)
+    a = array.array('f', bytes(4 * n))
+    rnd = random.Random(20270101)
+    pha = 0.0; loc = 0.0
+    for i in range(n):
+        t = i / sr
+        f0 = 52 + 26 * (0.5 + 0.5 * math.sin(t * 0.62)) + 7 * math.sin(t * 5.1)
+        pha += 2 * math.pi * f0 / sr
+        dong_co = (2 * ((pha / (2 * math.pi)) % 1) - 1) * 0.10 + math.sin(pha * 2) * 0.05
+        loc += (rnd.uniform(-1, 1) - loc) * 0.06
+        a[i] = dong_co + loc * 0.16  # gió
+    def them(t0, dai, fn, vol=1.0):
+        i0 = int(t0 * sr); i1 = min(n, i0 + int(dai * sr))
+        for i in range(i0, i1):
+            a[i] += fn((i - i0) / sr) * vol
+    # còi xe đầu phim
+    for t0 in (0.25, 0.75):
+        them(t0, 0.32, lambda t: math.sin(2*math.pi*392*t) * 0.16 * min(1, t*30) * min(1, (0.32-t)*20))
+    for idx, (t0, act) in enumerate(zip(bat_dau, hanh_dong)):
+        # quái gầm đầu mỗi cảnh
+        them(t0 + 0.05, 1.25, lambda t: (
+            math.sin(2*math.pi*(95-42*t)*t) * 0.34 +
+            math.sin(2*math.pi*(190-80*t)*t) * 0.16 +
+            rnd.uniform(-1, 1) * 0.10) * math.sin(math.pi * min(1, t/1.25))**1.5)
+        dai_canh = (bat_dau[idx+1] - t0) if idx + 1 < len(bat_dau) else max(3.0, tong - t0)
+        if act == 'dam':
+            them(t0 + dai_canh*0.5, 0.7, lambda t: (
+                math.sin(2*math.pi*58*t) * math.exp(-t*9) * 0.85 +
+                rnd.uniform(-1, 1) * math.exp(-t*22) * 0.4))
+        elif act in ('laze', 'phun'):
+            for k in range(3):
+                them(t0 + dai_canh*(0.25+0.18*k), 0.34, lambda t: (
+                    (1 if math.sin(2*math.pi*(1500-3200*t)*t) > 0 else -1) * 0.075 *
+                    min(1, t*40) * min(1, (0.34-t)*25)) if act == 'laze' else
+                    rnd.uniform(-1, 1) * 0.20 * min(1, t*25) * min(1, (0.34-t)*18))
+        elif act == 'nhay':
+            them(t0 + dai_canh*0.92, 0.6, lambda t: math.sin(2*math.pi*52*t) * math.exp(-t*8) * 0.8)
+        elif act == 'thoat':
+            them(t0 + dai_canh*0.55, 0.4, lambda t: math.sin(2*math.pi*440*t) * 0.14 * min(1, t*30) * min(1, (0.4-t)*20))
+    ra = tam / "sfx_duoi.wav"
+    with wave.open(str(ra), "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes(b"".join(
+            int(max(-1.0, min(1.0, x)) * 30000).to_bytes(2, "little", signed=True) for x in a))
+    return ra
+
+
+def tron_nhac(giong_wav, nhac, tong, tam, sfx=None):
     f = GOC / "engine/assets/nhac" / f"{nhac}.m4a"
     ra = tam / "tieng.m4a"
+    if sfx is not None:
+        co_nhac = nhac and nhac != "tat" and f.exists()
+        cmd = [FF, "-v", "error", "-y", "-i", str(giong_wav)]
+        if co_nhac:
+            cmd += ["-stream_loop", "-1", "-i", str(f)]
+        cmd += ["-i", str(sfx)]
+        fc = "[0:a]volume=1.0[g];"
+        mix = "[g]"
+        k = 1
+        if co_nhac:
+            fc += f"[1:a]volume=0.10,atrim=0:{tong:.3f}[n];"; mix += "[n]"; k = 2
+        fc += f"[{k}:a]volume=0.85,atrim=0:{tong:.3f}[s];" + mix + "[s]" + \
+            f"amix=inputs={k+1}:duration=first:dropout_transition=0:normalize=0," + \
+            "loudnorm=I=-14:TP=-1.5:LRA=11[a]"
+        cmd += ["-filter_complex", fc, "-map", "[a]", "-c:a", "aac", "-b:a", "160k", str(ra)]
+        chay(cmd)
+        return ra
     if nhac and nhac != "tat" and f.exists():
         chay([FF, "-v", "error", "-y", "-i", str(giong_wav), "-stream_loop", "-1", "-i", str(f),
               "-filter_complex",
@@ -314,11 +382,19 @@ def main():
     tam = pathlib.Path("tam"); tam.mkdir(exist_ok=True)
     out = pathlib.Path("out"); out.mkdir(exist_ok=True)
     t0 = time.time()
-    che_do = job.get("che_do") if job.get("che_do") in ("phim", "khoe", "xe") else "phim"
+    che_do = job.get("che_do") if job.get("che_do") in ("phim", "khoe", "xe", "duoi") else "phim"
     script = str(job.get("script") or "")
     if che_do == "khoe":
         cau_giong = [(c, job.get("giong") or "Ngọc Huyền") for c in KHOE_CAU]
         tieu_de = (job.get("tieu_de") or "Phố Việt 3D").strip()[:80]
+    elif che_do == "duoi":
+        duoi = job.get("duoi") if isinstance(job.get("duoi"), dict) else {}
+        canh_duoi = [c for c in (duoi.get("canh") or []) if isinstance(c, dict) and str(c.get("chu") or "").strip()][:15]
+        if not canh_duoi:
+            cau0 = [re.sub(r"\s+", " ", d).strip() for d in script.splitlines() if d.strip()][:15]
+            canh_duoi = [{"chu": c} for c in cau0] or [{"chu": "Quái khổng lồ đuổi theo xe, chạy mau!"}]
+        cau_giong = [(str(c["chu"]).strip()[:160], job.get("giong") or "Ngọc Huyền") for c in canh_duoi]
+        tieu_de = (job.get("tieu_de") or "Xe bị quái đuổi").strip()[:80]
     elif che_do == "xe":
         cau = [re.sub(r"\s+", " ", d).strip() for d in script.splitlines()]
         cau = [c for c in cau if c][:40] or ["Phố Việt ba D, dựng hoàn toàn bằng code."]
@@ -340,8 +416,19 @@ def main():
         # kéo đều thời lượng câu cho khớp dòng thời gian khoe 24s của máy cảnh
         he = (tong - 0.9) / max(1.0, sum(dai_cau))
         dai_cau = [d * he for d in dai_cau]
+    sfx = None
+    if che_do == "duoi":
+        do_dai = duoi.get("do_dai") if duoi.get("do_dai") in (30, 60, 90) else 60
+        moi_canh = do_dai / max(1, len(dai_cau))
+        dai_cau = [max(d, moi_canh) for d in dai_cau]
+        tong = max(12.0, sum(dai_cau) + 0.9)
+        bat_dau, acc = [], 0.0
+        for d in dai_cau:
+            bat_dau.append(acc); acc += d
+        sfx = tao_tieng_duoi(tong, bat_dau,
+                             [str(c.get("hanh_dong") or "duoi_sat") for c in canh_duoi], tam)
     giong_wav = ghep_tieng(tep, nghi, tam, tong)
-    tieng = tron_nhac(giong_wav, re.sub(r"[^a-z0-9_]", "", str(job.get("nhac") or "tram_lang")), tong, tam)
+    tieng = tron_nhac(giong_wav, re.sub(r"[^a-z0-9_]", "", str(job.get("nhac") or "tram_lang")), tong, tam, sfx=sfx)
     khung = job.get("khung") if job.get("khung") in ("doc", "ngang", "ca") else "ca"
     ban = []
     if khung in ("doc", "ca"):
@@ -354,7 +441,7 @@ def main():
         PORT = mc.port
         for b in ban:
             opts = {
-                "may": "phim" if che_do == "phim" else "xe",
+                "may": "phim" if che_do == "phim" else "duoi" if che_do == "duoi" else "xe",
                 "kichBan": script if che_do == "phim" else cau,
                 "khoa": job.get("khoa") if isinstance(job.get("khoa"), dict) else None,
                 "canhMacDinh": str(job.get("canh_mac_dinh") or "làng quê, sân nhà, buổi sáng")[:120],
@@ -367,13 +454,22 @@ def main():
                 "hud": job.get("hud") is True,
                 "khung": b, "chatLuong": "vua", "cheDo": che_do,
                 "tieuDe": tieu_de, "thoiLuongCau": dai_cau,
+                "map": duoi.get("map") if che_do == "duoi" else "pho",
+                "xe": duoi.get("xe") if che_do == "duoi" else "buyt",
+                "quai": duoi.get("quai") if che_do == "duoi" else "bachtuoc",
+                "kieu": duoi.get("kieu") if che_do == "duoi" else "ruot",
+                "doDai": duoi.get("do_dai") if che_do == "duoi" else 60,
+                "yTuong": str(duoi.get("y_tuong") or "")[:300] if che_do == "duoi" else "",
+                "canhDuoi": ([{"chu": str(c["chu"])[:160], "map": c.get("map") or duoi.get("map") or "pho",
+                           "goc": c.get("goc") or "sau", "hanhDong": c.get("hanh_dong") or "duoi_sat"}
+                          for c in canh_duoi] if che_do == "duoi" else None),
                 "assetBase": "assets/",
                 "kyThuat": {k: (job.get("ky_thuat") or {}).get(k) is not False for k in
                             ["noise", "normal", "roughness", "ao", "hdri", "shadow", "reflection",
                              "sss", "particles", "volumetric", "blur", "grading"]},
             }
             thu = tam / f"khung_{b}"
-            n = render_khung(opts, tong, fps, thu, so_luong=int(os.environ.get("SO_LUONG", "2" if che_do == "phim" else "4")))
+            n = render_khung(opts, tong, fps, thu, so_luong=int(os.environ.get("SO_LUONG", "2" if che_do in ("phim", "duoi") else "4")))
             log(f"Bản {b}: {n} khung")
             mp4 = out / (ten + ".mp4" if b == "doc" else ten + "_ngang_16x9.mp4")
             chay([FF, "-v", "error", "-y", "-framerate", str(fps), "-i", str(thu / "f%05d.jpg"),
@@ -388,7 +484,7 @@ def main():
             "file": ten + ".mp4" if "doc" in ban else ten + "_ngang_16x9.mp4",
             "file_ngang": ten + "_ngang_16x9.mp4" if ban == ["doc", "ngang"] else "",
             "khung": khung, "co_doc": "doc" in ban, "che_do": che_do,
-            "script": script if che_do == "phim" else "\n".join(cau), "bai": tieu_de + "\n" + (script if che_do == "phim" else "\n".join(cau)),
+            "script": script if che_do == "phim" else "\n".join(cau), "bai": tieu_de + "\n" + (script if che_do == "phim" else "\n".join(cau)), "duoi": duoi if che_do == "duoi" else None,
             "phut_dung": round((time.time() - t0) / 60, 1)}
     (out / "info.json").write_text(json.dumps(info, ensure_ascii=False), encoding="utf-8")
     log("INFO", json.dumps(info, ensure_ascii=False)[:300])
