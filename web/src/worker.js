@@ -1054,6 +1054,16 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname;
     const nd = await nguoiDung(req, env);
+    if (p === '/catphim-render-dispatch' && req.method === 'POST') {
+      // thb Cat Phim: xuat FFmpeg tren GitHub Actions (chi worker thb goi, khoa chung)
+      if (!env.THB_FILM_KEY || req.headers.get('x-thb-key') !== env.THB_FILM_KEY)
+        return json({ ok: false, error: 'khoa sai' }, 403);
+      const d = await req.json().catch(() => ({}));
+      if (!d.jobId) return json({ ok: false, error: 'thieu jobId' }, 400);
+      const r = await gh(env, '/actions/workflows/catphim-render.yml/dispatches',
+        { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: String(d.jobId) } }) });
+      return json({ ok: r.ok, status: r.status }, r.ok ? 200 : 502);
+    }
     const trangChinh = ['/', '/index.html', '/phim-hay', '/phim-hay/', '/anime', '/anime/', '/phim-3d', '/phim-3d/', '/kich-tinh', '/kich-tinh/', '/lich-su', '/lich-su/', '/lang-que', '/lang-que/', '/ke-chuyen', '/ke-chuyen/', '/ke-chuyen/mot-nguoi', '/ke-chuyen/mot-nguoi/', '/cai-dat', '/cai-dat/', '/ve-tay', '/ve-tay/', '/phim-test', '/phim-test/', '/kho-du-lieu', '/kho-du-lieu/', '/kho-du-lieu-test', '/kho-du-lieu-test/', '/phim-tai-khoan-khac', '/phim-tai-khoan-khac/'].includes(p);
     if (trangChinh && nd && nd.thb) acc(env, { op: 'thay', u: nd.u, trang_thai: nd.trang_thai }).catch(() => {});
     if (trangChinh && !nd) return new Response(TRANG_DANG_NHAP, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
