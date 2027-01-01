@@ -116,18 +116,21 @@ water.rotation.x=-Math.PI/2; water.position.set(0,-3.2,-40); water.visible=false
    Model lỗi tải -> fallback khối code cũ, không kẹt. Mặt trước model đều +Z,
    xoay PI cho xe/quái chạy về -Z như quy ước cũ. */
 const MODEL_XE = {
-  buyt:{f:'vehicles-extra/bus.glb',dai:9.6,rong:2.7,cao:3.15,tint:0xffe9b8},
-  tai:{f:'kenney-car-kit/delivery.glb',dai:7.6,rong:2.6,cao:3.3},
-  canhsat:{f:'kenney-car-kit/police.glb',dai:4.9,rong:2.15,cao:1.95,den:1.98},
-  cuuho:{f:'kenney-car-kit/ambulance.glb',dai:6.4,rong:2.5,cao:3.15,den:3.2},
-  dua:{f:'kenney-car-kit/race.glb',dai:4.7,rong:2.05,cao:1.45}};
+  buyt:{f:'realistic/city-transit-bus.glb',dai:9.6,rong:2.7,cao:3.2},
+  tai:{f:'realistic/beverage-delivery-truck.glb',dai:7.8,rong:2.6,cao:3.4},
+  canhsat:{f:'realistic/european-police-car.glb',dai:4.9,rong:2.15,cao:1.95,den:1.98},
+  cuuho:{f:'realistic/box-ambulance-truck.glb',dai:6.6,rong:2.5,cao:3.2,den:3.25},
+  dua:{f:'realistic/classic-rally-car.glb',dai:4.7,rong:2.05,cao:1.6}};
 const MODEL_QUAI = {
-  bachtuoc:{f:'monsters/octopus.glb',cao:9,tint:0xa55fd6},
-  xanh:{f:'monsters/orc.glb',cao:9,clip:'Run',clipDam:'Punch'},
-  robot:{f:'monsters/robot.glb',cao:9,clip:'Robot_Running',clipDam:'Robot_Punch'},
-  khunglong:{f:'monsters/t-rex.glb',cao:10,clip:'TRex_Run',clipDam:'TRex_Attack',gapThem:5.5}};
-const MODEL_TRAFFIC = ['sedan','taxi','suv','van','hatchback-sports','firetruck','truck','sedan-sports']
-  .map(n=>({f:'kenney-car-kit/'+n+'.glb',dai:4.6,rong:2.1,cao:1.9}));
+  bachtuoc:{f:'realistic/kraken-sea-monster.glb',cao:9,sang:2.1},
+  xanh:{f:'realistic/ogre-creature.glb',cao:9,sang:1.25},
+  robot:{f:'realistic/giant-robot.glb',cao:10,sang:1.1},
+  khunglong:{f:'realistic/tyrannosaurus-rex.glb',cao:9,quayGoc:Math.PI/2,gapThem:2.5,sang:1.2}};
+const MODEL_TRAFFIC = [
+  {f:'realistic/black-city-taxi.glb',dai:4.8,rong:2.1,cao:1.9},
+  {f:'realistic/red-fire-truck.glb',dai:7.4,rong:2.6,cao:3.3},
+  {f:'kenney-car-kit/sedan.glb',dai:4.6,rong:2.1,cao:1.9},
+  {f:'kenney-car-kit/suv.glb',dai:4.8,rong:2.15,cao:2}];
 const MODEL_PROP = {
   nha_a:'kenney-city-kit-commercial/building-a.glb',nha_b:'kenney-city-kit-commercial/building-b.glb',
   nha_c:'kenney-city-kit-commercial/building-c.glb',nha_e:'kenney-city-kit-commercial/building-e.glb',
@@ -145,9 +148,11 @@ const MODEL_PROP = {
   thong:'kenney-nature-kit/tree_pineTallA_detailed.glb',thong_tron:'kenney-nature-kit/tree_pineRoundA.glb',
   xuong_rong:'kenney-nature-kit/cactus_tall.glb',xuong_rong_nho:'kenney-nature-kit/cactus_short.glb',
   da:'kenney-nature-kit/rock_largeA.glb',da_cao:'kenney-nature-kit/rock_tallA.glb',
-  vach:'kenney-nature-kit/cliff_large_rock.glb',bui:'kenney-nature-kit/plant_bushDetailed.glb'};
+  vach:'kenney-nature-kit/cliff_large_rock.glb',bui:'kenney-nature-kit/plant_bushDetailed.glb',den_real:'realistic/street_lamp_01.glb',
+  hydrant:'realistic/fire_hydrant.glb',rao_real:'realistic/concrete_road_barrier.glb',
+  aircon:'realistic/exterior_aircon_unit.glb'};
 const NHA_PHO=['nha_a','nha_b','nha_c','nha_e','nha_g','nha_i','nha_k','nha_n','thap_a','thap_c'];
-const PROP_THEO_MAP={pho:[...NHA_PHO,'cay_soi','cay_dua','cay_lon','den_cong','den_giao_thong','cone','rao','bien'],
+const PROP_THEO_MAP={pho:[...NHA_PHO,'cay_soi','cay_dua','cay_lon','den_cong','den_real','den_giao_thong','cone','rao','rao_real','bien','hydrant','aircon'],
   cau:['tru_cau','cone','rao','den_cong','cay_dua'],
   samac:['xuong_rong','xuong_rong_nho','da','da_cao','vach','bui'],
   tuyet:['thong','thong_tron','nha_pho_a','nha_pho_b','nha_pho_c','nha_pho_e','den_cong','cay_lon']};
@@ -160,7 +165,7 @@ function moLoader(){
 const khoTemplate=new Map(), daNap=new Map();
 function chuanHoaModel(gltf,meta){
   const inner=gltf.scene;
-  if(meta.quay!==false)inner.rotation.y=Math.PI;
+  if(meta.quay!==false)inner.rotation.y=(meta.quayGoc!==undefined?meta.quayGoc:Math.PI);
   const wrap=new THREE.Group();wrap.add(inner);
   let bb=new THREE.Box3().setFromObject(wrap);const sz=bb.getSize(new THREE.Vector3());
   let sx,sy,szz;
@@ -176,7 +181,8 @@ function chuanHoaModel(gltf,meta){
   wrap.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.dungChung=true;
     const ms=Array.isArray(o.material)?o.material:[o.material];
     for(const m of ms){if(m&&m.map)m.map.anisotropy=4;
-      if(m&&'roughness' in m)m.roughness=Math.max(m.roughness,.5)}}});
+      if(m&&'roughness' in m)m.roughness=Math.max(m.roughness,.5);
+      if(meta.sang&&m&&m.color)m.color.multiplyScalar(meta.sang)}}});
   if(meta.tint)wrap.traverse(o=>{if(o.isMesh){o.material=o.material.clone();
     if(o.material.color)o.material.color.set(meta.tint)}});
   return {obj:wrap,animations:gltf.animations||[],size:bb.getSize(new THREE.Vector3())}}
@@ -256,12 +262,15 @@ function segPho(i){const g=new THREE.Group();
   const cay2=propModel(i%2?'cay_dua':'cay_lon',R(4.8,6),9.7,R(-5,5),R(0,6.28));
   g.add(cay1||tree(-8.9,R(-5,5),R(.6,.8)),cay2||tree(8.9,R(-5,5),R(.6,.8)));
   const sdDen=i%4===0?-1:1;
-  const den=propModel('den_cong',6.6,sdDen*6.2,3,sdDen<0?Math.PI/2:-Math.PI/2);
+  const den=propModel(i%4===0?'den_real':'den_cong',6.6,sdDen*6.2,3,sdDen<0?Math.PI/2:-Math.PI/2);
   if(i%2===0)g.add(den||lamp(sdDen*6.2,3));
   if(i%3===0){const tg=propModel('den_giao_thong',4.6,6.4,-4,0);if(tg)g.add(tg)}
   if(i%3===1){const bn=propModel('bien',4.2,-9.9,-3,0);if(bn)g.add(bn)}
   const coneM=propModel('cone',.78,(i%2?4.9:-4.9),R(-6,6),0);if(coneM)g.add(coneM);
-  if(i%2===1){const rao=propModel('rao',1.05,5.1,R(-5,5),Math.PI/2);if(rao)g.add(rao)}
+  if(i%2===1){const rao=propModel('rao_real',1.05,5.1,R(-5,5),0)||propModel('rao',1.05,5.1,R(-5,5),Math.PI/2);if(rao)g.add(rao)}
+  if(i%3===2){const hy=propModel('hydrant',.95,-6.6,R(-6,6),R(0,6.28));if(hy)g.add(hy)}
+  if(i%2===0){const ac=propModel('aircon',1.1,(i%4===0?-10.3:10.3),R(-5,5),i%4===0?Math.PI/2:-Math.PI/2);
+    if(ac){ac.position.y=R(3.5,7);g.add(ac)}}
   const xeDau=trafficModel(i,i%2?4.35:-4.35,R(-5,5),i%2?1:-1);if(xeDau)g.add(xeDau);
   for(const sd of[-1,1])g.add(box(3.4,.24,SEG,lam(0x9a8d7c),sd*7.2,.12,0));
   return g}
@@ -495,7 +504,7 @@ function buildXeModel(kind){
   const tpl=daNap.get('xe:'+kind);if(!tpl)return null;
   const meta=MODEL_XE[kind],g=new THREE.Group(),o=cloneTemplate(tpl);g.add(o);
   const ws=[];o.traverse(x=>{if(/wheel/i.test(x.name))ws.push(x)});
-  if(!ws.length){ /* buyt 1 mesh: gan banh code quay duoc */
+  if(!ws.length&&meta.banhCode){ /* model 1 mesh can banh code quay duoc */
     for(const [x,z] of [[-1.28,-3.1],[1.28,-3.1],[-1.28,3.1],[1.28,3.1]]){
       const w=wheel(.52);w.position.set(x,.52,z);g.add(w);ws.push(w)}}
   g.userData.wheels=ws;g.userData.banKinhBanh=kind==='dua'?.42:.52;
@@ -607,7 +616,8 @@ function worldAt(t){
   if(P.jaw)P.jaw.position.y=(opts.quai==='xanh'?7.35:-.95)-Math.abs(Math.sin(t*2.6))*.34;
   if(P.mouth)P.mouth.scale.y=.75+Math.abs(Math.sin(t*2.6))*.55;
   if(P.duoi)P.duoi.rotation.z=Math.sin(t*3.4)*.28;
-  if(quaiObj.userData.modelThat){quaiObj.rotation.x-=slam*.3;
+  if(quaiObj.userData.modelThat){quaiObj.rotation.x-=slam*.3;quaiObj.position.z-=slam*1.5;
+    quaiObj.rotation.y+=Math.sin(t*2.7)*.06;
     if(opts.quai==='bachtuoc'){quaiObj.rotation.z+=Math.sin(t*3.1)*.09;
       quaiObj.position.y+=Math.abs(Math.sin(t*4.2))*.22}}
   /* laze / phun lửa */

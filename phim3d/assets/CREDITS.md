@@ -129,3 +129,17 @@ Tổng: 56 file GLB, 5.98 MiB (chưa tính texture/License.txt). Mỗi GLB < 8MB
 - **Bạch tuộc có animation**: bản CC-BY của jeremy không có animation (tĩnh) — khi đuổi phải tự bob/đu đưa bằng code, hoặc thay bằng Squidle của Ultimate Monsters (CC0, có animation bay) nếu muốn chuyển động sẵn.
 - **Buýt CC0**: Kenney Car Kit không có buýt; bản buýt lấy được là CC-BY 3.0 (Poly by Google) — dùng được thương mại nhưng bắt buộc ghi nguồn.
 - Model đều low-poly stylized (Kenney/Quaternius) — chi tiết hơn hẳn hộp code nhưng không phải model realistic kiểu BeamNG; cảnh đông nên rải nhiều nhà/xe/cây + đèn đường/biển báo từ kho này.
+
+## Bổ sung realistic 01/01/2027 (Tom chốt "xe thật quái thật")
+
+- Mint (mint.gg) — CC0 1.0, GLB PBR realistic ~19k tris, texture nén 512 khi đưa vào repo:
+  city-transit-bus, beverage-delivery-truck, european-police-car, box-ambulance-truck,
+  classic-rally-car, black-city-taxi, red-fire-truck, kraken-sea-monster, ogre-creature,
+  giant-robot, tyrannosaurus-rex. Nguồn: https://mint.gg/free-3d-models/
+  (trang từng model ghi CC0 1.0, thương mại, không cần ghi nguồn). Model tĩnh, không animation —
+  chuyển động quái bằng code (nhún/lắc/lao khi đập).
+- Poly Haven — CC0 1.0: street_lamp_01, fire_hydrant, concrete_road_barrier,
+  exterior_aircon_unit (bản 1k, simplify + texture 256 webp). Nguồn: https://polyhaven.com/models
+- Chưa có bản realistic dùng được: nhà phố nguyên khối (facade Poly Haven là kit rời từng mảnh),
+  thông/cây realistic (bin geometry hàng trăm MB), quái có animation realistic.
+  Các phần đó giữ model Kenney/Quaternius hiện có, gom tiếp khi có nguồn nhẹ hơn.
