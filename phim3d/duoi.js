@@ -122,10 +122,84 @@ const MODEL_XE = {
   cuuho:{f:'realistic/box-ambulance-truck.glb',dai:6.6,rong:2.5,cao:3.2,den:3.25},
   dua:{f:'realistic/classic-rally-car.glb',dai:4.7,rong:2.05,cao:1.6}};
 const MODEL_QUAI = {
-  bachtuoc:{f:'realistic/kraken-sea-monster.glb',cao:9,sang:2.1},
-  xanh:{f:'realistic/ogre-creature.glb',cao:9,sang:1.25},
-  robot:{f:'realistic/giant-robot.glb',cao:10,sang:1.1},
-  khunglong:{f:'realistic/tyrannosaurus-rex.glb',cao:9,quayGoc:Math.PI/2,gapThem:2.5,sang:1.2}};
+  bachtuoc:{f:'realistic/kraken-sea-monster.glb',cao:9,sang:2.1,kind:0,amp:1},
+  xanh:{f:'realistic/ogre-creature.glb',cao:9,sang:1.25,kind:1,amp:1},
+  robot:{f:'realistic/giant-robot.glb',cao:10,sang:1.1,kind:1,amp:.55},
+  khunglong:{f:'realistic/tyrannosaurus-rex.glb',cao:9,quayGoc:Math.PI/2,gapThem:2.5,sang:1.2,kind:2,amp:1}};
+/* Bien dang mem procedural tren model tinh: xuc tu vay theo song, tay/chan/ham/duoi
+   chuyen dong theo nhip chay, than phap phong — het cung do ca khoi. uT/uSlam dung
+   chung, set theo t tuyet doi nen 4 luong dung khop nhau. */
+const quaiUni={uT:{value:0},uSlam:{value:0}};
+function ganBienDangMem(obj,meta){
+  obj.traverse(m=>{if(!m.isMesh)return;
+    m.geometry.computeBoundingBox();
+    const bb=m.geometry.boundingBox;
+    const mat=m.material.clone();m.material=mat;
+    mat.onBeforeCompile=sh=>{
+      sh.uniforms.uT=quaiUni.uT;sh.uniforms.uSlam=quaiUni.uSlam;
+      sh.uniforms.uKind={value:meta.kind||0};sh.uniforms.uAmp={value:meta.amp||1};
+      sh.uniforms.uMin={value:bb.min};sh.uniforms.uMax={value:bb.max};
+      sh.vertexShader='uniform float uT;uniform float uSlam;uniform float uKind;uniform float uAmp;uniform vec3 uMin;uniform vec3 uMax;\n'
+        +sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+        {
+          vec3 q=(transformed-uMin)/max(uMax-uMin,vec3(.001));
+          float ny=q.y; float side=transformed.x>=0.?1.:-1.;
+          float ph=uT*5.2;
+          if(uKind<.5){ /* kraken: xuc tu song tung tua + than phap phong */
+            float tentW=1.-smoothstep(.16,.48,ny);
+            float ang=atan(transformed.z,transformed.x);
+            float song=uT*6.5+ang*3.+(.48-ny)*11.;
+            vec2 rad=normalize(transformed.xz+vec2(.001));
+            transformed.xz+=rad*sin(song)*.15*tentW*uAmp;
+            transformed.y+=cos(song)*.09*tentW;
+            float truoc=tentW*smoothstep(.52,.85,q.z);
+            transformed.z+=uSlam*.55*truoc;
+            transformed.y-=uSlam*.5*truoc;
+            float headW=smoothstep(.52,.9,ny);
+            transformed.x+=sin(uT*2.7)*.07*headW;
+            transformed.xz*=1.+.028*sin(uT*3.4)*headW;
+            transformed.y+=sin(ph)*.02*headW;
+          }else if(uKind<1.5){ /* ogre/robot: chan buoc, tay vung nguoc, dau lac, ham */
+            float legW=(1.-smoothstep(.05,.45,ny))*(1.-smoothstep(.3,.46,abs(q.x-.5)));
+            float lp=ph+(side>0.?0.:3.14159);
+            transformed.z+=sin(lp)*.23*legW*uAmp;
+            transformed.y+=max(0.,cos(lp))*.09*legW*uAmp;
+            float armW=smoothstep(.3,.47,abs(q.x-.5))*(1.-smoothstep(.76,.92,ny))*smoothstep(.32,.48,ny);
+            float ap=ph+(side>0.?3.14159:0.);
+            transformed.z+=sin(ap)*.27*armW*uAmp;
+            transformed.y+=max(0.,cos(ap))*.04*armW*uAmp;
+            if(side>0.){transformed.z+=uSlam*.6*armW;transformed.y-=uSlam*.42*armW;}
+            float torsoW=smoothstep(.42,.68,ny)*(1.-smoothstep(.74,.94,ny));
+            float tw=sin(ph)*.09*torsoW*uAmp;
+            transformed.xz=mat2(cos(tw),-sin(tw),sin(tw),cos(tw))*transformed.xz;
+            transformed.x*=1.+.022*sin(uT*3.1)*torsoW;
+            float headW=smoothstep(.8,.96,ny);
+            transformed.x+=sin(uT*2.6)*.035*headW;
+            transformed.y+=sin(ph*2.)*.022*headW;
+            float jawW=headW*(1.-smoothstep(.84,.9,ny))*smoothstep(.5,.85,q.z);
+            transformed.y-=(.5+.5*sin(uT*2.6))*.05*jawW;
+          }else{ /* T-Rex: chan buoc, duoi vay, dau bob, ham ha */
+            float legW=(1.-smoothstep(.05,.42,ny));
+            float lp=ph+(side>0.?0.:3.14159);
+            transformed.z+=sin(lp)*.17*legW*uAmp;
+            transformed.y+=max(0.,cos(lp))*.045*legW*uAmp;
+            float tailW=1.-smoothstep(.08,.4,q.z);
+            transformed.x+=sin(uT*3.6-q.z*5.)*.14*tailW;
+            transformed.y+=sin(uT*3.6-q.z*5.+1.2)*.03*tailW;
+            float headW=smoothstep(.66,.9,q.z);
+            transformed.y+=sin(ph)*.04*headW;
+            transformed.x+=sin(uT*2.4)*.03*headW;
+            float jawW=headW*(1.-smoothstep(.42,.58,ny));
+            transformed.y-=(.5+.5*sin(uT*2.6))*.07*jawW;
+            if(uSlam>0.){transformed.z+=uSlam*.3*headW;transformed.y-=uSlam*.22*headW;}
+            float bodyW=smoothstep(.35,.6,ny)*(1.-smoothstep(.8,.98,ny));
+            transformed.x*=1.+.02*sin(uT*3.2)*bodyW;
+          }
+        }`);
+    };
+    mat.customProgramCacheKey=()=>'quai-mem-'+(meta.kind||0);
+  });
+}
 const MODEL_TRAFFIC = [
   {f:'realistic/black-city-taxi.glb',dai:4.8,rong:2.1,cao:1.9},
   {f:'realistic/red-fire-truck.glb',dai:7.4,rong:2.6,cao:3.3},
@@ -225,7 +299,7 @@ function trafficModel(i,x,z,huong){
 
 /* ---------- kho cảnh theo map (đoạn lặp 16m x 9) ---------- */
 const SEG=16, SEGN=9, TOTAL=SEG*SEGN;
-let segGroup=null, flags=[];
+let segGroup=null, flags=[], vatList=[];
 function building(side,i){const g=new THREE.Group(),h=R(9,17);
   const cols=[0xe8d8b8,0xd9b48f,0xcfe0d8,0xe6c9c0,0xf0e3c0,0xb8c8e0];
   const b=box(8,h,13,lam(cols[i%6]),side*14.5,h/2,0);g.add(b);
@@ -254,24 +328,26 @@ function lamp(x,z){const g=new THREE.Group(),m=std(0x3c4448,.5,.6);
 function segPho(i){const g=new THREE.Group();
   const nhaTrai=propModel(NHA_PHO[i%NHA_PHO.length],R(11,16),-16.5,0,Math.PI/2);
   const nhaPhai=propModel(NHA_PHO[(i+4)%NHA_PHO.length],R(11,16),16.5,0,-Math.PI/2);
-  if(nhaTrai&&nhaPhai){g.add(nhaTrai,nhaPhai);
+  if(nhaTrai&&nhaPhai){nhaTrai.userData.vat='nha';nhaPhai.userData.vat='nha';g.add(nhaTrai,nhaPhai);
     const nha2=propModel(NHA_PHO[(i+7)%NHA_PHO.length],R(9,13),-17.5,SEG/2,Math.PI/2);
     if(nha2)g.add(nha2);
   }else g.add(building(-1,i),building(1,i+3));
   const cay1=propModel(i%2?'cay_soi':'cay_dua',R(5,6.2),-9.7,R(-5,5),R(0,6.28));
   const cay2=propModel(i%2?'cay_dua':'cay_lon',R(4.8,6),9.7,R(-5,5),R(0,6.28));
+  if(cay1)cay1.userData.vat='cay';if(cay2)cay2.userData.vat='cay';
   g.add(cay1||tree(-8.9,R(-5,5),R(.6,.8)),cay2||tree(8.9,R(-5,5),R(.6,.8)));
   const sdDen=i%4===0?-1:1;
   const den=propModel(i%4===0?'den_real':'den_cong',6.6,sdDen*6.2,3,sdDen<0?Math.PI/2:-Math.PI/2);
+  if(den)den.userData.vat='den';
   if(i%2===0)g.add(den||lamp(sdDen*6.2,3));
   if(i%3===0){const tg=propModel('den_giao_thong',4.6,6.4,-4,0);if(tg)g.add(tg)}
   if(i%3===1){const bn=propModel('bien',4.2,-9.9,-3,0);if(bn)g.add(bn)}
-  const coneM=propModel('cone',.78,(i%2?4.9:-4.9),R(-6,6),0);if(coneM)g.add(coneM);
-  if(i%2===1){const rao=propModel('rao_real',1.05,5.1,R(-5,5),0)||propModel('rao',1.05,5.1,R(-5,5),Math.PI/2);if(rao)g.add(rao)}
-  if(i%3===2){const hy=propModel('hydrant',.95,-6.6,R(-6,6),R(0,6.28));if(hy)g.add(hy)}
+  const coneM=propModel('cone',.78,(i%2?4.9:-4.9),R(-6,6),0);if(coneM){coneM.userData.vat='cone';g.add(coneM)}
+  if(i%2===1){const rao=propModel('rao_real',1.05,5.1,R(-5,5),0)||propModel('rao',1.05,5.1,R(-5,5),Math.PI/2);if(rao){rao.userData.vat='rao';g.add(rao)}}
+  if(i%3===2){const hy=propModel('hydrant',.95,-6.6,R(-6,6),R(0,6.28));if(hy){hy.userData.vat='cone';g.add(hy)}}
   if(i%2===0){const ac=propModel('aircon',1.1,(i%4===0?-10.3:10.3),R(-5,5),i%4===0?Math.PI/2:-Math.PI/2);
     if(ac){ac.position.y=R(3.5,7);g.add(ac)}}
-  const xeDau=trafficModel(i,i%2?4.35:-4.35,R(-5,5),i%2?1:-1);if(xeDau)g.add(xeDau);
+  const xeDau=trafficModel(i,i%2?4.35:-4.35,R(-5,5),i%2?1:-1);if(xeDau){xeDau.userData.vat='traffic';xeDau.userData.huong=i%2?1:-1;g.add(xeDau)}
   for(const sd of[-1,1])g.add(box(3.4,.24,SEG,lam(0x9a8d7c),sd*7.2,.12,0));
   return g}
 function segCau(i){const g=new THREE.Group(),steel=std(0xb3402e,.45,.55),conc=lam(0xb8bcc2);
@@ -283,7 +359,7 @@ function segCau(i){const g=new THREE.Group(),steel=std(0xb3402e,.45,.55),conc=la
         cab.rotation.x=(j-2)*.42;g.add(cab)}}}
   if(i%3===0){g.add(box(14.4,1,1.1,steel,0,16.4,0));
     for(const sd of[-1,1]){const tru=propModel('tru_cau',13,sd*8.6,0,0);if(tru){tru.position.y=-6;g.add(tru)}}}
-  const coneC=propModel('cone',.78,(i%2?4.9:-4.9),R(-6,6),0);if(coneC)g.add(coneC);
+  const coneC=propModel('cone',.78,(i%2?4.9:-4.9),R(-6,6),0);if(coneC){coneC.userData.vat='cone';g.add(coneC)}
   return g}
 function segSamac(i){const g=new THREE.Group(),sand=lam(0xe3c078),sand2=lam(0xd4ab5e);
   for(const sd of[-1,1]){const dune=cone(R(9,15),R(3.5,6.5),i%2?sand:sand2,sd*R(17,26),0,R(-6,6),9);
@@ -295,7 +371,7 @@ function segSamac(i){const g=new THREE.Group(),sand=lam(0xe3c078),sand2=lam(0xd4
       cac.add(cyl(.2,.22,1.3,cm,.75,2.2,0,8));cac.add(cyl(.2,.22,1.1,cm,-.75,1.9,0,8));
       cac.position.set(sd*R(8.5,11),0,R(-6,6));g.add(cac)}
     const daM=propModel(i%3?'da':'da_cao',i%3?R(.5,.9):R(1.3,2.1),sd*R(7.5,10),R(-7,7),R(0,6.28));
-    if(daM)g.add(daM);
+    if(daM){daM.userData.vat='da';g.add(daM)}
     else{const rock=sph(R(.7,1.4),lam(0x9a7a5c),sd*R(7.5,10),.3,R(-7,7));rock.scale.y=.6;g.add(rock)}
     const buiM=propModel('bui',R(.8,1.25),sd*R(6.8,8.4),R(-7,7),R(0,6.28));if(buiM)g.add(buiM)}
   if(i%3===0){const vachM=propModel('vach',R(3.2,4.6),(i%2?24:-24),R(-4,4),R(0,6.28));if(vachM)g.add(vachM)}
@@ -303,6 +379,7 @@ function segSamac(i){const g=new THREE.Group(),sand=lam(0xe3c078),sand2=lam(0xd4
 function segTuyet(i){const g=new THREE.Group();
   const thong1=propModel('thong',R(7.5,10),-7.6,R(-6,6),R(0,6.28),true);
   const thong2=propModel('thong_tron',R(7,9.5),7.6,R(-6,6),R(0,6.28),true);
+  if(thong1)thong1.userData.vat='cay';if(thong2)thong2.userData.vat='cay';
   g.add(thong1||tree(-7.6,R(-6,6),R(1,1.35),true),thong2||tree(7.6,R(-6,6),R(1,1.35),true));
   if(i%2){const t3=propModel('thong_tron',R(9,12),-11.5,R(-6,6),R(0,6.28),true);
     const t4=propModel('thong',R(9,12),11.5,R(-6,6),R(0,6.28),true);
@@ -315,7 +392,7 @@ function segTuyet(i){const g=new THREE.Group();
   if(i%2===0){const sdDen=i%4===0?-1:1;
     const denT=propModel('den_cong',6.6,sdDen*6.2,3,sdDen<0?Math.PI/2:-Math.PI/2);
     g.add(denT||lamp(sdDen*6.2,3))}
-  const xeDauT=trafficModel(i+2,i%2?-4.35:4.35,R(-5,5),i%2?-1:1);if(xeDauT)g.add(xeDauT);
+  const xeDauT=trafficModel(i+2,i%2?-4.35:4.35,R(-5,5),i%2?-1:1);if(xeDauT){xeDauT.userData.vat='traffic';xeDauT.userData.huong=i%2?-1:1;g.add(xeDauT)}
   return g}
 const SEG_FN={pho:segPho,cau:segCau,samac:segSamac,tuyet:segTuyet};
 const GROUND_C={pho:0x6a7a52,cau:0x8a929c,samac:0xe3c078,tuyet:0xeef4fb};
@@ -323,8 +400,12 @@ let curMap='';
 function buildMap(map){
   if(map===curMap&&segGroup)return; curMap=map;
   if(segGroup){scene.remove(segGroup);segGroup.traverse(o=>{if(o.geometry&&!o.userData.dungChung)o.geometry.dispose()})}
-  segGroup=new THREE.Group(); flags=[];
-  for(let i=0;i<SEGN;i++){const g=SEG_FN[map](i);g.userData.base=-i*SEG;segGroup.add(g)}
+  segGroup=new THREE.Group(); flags=[]; vatList=[];
+  for(let i=0;i<SEGN;i++){const g=SEG_FN[map](i);g.userData.base=-i*SEG;segGroup.add(g);
+    for(const ch of g.children)if(ch.userData.vat)
+      vatList.push({obj:ch,seg:g,loai:ch.userData.vat,huong:ch.userData.huong||1,
+        x:ch.position.x,z:ch.position.z,y:ch.position.y,rot:ch.rotation.y,
+        r:ch.userData.vat==='nha'?4.5:ch.userData.vat==='traffic'?2.2:ch.userData.vat==='cay'?1.1:.8})}
   scene.add(segGroup);
   groundMat.color.set(GROUND_C[map]); ground.visible=map!=='cau'; water.visible=map==='cau';
   road.visible=true;
@@ -498,6 +579,44 @@ const laser2=new THREE.Mesh(new THREE.CylinderGeometry(.07,.16,1,8,1,true),
   new THREE.MeshBasicMaterial({color:0xffee88,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
 laser2.visible=false;scene.add(laser2);
 
+/* ---------- va cham: vet nut + manh vo + song xung kich ---------- */
+function crackTex(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.clearRect(0,0,256,256);g.strokeStyle='rgba(12,10,8,.92)';g.lineCap='round';
+  const r2=(s=>()=>((s=(s*16807)%2147483647)/2147483647))(424243);
+  for(let i=0;i<14;i++){let x=128,y=128,a=i/14*Math.PI*2+r2()*.5;g.lineWidth=5-r2()*2.5;
+    g.beginPath();g.moveTo(x,y);
+    for(let j=0;j<5;j++){const d=16+r2()*22;x+=Math.cos(a)*d;y+=Math.sin(a)*d;a+=(r2()-.5)*.7;g.lineTo(x,y)}
+    g.stroke()}
+  const gr=g.createRadialGradient(128,128,4,128,128,70);
+  gr.addColorStop(0,'rgba(10,8,6,.85)');gr.addColorStop(1,'rgba(10,8,6,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(128,128,70,0,6.29);g.fill();
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const crackMat=new THREE.MeshBasicMaterial({map:crackTex(),transparent:true,opacity:0,depthWrite:false});
+const crack=new THREE.Mesh(new THREE.PlaneGeometry(7,7),crackMat);
+crack.rotation.x=-Math.PI/2;crack.position.y=.03;crack.visible=false;crack.renderOrder=2;scene.add(crack);
+const crack2=crack.clone();crack2.material=crackMat.clone();scene.add(crack2);
+const debris=points(240,.46,0x6e5a44,.95), debrisSeed=Array.from({length:240},()=>rnd());
+const burst=points(200,.6,0xcbb590,.55), burstSeed=Array.from({length:200},()=>rnd());
+const shockMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
+const shock=new THREE.Mesh(new THREE.RingGeometry(.86,1,40),shockMat);
+shock.rotation.x=-Math.PI/2;shock.position.y=.06;shock.visible=false;scene.add(shock);
+const laneAt=tt=>Math.sin(tt*.62)*2.1+Math.sin(tt*1.7)*.35;
+/* Su kien va cham theo canh: dam trung xe / dam hut mat duong / laze-phun trung duong /
+   nhay dap dat. Dung chung cong thuc voi tieng trong dung.py (hit khi (i*7)%3!=0). */
+function suKienVaCham(){
+  const cs=canhList(),ev=[];let acc=0;
+  for(let i=0;i<cs.length;i++){const d=(opts.thoiLuongCau&&opts.thoiLuongCau[i])||6;
+    const act=cs[i].hanhDong||'duoi_sat',side=Math.sign(Math.sin(i*2.3))||1;
+    if(act==='dam'){const hit=((i*7)%3)!==0,te=acc+d*.5;
+      ev.push({te,loai:hit?'trung_xe':'hut_duong',side,i,
+        x:laneAt(te)+side*(hit?1.2:3.4),z:-2+(hit?2.2:4.6)})}
+    else if(act==='laze'||act==='phun'){for(let k=0;k<3;k++){const te=acc+d*(.3+.22*k);
+      ev.push({te,loai:'hut_duong',side:side*(k%2?-1:1),i,x:laneAt(te)+side*(k%2?-3:3),z:-2+3.4})}}
+    else if(act==='nhay'){const te=acc+d*.85;
+      ev.push({te,loai:'dap_dat',side,i,x:laneAt(te)*.55,z:8.5})}
+    acc+=d}
+  return ev}
+
 /* ---------- nhân vật chính ---------- */
 let xeObj=null, quaiObj=null, curXe='', curQuai='';
 function buildXeModel(kind){
@@ -516,6 +635,7 @@ function buildXeModel(kind){
 function buildQuaiModel(kind){
   const tpl=daNap.get('quai:'+kind);if(!tpl)return null;
   const meta=MODEL_QUAI[kind],g=new THREE.Group(),o=cloneTemplate(tpl);g.add(o);
+  if(!tpl.animations.length)ganBienDangMem(o,meta);
   const P={chi:[],matPos:new THREE.Vector3(0,meta.cao*.8,-tpl.size.z*.32)};
   g.userData.P=P;g.userData.gapThem=meta.gapThem||0;g.userData.modelThat=true;
   if(tpl.animations.length){
@@ -568,10 +688,16 @@ function worldAt(t){
     g.position.z=z; g.visible=z>-72&&z<30}
   if(water.visible)water.position.y=-3.2+Math.sin(t*1.4)*.12;
   /* xe: chạy, lạng làn, nhún */
-  const lane=Math.sin(t*.62)*2.1+Math.sin(t*1.7)*.35;
+  const lane=laneAt(t);
   const act=c.hanhDong||'duoi_sat';
   const ne=(act==='dam'||act==='laze')?Math.sin(ph*Math.PI)*2.6*Math.sign(Math.sin(i*2.3)||1):0;
-  xeObj.position.set(lane+ne,Math.abs(Math.sin(t*11))*.05,-2);
+  let xeX=lane+ne;
+  for(const v of vatList){if(v.loai!=='traffic')continue;
+    const wz=v.seg.position.z+v.z;
+    if(wz>-14&&wz<7&&Math.abs(v.x-xeX)<3)
+      xeX+=(xeX>=v.x?1:-1)*(3-Math.abs(v.x-xeX))*.85}
+  xeX=Math.max(-3.55,Math.min(3.55,xeX));
+  xeObj.position.set(xeX,Math.abs(Math.sin(t*11))*.05,-2);
   xeObj.rotation.set(Math.sin(t*9)*.008,Math.cos(t*.62)*.14,-Math.cos(t*.62)*.05);
   const wr=xeObj.userData.banKinhBanh||(opts.xe==='buyt'||opts.xe==='tai'||opts.xe==='cuuho'?.52:.4);
   for(const w of xeObj.userData.wheels)w.rotation.x=-s/wr;
@@ -585,11 +711,15 @@ function worldAt(t){
   if(act==='duoi_sat')gap=12.2-Math.sin(ph*Math.PI)*2.4;
   gap+=quaiObj.userData.gapThem||0;
   const run=Math.sin(t*5.2);
-  let qy=Math.abs(run)*.55;
-  if(act==='nhay')qy+=Math.sin(ph*Math.PI)*3.4;
+  let qy=Math.abs(run)*(opts.quai==='bachtuoc'?.55:.3);
+  if(act==='nhay')qy+=Math.sin(Math.min(1,Math.max(0,(ph-.12)/.73))*Math.PI)*3.4;
   if(act==='vung')qy+=Math.abs(Math.sin(t*7))*.3;
-  quaiObj.position.set(lane*.55+Math.sin(t*.62+.7)*1.6,qy,-2+gap);
-  quaiObj.rotation.set(Math.sin(t*5.2)*.045,Math.cos(t*.62)*.08,Math.sin(t*5.2)*.06);
+  let quaiX=lane*.55+Math.sin(t*.62+.7)*1.6;
+  if(act==='duoi_sat'&&curMap==='pho')
+    quaiX+=Math.sin(ph*Math.PI)*(Math.sign(Math.sin(i*1.7))||1)*3.6;
+  quaiX=Math.max(-6.3,Math.min(6.3,quaiX));
+  quaiObj.position.set(quaiX,qy,-2+gap);
+  quaiObj.rotation.set(Math.sin(t*5.2)*.05,Math.cos(t*.62)*.08,Math.sin(t*5.2)*.07-Math.cos(t*.62)*.05);
   if(act==='vung')quaiObj.rotation.z+=Math.sin(t*7)*.16;
   /* animation model that: pose theo t tuyet doi (4 luong dung khop nhau) */
   if(quaiObj.userData.mixer){const U=quaiObj.userData;
@@ -599,7 +729,8 @@ function worldAt(t){
     U.aDam.time=danh?((ph-.15)/.7)*U.clipDamDur:0;
     U.mixer.update(0)}
   /* chi quái vung theo nhịp chạy + chiêu */
-  const slam=(act==='dam')?Math.pow(Math.sin(ph*Math.PI),1.6):0;
+  const slam=(act==='dam')?Math.pow(Math.sin(ph*Math.PI),2.2):0;
+  quaiUni.uT.value=t;quaiUni.uSlam.value=slam;
   P.chi.forEach((arm,k)=>{
     if(opts.quai==='bachtuoc'){const a=arm.userData.a;
       arm.rotation.set(Math.sin(t*5.2+k*1.7)*.5-.25,0,Math.cos(a)*.85+Math.sin(t*4.4+k)*.3);
@@ -616,7 +747,8 @@ function worldAt(t){
   if(P.jaw)P.jaw.position.y=(opts.quai==='xanh'?7.35:-.95)-Math.abs(Math.sin(t*2.6))*.34;
   if(P.mouth)P.mouth.scale.y=.75+Math.abs(Math.sin(t*2.6))*.55;
   if(P.duoi)P.duoi.rotation.z=Math.sin(t*3.4)*.28;
-  if(quaiObj.userData.modelThat){quaiObj.rotation.x-=slam*.3;quaiObj.position.z-=slam*1.5;
+  if(quaiObj.userData.modelThat){quaiObj.rotation.x-=slam*.34;quaiObj.position.z-=slam*2.3;
+    quaiObj.position.y-=slam*.35;
     quaiObj.rotation.y+=Math.sin(t*2.7)*.06;
     if(opts.quai==='bachtuoc'){quaiObj.rotation.z+=Math.sin(t*3.1)*.09;
       quaiObj.position.y+=Math.abs(Math.sin(t*4.2))*.22}}
@@ -628,7 +760,7 @@ function worldAt(t){
     else if(P.mat)P.mat.getWorldPosition(from);
     else if(P.matPos)from.copy(P.matPos).applyMatrix4(quaiObj.matrixWorld);
     else from.set(quaiObj.position.x,8,quaiObj.position.z-3);
-    const hit=new THREE.Vector3(xeObj.position.x+(act==='phun'?Math.sin(t*13)*1.6:1.9),.25,xeObj.position.z+3.4);
+    const hit=new THREE.Vector3(xeObj.position.x+(act==='phun'?Math.sin(t*13)*2.6:4.3),.25,xeObj.position.z+6.2);
     const mid=from.clone().add(hit).multiplyScalar(.5),dir=hit.clone().sub(from),len=dir.length();
     for(const L of[laser,laser2]){L.position.copy(mid);L.scale.set(1,len,1);
       L.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize())}
@@ -653,15 +785,101 @@ function worldAt(t){
     for(let j=0;j<500;j++){const sd=snowSeed[j];
       sa.setXYZ(j,Math.sin(sd*120+t*.8)*26,((sd*40-t*2.6)%26+26)%26,-((sd*150+t*SPEED*.8)%140)+24)}
     sa.needsUpdate=true}
+  /* ---------- LUAT VA CHAM ----------
+     Vat nho (cone/rao/hydrant) bi xe/quai cham la vang xoay; xe phu bi quai cham
+     truot ngang + xoay; cay/den/da bi quai quet rung + bui; nha quai khong xuyen
+     (kep quaiX o tren) va quet sat la bui/manh vo roi. Moi thu ham cua t. */
+  let shakeBoost=0;
+  const evs=suKienVaCham();
+  let evGan=null;
+  for(const e of evs)if(t>=e.te&&t-e.te<2.8&&(!evGan||e.te>evGan.te))evGan=e;
+  const shockAge=(evGan&&evGan.loai==='dap_dat')?t-evGan.te:99;
+  for(const v of vatList){
+    const wz=v.seg.position.z+v.z, o=v.obj;
+    o.position.set(v.x,v.y,v.z);o.rotation.set(0,v.rot,0);
+    if(v.loai==='cone'||v.loai==='rao'){
+      let hitBy=null;
+      if(Math.abs(wz-quaiObj.position.z)<3.6&&Math.abs(v.x-quaiObj.position.x)<3.8)hitBy=quaiObj.position;
+      else if(Math.abs(wz-xeObj.position.z)<4.6&&Math.abs(v.x-xeObj.position.x)<1.8)hitBy=xeObj.position;
+      else if(shockAge<1.2&&Math.hypot(v.x-quaiObj.position.x,wz-quaiObj.position.z)<10)hitBy=quaiObj.position;
+      if(hitBy){const pr=Math.min(1,Math.max(0,(wz-hitBy.z+3.6)/7));
+        const dir=(v.x>=hitBy.x?1:-1);
+        o.position.x=v.x+dir*pr*4.2;
+        o.position.y=v.y+Math.sin(pr*Math.PI)*1.7;
+        o.rotation.set(pr*5.2,v.rot+pr*2.4,dir*pr*3.1)}
+    }else if(v.loai==='traffic'){
+      const dqx=v.x-quaiObj.position.x,dqz=wz-quaiObj.position.z;
+      if(Math.abs(dqz)<5.5&&Math.abs(dqx)<4.4){ /* quai cham xe phu: truot + xoay, khong xuyen */
+        const pr=Math.min(1,Math.max(0,(dqz+5.5)/8)),dir=dqx>=0?1:-1;
+        o.position.x=v.x+dir*pr*2.6;
+        o.position.y=v.y+Math.sin(pr*Math.PI)*.35;
+        o.rotation.y=v.rot+dir*pr*.85;o.rotation.z=dir*pr*.16}
+      else if(Math.abs(wz-xeObj.position.z)<9&&Math.abs(v.x-xeObj.position.x)<3.2){
+        /* xe phu phanh/ne khi xe chinh ap sat */
+        const pr=1-Math.abs(wz-xeObj.position.z)/9;
+        o.position.x=v.x+(v.x>=xeObj.position.x?1:-1)*pr*1.1;
+        o.rotation.y=v.rot+(v.x>=xeObj.position.x?1:-1)*pr*.14}
+    }else if(v.loai==='cay'||v.loai==='den'||v.loai==='da'){
+      const d=Math.hypot(v.x-quaiObj.position.x,wz-quaiObj.position.z);
+      if(d<4.6){const pr=1-d/4.6; /* quai quet: rung manh, khong do xuyen */
+        o.rotation.z=Math.sin(t*26+v.x)*.09*pr;
+        o.rotation.x=Math.cos(t*22+v.z)*.05*pr}
+    }
+  }
+  /* quet nha: quai sat mat tien nha la bui + manh vo roi o diem quet */
+  const quetNha=curMap==='pho'&&Math.abs(quaiObj.position.x)>5.4;
+  /* su kien dap: nut duong + manh vo + bui no + xe rung/vang lan khi trung */
+  crack.visible=crack2.visible=false;debris.visible=false;burst.visible=false;shock.visible=false;
+  if(evGan){const age=t-evGan.te;
+    const ez=evGan.z+age*SPEED;
+    if(evGan.loai!=='trung_xe'&&ez<26){
+      crack.visible=true;crack.position.set(evGan.x,.03,ez);
+      const sc=.55+Math.min(1,age*2.4)*.75;crack.scale.set(sc,sc,1);
+      crackMat.opacity=Math.max(0,.95-age*.32)}
+    if(evGan.loai==='dap_dat'&&age<.9){
+      shock.visible=true;shock.position.set(quaiObj.position.x,.06,quaiObj.position.z);
+      const sr=2+age*17;shock.scale.set(sr,sr,1);shockMat.opacity=.5*(1-age/.9)}
+    if(age<1.5){ /* manh vo + bui no tu diem va cham */
+      const dp=debris.geometry.attributes.position,bp=burst.geometry.attributes.position;
+      const oy=evGan.loai==='trung_xe'?2.4:.3;
+      for(let j=0;j<240;j++){const sd=debrisSeed[j],a=sd*6.283,sp=2.5+sd*7;
+        const px=evGan.x+Math.cos(a)*sp*age*.75;
+        const py=Math.max(.08,oy+(3.2+sd*5.5)*age-6.4*age*age);
+        const pz=ez+Math.sin(a)*sp*age*.75;
+        dp.setXYZ(j,px,py,pz)}
+      dp.needsUpdate=true;debris.visible=true;
+      debris.material.opacity=Math.max(0,.95-age*.62);
+      for(let j=0;j<200;j++){const sd=burstSeed[j],a=sd*6.283,rr=age*(3+sd*6);
+        bp.setXYZ(j,evGan.x+Math.cos(a)*rr,.3+age*(1.2+sd*2.4),ez+Math.sin(a)*rr)}
+      bp.needsUpdate=true;burst.visible=true;
+      burst.material.opacity=Math.max(0,.55-age*.4);
+      shakeBoost=Math.max(shakeBoost,Math.exp(-age*3.2)*(evGan.loai==='trung_xe'?.34:.24))}
+    if(evGan.loai==='trung_xe'&&age<1.6){ /* xe bi dap trung: vang lech lan, lac, nay */
+      const vang=(1-Math.exp(-age*7))*Math.exp(-age*1.5);
+      xeObj.position.x=Math.max(-3.7,Math.min(3.7,xeObj.position.x+evGan.side*1.35*vang));
+      xeObj.rotation.z+=-evGan.side*.15*Math.sin(age*11)*Math.exp(-age*2.4);
+      xeObj.rotation.y+=evGan.side*.17*Math.sin(age*8)*Math.exp(-age*2.2);
+      xeObj.position.y+=Math.abs(Math.sin(age*13))*.2*Math.exp(-age*3)}
+  }
+  if(quetNha){ /* bui quet nha lien tuc o vai quai phia nha */
+    const bp=burst.geometry.attributes.position;
+    const sx=Math.sign(quaiObj.position.x)*9.9;
+    for(let j=0;j<200;j++){const sd=burstSeed[j],pp=(t*2.3+sd)%1;
+      bp.setXYZ(j,sx+Math.sin(sd*70)*pp*1.4,1+sd*7-pp*3.4,quaiObj.position.z+Math.cos(sd*60)*pp*3)}
+    bp.needsUpdate=true;burst.visible=true;burst.material.opacity=.5;
+    shakeBoost=Math.max(shakeBoost,.1)}
+  /* bui chan quai theo nhip buoc: dam chan xuong la bui bat */
+  dust.material.opacity=Math.max(dust.material.opacity,.3+Math.abs(Math.cos(t*5.2))*.22);
+
   /* máy quay theo cảnh */
   const doc=opts.khung!=='ngang';
-  const shake=(slam*.16)+.018;
+  const shake=(slam*.16)+shakeBoost+.018;
   const shx=Math.sin(t*39)*shake,shy=Math.sin(t*47)*shake*.7;
   const goc=c.goc||'sau';let pos,look;
   const midX=(xeObj.position.x+quaiObj.position.x)/2;
   const pho=curMap==='pho';
   if(goc==='truoc'){pos=doc?[-5.5,3.4,-24]:[-6.2,3.1,-19];look=[midX*.7,3.4,4]}
-  else if(goc==='ngang'){pos=pho?(doc?[-7.8,6.2,15]:[-7.8,5.4,13.5]):(doc?[-21,5,5]:[-17.5,4.2,3.5]);look=[midX*.6,3.4,2.5]}
+  else if(goc==='ngang'){pos=pho?(doc?[-6.4,7.4,-18]:[-6.2,6.8,-15.5]):(doc?[-21,5,5]:[-17.5,4.2,3.5]);look=pho?[midX*.6,3,5]:[midX*.6,3.4,2.5]}
   else if(goc==='cao'){pos=pho?(doc?[-7.5,18,24]:[-7.8,15,18]):(doc?[-12,17,22]:[-12.5,14.5,17]);look=[midX*.6,1.5,-3]}
   else if(goc==='thap'){pos=doc?[5.2,2.0,-20]:[5.8,1.5,-14];look=[midX*.7,3.4,5]}
   else{pos=doc?[7.2,8.4,30]:[9.4,8.6,25];look=[midX*.7,2.2,-4]} // sau lưng quái

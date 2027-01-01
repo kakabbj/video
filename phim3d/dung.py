@@ -256,6 +256,11 @@ def tao_tieng_duoi(tong, bat_dau, hanh_dong, tam):
         i0 = int(t0 * sr); i1 = min(n, i0 + int(dai * sr))
         for i in range(i0, i1):
             a[i] += fn((i - i0) / sr) * vol
+    # buoc chan quai: thud tram theo nhip chay 5.2 rad/s (~0.83 buoc/giay x2 chan)
+    tb = 0.3
+    while tb < tong:
+        them(tb, 0.28, lambda t: math.sin(2*math.pi*40*t) * math.exp(-t*11) * 0.5)
+        tb += math.pi / 5.2
     # còi xe đầu phim
     for t0 in (0.25, 0.75):
         them(t0, 0.32, lambda t: math.sin(2*math.pi*392*t) * 0.16 * min(1, t*30) * min(1, (0.32-t)*20))
@@ -267,17 +272,41 @@ def tao_tieng_duoi(tong, bat_dau, hanh_dong, tam):
             rnd.uniform(-1, 1) * 0.10) * math.sin(math.pi * min(1, t/1.25))**1.5)
         dai_canh = (bat_dau[idx+1] - t0) if idx + 1 < len(bat_dau) else max(3.0, tong - t0)
         if act == 'dam':
-            them(t0 + dai_canh*0.5, 0.7, lambda t: (
-                math.sin(2*math.pi*58*t) * math.exp(-t*9) * 0.85 +
-                rnd.uniform(-1, 1) * math.exp(-t*22) * 0.4))
+            # khop suKienVaCham trong duoi.js: trung xe khi (idx*7)%3!=0, con lai hut mat duong
+            trung = ((idx * 7) % 3) != 0
+            if trung:  # dap trung xe: kim loai vang + keo xoc + vo kinh
+                them(t0 + dai_canh*0.5, 1.1, lambda t: (
+                    math.sin(2*math.pi*58*t) * math.exp(-t*8) * 0.9 +
+                    math.sin(2*math.pi*740*t) * math.exp(-t*16) * 0.30 +
+                    math.sin(2*math.pi*1240*t) * math.exp(-t*26) * 0.18 +
+                    rnd.uniform(-1, 1) * math.exp(-t*13) * 0.55))
+                them(t0 + dai_canh*0.5 + 0.12, 0.55, lambda t:
+                    rnd.uniform(-1, 1) * math.exp(-t*5) * 0.22)  # keo xoc than xe
+            else:  # dap hut xuong duong: thud + nut vo
+                them(t0 + dai_canh*0.5, 0.85, lambda t: (
+                    math.sin(2*math.pi*46*t) * math.exp(-t*7) * 1.0 +
+                    rnd.uniform(-1, 1) * math.exp(-t*18) * 0.5))
         elif act in ('laze', 'phun'):
             for k in range(3):
+                # tia trung mat duong canh xe (khop su kien hut_duong .30/.52/.74)
+                them(t0 + dai_canh*(0.30+0.22*k), 0.5, lambda t: (
+                    math.sin(2*math.pi*52*t) * math.exp(-t*10) * 0.65 +
+                    rnd.uniform(-1, 1) * math.exp(-t*20) * 0.4))
                 them(t0 + dai_canh*(0.25+0.18*k), 0.34, lambda t: (
                     (1 if math.sin(2*math.pi*(1500-3200*t)*t) > 0 else -1) * 0.075 *
                     min(1, t*40) * min(1, (0.34-t)*25)) if act == 'laze' else
                     rnd.uniform(-1, 1) * 0.20 * min(1, t*25) * min(1, (0.34-t)*18))
         elif act == 'nhay':
-            them(t0 + dai_canh*0.92, 0.6, lambda t: math.sin(2*math.pi*52*t) * math.exp(-t*8) * 0.8)
+            # dap dat o ph .85 (khop su kien dap_dat + song xung kich)
+            them(t0 + dai_canh*0.85, 0.9, lambda t: (
+                math.sin(2*math.pi*44*t) * math.exp(-t*6) * 1.05 +
+                rnd.uniform(-1, 1) * math.exp(-t*15) * 0.5))
+        elif act == 'duoi_sat':
+            # quai quet sat nha/cay giua canh: tieng quet + manh vo roi
+            them(t0 + dai_canh*0.42, 0.9, lambda t:
+                rnd.uniform(-1, 1) * math.sin(math.pi * min(1, t/0.9)) * 0.16)
+            them(t0 + dai_canh*0.55, 0.4, lambda t:
+                rnd.uniform(-1, 1) * math.exp(-t*18) * 0.3)
         elif act == 'thoat':
             them(t0 + dai_canh*0.55, 0.4, lambda t: math.sin(2*math.pi*440*t) * 0.14 * min(1, t*30) * min(1, (0.4-t)*20))
     ra = tam / "sfx_duoi.wav"
