@@ -1054,6 +1054,61 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname;
     const nd = await nguoiDung(req, env);
+    if (p.startsWith('/catphim-gh/')) {
+      // Kho GitHub Releases cho thb Cat Phim (chi worker thb goi, khoa chung)
+      if (!env.THB_FILM_KEY || req.headers.get('x-thb-key') !== env.THB_FILM_KEY)
+        return json({ ok: false, error: 'khoa sai' }, 403);
+      const act = p.slice('/catphim-gh/'.length);
+      if (act === 'upload' && req.method === 'POST') {
+        const tag = url.searchParams.get('tag') || 'catphim-media';
+        const name = url.searchParams.get('name');
+        if (!name) return json({ ok: false, error: 'thieu name' }, 400);
+        let rel = await ghJson(env, `/releases/tags/${encodeURIComponent(tag)}`);
+        if (!rel) {
+          const cr = await gh(env, '/releases', { method: 'POST', body: JSON.stringify({
+            tag_name: tag, name: 'thb Cat Phim - ' + tag,
+            body: 'Kho file cua tab thb Cat Phim (media + video xuat).' }) });
+          if (!cr.ok) return json({ ok: false, error: 'tao release loi ' + cr.status }, 502);
+          rel = await cr.json();
+        }
+        const bytes = await req.arrayBuffer();
+        const up = await fetch(
+          `https://uploads.github.com/repos/${env.REPO}/releases/${rel.id}/assets?name=${encodeURIComponent(name)}`,
+          { method: 'POST',
+            headers: { authorization: `Bearer ${env.GH_TOKEN}`,
+              'content-type': req.headers.get('content-type') || 'application/octet-stream',
+              'user-agent': 'hdvetay' },
+            body: bytes });
+        if (!up.ok) return json({ ok: false, error: 'tai len GitHub loi ' + up.status }, 502);
+        const asset = await up.json();
+        return json({ ok: true, assetId: asset.id, url: asset.browser_download_url,
+          size: asset.size });
+      }
+      if (act === 'download') {
+        const assetId = url.searchParams.get('assetId');
+        if (!assetId) return json({ ok: false, error: 'thieu assetId' }, 400);
+        const headers = { authorization: `Bearer ${env.GH_TOKEN}`,
+          accept: 'application/octet-stream', 'user-agent': 'hdvetay' };
+        if (req.headers.get('range')) headers.range = req.headers.get('range');
+        const r = await fetch(
+          `https://api.github.com/repos/${env.REPO}/releases/assets/${assetId}`,
+          { headers, redirect: 'follow' });
+        return new Response(r.body, { status: r.status, headers: {
+          'content-type': r.headers.get('content-type') || 'application/octet-stream',
+          ...(r.headers.get('content-length')
+            ? { 'content-length': r.headers.get('content-length') } : {}),
+          ...(r.headers.get('content-range')
+            ? { 'content-range': r.headers.get('content-range') } : {}),
+        } });
+      }
+      if (act === 'delete' && req.method === 'POST') {
+        const assetId = url.searchParams.get('assetId');
+        if (!assetId) return json({ ok: false, error: 'thieu assetId' }, 400);
+        const r = await gh(env, `/releases/assets/${assetId}`, { method: 'DELETE' });
+        return json({ ok: r.ok || r.status === 404, status: r.status });
+      }
+      return json({ ok: false, error: 'act?' }, 404);
+    }
     if (p === '/catphim-render-dispatch' && req.method === 'POST') {
       // thb Cat Phim: xuat FFmpeg tren GitHub Actions (chi worker thb goi, khoa chung)
       if (!env.THB_FILM_KEY || req.headers.get('x-thb-key') !== env.THB_FILM_KEY)
