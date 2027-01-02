@@ -90,6 +90,14 @@ def doc_kich_ban(script):
                 if ten:
                     hanh_dong_cho.setdefault(ten, []).append(m.group(2).strip())
             continue
+        if re.match(r'^(KỂ|KE|NGƯỜI KỂ|DẪN|LỜI KỂ)\s*(\([^)]*\))?\s*:', dong, re.I):
+            # lời kể: gán cho người đầu cảnh nói (không tạo nhân vật tên KỂ)
+            noi_ke = re.sub(r'^[^:]+:\s*', '', dong)
+            if hien is None:
+                mo_canh()
+            nguoi_ke = (hien['co'] or list(vai) or ['Người kể'])[0]
+            hien['cau'].append({'ten': nguoi_ke, 'ngoac': '', 'thoai': noi_ke})
+            continue
         m = re.match(r'^([^:()]{1,42}?)(?:\s*\(([^)]*)\))?\s*:\s*(.+)$', dong)
         if m and len(m.group(3).strip()) >= 2:
             ten = m.group(1).strip(' -•')
@@ -223,7 +231,8 @@ def tao_nhan_vat(ten, mo_ta, starters, da_dung_mau, thu_tu):
 def boi_canh(noi, thoai_canh, the_loai=''):
     # nơi chốn ghi ở dòng CẢNH quyết định nền; thoại chỉ bổ sung ánh sáng/thú/đạo cụ.
     # Thể loại Phim test gợi ý nền mặc định: dong_vat -> sân thú, hai_rick -> tiệm sửa xe.
-    t = bo_dau(noi or '') or bo_dau(thoai_canh)
+    t = bo_dau(noi or '')
+    t_moi = bo_dau((noi or '') + ' ' + thoai_canh)  # ánh sáng/mưa suy cả thoại, header không che mất
     tat_ca = bo_dau((noi or '') + ' ' + thoai_canh)
     if re.search(r'sua xe|tiem xe|gara|tho may|va lop|bom xe', t) or (the_loai == 'hai_rick' and re.search(r'\bngo\b|tiem|quan|duong', t)):
         s = 'village_repair'
@@ -247,6 +256,14 @@ def boi_canh(noi, thoai_canh, the_loai=''):
         s = 'park'
     elif re.search(r'phong|trong nha|nha o|phong khach', t):
         s = 'home'
+    elif re.search(r'xuong dong tau|ben pha|tren pha|tau thuyen|ben tau', t):
+        s = 'village_dike'
+    elif re.search(r'xuong|nha may|cong truong|gara|sua may', t):
+        s = 'village_repair'
+    elif re.search(r'benh vien|tram xa|phong kham|nha thuoc', t):
+        s = 'hospital'
+    elif re.search(r'san bay|nha ga|ben xe|ga tau', t):
+        s = 'park'
     elif the_loai == 'dong_vat' or re.search(r'san thu|chuong (cho|ga)', tat_ca):
         s = 'village_pet_yard'
     else:
@@ -256,16 +273,16 @@ def boi_canh(noi, thoai_canh, the_loai=''):
             (r'con cho|cho sua|\bven\b|\bmuc\b', r'con meo|meo keu|\bmun\b', r'con ga|ga trong|ga gay')) >= 2:
         s = 'village_pet_yard'
     light = None
-    if re.search(r'dem|khuya|toi mit|nua dem', t):
+    if re.search(r'dem|khuya|toi mit|nua dem|mat dien', t_moi):
         light = 'night'
-    elif re.search(r'hoang hon|chap toi|xam toi|chieu toi|buoi chieu', t):
+    elif re.search(r'hoang hon|chap toi|xam toi|chieu toi|buoi chieu', t_moi):
         light = 'evening'
     elif re.search(r'mat dien|den dau|mo toi|toi mua dong|toi dong', t):
         light = 'dim'
     elif re.search(r'buoi sang|sang som|binh minh|ban mai', t):
         light = 'morning'
     # 'mùa đông' là mùa, không phải mưa: chỉ mưa khi có dấu hiệu mưa thật
-    weather = 'rain' if re.search(r'troi mua|mua (to|lon|rao|phun|tam ta|roi|dem)|dem mua|mua nhu trut', t) else None
+    weather = 'rain' if re.search(r'troi mua|mua (to|lon|rao|phun|tam ta|roi|dem)|dem mua|mua nhu trut|mua xoi xa', t_moi) else None
     return s, light, weather
 
 
@@ -359,6 +376,11 @@ DONG_TU = [
     (r'lac dau|khong dong y|phu nhan|thoi\b', 'dismiss', 'small-no', None, None, 'medium'),
     (r'che bai|mia mai|cham choc|khich', 'dismiss', 'small-no', None, None, 'medium'),
     (r'gat|dong y|khen|hay lam|gioi (that|lam)', 'thumbs-up', 'nod-once', None, 'stars', 'medium'),
+    (r'han khung|dang han|tia lua|son lai|mai gi|van oc|si et oc|sua may|sua chua|lap rap|thao lap|dong dinh|khoan|cua go|kiem tra may|leo thang|treo thang|leo len|treo len|leo cay|cheo thuyen|cheo do|lai pha|lai thuyen|dao dat|cuoc dat|cau ca|va luoi|danh trong|thoi sao|mua kiem|boi\b', 'wrench-twist', 'emphasis', 'wrench', 'sparkle', 'wide'),
+    (r'bam lan can|vin lan can|bam vao|giu chat|giu o|che o', 'here-it-is', 'incline', 'umbrella', None, 'group'),
+    (r'mang hop|bung hop|xach hop|om hop|cam hop|mang com|dua com', 'carry-two', 'incline', 'basket', None, 'group'),
+    (r'mo cua|dong cua|khoa cua|chot cua|bat den|tat den|thap den', 'point-at', 'emphasis', None, None, 'medium'),
+    (r'diu|cong\b|be em|be con', 'hug-open', 'incline', None, 'hearts', 'group'),
     (r'cam|cam lay|lay\b|boc|mang|rot|muc|nau|giat|rua|uong|an\b', 'here-it-is', 'incline', None, None, 'medium'),
 ]
 DAO_CU = [
@@ -410,7 +432,7 @@ def dien_xuat(ngoac, thoai, i):
                 break
     if not hold and not khong_dien:
         for rx, hd in DAO_CU:
-            if re.search(rx, t_ngoac):
+            if re.search(rx, t_ngoac) or (not thoai_qua_khu and re.search(rx, bo_dau(thoai))):
                 hold = hd
                 break
     if not gesture:

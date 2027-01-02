@@ -92,10 +92,34 @@ const BANG_HD=[
  [/đeo cặp|khoác cặp|mang cặp|đeo ba lô/,{cu:['đeo cặp'],do:'cap_sach',hieu:'cap_lung'}],
  [/ôm vai|khoác vai|bá vai/,{cu:['ôm vai']}],
  [/ăn chè|ăn khoai|ăn cơm|ăn bánh|húp cháo|uống nước/,{cu:['ăn'],hieu:'hoi_nong'}],
+ // ---- TỰ SINH HÀNH ĐỘNG TỔNG QUÁT (02/01/2027): động từ việc lạ cũng diễn thật ----
+ [/hàn|cắt thép|cắt sắt|mài gỉ|mài sắt|tia lửa/,{cu:['làm việc'],hieu:'tia_lua'}],
+ [/leo thang|trèo thang|leo lên|trèo lên|leo cây|trèo cây|đu thang/,{cu:['leo thang'],hieu:'thang_tre'}],
+ [/bám lan can|vịn lan can|bám vào|vịn vào|giữ chặt/,{cu:['đưa tay']}],
+ [/chèo thuyền|chèo đò|lái phà|lái thuyền|lái xe|điều khiển/,{cu:['làm việc']}],
+ [/sơn lại|sơn tường|quét sơn|lăn sơn/,{cu:['làm việc']}],
+ [/vặn ốc|vặn cờ lê|siết ốc|tháo ốc|lắp ráp|tháo lắp|sửa chữa|sửa máy|kiểm tra máy/,{cu:['làm việc']}],
+ [/đóng đinh|khoan|đục|cưa gỗ|cưa cây|bào gỗ|đẽo/,{cu:['làm việc'],hieu:'mun_cui'}],
+ [/khâu|thêu|đan áo|móc len/,{cu:['đan lát']}],
+ [/gõ phím|đánh máy|gõ máy tính|làm việc trên máy/,{cu:['làm việc']}],
+ [/tập thể dục|chống đẩy|gập bụng|nâng tạ|kéo xà/,{cu:['làm việc']}],
+ [/bơi|tập bơi|lặn/,{cu:['làm việc'],hieu:'doi_nuoc'}],
+ [/mang hộp|bưng hộp|xách hộp|ôm hộp|cầm hộp/,{cu:['bưng mâm']}],
 ];
 // câu không nhắc đồ thì GIỮ nguyên đạo cụ đang cầm (không tự biến mất/đổi giữa cảnh);
 // chỉ vứt/rớt/đưa mới ghi do:null rõ ràng trong bảng.
-const docHanhDong=p=>{for(const[re,v]of BANG_HD)if(re.test(p))return{cu:[...v.cu],...('do'in v?{do:v.do}:{}),...(v.non?{non:v.non}:{}),...(v.kinh?{kinh:v.kinh}:{})};return null;};
+const docHanhDong=p=>{const mc=p.match(/(?:cầm|mang|xách|bưng|bê|ôm|giữ|đeo|vác|kẹp)\s+(?:cái |chiếc |cuốn |quyển |bộ |đôi |cặp )?([\p{L}]+(?:\s+[\p{L}]+){0,2})/u);
+ if(mc&&typeof timDo==='function'){const ten0=mc[1].replace(/\s+(lên|xuống|ra|vào|tới|cho|đi|về|ở|trên|dưới|cạnh).*$/,'').trim();
+  if(ten0&&ten0.split(/\s+/).length<=2&&!/^(tay|chân|đầu|mặt|vai|lưng|bụng|áo|quần|người|em|anh|chị|con|mẹ|bố|bà|ông|đây|này|kia|đó|bát)$/.test(ten0)&&!/(^|\s)(trong|khoảng|nay|lấy|đứng|ngồi|chạy|đi|về|sang|ra|vào|lên|xuống|làm|ăn|uống)(\s|$)/.test(ten0)&&!timDo(ten0))return{cu:['bưng mâm'],thieu:ten0};}
+ for(const[re,v]of BANG_HD)if(re.test(p))return{cu:[...v.cu],...('do'in v?{do:v.do}:{}),...(v.non?{non:v.non}:{}),...(v.kinh?{kinh:v.kinh}:{})};
+ // cụm lạ dạng "cầm/mang/xách/bưng/ôm/giữ/đeo/vác + đồ": diễn cầm đồ, đồ chưa có ghi thiếu để tự vẽ vào kho
+ const m=p.match(/(?:cầm|mang|xách|bưng|bê|ôm|giữ|đeo|vác|kẹp)\s+(?:cái |chiếc |cuốn |quyển |bộ |đôi |cặp )?([\p{L}]+(?:\s+[\p{L}]+){0,2})/u);
+ if(m){const ten=m[1].replace(/\s+(lên|xuống|ra|vào|tới|cho|đi|về|ở|trên|dưới|cạnh).*$/,'').trim();
+  if(ten&&ten.split(/\s+/).length<=2&&!/^(tay|chân|đầu|mặt|vai|lưng|bụng|áo|quần|người|em|anh|chị|con|mẹ|bố|bà|ông|bát)$/.test(ten)&&!/(^|\s)(trong|khoảng|nay|lấy|đứng|ngồi|chạy|đi|về|sang|ra|vào|lên|xuống|làm|ăn|uống)(\s|$)/.test(ten))
+   return{cu:['bưng mâm'],...(typeof timDo==='function'&&timDo(ten)?{do:timDo(ten)}:{thieu:ten})};}
+ // động từ việc lạ còn lại: vẫn diễn làm việc hai tay, không đứng im/bỏ qua
+ if(/(đang|hãy|vừa|tiếp tục|bắt đầu)\s+[\p{L}]+/u.test(p)||/^(sửa|lắp|tháo|kiểm|chỉnh|gắn|buộc|thắt|cột|mở|đóng|bật|tắt|kéo|đẩy|nâng|hạ|xoay|quay|lật|gấp|xếp|dọn|lau|chùi|phơi|treo|hái|trồng|tưới|bón|gặt|phơi|ủ|muối|ướp|nướng|chiên|xào|luộc|hấp|giã|nghiền|trộn|nhào|cán|vo|nặn)/.test(p))return{cu:['làm việc']};
+ return null;};
 // bọc docCam cũ: bảng hành động tổng quát xét trước, không khớp mới rơi xuống cách cũ
 const _docCamGoc=docCam;
 docCam=function(p){return docHanhDong(p)||_docCamGoc(p);};
