@@ -29,7 +29,7 @@ export function sinhCanhDuoi(o={}){
   const doDai = [30,60,90].includes(+o.doDai) ? +o.doDai : 60;
   const n = Math.max(4, Math.min(15, Math.round(doDai/6)));
   const maps = ['pho','cau','samac','tuyet'];
-  const gocs = ['sau','truoc','ngang','cao','thap','sau','ngang','truoc'];
+  const gocs = ['ngang','thap','sau','ngang','truoc','thap','cao','ngang']; /* goc thay chan chay */
   const boQuai=HANH_DONG_QUAI[o.quai]||HANH_DONG_QUAI.bachtuoc;
   const acts = o.kieu==='hai' ? ['duoi_sat','vung',boQuai[2],'truot_nga',boQuai[3],'thoat']
     : boQuai;
@@ -1038,7 +1038,7 @@ function giaiVaCham(t,c,act,ph,i,dCanh){
     for(const v of vatList){if(v.loai!=='cay'&&v.loai!=='den')continue;
       const dz=(v.seg.position.z+v.z)-quaiObj.position.z;
       if(Math.abs(dz)<cq.front+7.5){
-        const w=1-smooth(cq.front,cq.front+7.5,Math.abs(dz));
+        const w=Math.abs(dz)<cq.front+.45?1:1-smooth(cq.front,cq.front+7.5,Math.abs(dz));
         const limit=Math.abs(v.x)-cq.r-.38;
         if(limit>0&&Math.abs(quaiObj.position.x)>limit)
           quaiObj.position.x=tron(quaiObj.position.x,Math.sign(quaiObj.position.x)*limit,w);
@@ -1046,7 +1046,7 @@ function giaiVaCham(t,c,act,ph,i,dCanh){
     for(const v of vatList){if(v.loai!=='traffic')continue;
       const dz=(v.seg.position.z+v.z)-quaiObj.position.z;
       if(Math.abs(dz)<cq.front+v.nua.z+9&&Math.sign(quaiObj.position.x)===Math.sign(v.x)){
-        const w=1-smooth(cq.front+v.nua.z,cq.front+v.nua.z+9,Math.abs(dz));
+        const w=Math.abs(dz)<cq.front+v.nua.z+.45?1:1-smooth(cq.front+v.nua.z,cq.front+v.nua.z+9,Math.abs(dz));
         const limit=Math.abs(v.x)-cq.r-v.nua.x-.28;
         if(limit>0&&Math.abs(quaiObj.position.x)>limit)
           quaiObj.position.x=tron(quaiObj.position.x,Math.sign(quaiObj.position.x)*limit,w);
@@ -1101,21 +1101,29 @@ function giaiVaCham(t,c,act,ph,i,dCanh){
     const cy0=kep(diem.y,0,hx.y*2),cz0=kep(diem.z,xeObj.position.z-hx.z,xeObj.position.z+hx.z);
     const d=new THREE.Vector3(diem.x-cx0,diem.y-cy0,diem.z-cz0);
     const dist=d.length();
-    if(dist<r){if(dist<.001)d.set(0,.35,1).normalize();
-      quaiObj.position.add(d.normalize().multiplyScalar(r-dist));
+    if(dist<r){
+      if(dist<.001){ /* tam cau nam trong hop xe: day ra mat gan nhat + ban kinh */
+        const mat=[[diem.x-(xeObj.position.x-hx.x),-1,0,0],[(xeObj.position.x+hx.x)-diem.x,1,0,0],
+          [hx.y*2-diem.y,0,1,0],
+          [diem.z-(xeObj.position.z-hx.z),0,0,-1],[(xeObj.position.z+hx.z)-diem.z,0,0,1]]
+          .sort((m1,m2)=>m1[0]-m2[0])[0];
+        quaiObj.position.add(new THREE.Vector3(mat[1],mat[2],mat[3])
+          .multiplyScalar(mat[0]+r+.01));
+      }else quaiObj.position.add(d.normalize().multiplyScalar(r-dist));
       quaiObj.updateMatrixWorld(true)}
   };
   dayCauKhoiXe(diemXuong(['Hand_R']),.78);
   dayCauKhoiXe(diemXuong(['Hand_L']),.78);
   dayCauKhoiXe(diemXuong(['Head']),1.12);
   dayCauKhoiXe(diemXuong(['Jaw']),.62);
-  /* tay/dau/duoi khong xuyen mat tien nha */
-  if(curMap==='pho')for(const ten of['Hand_R','Hand_L','Head','Tail3']){
-    const v=diemXuong([ten]);if(!v)continue;const r=banKinhXuong(ten)||.6;
-    if(Math.abs(v.x)>10.45-r)
-      quaiObj.position.x-=Math.sign(v.x)*(Math.abs(v.x)-(10.45-r));
-  }
-  kepThanQuai();
+  /* moi xuong co collider khong xuyen mat tien nha (ke xuc tu vung) */
+  const kepXuongNha=()=>{if(curMap!=='pho')return;
+    for(let vong=0;vong<2;vong++){quaiObj.updateMatrixWorld(true);
+      for(const ten in xu){const r=banKinhXuong(ten);if(!r)continue;
+        const v=new THREE.Vector3();xu[ten].getWorldPosition(v);
+        if(Math.abs(v.x)>10.45-r)
+          quaiObj.position.x-=Math.sign(v.x)*(Math.abs(v.x)-(10.45-r))}}};
+  kepXuongNha();
   dayThanKhoiXe();quaiObj.updateMatrixWorld(true);
   /* quai da chot vi tri: tinh vat phu hat/do theo dung diem cham,
      roi xe chinh ne du khoang trong, cuoi cung day tay/dau khoi xe lai */
@@ -1152,9 +1160,15 @@ function giaiVaCham(t,c,act,ph,i,dCanh){
     }
   }
   xeObj.position.x=kep(xeObj.position.x,-gioiXe,gioiXe);
-  dayCauKhoiXe(diemXuong(['Hand_R']),.78);
-  dayCauKhoiXe(diemXuong(['Head']),1.12);
-  kepThanQuai();dayThanKhoiXe();quaiObj.updateMatrixWorld(true);
+  for(let vong=0;vong<2;vong++){kepThanQuai();
+    dayCauKhoiXe(diemXuong(['Hand_R']),.78);
+    dayCauKhoiXe(diemXuong(['Head']),1.12)}
+  /* xe phu da hat theo tinhVat: than quai khong de len vi tri xe phu cuoi */
+  for(const v of vatList){if(v.loai!=='traffic')continue;
+    if(Math.abs(v.wz-quaiObj.position.z)<cq.front+v.nua.z
+      &&Math.abs(v._x-quaiObj.position.x)<cq.r+v.nua.x)
+      quaiObj.position.x=v._x+(quaiObj.position.x>=v._x?1:-1)*(cq.r+v.nua.x+.02)}
+  dayThanKhoiXe();kepXuongNha();quaiObj.updateMatrixWorld(true);
   /* --- xuc tu khop + vat nem: dat/tuong/xe chinh --- */
   const dayCauVat=(obj,r)=>{
     if(curMap==='pho')obj.position.x=kep(obj.position.x,-(10.45-r),10.45-r);
@@ -1212,6 +1226,81 @@ function giaiVaCham(t,c,act,ph,i,dCanh){
   if(vatNem.visible)ghiVC('vatnem-dat',1.15-vatNem.position.y>0&&ph>.72?1.15-vatNem.position.y:0);
   return evHienTai;
 }
+
+/* ===== DANG CHAY THAT + HANH DONG XEN KE (het luot) =====
+   Nhip buoc dong bo clip/tieng/dust: stride ~11m/chu ky o SPEED 17.
+   Override xuong sau mixer bien do lon: dui/gioi/co chan, tay vung nguoc,
+   than nhun/xoan, dau nhin xe; kraken xuc tu bo day, ran uon than.
+   Moi 2.4s mot hanh dong nho: chop hut/gam/nhay vo/quat/lao/truot phanh. */
+const NHIP_QUAI={bachtuoc:8.2,xanh:9.74,robot:9.74,khunglong:10.7,kaiju:9.0,ranbien:7.0,xuctu:8.2};
+let phaBuoc=0,nhipBuoc=9.74;
+function dangChayQuai(t,act,ph,i,xeX){
+  nhipBuoc=NHIP_QUAI[opts.quai]||9.74; phaBuoc=t*nhipBuoc;
+  const xu=quaiObj.userData.xuong||{},pha=phaBuoc;
+  const laXucTu=opts.quai==='bachtuoc'||opts.quai==='xuctu';
+  if(laXucTu){ /* 8 xuc tu bo: tua truoc cham dat day than, tua sau nhac len */
+    for(let a=1;a<=8;a++)for(let k=1;k<=4;k++){const b=xu['Arm'+a+'_'+k];if(!b)continue;
+      const w=pha+(a%2)*Math.PI+k*.78;
+      b.rotation.x=Math.sin(w)*(.62-k*.09);
+      b.rotation.z=Math.cos(w)*(.32-k*.05)}
+    if(xu.Body){xu.Body.rotation.x=Math.sin(pha*2)*.07;xu.Body.rotation.z=Math.sin(pha)*.09}
+  }else if(opts.quai==='ranbien'){ /* uon than song day than di */
+    for(let k=1;k<=8;k++){const b=xu['Spine'+k];if(b)b.rotation.y=Math.sin(pha-k*.82)*.44}
+    if(xu.Body){xu.Body.rotation.z=Math.sin(pha)*.12;xu.Body.rotation.y=Math.sin(pha)*.18}
+    if(xu.Head){xu.Head.rotation.y=kep((xeX-quaiObj.position.x)*.05,-.4,.4);
+      xu.Head.rotation.x=-.12+Math.sin(pha*2)*.08}
+    if(xu.Jaw)xu.Jaw.rotation.x=.3+Math.abs(Math.sin(pha*.5))*.4;
+  }else if(xu.Thigh_L){ /* biped + T-Rex: chan buoc that, tay vung nguoc */
+    const trex=opts.quai==='khunglong';
+    for(const sd of['L','R']){const p2=pha+(sd==='L'?0:Math.PI),sg=sd==='L'?-1:1;
+      if(xu['Thigh_'+sd])xu['Thigh_'+sd].rotation.set(Math.sin(p2)*1.04,0,sg*.07);
+      if(xu['Shin_'+sd])xu['Shin_'+sd].rotation.x=.14+Math.max(0,-Math.cos(p2))*1.38;
+      if(xu['Foot_'+sd])xu['Foot_'+sd].rotation.x=-Math.sin(p2)*.58-Math.max(0,-Math.cos(p2))*.34;
+      if(xu['Arm_'+sd])xu['Arm_'+sd].rotation.set(
+        Math.sin(p2+Math.PI)*(trex?.42:.98)-.18,0,sg*(trex?.1:.2));
+      if(xu['Forearm_'+sd])xu['Forearm_'+sd].rotation.x=-.62-Math.abs(Math.sin(p2))*.58}
+    if(xu.Hips){xu.Hips.rotation.y=Math.sin(pha)*.15;xu.Hips.rotation.z=Math.cos(pha)*.07}
+    if(xu.Chest){xu.Chest.rotation.set(.17,-Math.sin(pha)*.17,Math.sin(pha)*.05)}
+    if(xu.Head){xu.Head.rotation.y=kep((xeX-quaiObj.position.x)*.045,-.42,.42)+Math.sin(pha)*.05;
+      xu.Head.rotation.x=-.06+Math.sin(pha*2)*.07}
+    if(xu.Jaw)xu.Jaw.rotation.x=.16+Math.abs(Math.sin(pha*.5))*.3;
+    for(let k=1;k<=3;k++){const b=xu['Tail'+k];
+      if(b)b.rotation.y=Math.sin(pha-k*.75)*.34}
+  }
+  /* hanh dong nho xen ke lien tuc trong luc duoi */
+  const seg=Math.floor(t/2.4),u=(t-seg*2.4)/2.4;
+  let env=Math.pow(Math.sin(u*Math.PI),1.4);
+  if(ph>.28&&ph<.72&&!['duoi_sat','thoat','gam','vung'].includes(act))env*=.22;
+  const loai=((seg*7+i*3)%6+6)%6,side=((seg+i)%2)?1:-1;
+  if(env>.01){
+    if(loai===0){ /* chop hut ve phia xe */
+      quaiObj.position.z-=env*1.5;quaiObj.rotation.x+=env*.15;
+      const b=xu.Arm_R||xu.Arm1_1;if(b)b.rotation.x-=env*1.65;
+      const f=xu.Forearm_R;if(f)f.rotation.x+=env*.55;
+    }else if(loai===1){ /* gam nho: dau ngua ham mo */
+      quaiObj.rotation.x-=env*.2;quaiObj.position.y+=env*.3;
+      if(xu.Head)xu.Head.rotation.x-=env*.42;
+      if(xu.Jaw)xu.Jaw.rotation.x+=env*.65;
+      if(xu.Body)xu.Body.rotation.x-=env*.25;
+    }else if(loai===2){ /* nhay vo ngan */
+      quaiObj.position.y+=Math.sin(u*Math.PI)*1.55;
+      quaiObj.position.z-=env*1.8;quaiObj.rotation.x+=Math.sin(u*Math.PI*2)*.13;
+      for(const sd of['L','R'])if(xu['Shin_'+sd])xu['Shin_'+sd].rotation.x+=env*.7;
+    }else if(loai===3){ /* quat tay/duoi/xuc tu pha dao cu ben duong */
+      quaiObj.rotation.y+=env*.48*side;quaiObj.position.x+=env*side*.9;
+      const b=xu.Arm_L||xu.Arm3_1;if(b){b.rotation.x-=env*1.1;b.rotation.z+=env*.8*side}
+      for(let k=1;k<=3;k++){const tb=xu['Tail'+k];if(tb)tb.rotation.y+=env*.7*side}
+    }else if(loai===4){ /* lao tang toc */
+      quaiObj.position.z-=env*2.4;quaiObj.rotation.x+=env*.2;
+      for(const sd of['L','R'])if(xu['Arm_'+sd])xu['Arm_'+sd].rotation.x+=env*.7;
+    }else{ /* truot phanh khi xe ne + nhin theo xe */
+      quaiObj.position.z+=env*1.25;quaiObj.rotation.x-=env*.17;
+      quaiObj.position.x+=env*kep(xeX-quaiObj.position.x,-1.6,1.6)*.45;
+      if(xu.Head)xu.Head.rotation.y+=env*kep((xeX-quaiObj.position.x)*.09,-.55,.55);
+      for(const sd of['L','R'])if(xu['Arm_'+sd])xu['Arm_'+sd].rotation.z+=(sd==='L'?-1:1)*env*.55;
+    }
+  }
+}
 function worldAt(t){
   const {c,i,ph,d:dCanh}=canhAt(t);
   buildMap(c.map||opts.map); buildActors();
@@ -1235,13 +1324,13 @@ function worldAt(t){
     xeObj.userData.den[1].material.emissiveIntensity=f?.25:4}
   /* quái: đuổi sau xe, khoảng cách theo hành động */
   const P=quaiObj.userData.P;
-  let gap=15.5-Math.sin(ph*Math.PI)*3.4;
+  let gap=14.2-Math.sin(ph*Math.PI)*3.4;
   if(['dam','can_tha','lao_vo','dap_vo'].includes(act))gap-=Math.sin(ph*Math.PI)*4.4; /* lao toi de tay/dau cham dung xe */
-  if(act==='thoat')gap=15.5+ph*7;
-  if(act==='duoi_sat')gap=14-Math.sin(ph*Math.PI)*2.6;
+  if(act==='thoat')gap=14.2+ph*7;
+  if(act==='duoi_sat')gap=12.8-Math.sin(ph*Math.PI)*2.4;
   gap+=quaiObj.userData.gapThem||0;
-  const run=Math.sin(t*5.2);
-  let qy=Math.abs(run)*(opts.quai==='bachtuoc'?.34:.16);
+  const nhip0=NHIP_QUAI[opts.quai]||9.74,pha0=t*nhip0;
+  let qy=Math.abs(Math.cos(pha0))*(opts.quai==='bachtuoc'||opts.quai==='xuctu'?.34:.4);
   if(act==='nhay')qy+=Math.sin(Math.min(1,Math.max(0,(ph-.12)/.73))*Math.PI)*3.4;
   if(act==='vung')qy+=Math.abs(Math.sin(t*7))*.3;
   let quaiX=lane*.55+Math.sin(t*.62+.7)*1.6;
@@ -1249,13 +1338,13 @@ function worldAt(t){
     quaiX+=Math.sin(ph*Math.PI)*(Math.sign(Math.sin(i*1.7))||1)*3.6;
   quaiX=Math.max(-6.3,Math.min(6.3,quaiX));
   quaiObj.position.set(quaiX,qy,-2+gap);
-  quaiObj.rotation.set(Math.sin(t*5.2)*.05,Math.cos(t*.62)*.08,Math.sin(t*5.2)*.07-Math.cos(t*.62)*.05);
+  quaiObj.rotation.set(.13+Math.sin(pha0*2)*.045,Math.cos(t*.62)*.08+Math.sin(pha0)*.06,Math.sin(pha0)*.1-Math.cos(t*.62)*.05);
   if(act==='vung')quaiObj.rotation.z+=Math.sin(t*7)*.16;
   /* animation model that: pose theo t tuyet doi (4 luong dung khop nhau) */
   if(quaiObj.userData.mixer){const U=quaiObj.userData;
     const danh=(act==='dam'||act==='laze'||act==='phun')&&ph>.15&&ph<.85;
     U.aChay.weight=danh?0:1;U.aDam.weight=danh?1:0;
-    U.aChay.time=t*1.55;
+    U.aChay.time=t*(NHIP_QUAI[opts.quai]||9.74)/(2*Math.PI);
     U.aDam.time=danh?((ph-.15)/.7)*U.clipDamDur:0;
     U.mixer.update(0)}
   /* mech: khop chan/vu khi animate theo node, ban chan cham dat theo nhip */
@@ -1270,22 +1359,23 @@ function worldAt(t){
     const giat=(act==='ten_lua'||act==='laze')?Math.sin(ph*Math.PI)*.5:0;
     if(xu['Weapon_R'])xu['Weapon_R'].rotation.x=-giat;
     if(xu['Weapon_L'])xu['Weapon_L'].rotation.x=-giat*.7}
+  dangChayQuai(t,act,ph,i,xeX);
   /* chi quái vung theo nhịp chạy + chiêu */
   const slam=(act==='dam')?Math.pow(Math.sin(ph*Math.PI),2.2):0;
   quaiUni.uT.value=t;quaiUni.uSlam.value=slam;
   P.chi.forEach((arm,k)=>{
     if(opts.quai==='bachtuoc'){const a=arm.userData.a;
-      arm.rotation.set(Math.sin(t*5.2+k*1.7)*.5-.25,0,Math.cos(a)*.85+Math.sin(t*4.4+k)*.3);
+      arm.rotation.set(Math.sin(phaBuoc+k*1.7)*.5-.25,0,Math.cos(a)*.85+Math.sin(t*4.4+k)*.3);
       if(slam&&k%4===1)arm.rotation.x-=slam*1.5;
     }else{const sd=arm.userData.sd||1;
-      arm.rotation.x=Math.sin(t*5.2+(sd>0?0:Math.PI))*.75-.35;
+      arm.rotation.x=Math.sin(phaBuoc+(sd>0?0:Math.PI))*.75-.35;
       arm.rotation.z=sd*.32;
       if(slam&&(k===0))arm.rotation.x-=slam*2.1;
       if(act==='laze'&&opts.quai==='robot')arm.rotation.x=-1.15+Math.sin(t*23)*.03;
       if(act==='phun')arm.rotation.x=-.9+Math.sin(t*9+k)*.15;
     }});
-  if(P.dau){P.dau.rotation.x=Math.sin(t*5.2)*.07+(act==='laze'?-.12:0);
-    if(opts.quai==='khunglong')P.dau.position.y=9.3+Math.sin(t*5.2)*.22-(act==='dam'?slam*2.2:0)}
+  if(P.dau){P.dau.rotation.x=Math.sin(phaBuoc)*.07+(act==='laze'?-.12:0);
+    if(opts.quai==='khunglong')P.dau.position.y=9.3+Math.sin(phaBuoc)*.22-(act==='dam'?slam*2.2:0)}
   if(P.jaw)P.jaw.position.y=(opts.quai==='xanh'?7.35:-.95)-Math.abs(Math.sin(t*2.6))*.34;
   if(P.mouth)P.mouth.scale.y=.75+Math.abs(Math.sin(t*2.6))*.55;
   if(P.duoi)P.duoi.rotation.z=Math.sin(t*3.4)*.28;
@@ -1342,7 +1432,7 @@ function worldAt(t){
     for(let k=0;k<xucTuDot.length;k++){const u=k/(xucTuDot.length-1);
       const pos=gocQuai.clone().lerp(dich,Math.min(1,u*vao+ (1-vao)*u*.25));
       pos.y+=Math.sin(u*Math.PI)*(2.2-tung*1.4)+Math.sin(t*6-k)*0.14*u;
-      pos.x+=Math.sin(t*5.2-k*1.1)*.2*u;
+      pos.x+=Math.sin(phaBuoc-k*1.1)*.2*u;
       xucTuDot[k].position.copy(pos)}
     if(act==='dap_vo'&&ph>.5)quaiObj.position.y-=hau*.3;
   }else if(act==='phun_muc'){
@@ -1439,10 +1529,13 @@ function worldAt(t){
   /* bụi bánh xe + chân quái, rung khi đập */
   const pa=dust.geometry.attributes.position;
   const slamDust=slam*2.2;
-  for(let j=0;j<360;j++){const sd=dustSeed[j],pp=(t*1.9+sd)%1,behind=j<180;
-    const bx=behind?xeObj.position.x+Math.sin(sd*60)*1.1:quaiObj.position.x+Math.sin(sd*60)*3.4;
-    const bz=behind?xeObj.position.z+2.6+pp*7:quaiObj.position.z+2+pp*6;
-    pa.setXYZ(j,bx+Math.sin(sd*90+t*3)*pp*1.6,.25+pp*(1.6+slamDust)*(0.4+sd),bz)}
+  const buocIdx=Math.floor(phaBuoc/Math.PI),tuoiBuoc=(phaBuoc/Math.PI)%1;
+  for(let j=0;j<360;j++){const sd=dustSeed[j],behind=j<180;
+    const pp=behind?(t*1.9+sd)%1:Math.min(1,tuoiBuoc+sd*.4);
+    const bx=behind?xeObj.position.x+Math.sin(sd*60)*1.1
+      :quaiObj.position.x+(buocIdx%2?1.7:-1.7)+Math.sin(sd*60)*1.5;
+    const bz=behind?xeObj.position.z+2.6+pp*7:quaiObj.position.z+.6+pp*6.5;
+    pa.setXYZ(j,bx+Math.sin(sd*90+t*3)*pp*1.6,.22+pp*(1.7+slamDust)*(0.4+sd),bz)}
   pa.needsUpdate=true;
   dust.material.color.set(curMap==='tuyet'?0xffffff:curMap==='samac'?0xe8cf96:0xd8c8a8);
   dust.material.opacity=.3+slam*.3;
@@ -1516,7 +1609,7 @@ function worldAt(t){
     bp.needsUpdate=true;burst.visible=true;burst.material.opacity=.5;
     shakeBoost=Math.max(shakeBoost,.1)}
   /* bui chan quai theo nhip buoc: dam chan xuong la bui bat */
-  dust.material.opacity=Math.max(dust.material.opacity,.3+Math.abs(Math.cos(t*5.2))*.18);
+  dust.material.opacity=Math.max(dust.material.opacity,.3+Math.abs(Math.cos(phaBuoc))*.22);
 
   /* song dong: nguoi chay tranh quai tren via he, chim, co, la bay, den pha */
   const phoSong=curMap==='pho'||curMap==='tuyet';
@@ -1550,13 +1643,13 @@ function worldAt(t){
     e.material.opacity=.38+Math.abs(Math.sin(t*4.6))*.3;
   /* máy quay theo cảnh */
   const doc=opts.khung!=='ngang';
-  const shake=(slam*.16)+shakeBoost+.018+Math.abs(Math.cos(t*5.2))*.028;
+  const shake=(slam*.16)+shakeBoost+.018+Math.abs(Math.cos(phaBuoc))*.04;
   const shx=Math.sin(t*39)*shake,shy=Math.sin(t*47)*shake*.7;
   const goc=c.goc||'sau';let pos,look;
   const midX=(xeObj.position.x+quaiObj.position.x)/2;
   const pho=curMap==='pho';
   if(goc==='truoc'){pos=doc?[-5.2,2.7,-21]:[-5.8,2.5,-16.5];look=[midX*.7,3.6,4]}
-  else if(goc==='ngang'){pos=pho?(doc?[-5.4,6.2,-15.5]:[-5.1,5.6,-13.5]):(doc?[-18,4.2,4]:[-15,3.6,3]);look=pho?[midX*.6,3.2,5]:[midX*.6,3.4,2.5]}
+  else if(goc==='ngang'){pos=pho?(doc?[-6.6,4.4,-5.5]:[-7.2,4.2,-4.5]):(doc?[-18,4.2,4]:[-15,3.6,3]);look=pho?[midX*.7,3.2,7]:[midX*.6,3.4,2.5]}
   else if(goc==='cao'){pos=pho?(doc?[-7.5,18,24]:[-7.8,15,18]):(doc?[-12,17,22]:[-12.5,14.5,17]);look=[midX*.6,1.5,-3]}
   else if(goc==='thap'){pos=doc?[4.9,1.5,-17]:[5.4,1.15,-12];look=[midX*.7,3.8,5]}
   else{pos=doc?[7.5,9.5,30]:[10.5,9.2,26];look=[midX*.65,2.2,-6]} // sau lưng quái

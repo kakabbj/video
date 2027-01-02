@@ -256,8 +256,10 @@ def tao_tieng_duoi(tong, bat_dau, hanh_dong, tam, quai='bachtuoc'):
         i0 = int(t0 * sr); i1 = min(n, i0 + int(dai * sr))
         for i in range(i0, i1):
             a[i] += fn((i - i0) / sr) * vol
-    # buoc chan/xuc tu quai theo nhip chay 5.2 rad/s, chat tieng theo loai quai
-    tb = 0.3
+    # buoc chan/xuc tu quai theo nhip chay hinh (NHIP_QUAI duoi.js), tieng cham dung khung chan dap
+    NHIP = {'bachtuoc': 8.2, 'xanh': 9.74, 'robot': 9.74, 'khunglong': 10.7,
+            'kaiju': 9.0, 'ranbien': 7.0, 'xuctu': 8.2}.get(quai, 9.74)
+    tb = math.pi / NHIP
     while tb < tong:
         if quai in ('bachtuoc', 'xuctu'):  # xuc tu dap uot + bong bong
             them(tb, 0.34, lambda t: (math.sin(2*math.pi*(58-30*t)*t) * 0.42
@@ -270,7 +272,7 @@ def tao_tieng_duoi(tong, bat_dau, hanh_dong, tam, quai='bachtuoc'):
                  + math.sin(2*math.pi*887*t) * math.exp(-t*34) * 0.1) * math.exp(-t*10))
         else:  # chan thit tram
             them(tb, 0.28, lambda t: math.sin(2*math.pi*40*t) * math.exp(-t*11) * 0.5)
-        tb += math.pi / 5.2
+        tb += math.pi / NHIP
     GAM = {  # (tan so dau, tan so cuoi, hai bac, nhieu) theo tung quai
         'bachtuoc': (72, 38, 0.10, 0.20), 'xuctu': (78, 42, 0.10, 0.18),
         'xanh': (95, 50, 0.20, 0.10), 'kaiju': (62, 32, 0.14, 0.12),
@@ -382,6 +384,19 @@ def tao_tieng_duoi(tong, bat_dau, hanh_dong, tam, quai='bachtuoc'):
                     math.sin(2*math.pi*(880+440*k)*t) * math.sin(math.pi*min(1, t/0.22)) * 0.1)
         elif act == 'thoat':
             them(t0 + dai_canh*0.55, 0.4, lambda t: math.sin(2*math.pi*440*t) * 0.14 * min(1, t*30) * min(1, (0.4-t)*20))
+    # hanh dong nho xen ke moi 2.4s (chop hut whoosh / gam nho / nhay vo dap dat)
+    seg = 0
+    while seg * 2.4 < tong:
+        loai = (seg * 7) % 6
+        if loai == 0:
+            whoosh(seg * 2.4 + 0.55, 0.75, 0.17)
+        elif loai == 1:
+            them(seg * 2.4 + 0.45, 0.95, lambda t: gam_fn(t, 0.95) * 0.8)
+        elif loai == 2:
+            them(seg * 2.4 + 1.2, 0.55, lambda t: (
+                math.sin(2*math.pi*46*t) * math.exp(-t*8) * 0.7
+                + rnd.uniform(-1, 1) * math.exp(-t*15) * 0.35))
+        seg += 1
     peak = max(0.001, max(abs(x) for x in a))
     he = 0.92 / peak if peak > 0.92 else 1.0
     ra = tam / "sfx_duoi.wav"
