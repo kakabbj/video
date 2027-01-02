@@ -105,6 +105,7 @@ const BANG_HD=[
  [/tập thể dục|chống đẩy|gập bụng|nâng tạ|kéo xà/,{cu:['làm việc']}],
  [/bơi|tập bơi|lặn/,{cu:['làm việc'],hieu:'doi_nuoc'}],
  [/mang hộp|bưng hộp|xách hộp|ôm hộp|cầm hộp/,{cu:['bưng mâm']}],
+ [/trượt patin|trượt ván|leo núi|đá bóng|tung hứng|cưỡi ngựa|chơi đàn|đánh đàn|đánh trống|thổi sáo|lặn xuống/,{cu:['làm việc']}], [/ngắm sao|ngắm kính/,{cu:['đưa tay']}],
 ];
 // câu không nhắc đồ thì GIỮ nguyên đạo cụ đang cầm (không tự biến mất/đổi giữa cảnh);
 // chỉ vứt/rớt/đưa mới ghi do:null rõ ràng trong bảng.
