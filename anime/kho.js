@@ -32,6 +32,28 @@ const HAT={ // hạt bay trước cảnh
  bot:(g,c,t)=>{g.save();for(let i=0;i<44;i++){const R=sr(i+70),r=4+R()*R()*24,y=((R()*2000-t*(60+90*R()))%2000+2000)%2000-40,x=R()*W+Math.sin(t*1.6+i)*16;g.strokeStyle='rgba(215,248,255,.75)';g.lineWidth=2.5;g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.fillStyle='rgba(200,244,255,.14)';g.fill();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(x-r*.35,y-r*.35,r*.2,0,7);g.fill();}g.restore();},
  tia:(g,c,t)=>{g.save();g.globalCompositeOperation='screen';for(let i=0;i<7;i++){const R=sr(i+31),x=-100+i*190+Math.sin(t*.3+i)*30,w=50+R()*110,G=g.createLinearGradient(0,0,0,1500);G.addColorStop(0,'rgba(225,245,255,.24)');G.addColorStop(1,'rgba(225,245,255,0)');g.fillStyle=G;g.beginPath();g.moveTo(x+160,-20);g.lineTo(x+160+w*.6,-20);g.lineTo(x-260+w*2.2,1500);g.lineTo(x-260,1500);g.fill();}g.restore();},
  suong:(g,c,t)=>{g.save();g.filter='blur(26px)';for(let i=0;i<9;i++){const R=sr(i+12);g.fillStyle='rgba(205,220,255,.13)';g.beginPath();g.ellipse(((R()*1500+t*(14+16*R()))%1500)-200,c.hor+40+R()*420,260+R()*200,38+R()*40,0,0,7);g.fill();}g.restore();},
- bui:(g,c,t)=>{g.save();g.globalCompositeOperation='screen';for(let i=0;i<40;i++){const R=sr(i+40);g.globalAlpha=.35*R();g.fillStyle='#ffe2b0';g.beginPath();g.arc(R()*W+Math.sin(t*.5+i)*40,(R()*H-t*14*(1+R())+H)%H,1.5+3*R(),0,7);g.fill();}g.restore();}};
+ bui:(g,c,t)=>{g.save();g.globalCompositeOperation='screen';for(let i=0;i<40;i++){const R=sr(i+40);g.globalAlpha=.35*R();g.fillStyle='#ffe2b0';g.beginPath();g.arc(R()*W+Math.sin(t*.5+i)*40,(R()*H-t*14*(1+R())+H)%H,1.5+3*R(),0,7);g.fill();}g.restore();},
+ mua:(g,c,t)=>{g.save();g.strokeStyle='rgba(195,225,255,.55)';g.lineCap='round';
+  for(let i=0;i<150;i++){const R=sr(i+700),x=R()*W,y=((R()*H+t*(1000+520*R()))%(H+90))-45,l=38+44*R();
+   g.lineWidth=2+2*R();g.beginPath();g.moveTo(x,y);g.lineTo(x-l*.20,y+l);g.stroke();}g.restore();},
+ la:(g,c,t)=>{for(let i=0;i<30;i++){const R=sr(i+210),x=((R()*1500+t*(120+130*R()))%1500)-180,
+   y=((R()*2100+t*(85+75*R()))%2100)-90,r=(7+15*R())*(W/1080),a=t*(1.6+R()*2)+i;
+   g.save();g.translate(x*(W/1080),y*(H/1920));g.rotate(a);g.scale(1,.4+.55*Math.abs(Math.cos(a*1.3)));
+   g.fillStyle=['#e88a3a','#d9762f','#f0b84a','#c85a3a'][i%4];g.beginPath();
+   g.moveTo(-r,0);g.quadraticCurveTo(0,-r*.85,r,0);g.quadraticCurveTo(0,r*.85,-r,0);g.fill();g.restore();}},
+ lua_bay:(g,c,t)=>{g.save();g.globalCompositeOperation='screen';
+  for(let i=0;i<42;i++){const R=sr(i+320),u=((t*(.22+.3*R())+R())%1),
+   x=R()*W+Math.sin(t*1.7+i*2.3)*46,y=H*.92-u*H*.72,r=(2.5+5.5*R())*(W/1080);
+   const G=g.createRadialGradient(x,y,0,x,y,r*3);G.addColorStop(0,`rgba(255,225,160,${.9*(1-u)})`);
+   G.addColorStop(.4,`rgba(255,140,50,${.55*(1-u)})`);G.addColorStop(1,'rgba(255,80,20,0)');
+   g.fillStyle=G;g.beginPath();g.arc(x,y,r*3,0,7);g.fill();}g.restore();},
+ giay_bay:(g,c,t)=>{for(let i=0;i<6;i++){const R=sr(i+430),u=((t*(.16+.14*R())+R())%1),
+   x=((R()*1.15-.05)*W)+Math.sin(t*1.3+i*2.1)*70,y=H*.94-u*H*.80,r=(12+10*R())*(W/1080);
+   g.save();g.translate(x,y);g.rotate(Math.sin(t*2.2+i*1.9)*.85);g.globalAlpha=.66;
+   g.fillStyle=i%3?'#fffdf4':'#ffe9f0';g.fillRect(-r*.75,-r,r*1.5,r*2);
+   g.strokeStyle='#c8b8d8';g.lineWidth=2.4;g.strokeRect(-r*.75,-r,r*1.5,r*2);
+   g.strokeStyle=['#e2483a','#3f8fd0','#4caf6a'][i%3];g.lineWidth=3.4;
+   g.beginPath();g.arc(0,-r*.25,r*.38,0,7);g.stroke();
+   g.beginPath();g.moveTo(-r*.4,r*.55);g.lineTo(r*.4,r*.55);g.stroke();g.restore();}}};
 const NGUOI_THU=(vai,x,z,yaw=0,t=1)=>({d:dien(b=>({...dung(b,1),x,y:0,z,yaw:Math.PI+yaw,dau:[.02,0,.03],ikT:[-.24,.02,.12,-.9,-.4,-.1],ikP:[.24,.02,.12,.9,-.4,-.1],sc:vai==='me'?.95:1}),t),vai,mat:()=>matNguoi('n',{kieu:vai==='me'?'me':undefined,nx:.1})});
 function xemCanh(id,buoi,t=1,nguoi=1){const S=moCanh(id,buoi),g=G0;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;const cam=typeof camGoc==='function'?camGoc(S):{x:0,y:1.35,z:-1,f:1330,hor:930,...(S.cam||{})};veCanh(S,g,cam,nguoi&&S.thu?[NGUOI_THU(...S.thu)].map(n=>({...n,balo:0})):[],t);if(BUOI[S.b].loc==='dem'||S.toi)phuDem(g);else phu(g);return C;}

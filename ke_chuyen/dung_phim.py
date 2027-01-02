@@ -446,6 +446,8 @@ def tieng(ten):
         'tat': lambda: _tat() * .85, 'chuong_cua': lambda: ghep((0, not_(659, 1.1, 3), .4), (.45, not_(523, 1.4, 2.6), .4)),
         'xe_chay': lambda: _xe_chay() * .5, 'mua_roi': lambda: (on(2.6, 900, 9000) * .16 + on(2.6, 200, 900) * .07) * np.sin(np.pi * np.linspace(0, 1, int(2.6 * SR))) ** .7,
         'khoc_nac': lambda: _khoc_nac() * .55, 'vut_rac': lambda: ghep((0, hinh(on(.28, 900, 5200), 1.3), .3), (.3, np.sin(2 * np.pi * 105 * t_(.3)) * np.exp(-15 * t_(.3)), .55), (.34, hinh(on(.2, 300, 1600), 1.4), .25)),
+        'sam': lambda: ghep((0, hinh(on(.14, 1500, 9000), .5), .45), (.05, hinh(on(1.8, 45, 420), 2.2), .55), (.1, np.sin(2 * np.pi * 52 * t_(1.8)) * np.exp(-2.2 * t_(1.8)), .4)),
+        'go_cua': lambda: ghep(*[(k, np.sin(2 * np.pi * 128 * t_(.22)) * np.exp(-24 * t_(.22)) * .8 + hinh(on(.05, 700, 3200)) * .35, .7) for k in (0, .38, .76)]),
         'trong_tran': lambda: _trong_tran() * .8, 'ngua_hi': lambda: _ngua_hi() * .5, 'chuong_chua': lambda: _chuong_chua() * .55,
         'phao_no': lambda: _phao_no() * .9, 'sung_no': lambda: _sung_no() * .8, 'reo_ho': lambda: _dam_dong(2.2, 'o') * 1.1, 'may_bay_qua': lambda: _may_bay_qua() * .55,
         'thuy_tinh_vo': lambda: ghep((0, hinh(on(.07, 2000, 10000), .4), .5), *[(.03 + .05 * k, np.sin(2 * np.pi * (2600 + (k * 811) % 3400) * t_(.35)) * np.exp(-(15 + k) * t_(.35)), .12) for k in range(8)]),

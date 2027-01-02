@@ -564,6 +564,7 @@ def main():
         for b in ban:
             opts = {
                 "may": "phim" if che_do == "phim" else "duoi" if che_do == "duoi" else "xe",
+                "theLoai": str(job.get("the_loai_test") or "")[:40],
                 "kichBan": script if che_do == "phim" else cau,
                 "khoa": job.get("khoa") if isinstance(job.get("khoa"), dict) else None,
                 "canhMacDinh": str(job.get("canh_mac_dinh") or "làng quê, sân nhà, buổi sáng")[:120],

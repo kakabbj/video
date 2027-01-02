@@ -699,6 +699,17 @@ const GESTURES = {
   'arms-crossed': G('stance', 1.8, 'Arms folded, held.', [[0, 'cross'], [1.6, '@']]),
   'scratch-head': G('stance', 1.5, 'A hand to the back of the head.', [[0, 'scratch'], [1.3, '@']]),
   'chin-rub': G('stance', 1.6, 'A hand on the chin.', [[0, 'chinrub'], [1.4, '@']]),
+  // Everyday actions (thb 2027-01-02): the script's verbs, played with both arms where the job needs both.
+  'bend-pick': G('action', 2.0, 'Bends down, picks something up, straightens.', [[0, 'bend'], [0.55, 'bend2'], [1.1, 'bend'], [1.5, 'bend2'], [1.85, '@']]),
+  'sweep-broom': G('action', 3.0, 'Sweeps side to side with both hands.', [[0, 'sweep1'], [0.45, 'sweep2'], [0.9, 'sweep1'], [1.35, 'sweep2'], [1.8, 'sweep1'], [2.25, 'sweep2'], [2.8, '@']]),
+  'wrench-twist': G('action', 2.9, 'Twists a wrench back and forth, working on something low.', [[0, 'wrench1'], [0.4, 'wrench2'], [0.8, 'wrench1'], [1.2, 'wrench2'], [1.6, 'wrench1'], [2.0, 'wrench2'], [2.65, '@']]),
+  'hug-open': G('action', 2.4, 'Both arms open wide for a hug.', [[0, 'hug'], [2.15, '@']]),
+  'push-bike': G('action', 2.7, 'Both hands forward on handlebars, pushing.', [[0, 'push'], [0.9, 'push'], [2.45, '@']]),
+  'carry-two': G('action', 2.4, 'Carries something heavy with both hands.', [[0, 'carry2'], [2.15, '@']]),
+  'beckon': G('action', 1.5, 'Beckons someone over, twice.', [[0, 'beckon1'], [0.32, 'beckon2'], [0.64, 'beckon1'], [0.96, 'beckon2'], [1.3, '@']]),
+  'chest-thump': G('action', 1.3, 'Thumps their own chest, twice: leave it to me.', [[0, 'chest'], [0.34, 'pump2'], [0.62, 'chest'], [1.05, '@']]),
+  'celebrate': G('action', 1.6, 'Both hands thrown up in delight.', [[0, 'celebrate'], [0.5, 'handsup'], [0.85, 'celebrate'], [1.4, '@']]),
+  'wave-both': G('action', 1.6, 'Waves with both hands.', [[0, 'celebrate'], [0.35, 'handsup'], [0.7, 'celebrate'], [1.05, 'handsup'], [1.4, '@']]),
   // Hand at the face. These cover the mouth, so use them between lines, not on one.
   'shh': G('face', 1.3, 'A finger to the lips.', [[0, 'shh'], [1.1, '@']]),
   'facepalm': G('face', 1.6, 'A hand over the face.', [[0, 'facepalm'], [1.4, '@']]),
@@ -711,7 +722,9 @@ const MOMENTS = {
   'fist-bump': { pose: 'bump', reach: 128, hold: 0.4, note: 'They step together and touch fists.' },
   'hand-over': { pose: 'give', reach: 126, hold: 0.8, note: 'They step together, one holding something out and the other taking it. Nothing changes hands in the drawing.' },
 };
-const TWO_HANDED = Object.keys(GESTURES).filter((name) => GESTURES[name].steps.some(([, change]) => bodies[change.pose]?.far));
+// A held thing only disappears when the gesture needs that hand for something else (a clap, a hug);
+// loose-handed two-arm actions (sweeping, twisting a wrench) keep it drawn at the near wrist.
+const TWO_HANDED = Object.keys(GESTURES).filter((name) => GESTURES[name].steps.some(([, change]) => bodies[change.pose]?.far && bodies[change.pose].hand !== 'loose'));
 const cuesByName = (value) => (value === undefined ? [] : [value].flat().map((item) => (typeof item === 'string' ? { name: item } : item ?? {})));
 
 // Check the whole sketch and report every problem at once.
@@ -786,6 +799,8 @@ function check(sketch, specs) {
         for (const key of ['x', 'y']) if (item[key] !== undefined && !(item[key] >= -200 && item[key] <= 1160)) bad(`${tag}things[${i}] (${item.what}): "${key}" must be a number; the picture is 960 wide and 540 tall, and the floor line is near 400`);
         if (item.x === undefined) bad(`${tag}things[${i}] (${item.what}): give "x", where it goes from left (0) to right (960)`);
         if (item.scale !== undefined && !(item.scale >= 0.3 && item.scale <= 3)) bad(`${tag}things[${i}] (${item.what}): "scale" must be between 0.3 and 3`);
+        const ACTS = { dog:['sit','run','bark','jump'], cat:['sit','run','meow','roof'], rooster:['peck','crow','flap'] };
+        if (item.act !== undefined && !(ACTS[item.what] ?? []).includes(item.act)) bad(`${tag}things[${i}] (${item.what}): "act" must be one of: ${(ACTS[item.what] ?? ['(animals only)']).join(', ')}`);
       });
     }
     if (scene.laptops !== undefined) {
@@ -846,6 +861,21 @@ function check(sketch, specs) {
     (Array.isArray(scene.shots) ? scene.shots : []).forEach((shot) => {
       const where = `${tag}shot ${++number}`;
       if (shot.frame && !FRAMES.includes(shot.frame)) bad(`${where}: frame "${shot.frame}" must be one of: ${FRAMES.join(', ')}`);
+      // Comic effects, a punch-in and a slow pan (thb 2027-01-02).
+      if (shot.fx !== undefined) {
+        const KINDS = ['flash','hearts','stars','sweat','question','exclaim','dust','speed','bell','sparkle'];
+        if (!Array.isArray(shot.fx)) bad(`${where}: "fx" must be a list such as [{ "kind": "stars", "who": "zoe", "at": 0.4, "dur": 1.2 }]`);
+        else shot.fx.forEach((fx, i) => {
+          if (!KINDS.includes(fx?.kind)) bad(`${where} fx[${i}]: "kind" must be one of: ${KINDS.join(', ')}`);
+          if (fx?.who !== undefined && !ids.includes(fx.who)) bad(`${where} fx[${i}]: "who" "${fx.who}" is not in the cast (${ids.join(', ')})`);
+          if (fx?.at !== undefined && !(fx.at >= 0)) bad(`${where} fx[${i}]: "at" is seconds into the shot, 0 or more`);
+          if (fx?.dur !== undefined && !(fx.dur > 0 && fx.dur <= 6)) bad(`${where} fx[${i}]: "dur" is seconds, above 0 and at most 6`);
+        });
+      }
+      if (shot.punch !== undefined && !(shot.punch && shot.punch.scale >= 1 && shot.punch.scale <= 1.6 && (shot.punch.at ?? 0) >= 0))
+        bad(`${where}: "punch" looks like { "at": 0.3, "scale": 1.18, "duration": 0.35 } — a quick push-in on the punchline`);
+      if (shot.pan !== undefined && !(shot.pan && Math.abs(shot.pan.dx ?? 0) <= 160 && Math.abs(shot.pan.dy ?? 0) <= 80))
+        bad(`${where}: "pan" looks like { "dx": 42 } — a slow drift across the room, at most 160 units`);
       for (const id of [shot.on ?? []].flat()) who(id, `${where} "on"`);
       if (shot.card !== undefined && (typeof shot.card !== 'string' || !shot.card.trim() || shot.lines?.length)) bad(`${where}: "card" is the words on a title card, and a card shot has no lines`);
       if (shot.card === undefined && !shot.lines?.length && !(shot.hold > 0) && !(shot.acting ?? []).some((item) => REACTIONS[item?.react] || cuesByName(item?.gesture).length || cuesByName(item?.motion).length || item?.walk || item?.enter || item?.exit || item?.moment)) bad(`${where}: a shot with no lines needs "hold" (seconds), or a stock reaction in "acting"`);
@@ -1119,7 +1149,7 @@ function compile(sketch, specs, voiced) {
       if (solo) callCast = Object.fromEntries(ids.map((id) => [id, id === solo ? webcam(id, big) : { ...marks[id], x: -3000 }]));
     }
     cuts.push({ id: cutId, shot: cutId, scene: n, from, to, set, things: part.things, light: part.light, weather: part.weather, staging: kind.toUpperCase(), cast: callCast ?? { ...marks }, ...(call ? { call } : {}), camera: onCall ? [0, 0, W] : camera(kind === 'group' && on.length < 2 ? 'medium' : kind, on.length ? on : ids),
-      backdrop: custom ? part.set : null, beats: beats.sort((a, b) => a.at - b.at), punches: [], move: shot.zoom ? { type: 'zoom', scale: shot.zoom } : null,
+      backdrop: custom ? part.set : null, beats: beats.sort((a, b) => a.at - b.at), punches: shot.punch ? [{ at: shot.punch.at ?? 0, scale: shot.punch.scale, duration: shot.punch.duration ?? 0.35 }] : [], fx: shot.fx ?? [], move: shot.pan ? { type: 'panzoom', scale: shot.zoom ?? 1.03, dx: shot.pan.dx ?? 0, dy: shot.pan.dy ?? 0 } : shot.zoom ? { type: 'zoom', scale: shot.zoom } : null,
       angle: shot.end === 'fade' ? 'ending' : undefined, shoulder: shot.shoulder && typeof shot.shoulder === 'object' ? shot.shoulder : undefined, frame: kind, on, label: shot.label, ...(shot.card ? { card: { text: shot.card, sub: shot.sub ?? '' } } : {}), ...(peak !== null && !shot.lines?.length ? { peak: Math.min(to - 1, peak), played } : {}) });
     for (const text of slices) warnings.push(`${cutId}: ${text}`);
     for (const entry of beats.filter((b) => b.action === 'posture')) {

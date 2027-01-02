@@ -454,8 +454,19 @@ const places = {
       rect(34,286,10,92,'#8a6a4a')+rect(82,286,10,92,'#8a6a4a')+path('#a85a40','M8 292L64 258L120 292L104 300L64 276L24 300Z')+strokes('#6b5a48',3,'M64 278V360')+rect(50,358,28,24,'#b98d5f',3) +
       strokes('#6f9a5f',10,'M922 404Q918 300 884 238M936 404Q948 292 990 226M908 404Q880 318 824 276M950 404Q982 326 1040 292') +
       `<ellipse cx="884" cy="232" rx="62" ry="20" fill="#7fae6d" transform="rotate(-28 884 232)"/><ellipse cx="992" cy="220" rx="66" ry="21" fill="#8fbc79" transform="rotate(24 992 220)"/><ellipse cx="820" cy="272" rx="54" ry="18" fill="#749e63" transform="rotate(-18 820 272)"/>` +
-      [120,790].map(x=>path('#b5764f',`M${x} 386h54l-8 34h-38Z`)+strokes('#6f9a5f',6,`M${x+27} 386Q${x+8} 356 ${x-8} 350M${x+27} 386Q${x+30} 352 ${x+52} 344`)).join(''),
-      front:'' };
+      [120,790].map(x=>path('#b5764f',`M${x} 386h54l-8 34h-38Z`)+strokes('#6f9a5f',6,`M${x+27} 386Q${x+8} 356 ${x-8} 350M${x+27} 386Q${x+30} 352 ${x+52} 344`)).join('') +
+      // mid layer: water jar by the door, conical hat on a post, trellis with vines at the right wall
+      path('#8a6a52','M548 356h62l-8 48h-46Z')+`<ellipse cx="579" cy="356" rx="31" ry="8" fill="#6f9aa8"/>`+path('#e8d9a8','M196 252l44-26 44 26q-44 12-88 0Z')+strokes('#c9b078',3,'M240 228V252') +
+      strokes('#7fae6d',5,'M806 404Q796 330 812 268M842 404Q838 336 856 282')+`<ellipse cx="810" cy="262" rx="34" ry="22" fill="#8fbc79"/><ellipse cx="858" cy="292" rx="30" ry="20" fill="#7fae6d"/>` +
+      // wall decor in the head band, calm colours: framed pictures, a clock, a shelf of jars
+      rect(238,168,84,64,'#b98d5f',4)+rect(246,176,68,48,'#d7e3df')+path('#9bb588','M246 224L272 192L290 210L300 198L314 224Z')+`<circle cx="298" cy="188" r="7" fill="#f1dfa8"/>` +
+      rect(636,168,84,64,'#b98d5f',4)+rect(644,176,68,48,'#e8d9c9')+`<circle cx="678" cy="196" r="15" fill="#d96a8a"/><path stroke="#6f9a5f" stroke-width="4" stroke-linecap="round" d="M678 211v13"/>` +
+      `<circle cx="480" cy="196" r="27" fill="#f6f2e6" stroke="#b98d5f" stroke-width="4"/>`+strokes('#7a6a55',3.4,'M480 196V178M480 196L492 202') +
+      rect(356,258,248,10,'#b98d5f')+[382,448,514].map((x,i)=>path(['#b5764f','#8fb6b5','#c9a876'][i],`M${x} 258h44l-7-32h-30Z`)).join(''),
+      // foreground corners only (below knees): flower pots, a basket, a leaning broom
+      front: path('#b5764f','M-30 486h104l-16 54H-14Z')+`<circle cx="8" cy="474" r="17" fill="#d96a8a"/><circle cx="40" cy="462" r="20" fill="#e8873a"/><circle cx="70" cy="478" r="15" fill="#f4c95a"/>`+strokes('#6f9a5f',6,'M20 486Q14 462 2 452M44 486Q46 458 58 448') +
+        path('#c9a876','M852 492h118l-18 48h-82Z')+strokes('#a98a68',3,'M866 492l10 48M902 492v48M938 492l-10 48')+`<ellipse cx="884" cy="488" rx="24" ry="13" fill="#8fbc79"/><ellipse cx="928" cy="486" rx="22" ry="12" fill="#d96a4a"/>` +
+        strokes('#b89a72',7,'M934 540L884 408')+path('#d9b25a','M866 404h38l12 44h-62Z') };
   },
   village_gate: () => ({ back:
     rect(-600,-400,2200,1500,'#cfe4e8') + `<circle cx="120" cy="52" r="28" fill="#f4df9a"/><ellipse cx="760" cy="48" rx="92" ry="16" fill="#eef4f1"/>` +
@@ -471,8 +482,14 @@ const places = {
     rect(-600,404,2200,800,'#b9c99b') + path('#d9c49a','M330 404H630L850 700H110Z') + path('#cbb586','M438 404H522L590 700H370Z') +
     [430,466,508].map(y=>strokes('#bda678',3,`M${480-(y-404)*1.15} ${y}H${480+(y-404)*1.15}`)).join('') +
     `<ellipse cx="190" cy="398" rx="150" ry="34" fill="#7fae6d"/><ellipse cx="770" cy="398" rx="150" ry="34" fill="#86b574"/>` +
-    strokes('#8a6a4a',9,'M884 404Q872 320 850 270M902 404Q916 318 946 272M866 404Q838 344 806 318')+`<ellipse cx="900" cy="238" rx="118" ry="76" fill="#7fae6d"/><ellipse cx="828" cy="268" rx="76" ry="52" fill="#8fbc79"/>`,
-    front:'' }),
+    strokes('#8a6a4a',9,'M884 404Q872 320 850 270M902 404Q916 318 946 272M866 404Q838 344 806 318')+`<ellipse cx="900" cy="238" rx="118" ry="76" fill="#7fae6d"/><ellipse cx="828" cy="268" rx="76" ry="52" fill="#8fbc79"/>` +
+    // lanterns under the gate roof, a low bamboo fence and a milestone by the road
+    strokes('#7a6a55',3,'M330 166v26M630 166v26')+`<ellipse cx="330" cy="206" rx="17" ry="21" fill="#d96a4a"/><ellipse cx="630" cy="206" rx="17" ry="21" fill="#e8a13a"/>` +
+    [96,140,184,228].map(x=>rect(x,352,10,56,'#a98a68',4)).join('')+rect(84,368,176,8,'#b98d5f') +
+    rect(716,362,34,46,'#c9c2b2',5)+type(733,392,17,'#7a6a55','Km 0',700).replace('<text ','<text text-anchor="middle" '),
+    front: strokes('#6f9a5f',7,'M-16 540Q-4 478 -34 448M22 540Q30 486 6 452M58 540Q74 492 52 458')+`<ellipse cx="14" cy="500" rx="58" ry="30" fill="#7fae6d"/>` +
+      strokes('#6f9a5f',7,'M976 540Q964 482 992 450M938 540Q932 490 954 456')+`<ellipse cx="952" cy="506" rx="54" ry="28" fill="#86b574"/>` +
+      `<ellipse cx="120" cy="522" rx="42" ry="16" fill="#b9b2a2"/><ellipse cx="842" cy="526" rx="36" ry="14" fill="#a9a294"/>` }),
   village_kitchen: () => ({ back:
     rect(-600,-400,2200,1500,'#e8d3ae') + [0,1,2,3].map(i=>rect(-600,18+i*34,2200,10,'#b98d5f')).join('') +
     rect(650,54,190,86,'#a98a68',4)+rect(660,64,170,66,'#cfe4df')+strokes('#8fb6b5',4,'M745 64V130M660 97H830') +
@@ -487,8 +504,13 @@ const places = {
     rect(590,348,330,18,'#a98a68',4)+rect(612,366,18,52,'#8a6a4a')+rect(880,366,18,52,'#8a6a4a')+
     [650,740,830].map(x=>path('#f6f2e6',`M${x} 330h58q-8 22-29 22t-29-22Z`)+`<ellipse cx="${x+29}" cy="330" rx="29" ry="7" fill="#d9e6d2"/>`).join('')+
     path('#c9a876','M448 372h112l-16 42h-80Z')+strokes('#6f9a5f',7,'M470 372Q452 338 430 334M504 372Q504 334 528 324M538 372Q560 342 584 340')+
-    `<circle cx="486" cy="356" r="15" fill="#d96a4a"/><circle cx="522" cy="352" r="14" fill="#e8a13a"/>`,
-    front:'' }),
+    `<circle cx="486" cy="356" r="15" fill="#d96a4a"/><circle cx="522" cy="352" r="14" fill="#e8a13a"/>` +
+    // hanging garlic and chilli strings, a wall calendar, jars on the floor
+    strokes('#8a6a4a',3,'M398 34v120M438 34v104')+[0,1,2,3].map(i=>`<ellipse cx="398" cy="${64+i*26}" rx="13" ry="16" fill="#f1e8d8"/>`).join('')+[0,1,2,3].map(i=>path('#c9433a',`M438 ${58+i*26}q16 6 10 24q-14-4-10-24Z`)).join('') +
+    rect(876,120,64,84,'#f6f2e6',3)+rect(876,120,64,22,'#c9433a')+type(908,172,30,'#3a2f2a','12',700).replace('<text ','<text text-anchor="middle" ') +
+    path('#8a6a52','M282 372h52l-7 36h-38Z')+path('#a98a68','M338 382h42l-6 26h-30Z'),
+    front: [0,1,2].map(i=>rect(-24+i*8,496-i*22,150,17,'#8a6a4a',8)).join('')+`<circle cx="128" cy="478" r="10" fill="#d9c49a"/><circle cx="122" cy="500" r="10" fill="#d9c49a"/>` +
+      path('#77777f','M856 540l14-52h84l14 52Z')+strokes('#5d5d63',7,'M884 488Q912 452 940 488')+strokes('#ffffff',5,'M900 452Q892 434 902 420M926 452Q918 436 928 424') }),
   village_market: () => ({ back:
     rect(-600,-400,2200,1500,'#d7e8e4') + `<ellipse cx="180" cy="46" rx="90" ry="15" fill="#eef4f1"/><ellipse cx="790" cy="40" rx="80" ry="14" fill="#eef4f1"/>` +
     path('#a9c29a','M-600 330Q-100 282 420 316T1600 322V430H-600Z') +
@@ -499,8 +521,12 @@ const places = {
     // stalls with produce below chin height
     [[10,320],[650,320]].map(([x,w])=>rect(x,348,w,18,'#a98a68',4)+rect(x+14,366,w-28,52,'#b98d5f')+
       [0,1,2,3].map(i=>path('#c9a876',`M${x+18+i*(w/4)} 348h${w/4-14}l-8 30h-${w/4-30}Z`)+[0,1,2].map(j=>`<circle cx="${x+42+i*(w/4)+j*24}" cy="${338-(j%2)*8}" r="13" fill="${['#e8873a','#d96a4a','#8fbc79','#f4c95a'][(i+j)%4]}"/>`).join('')).join('')).join('') +
-    path('#b5764f','M420 386h120l-18 38h-84Z')+strokes('#6f9a5f',7,'M452 386Q438 350 414 344M480 386Q480 346 504 336M510 386Q532 354 556 350'),
-    front:'' }),
+    path('#b5764f','M420 386h120l-18 38h-84Z')+strokes('#6f9a5f',7,'M452 386Q438 350 414 344M480 386Q480 346 504 336M510 386Q532 354 556 350') +
+    // stall signs and stacked crates between the stalls, below chin height
+    rect(392,300,176,40,'#7a5238',6)+type(480,327,22,'#f4df9a','RAU QUẢ TƯƠI',700).replace('<text ','<text text-anchor="middle" ') +
+    rect(352,356,64,48,'#b98d5f',3)+rect(544,356,64,48,'#a98a68',3)+strokes('#8a6a4a',3,'M352 380h64M544 380h64'),
+    front: path('#c9a876','M-36 494h128l-20 46H-16Z')+`<circle cx="6" cy="486" r="19" fill="#e8873a"/><circle cx="44" cy="478" r="21" fill="#d96a4a"/><circle cx="78" cy="488" r="17" fill="#f4c95a"/>` +
+      strokes('#8a6a4a',6,'M912 540V452')+`<ellipse cx="912" cy="444" rx="52" ry="11" fill="#c9a876"/><ellipse cx="912" cy="442" rx="40" ry="8" fill="#e8a13a"/>`+strokes('#8a6a4a',4,'M866 452L912 500L958 452') }),
   village_dike: () => ({ back:
     rect(-600,-400,2200,1500,'#cfe4e8') + `<circle cx="842" cy="56" r="30" fill="#f4df9a"/><ellipse cx="170" cy="52" rx="92" ry="16" fill="#eef4f1"/><ellipse cx="620" cy="38" rx="74" ry="13" fill="#eef4f1"/>` +
     path('#9fbfb0','M-600 300L-260 190L40 286L330 176L650 292L940 196L1600 306V430H-600Z') +
@@ -514,8 +540,62 @@ const places = {
     rect(-600,500,2200,300,'#9fbf8f')+path('#d9c49a','M250 700L420 420H560L760 700Z') +
     // banyan at left edge + buffalo silhouette far right
     strokes('#8a6a4a',10,'M54 470Q44 360 18 300M78 470Q92 362 126 306M34 470Q8 392 -24 356')+`<ellipse cx="58" cy="268" rx="128" ry="82" fill="#7fae6d"/><ellipse cx="-12" cy="300" rx="82" ry="56" fill="#8fbc79"/><ellipse cx="132" cy="298" rx="78" ry="54" fill="#749e63"/>`+
-    `<ellipse cx="830" cy="438" rx="58" ry="30" fill="#6b5a52"/><circle cx="888" cy="424" r="20" fill="#6b5a52"/><path fill="none" stroke="#e8dcc8" stroke-width="5" stroke-linecap="round" d="M876 410Q862 392 846 394M900 410Q914 392 930 394"/>`+[796,826,856].map(x=>rect(x,456,10,34,'#5d4d46')).join(''),
-    front:'' }),
+    `<ellipse cx="830" cy="438" rx="58" ry="30" fill="#6b5a52"/><circle cx="888" cy="424" r="20" fill="#6b5a52"/><path fill="none" stroke="#e8dcc8" stroke-width="5" stroke-linecap="round" d="M876 410Q862 392 846 394M900 410Q914 392 930 394"/>`+[796,826,856].map(x=>rect(x,456,10,34,'#5d4d46')).join('') +
+    // egrets far off, a watch hut on stilts, fence posts along the dike
+    strokes('#f6f2e6',4,'M300 150q14-12 28 0q14-12 28 0M420 118q11-10 22 0q11-10 22 0M640 142q12-11 24 0q12-11 24 0') +
+    rect(120,318,86,54,'#c9a876')+path('#9a5138','M104 322L163 282L222 322L204 330L163 300L122 330Z')+rect(132,372,10,44,'#8a6a4a')+rect(184,372,10,44,'#8a6a4a') +
+    [250,330,640,720].map(x=>rect(x,428,9,44,'#8a6a4a',4)).join(''),
+    front: strokes('#8fbc79',8,'M-10 540Q2 462 -30 420M30 540Q42 470 14 428M70 540Q88 478 62 440')+`<ellipse cx="-24" cy="414" rx="13" ry="30" fill="#e8d9a8"/><ellipse cx="16" cy="422" rx="12" ry="27" fill="#e8d9a8"/>` +
+      strokes('#8fbc79',8,'M970 540Q958 466 990 426M930 540Q920 474 946 434')+`<ellipse cx="988" cy="420" rx="13" ry="29" fill="#e8d9a8"/>` +
+      path('#c9a876','M806 500h104l-16 40h-72Z')+strokes('#a98a68',3,'M828 500l8 40M858 500v40M888 500l-8 40') }),
+  village_repair: () => ({ back:
+    rect(-600,-400,2200,1500,'#d7e4e0') + `<ellipse cx="170" cy="44" rx="88" ry="15" fill="#eef4f1"/><circle cx="856" cy="50" r="27" fill="#f4df9a"/>` +
+    path('#a9c29a','M-600 330Q-100 284 420 316T1600 322V430H-600Z') +
+    // open-front repair shop: corrugated roof, big sign, price board, tool wall
+    rect(96,150,768,254,'#ead9b8') + path('#8a7a66','M64 158L480 66L896 158L852 176L480 96L108 176Z') +
+    [0,1,2,3,4,5,6,7,8,9].map(i=>strokes('#6f6152',3,`M${150+i*74} ${140-i*2}L${190+i*62} 108`)).join('') +
+    rect(300,108,360,52,'#c9433a',8)+type(480,144,34,'#f6f2e6','SỬA XE RÍCH',700).replace('<text ','<text text-anchor="middle" ') +
+    rect(128,186,150,118,'#5d5248',5)+type(203,214,19,'#f4df9a','BẢNG GIÁ',700).replace('<text ','<text text-anchor="middle" ')+
+    strokes('#e8dcc8',4,'M146 238h86M146 262h64M146 286h96') +
+    rect(690,182,148,96,'#c2a57b',4,' stroke="#a98c62" stroke-width="1.8"') +
+    strokes('#6f757c',6,'M716 200v52M748 200v38M788 202l24 44M812 202l-24 44')+`<circle cx="716" cy="196" r="8" fill="none" stroke="#6f757c" stroke-width="4"/>` +
+    // tyre stack and oil drums at the edges, a motorbike waiting at the right
+    [0,1,2].map(i=>`<ellipse cx="150" cy="${392-i*34}" rx="52" ry="19" fill="#3a3d44"/><ellipse cx="150" cy="${392-i*34}" rx="24" ry="9" fill="#8c9197"/>`).join('') +
+    rect(238,344,46,62,'#3f6fa3',6)+rect(238,362,46,8,'#2f557f')+rect(292,356,40,50,'#c9744a',6) +
+    rect(-600,404,2200,800,'#c9c2b2')+[440,478,520].map(y=>rect(-600,y,2200,3,'#b3aa98')).join('') +
+    `<ellipse cx="600" cy="470" rx="96" ry="17" fill="#8f897c" opacity=".55"/><ellipse cx="330" cy="500" rx="70" ry="13" fill="#8f897c" opacity=".45"/>` +
+    // workbench with a toolbox and parts, plastic stools, a teapot tray
+    rect(404,196,152,104,'#f1e3c6',4)+`<circle cx="480" cy="232" r="24" fill="#e0a05a"/>`+strokes('#8a7a66',5,'M432 272h96M448 288h64') +
+    rect(356,352,248,16,'#a98a68',4)+rect(372,368,16,48,'#8a6a4a')+rect(572,368,16,48,'#8a6a4a') +
+    rect(396,318,86,34,'#c9433a',5)+strokes('#8a2f28',5,'M420 318Q439 298 458 318')+`<circle cx="528" cy="338" r="17" fill="none" stroke="#6f757c" stroke-width="6"/><circle cx="566" cy="342" r="12" fill="none" stroke="#8c9197" stroke-width="5"/>` +
+    [660,716].map(x=>path('#3f8f8a',`M${x} 404h52l-8-34h-36Z`)).join('') +
+    path('#77777f','M806 404l10-34h56l10 34Z')+strokes('#5d5d63',5,'M828 370Q844 348 860 370'),
+    front: `<ellipse cx="66" cy="512" rx="74" ry="34" fill="#3a3d44"/><ellipse cx="66" cy="512" rx="36" ry="17" fill="#8c9197"/>` +
+      path('#c9a876','M838 496h122l-18 44h-86Z')+strokes('#6f757c',6,'M872 496l14-30M906 496l-6-34M938 496l-20-28') }),
+  village_pet_yard: () => ({ back:
+    rect(-600,-400,2200,1500,'#cfe4e8') + `<circle cx="830" cy="52" r="29" fill="#f4df9a"/><ellipse cx="170" cy="50" rx="90" ry="16" fill="#eef4f1"/><ellipse cx="560" cy="36" rx="66" ry="13" fill="#eef4f1"/>` +
+    path('#a9c29a','M-600 306Q-240 244 90 292T1600 300V420H-600Z') +
+    // house with a low tiled eave the cat can sit on, door and windows below the eave line
+    rect(150,150,660,254,'#ead9b8') + path('#a85a40','M104 164L480 62L856 164L806 182L480 96L154 182Z') +
+    [0,1,2,3,4,5,6,7,8,9].map(i=>strokes('#8a4a38',2,`M${196+i*62} 118Q${224+i*62} 140 ${196+i*62} 166`)).join('') +
+    rect(174,182,612,12,'#c9a876')+[220,360,600,740].map(x=>rect(x,194,17,210,'#b98d5f')).join('') +
+    rect(434,292,92,112,'#7a5238',4)+rect(448,306,64,98,'#8d6547',3)+`<circle cx="502" cy="358" r="5" fill="#e8c87a"/>` +
+    rect(252,300,84,68,'#8fb6b5',4)+rect(260,308,68,52,'#cfe4df')+rect(292,308,5,52,'#8fb6b5') +
+    rect(624,300,84,68,'#8fb6b5',4)+rect(632,308,68,52,'#cfe4df')+rect(664,308,5,52,'#8fb6b5') +
+    strokes('#7a6a55',3,'M120 118Q480 168 840 114')+[230,380,560,700].map((x,i)=>path(['#d98a7a','#8fb6c9','#e8cf8a','#9fbf8f'][i],`M${x} ${134+(i%2)*8}h50v40q-25 9-50 0Z`)).join('') +
+    rect(-600,404,2200,800,'#c99a7d')+[436,470,508].map(y=>rect(-600,y,2200,3,'#b98a72')).join('') +
+    // dog house left, bamboo fence right, guava tree, water jar, feeding bowls
+    path('#a85a40','M6 340L84 288L162 340L146 350L84 310L22 350Z')+rect(24,340,120,66,'#c9a876')+path('#5d4632','M58 406v-40q26-22 52 0v40Z')+type(84,332,16,'#7a5238','MỰC',700).replace('<text ','<text text-anchor="middle" ') +
+    [816,852,888,924].map(x=>rect(x,318,12,92,'#a98a68',5)).join('')+rect(806,340,140,9,'#b98d5f')+rect(806,378,140,9,'#b98d5f') +
+    strokes('#8a6a4a',11,'M884 410Q874 318 838 262M900 410Q916 322 950 272')+`<ellipse cx="894" cy="232" rx="104" ry="68" fill="#7fae6d"/><ellipse cx="822" cy="262" rx="66" ry="44" fill="#8fbc79"/>`+
+    `<circle cx="856" cy="250" r="11" fill="#a9cf8f"/><circle cx="922" cy="226" r="12" fill="#a9cf8f"/><circle cx="892" cy="282" r="10" fill="#93bf7d"/>` +
+    path('#8a6a52','M548 360h58l-8 46h-42Z')+`<ellipse cx="577" cy="360" rx="29" ry="7" fill="#6f9aa8"/>` +
+    [300,368].map(x=>path('#b5764f',`M${x} 392h52q-6 16-26 16t-26-16Z`)).join('') +
+    rect(258,206,76,58,'#b98d5f',4)+rect(266,214,60,42,'#d7e3df')+path('#9bb588','M266 256L288 228L304 244L326 256Z') +
+    rect(626,206,76,58,'#b98d5f',4)+rect(634,214,60,42,'#e8d9c9')+`<circle cx="664" cy="232" r="13" fill="#e8873a"/><path stroke="#6f9a5f" stroke-width="4" stroke-linecap="round" d="M664 245v11"/>` +
+    `<circle cx="480" cy="230" r="24" fill="#f6f2e6" stroke="#b98d5f" stroke-width="4"/>`+strokes('#7a6a55',3.2,'M480 230V214M480 230L490 236'),
+    front: path('#b5764f','M-32 488h106l-16 52H-16Z')+`<circle cx="6" cy="476" r="17" fill="#e8799a"/><circle cx="40" cy="464" r="20" fill="#f4c95a"/><circle cx="70" cy="480" r="15" fill="#d96a8a"/>`+strokes('#6f9a5f',6,'M18 488Q12 464 0 454M44 488Q46 460 58 450') +
+      `<ellipse cx="918" cy="508" rx="66" ry="30" fill="#7fae6d"/><circle cx="892" cy="492" r="13" fill="#d96a8a"/><circle cx="940" cy="498" r="12" fill="#f4c95a"/>` }),
 };
 
 // ---- Things: furniture and objects that can be placed in any room (2026-11-26) ---------------------------
@@ -568,8 +648,90 @@ export const things = {
   cone:{ front:true, note:'A traffic cone', draw:() => rect(-38, -8, 76, 12, '#d9644a', 3)+path('#e8743c', 'M-26 -8L-7 -100H7L26 -8Z', edged(1, '#b85528'))+path('#f6f2e6', 'M-18.6 -44H18.6L14 -66H-14Z') },
   campfire:{ front:true, note:'A campfire', draw:() => strokes('#7a5c40', 16, 'M-56 0L44 -22M56 0L-44 -22')+path('#f0a030', 'M0 -150Q54 -90 34 -44Q20 -14 0 -14Q-20 -14 -34 -44Q-54 -90 0 -150Z')+path('#f6e39a', 'M0 -96Q26 -64 14 -38Q8 -22 0 -22Q-8 -22 -14 -38Q-26 -64 0 -96Z') },
   suitcases:{ front:true, note:'Two suitcases', draw:() => rect(-80, -140, 84, 140, '#3f8f8a', 10, edged(1, '#2c6b67'))+strokes('#2c6b67', 3, 'M-58 -140V0M-18 -140V0')+strokes('#4b4f57', 6, 'M-56 -140V-168H-20V-140')+rect(16, -92, 78, 92, '#c9744a', 9, edged(1, '#a35a36'))+strokes('#4b4f57', 5, 'M40 -92V-110H70V-92') },
-  dog:{ front:true, note:'A sitting dog', draw:() => path('#c9a37a', 'M-30 0Q-44 -60 -16 -84Q14 -92 26 -60Q36 -30 30 0Z', edged(1, '#a3825c'))+strokes('#c9a37a', 12, 'M30 -10Q56 -14 60 -40')+`<ellipse cx="-2" cy="-112" rx="34" ry="30" fill="#c9a37a" stroke="#a3825c" stroke-width="1.8"/>`+path('#8a6a4a', 'M-32 -128Q-50 -110 -40 -84Q-26 -100 -24 -124ZM28 -128Q46 -110 36 -84Q22 -100 20 -124Z')+`<ellipse cx="-2" cy="-100" rx="14" ry="10" fill="#efe2cc"/><ellipse cx="-2" cy="-106" rx="5" ry="3.6" fill="#3a2f2a"/><circle cx="-14" cy="-118" r="3.4" fill="#2b2024"/><circle cx="10" cy="-118" r="3.4" fill="#2b2024"/>`+strokes('#6b3324', 2, 'M-8 -96Q-2 -91 4 -96')+rect(-24, -8, 20, 12, '#c9a37a', 6, edged(1, '#a3825c'))+rect(4, -8, 20, 12, '#c9a37a', 6, edged(1, '#a3825c')) },
-  cat:{ front:true, note:'A sitting cat', draw:() => strokes('#8c8f96', 9, 'M22 -6Q52 -8 50 -44')+path('#8c8f96', 'M-22 0Q-32 -44 -10 -62Q14 -66 22 -42Q28 -20 22 0Z', edged(1, '#6f727a'))+path('#8c8f96', 'M-24 -92L-20 -116L-6 -100ZM20 -92L16 -116L2 -100Z', edged(1, '#6f727a'))+`<ellipse cx="-2" cy="-82" rx="25" ry="21" fill="#8c8f96" stroke="#6f727a" stroke-width="1.8"/><circle cx="-11" cy="-85" r="3" fill="#2b2024"/><circle cx="7" cy="-85" r="3" fill="#2b2024"/>`+path('#e8a0a8', 'M-5 -78H1L-2 -74Z')+strokes('#6f727a', 1.4, 'M-26 -78H-12M-26 -72L-12 -75M22 -78H8M22 -72L8 -75') },
+  // Animals that act (thb 2027-01-02): draw(clock, act) — the clock makes legs, tails and
+  // heads move; act is what the script's TIẾNG line asks for. They never speak human words:
+  // a bark is arcs and "Gâu!", a meow "Meo", a crow "Ò ó o!".
+  dog:{ front:true, note:'A dog that sits, runs, jumps or barks', draw:(t = 0, act = 'sit', flip = false) => {
+    const run = act === 'run', bark = act === 'bark' && (t % 2.6) < 1.7, jump = act === 'jump';
+    const bob = run ? Math.abs(Math.sin(t * 9)) * -7 : jump ? -Math.abs(Math.sin(t * 3.4)) * 52 : Math.sin(t * 2.2) * 1.6;
+    const sway = run ? Math.sin(t * 4.5) * 26 : 0, wag = Math.sin(t * (bark || run ? 14 : 6)) * 16;
+    const leg = (x, ph) => { const sw = run ? Math.sin(t * 9 + ph) * 20 : jump ? 14 : 0, lift = run ? Math.max(0, Math.sin(t * 9 + ph + 1.2)) * 12 : jump ? 16 : 0;
+      return strokes('#b98d5f', 11, `M${x} -34L${x + sw} ${-4 - lift}`); };
+    const headUp = bark ? -14 + Math.sin(t * 7) * 4 : run ? -4 : 0;
+    const mouth = bark && Math.sin(t * 7) > -0.2;
+    return `<ellipse cx="${sway}" cy="2" rx="52" ry="8" fill="#000" opacity=".14"/>` +
+      `<g transform="translate(${sway} ${bob})">` +
+      strokes('#c9a37a', 10, `M-46 -52Q-72 ${-66 + wag * .4} -78 ${-92 + wag}`) +
+      leg(-34, 0) + leg(-22, Math.PI) + leg(30, Math.PI) + leg(42, 0) +
+      `<ellipse cx="0" cy="-50" rx="50" ry="27" fill="#c9a37a" stroke="#a3825c" stroke-width="1.8"/><ellipse cx="4" cy="-42" rx="32" ry="17" fill="#e8d3ae"/>` +
+      `<g transform="translate(50 ${-82 + headUp})">` +
+      path('#8a6a4a', `M-16 -22Q-34 ${-6 + wag * .3} -26 20Q-12 2 -10 -18Z`) +
+      `<ellipse rx="27" ry="24" fill="#c9a37a" stroke="#a3825c" stroke-width="1.8"/>` +
+      `<ellipse cx="20" cy="7" rx="15" ry="${mouth ? 11 : 9}" fill="#efe2cc"/><ellipse cx="31" cy="2" rx="5.5" ry="4.4" fill="#3a2f2a"/>` +
+      (mouth ? `<ellipse cx="18" cy="13" rx="9" ry="6" fill="#8a4a42"/><ellipse cx="20" cy="16" rx="6" ry="3.4" fill="#e8799a"/>` : strokes('#6b3324', 2, 'M12 12Q20 16 27 11')) +
+      `<circle cx="4" cy="-7" r="3.6" fill="#2b2024"/><circle cx="5.4" cy="-8.4" r="1.2" fill="#fff"/>` +
+      path('#c9433a', 'M-20 16h30l-4 10h-24Z') + `</g>` +
+      (bark ? strokes('#c9433a', 4, `M96 ${-108 + headUp}q16 12 0 26M110 ${-118 + headUp}q24 20 0 44`) +
+        `<g transform="translate(88 ${-142 + headUp}) scale(${flip ? -1 : 1} 1)"><rect x="-30" y="-19" width="66" height="34" rx="15" fill="#ffffff" stroke="#d9cfc0" stroke-width="1.8"/>` +
+        type(3, 6, 21, '#8a3d2b', 'Gâu!', 700).replace('<text ', '<text text-anchor="middle" ') + `</g>` : '') +
+      (run ? strokes('#c9bda6', 5, `M-86 -18h-34M-80 -38h-26M-88 -58h-30`) : '') +
+      `</g>`; } },
+  cat:{ front:true, note:'A cat that sits, runs, meows or perches on a roof', draw:(t = 0, act = 'sit', flip = false) => {
+    const run = act === 'run', meow = act === 'meow' && (t % 3) < 1.9, roof = act === 'roof';
+    const bob = run ? Math.abs(Math.sin(t * 11)) * -6 : 0, sway = run ? Math.sin(t * 5) * 22 : 0;
+    const tail = Math.sin(t * (meow ? 7 : 2.6)) * (roof ? 26 : 13);
+    const leg = (x, ph) => { const sw = run ? Math.sin(t * 11 + ph) * 16 : 0, lift = run ? Math.max(0, Math.sin(t * 11 + ph + 1.2)) * 10 : 0;
+      return strokes('#7d8089', 8, `M${x} -26L${x + sw} ${-3 - lift}`); };
+    const mouth = meow && Math.sin(t * 5.5) > -0.1;
+    const lick = roof && (t % 4) > 2.6;
+    return `<ellipse cx="${sway}" cy="2" rx="38" ry="6" fill="#000" opacity=".13"/>` +
+      `<g transform="translate(${sway} ${bob})">` +
+      (roof ? strokes('#8c8f96', 8, `M-24 -30Q-44 6 ${-38 + tail} 44`) : strokes('#8c8f96', 8, `M-36 -40Q-58 ${-52 + tail * .4} -54 ${-84 + tail}`)) +
+      leg(-24, 0) + leg(-14, Math.PI) + leg(20, Math.PI) + leg(30, 0) +
+      `<ellipse cx="0" cy="-40" rx="40" ry="23" fill="#8c8f96" stroke="#6f727a" stroke-width="1.8"/>` +
+      strokes('#6f727a', 4, 'M-18 -58q4 12 0 24M2 -62q4 13 0 26') +
+      (lick ? strokes('#8c8f96', 8, 'M30 -44Q48 -66 40 -84') : '') +
+      `<g transform="translate(38 ${-68 + (meow ? Math.sin(t * 5.5) * 3 - 4 : 0)})">` +
+      path('#8c8f96', 'M-18 -14L-15 -34L-3 -20ZM14 -14L11 -34L-1 -20Z', edged(1, '#6f727a')) +
+      path('#e8a0a8', 'M-14 -19L-13 -29L-7 -21ZM10 -19L9 -29L3 -21Z') +
+      `<ellipse rx="21" ry="18" fill="#8c8f96" stroke="#6f727a" stroke-width="1.8"/>` +
+      `<circle cx="2" cy="-3" r="3" fill="#2b2024"/><circle cx="15" cy="-3" r="2.6" fill="#2b2024"/>` +
+      path('#e8a0a8', 'M14 3h7l-3.5 4.4Z') +
+      (mouth ? `<ellipse cx="15" cy="11" rx="6" ry="4.6" fill="#8a4a42"/>` : strokes('#5d6068', 1.8, 'M10 9q4 3 8 0')) +
+      strokes('#6f727a', 1.4, 'M22 2h16M22 7l15 3') + `</g>` +
+      (meow ? `<g transform="translate(72 -112) scale(${flip ? -1 : 1} 1)"><rect x="-28" y="-18" width="60" height="32" rx="14" fill="#ffffff" stroke="#d9cfc0" stroke-width="1.8"/>` +
+        type(2, 5, 19, '#5d6068', 'Meo!', 700).replace('<text ', '<text text-anchor="middle" ') + `</g>` : '') +
+      (run ? strokes('#c9bda6', 4, 'M-62 -14h-26M-58 -32h-20') : '') +
+      `</g>`; } },
+  rooster:{ front:true, note:'A rooster that pecks, crows or flaps', draw:(t = 0, act = 'peck', flip = false) => {
+    const crow = act === 'crow' && (t % 3.4) < 2.1, flap = act === 'flap';
+    const peck = act === 'peck' ? Math.max(0, Math.sin(t * 3.2)) ** 3 : 0;
+    const hop = flap ? -Math.abs(Math.sin(t * 6)) * 26 : 0;
+    const wing = flap ? Math.sin(t * 18) * 34 : Math.sin(t * 2) * 3;
+    const headY = crow ? -104 + Math.sin(t * 6) * 3 : -88 + peck * 44, headX = 30 + peck * 16;
+    return `<ellipse cx="0" cy="2" rx="36" ry="6" fill="#000" opacity=".13"/><g transform="translate(0 ${hop})">` +
+      strokes('#d9a441', 5, 'M-8 -30L-10 -2M12 -30L14 -2') + strokes('#d9a441', 3.4, 'M-18 -2h16M6 -2h16') +
+      path('#2f6f6a', 'M-34 -62Q-66 -96 -58 -128Q-40 -104 -30 -84Q-48 -118 -34 -140Q-22 -108 -16 -86Q-24 -116 -8 -132Q-6 -100 -8 -78Z') +
+      `<ellipse cx="0" cy="-56" rx="40" ry="29" fill="#c9574a" stroke="#a3443a" stroke-width="1.8"/>` +
+      `<g transform="rotate(${wing} -4 -62)"><ellipse cx="-4" cy="-54" rx="27" ry="17" fill="#e8873a" stroke="#c96a2e" stroke-width="1.6"/></g>` +
+      strokes('#c9574a', 13, `M26 -70Q${headX} ${-84 + peck * 30} ${headX} ${headY + 8}`) +
+      `<g transform="translate(${headX} ${headY})">` +
+      `<circle r="16" fill="#c9574a" stroke="#a3443a" stroke-width="1.6"/>` +
+      `<circle cx="-8" cy="-16" r="7" fill="#c9433a"/><circle cx="1" cy="-20" r="8" fill="#c9433a"/><circle cx="10" cy="-16" r="6.4" fill="#c9433a"/>` +
+      path('#e8a13a', crow ? 'M13 -4L34 -10L15 3ZM13 4L30 10L13 10Z' : 'M13 -3L32 2L13 8Z') +
+      `<ellipse cx="4" cy="15" rx="6" ry="9" fill="#c9433a"/><circle cx="4" cy="-4" r="3" fill="#2b2024"/>` + `</g>` +
+      (crow ? strokes('#e8a13a', 4, 'M76 -122q15 11 0 24M90 -132q22 18 0 42') +
+        `<g transform="translate(84 -158) scale(${flip ? -1 : 1} 1)"><rect x="-40" y="-19" width="84" height="34" rx="15" fill="#ffffff" stroke="#d9cfc0" stroke-width="1.8"/>` +
+        type(2, 6, 20, '#a3443a', 'Ò ó o!', 700).replace('<text ', '<text text-anchor="middle" ') + `</g>` : '') +
+      `</g>`; } },
+  motorbike:{ note:'A motorbike on its stand, waiting to be repaired', draw:() =>
+    `<ellipse cx="0" cy="2" rx="104" ry="9" fill="#000" opacity=".14"/>` +
+    [-72, 76].map(x => `<circle cx="${x}" cy="-34" r="33" fill="none" stroke="#3a3d44" stroke-width="9"/><circle cx="${x}" cy="-34" r="6" fill="#8c9197"/>` +
+      strokes('#8c9197', 3, `M${x} -34L${x - 24} -52M${x} -34L${x + 24} -52M${x} -34V-64`)).join('') +
+    path('#c9433a', 'M-72 -34Q-84 -84 -40 -92L26 -96Q58 -94 76 -34L52 -34Q44 -70 8 -72L-34 -70Q-56 -68 -52 -34Z', edged(1, '#a3443a')) +
+    rect(-58, -112, 92, 17, '#3a2f2a', 8) + path('#8a2f28', 'M34 -96Q66 -118 84 -96L76 -34H52Q56 -78 34 -96Z') +
+    strokes('#6f757c', 7, 'M76 -34L62 -112M62 -112Q44 -126 30 -118') + `<circle cx="70" cy="-96" r="11" fill="#f6e9b0" stroke="#8c9197" stroke-width="2.4"/>` +
+    strokes('#6f757c', 6, 'M-6 -34L-24 0') + rect(-30, -58, 44, 26, '#8c9197', 5) },
   // Future things, added 2026-11-27. Same origins as above. Things that float are drawn above a faint shadow on the floor.
   holoboard:{ at:56, note:'A floating see-through screen sign', draw:() => rect(-90, -36, 180, 72, '#c4e2e5', 12, ' fill-opacity=".75" stroke="#97c9ce" stroke-width="1.8"')+strokes('#6fa4aa', 4, 'M-66 -12H30M-66 6H0M-66 22H40') },
   drone:{ at:84, note:'A hovering delivery drone with a parcel', draw:() => strokes('#8c9197', 4, 'M-28 -6L-54 -16M28 -6L54 -16')+[-54, 54].map(x => `<ellipse cx="${x}" cy="-20" rx="24" ry="4" fill="#c3cbd0" opacity=".85"/>`).join('')+
@@ -589,13 +751,14 @@ export const things = {
   holotable:{ front:true, note:'A low table showing a hologram', draw:() => rect(-8, -60, 16, 62, '#9aa6b0')+`<ellipse cy="2" rx="50" ry="7" fill="#9aa6b0"/><ellipse cy="-62" rx="110" ry="14" fill="#d8dde0" stroke="#b3bbc0" stroke-width="1.8"/>`+
     path(GLOW, 'M-40 -66L-18 -168H18L40 -66Z', ' opacity=".22"')+`<circle cy="-190" r="26" fill="none" stroke="${GLOW}" stroke-width="3"/><ellipse cy="-190" rx="26" ry="9" fill="none" stroke="${GLOW}" stroke-width="2"/><path stroke="${GLOW}" stroke-width="2" d="M0 -216V-164"/>` },
 };
-// A scene's things as two layers. Each entry is { what, x, y, scale, flip, front }; only `what` and `x` are needed.
-export function dress(list = []) {
+// A scene's things as two layers. Each entry is { what, x, y, scale, flip, front, act }; only `what` and `x` are needed.
+// `clock` (seconds) animates the animals; `act` is what an animal is doing (sit/run/bark/jump, sit/run/meow/roof, peck/crow/flap).
+export function dress(list = [], clock = 0) {
   let back = '', front = '';
   for (const item of list) {
     const thing = things[item?.what]; if (!thing) continue;
     const inFront = item.front ?? Boolean(thing.front), y = item.y ?? thing.at ?? (inFront ? 506 : 404), k = item.scale ?? 1;
-    const art = `<g transform="translate(${item.x ?? 480} ${y}) scale(${item.flip ? -k : k} ${k})">${thing.draw()}</g>`;
+    const art = `<g transform="translate(${item.x ?? 480} ${y}) scale(${item.flip ? -k : k} ${k})">${thing.draw(clock, item.act, item.flip)}</g>`;
     if (inFront) front += art; else back += art;
   }
   return { back, front };
@@ -609,21 +772,52 @@ export function dress(list = []) {
 // behind the cast is a glow laid over the room, orange from the top: multiplying a blue sky by a warm colour gave
 // grey. Rain and snow fall across the frame and move with the clock.
 export const lights = { day:null,
+  morning:{ behind:'morning-glow', over:['#fff3da', '#e8a13a', .035] },
   evening:{ behind:'glow', over:['#ffe7d6', '#6a5a9a', .04] },
   night:{ behind:['#9aa6d8', '#1a2248', .16], over:['#c6cdef', '#1a2248', .07] },
   // A future city at night (2026-11-27): violet behind the cast, a faint teal over everything.
   neon:{ behind:['#c9bdf0', '#2a1850', .13], over:['#cfe9ef', '#1c2a50', .06] },
-  dim:{ over:['#c3bfce', '#3a3648', .12] } };
+  dim:{ over:['#c3bfce', '#3a3648', .07] } };
 export const weathers = ['rain', 'snow'];
 const tinted = (tone, w, h) => `<rect width="${w}" height="${h}" fill="${tone[0]}" style="mix-blend-mode:multiply"/><rect width="${w}" height="${h}" fill="${tone[1]}" opacity="${tone[2]}"/>`;
 export function washBehind(light, w = 960, h = 540) {
   const tone = lights[light]?.behind;
-  return tone === 'glow' ? `<linearGradient id="wash-evening" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2994a" stop-opacity=".5"/><stop offset=".55" stop-color="#f4b98a" stop-opacity=".24"/><stop offset="1" stop-color="#7a5a8a" stop-opacity=".2"/></linearGradient><rect width="${w}" height="${h}" fill="url(#wash-evening)"/>`
+  if (tone === 'morning-glow') return `<linearGradient id="wash-morning" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7d98a" stop-opacity=".24"/><stop offset=".5" stop-color="#f4e3b4" stop-opacity=".16"/><stop offset="1" stop-color="#a9c29a" stop-opacity=".12"/></linearGradient><rect width="${w}" height="${h}" fill="url(#wash-morning)"/>`;
+  return tone === 'glow' ? `<linearGradient id="wash-evening" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2994a" stop-opacity=".32"/><stop offset=".55" stop-color="#f4b98a" stop-opacity=".24"/><stop offset="1" stop-color="#7a5a8a" stop-opacity=".2"/></linearGradient><rect width="${w}" height="${h}" fill="url(#wash-evening)"/>`
     : tone ? tinted(tone, w, h) : '';
 }
-export function wash(light, weather, clock = 0, w = 960, h = 540) {
+// Gentle life over a village set (thb 2027-01-02): drifting leaves and dust motes outdoors,
+// steam wisps in the kitchen, butterflies in the pet yard. Always behind the captions and
+// never over faces for long — small, slow and translucent.
+const AMBIENCE = { village_yard:'leaves', village_gate:'leaves', village_market:'leaves', village_dike:'leaves',
+  village_pet_yard:'butterflies', village_kitchen:'steam', village_repair:'dust' };
+function ambience(setName, clock, w, h) {
+  const kind = AMBIENCE[setName]; if (!kind) return '';
+  let out = '';
+  if (kind === 'leaves' || kind === 'butterflies') {
+    for (let i = 0; i < (kind === 'butterflies' ? 6 : 11); i++) {
+      const speed = 9 + (i % 4) * 3.4, x = ((i * 173.3 + clock * speed) % (w + 90)) - 45;
+      const y = 60 + ((i * 67.7 + clock * (5 + (i % 3) * 2.2)) % (h - 130)) + Math.sin(clock * 1.6 + i * 2.1) * 13;
+      const r = Math.sin(clock * 2.4 + i * 1.7) * 38;
+      out += kind === 'leaves'
+        ? `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="8" ry="4.4" fill="${i % 3 ? '#8fbc79' : '#d9b25a'}" opacity=".55" transform="rotate(${r.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`
+        : `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><ellipse cx="-6" cy="0" rx="5" ry="3.4" fill="${i % 2 ? '#e8799a' : '#f4c95a'}" opacity=".55" transform="rotate(${(-24 + Math.sin(clock * 9 + i) * 26).toFixed(0)})"/><ellipse cx="6" cy="0" rx="5" ry="3.4" fill="${i % 2 ? '#e8799a' : '#f4c95a'}" opacity=".55" transform="rotate(${(24 - Math.sin(clock * 9 + i) * 26).toFixed(0)})"/></g>`;
+    }
+  }
+  if (kind === 'steam') for (let i = 0; i < 7; i++) {
+    const u = ((clock * .14 + i / 7) % 1), x = 96 + (i % 3) * 34 + Math.sin(clock * 1.3 + i * 2.4) * 9, y = 300 - u * 190;
+    out += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(13 + u * 22).toFixed(1)}" ry="${(9 + u * 15).toFixed(1)}" fill="#ffffff" opacity="${(.22 * (1 - u)).toFixed(2)}"/>`;
+  }
+  if (kind === 'dust' || kind === 'leaves') for (let i = 0; i < 16; i++) {
+    const x = ((i * 131.7 + clock * (4 + (i % 3) * 2)) % w), y = 70 + ((i * 53.9 + Math.sin(clock * .9 + i * 1.9) * 16) % (h - 160));
+    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${1.6 + (i % 3) * .8}" fill="#fff6da" opacity=".5"/>`;
+  }
+  return out;
+}
+export function wash(light, weather, clock = 0, w = 960, h = 540, setName = '') {
   const tone = lights[light]?.over;
   let out = tone ? tinted(tone, w, h) : '';
+  if (!weather) out += ambience(setName, clock, w, h);
   if (weather === 'rain') { const fall = clock*26%120, drops = [];
     for (let i = 0; i < 70; i++) { const x = (i*137.5)%(w+80)-40, y = ((i*61.3)%(h+120)+fall)%(h+120)-60; drops.push(`M${x} ${y}l-7 30`); }
     out += `<path fill="none" stroke="#dcecf4" stroke-width="2" stroke-linecap="round" opacity=".55" d="${drops.join('')}"/><rect width="${w}" height="${h}" fill="#5f7386" opacity=".14"/>`; }
@@ -650,7 +844,9 @@ export const placeNotes = { plain:'An empty wall and floor', home:'A living room
   village_gate:'Vietnamese village gate with bamboo groves, dirt road and banyan tree',
   village_kitchen:'Vietnamese country kitchen: wood stove with fire, shelves, low table, vegetable basket',
   village_market:'Vietnamese village market: striped awnings, lanterns, produce stalls',
-  village_dike:'Vietnamese dike by rice fields and river, boat, banyan tree and buffalo' };
+  village_dike:'Vietnamese dike by rice fields and river, boat, banyan tree and buffalo',
+  village_repair:'Vietnamese motorbike repair shop: red sign, price board, tool wall, tyre stack, workbench',
+  village_pet_yard:'Vietnamese yard for pets: tiled eave, dog house, guava tree, bamboo fence, feeding bowls' };
 
 // Every room, cutaway and insert by name, drawn without people, for Studio's Set screen: what to call it,
 // the part of the room to show as [x, y, width, height], and how to draw it. The meeting room is shown with

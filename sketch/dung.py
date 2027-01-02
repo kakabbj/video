@@ -147,6 +147,10 @@ def phan_loai(ten, mo_ta):
         tuoi = int(m.group(1))
     nu = bool(re.search(r'\b(ba|me|chi|co|di|gai|nu|vo|thim|mo|nang|cong chua|hoang hau)\b', t))
     nam = bool(re.search(r'\b(ong|bo|cha|chu|bac|anh|cau|trai|nam|chong|hoang tu|vua)\b', t))
+    if re.search(r'nu truong thanh|phu nu|dan ba|ba ban hang|chi ban hang|co ban hang', t):
+        nu, nam = True, False
+    elif re.search(r'nam truong thanh|dan ong|ong ban hang|chu ban hang', t):
+        nu, nam = False, True
     if 'bac si' in t or 'thay' in t:
         nam, nu = True, False
     gioi = 'nu' if nu and not nam else 'nam'
@@ -216,11 +220,14 @@ def tao_nhan_vat(ten, mo_ta, starters, da_dung_mau, thu_tu):
 
 
 # ---------- bối cảnh / biểu cảm / cử chỉ ----------
-def boi_canh(noi, thoai_canh):
-    # nơi chốn ghi ở dòng CẢNH quyết định nền; thoại chỉ bổ sung ánh sáng/thú/đạo cụ
+def boi_canh(noi, thoai_canh, the_loai=''):
+    # nơi chốn ghi ở dòng CẢNH quyết định nền; thoại chỉ bổ sung ánh sáng/thú/đạo cụ.
+    # Thể loại Phim test gợi ý nền mặc định: dong_vat -> sân thú, hai_rick -> tiệm sửa xe.
     t = bo_dau(noi or '') or bo_dau(thoai_canh)
     tat_ca = bo_dau((noi or '') + ' ' + thoai_canh)
-    if re.search(r'cong ngo|cong lang|duong lang|dinh lang|goc da|luy tre|\bngo\b', t):
+    if re.search(r'sua xe|tiem xe|gara|tho may|va lop|bom xe', t) or (the_loai == 'hai_rick' and re.search(r'\bngo\b|tiem|quan|duong', t)):
+        s = 'village_repair'
+    elif re.search(r'cong ngo|cong lang|duong lang|dinh lang|goc da|luy tre|\bngo\b', t):
         s = 'village_gate'
     elif re.search(r'cho que|phien cho|\bcho\b.*(sap|hang)|sap hang|tiem tap hoa|quan nuoc', t):
         s = 'village_market'
@@ -240,83 +247,193 @@ def boi_canh(noi, thoai_canh):
         s = 'park'
     elif re.search(r'phong|trong nha|nha o|phong khach', t):
         s = 'home'
+    elif the_loai == 'dong_vat' or re.search(r'san thu|chuong (cho|ga)', tat_ca):
+        s = 'village_pet_yard'
     else:
         s = 'village_yard'
+    # sân thường mà thú diễn chính (2+ loài hoặc TIẾNG thú) thì dùng sân thú cho giàu chi tiết
+    if s == 'village_yard' and sum(bool(re.search(rx, tat_ca)) for rx in
+            (r'con cho|cho sua|\bven\b|\bmuc\b', r'con meo|meo keu|\bmun\b', r'con ga|ga trong|ga gay')) >= 2:
+        s = 'village_pet_yard'
     light = None
     if re.search(r'dem|khuya|toi mit|nua dem', t):
         light = 'night'
-    elif re.search(r'hoang hon|chap toi|xam toi|chieu toi', t):
+    elif re.search(r'hoang hon|chap toi|xam toi|chieu toi|buoi chieu', t):
         light = 'evening'
-    elif re.search(r'mat dien|den dau|mo toi', t):
+    elif re.search(r'mat dien|den dau|mo toi|toi mua dong|toi dong', t):
         light = 'dim'
-    weather = 'rain' if re.search(r'\bmua\b|mua lon|mua rao', t) else None
+    elif re.search(r'buoi sang|sang som|binh minh|ban mai', t):
+        light = 'morning'
+    # 'mùa đông' là mùa, không phải mưa: chỉ mưa khi có dấu hiệu mưa thật
+    weather = 'rain' if re.search(r'troi mua|mua (to|lon|rao|phun|tam ta|roi|dem)|dem mua|mua nhu trut', t) else None
+    return s, light, weather
+
+
+def thu_trong_canh(tat_ca, tieng, set_name, marks):
+    """Thú diễn thật theo TIẾNG/thoại: chó sủa/chạy/nhảy, mèo kêu/leo mái, gà gáy/mổ.
+    Đặt ở khe trống xa người nhất, không chắn giữa khung che chân nhân vật."""
+    t = bo_dau(tat_ca + ' ' + ' '.join(tieng))
+    slots = [168, 300, 420, 540, 660, 792]
+    dung_roi = []
+
+    def cho_trong():
+        if len(marks) >= 4:  # đông người: thú đứng góc khung phía trước, không chen giữa chân người
+            x = max((96, 864), key=lambda v: min([abs(v - m) for m in marks] + [999])
+                    - sum(abs(v - d) < 150 for d in dung_roi) * 400)
+        else:
+            ung = [x for x in slots if all(abs(x - m) > 72 for m in marks)
+                   and all(abs(x - d) > 150 for d in dung_roi)]
+            x = max(ung, key=lambda v: min(abs(v - m) for m in marks) - abs(v - 480) * 0.15) if ung else 168
+        dung_roi.append(x)
+        return x
+
     things = []
-    if re.search(r'\bcho\b|con ven|con muc|con cho', tat_ca):
-        things.append({'what': 'dog', 'x': 480})
-    if re.search(r'\bmeo\b|con muop', tat_ca):
-        things.append({'what': 'cat', 'x': 620})
-    if re.search(r'xe dap|dap xe', tat_ca):
-        things.append({'what': 'bike', 'x': 790})
-    return s, light, weather, things
+    if re.search(r'con cho|cho (sua|chay|nhay|duoi)|con ven|con muc|\bven\b|\bmuc\b', t):
+        act = ('bark' if re.search(r'cho sua|sua|gau', t) else
+               'run' if re.search(r'cho (chay|duoi)|duoi theo|chay theo', t) else
+               'jump' if re.search(r'cho nhay|nhay len|nhay cao', t) else 'sit')
+        things.append({'what': 'dog', 'x': cho_trong(), 'act': act, 'flip': cho_trong_flip(dung_roi)})
+    if re.search(r'con meo|meo (keu|leo|chay)|con muop|\bmun\b', t):
+        if re.search(r'leo.*mai|tren mai|mai nha|leo cay', t) and set_name == 'village_pet_yard':
+            things.append({'what': 'cat', 'x': 656, 'y': 196, 'scale': 0.82, 'act': 'roof', 'front': False})
+            dung_roi.append(656)
+        else:
+            act = ('meow' if re.search(r'meo keu|keu meo|\bmeo\b.*keu', t) else
+                   'run' if re.search(r'meo (chay|duoi)', t) else 'sit')
+            things.append({'what': 'cat', 'x': cho_trong(), 'act': act, 'scale': 0.92})
+    if re.search(r'con ga|ga (trong|mai|gay|keu)', t):
+        act = ('crow' if re.search(r'ga gay|\bgay\b', t) else
+               'flap' if re.search(r'vo canh|dap canh', t) else 'peck')
+        things.append({'what': 'rooster', 'x': cho_trong(), 'act': act, 'scale': 0.94})
+    if re.search(r'xe may|xe dap may', t) or set_name == 'village_repair':
+        things.append({'what': 'motorbike', 'x': 768, 'scale': 0.84, 'front': False})
+    elif re.search(r'xe dap|dap xe|dat xe', t):
+        things.append({'what': 'bike', 'x': cho_trong(), 'front': False})
+    return things
+
+
+def cho_trong_flip(dung_roi):
+    # chó ở nửa trái khung thì quay mặt vào giữa khung
+    return bool(dung_roi and dung_roi[-1] > 480)
 
 
 CAM = [
     (r'cuoi|vui|mung|hao hung|toe toet', 'laugh', 'cuoi'),
     (r'khoc|nuoc mat|rung rung|nghen', 'sad', 'khoc'),
     (r'buon|that vong|am uc|toi nghiep|thuong', 'sad', 'buon'),
-    (r'gian|quat|mang|trach|doa|ra lenh|huy|khieu khich|thach thuc|khiêu|hù', 'defiant', 'gian'),
-    (r'ngac nhien|bat ngo|soc|hoang|so hai|that thanh|keu cuu', 'surprised', 'ngac'),
-    (r'lo lang|so\b|run|ngap ngung|be len|xau ho', 'sheepish', 'buon'),
-    (r'tu hao|oai|si dien|ngang|ve nh|khoe|cao thu', 'proud', 'vua'),
+    (r'gian|quat|mang|trach|doa|ra lenh|huy|khieu khich|thach thuc|khieu|hu\b', 'defiant', 'gian'),
+    (r'ngac nhien|bat ngo|soc|hoang|so hai|that thanh|keu cuu|hot hoang|ngo\b', 'surprised', 'ngac'),
+    (r'lo lang|so\b|run|ngap ngung|be len|xau ho|ngo ngac', 'sheepish', 'buon'),
+    (r'tu hao|oai|si dien|ngang|venh|khoe|cao thu|kien quyet', 'proud', 'vua'),
     (r'giai thich|giang|nhac nho|bao chua|on ton|truyen bi kip', 'attentive', 'n'),
     (r'thac mac|hoi|to mo|nghi ngo', 'curious', 'n'),
     (r'che bai|biu moi|khich|mia|cham choc', 'smug', 'vua'),
-    (r'thanh than|binh tinh|am ap|thong cam|an ui|do danh', 'serene', 'n'),
+    (r'thanh than|binh tinh|am ap|thong cam|an ui|do danh|thuong', 'serene', 'n'),
     (r'ho to|gao|het|vang|sang sang', 'proud', 'het'),
     (r'chep mieng|tac luoi|hang giong|gai tai|gai dau', 'sheepish', 'n'),
 ]
-CU_CHI = [
-    (r'chi tay|ra lenh|doa|thach|khieu|khich', 'stop', 'emphasis'),
-    (r'giai thich|giang|nhac|bao chua|dem|liet ke', 'idea', 'nod-once'),
-    (r'vay tay|chao|tam biet', 'here-it-is', 'incline'),
-    (r'vo tay|hoan ho|mung', 'clap', 'emphasis'),
-    (r'gai dau|gai tai|nghi|phan van|thac mac', 'scratch-head', 'question'),
-    (r'om|an ui|do|vo vai', 'here-it-is', 'incline'),
-    (r'chay|duoi|tron|nhay|lao', 'dismiss', 'recoil'),
-    (r'cui|nhat|boc|lay|cam|dua|trao|mang|bung|rot|muc|quet|nau|giat|rua|an|uong', 'here-it-is', 'incline'),
-    (r'lac dau|khong dong y|phu nhan', 'dismiss', 'small-no'),
-    (r'gật|dong y|khen|hay lam', 'clap', 'nod-once'),
+
+# Bảng động từ -> (cử chỉ, motion, đạo cụ vào tay, hiệu ứng, cỡ khung gợi ý).
+# Cụ thể trước, chung sau. Đạo cụ chỉ vào tay đúng câu có động từ/danh từ đó.
+DONG_TU = [
+    (r'quet|cam choi|choi quet', 'sweep-broom', 'incline', 'broom', 'dust', 'group'),
+    (r'van oc|sua xe|thao oc|lap lai|co le', 'wrench-twist', 'emphasis', 'wrench', None, 'group'),
+    (r'dat xe|day xe|keo xe', 'push-bike', 'incline', None, None, 'wide'),
+    (r'cui.*nhat|nhat (soi|da|len)|cui xuong', 'bend-pick', 'check-down', 'stone', None, 'group'),
+    (r'\bnhay\b|nhay len|nhay cao', 'celebrate', 'recoil', None, 'stars', 'group'),
+    (r'\bchay\b|duoi theo|tron|lao (toi|ra)|phong', 'dismiss', 'recoil', None, 'speed', 'wide'),
+    (r'om (cu|trai|qua)|om khoai', 'here-it-is', 'incline', 'khoai', None, 'medium'),
+    (r'\bom\b|om lay|om chat', 'hug-open', 'incline', None, 'hearts', 'group'),
+    (r'vo tay|hoan ho|mung ro', 'clap', 'emphasis', None, 'sparkle', 'group'),
+    (r'vay tay|vay\b|chao|tam biet', 'wave-hello', 'incline', None, None, 'medium'),
+    (r'chi tay|chi vao|chi\b|ra lenh|doa|thach|khich', 'point-at', 'emphasis', None, None, 'medium'),
+    (r'gai dau|gai tai|phan van|nghi\b', 'scratch-head', 'question', None, 'question', 'medium'),
+    (r'vo nguc|dam nguc|tu hao|cao thu|de (day|do) cho', 'chest-thump', 'chin-up', None, 'sparkle', 'medium'),
+    (r'bung (noi|mam|che)|be noi|khien', 'carry-two', 'incline', 'pot', None, 'group'),
+    (r'dap khan|u tay|choang khan|lau mo hoi', 'carry-two', 'incline', 'towel', 'hearts', 'medium'),
+    (r'cam (gio|xach gio)|xach\b', 'here-it-is', 'incline', 'basket', None, 'medium'),
+    (r'an (khoai|che|com)|cam khoai|om cu khoai', 'here-it-is', 'incline', 'khoai', None, 'medium'),
+    (r'dua|trao|tang|cho\b.*\b(qua|hoa)\b', 'here-it-is', 'incline', None, 'sparkle', 'medium'),
+    (r'goi|keu|oi\b.*lai day|lai day', 'beckon', 'incline', None, None, 'medium'),
+    (r'giai thich|giang|nhac|bao chua|dem|liet ke|mot, hai|mot hai ba', 'count-to-three', 'nod-once', None, None, 'medium'),
+    (r'lac dau|khong dong y|phu nhan|thoi\b', 'dismiss', 'small-no', None, None, 'medium'),
+    (r'che bai|mia mai|cham choc|khich', 'dismiss', 'small-no', None, None, 'medium'),
+    (r'gat|dong y|khen|hay lam|gioi (that|lam)', 'thumbs-up', 'nod-once', None, 'stars', 'medium'),
+    (r'cam|cam lay|lay\b|boc|mang|rot|muc|nau|giat|rua|uong|an\b', 'here-it-is', 'incline', None, None, 'medium'),
+]
+DAO_CU = [
+    (r'cam choi|choi quet', 'broom'), (r'co le', 'wrench'), (r'\bbua\b', 'hammer'),
+    (r'noi (com|che|chao)|bung noi|cai noi', 'pot'), (r'\bkhan\b', 'towel'),
+    (r'cam gio|xach gio|gio (rau|qua|ca)', 'basket'),
+    (r'\bbat\b|\bchen\b|che dau|an che', 'bowl'), (r'\bkhoai\b', 'khoai'),
+    (r'\bsoi\b|hon da', 'stone'), (r'chuong', 'bell'), (r'\bsach\b', 'book'),
+    (r'cam o|che o|du che', 'umbrella'), (r'\bnon\b|\bmu\b', 'cap'),
+    (r'bo hoa|tang hoa|cam hoa', 'flowers'), (r'tang qua|hop qua|mo qua', 'gift'),
+    (r'dien thoai', 'phone'), (r'uong tra|chen tra|\bcoc\b', 'cup'),
+    (r'qua bong|da bong|nem bong', 'ball'),
 ]
 PHAN_UNG = ['warm-smile', 'nod-along', 'small-surprise', 'chuckle', 'hmm', 'eye-roll']
+# Cử chỉ hành động dài: bắt đầu ngay đầu câu để khán giả thấy việc đang làm
+HANH_DONG_DAI = {'sweep-broom', 'wrench-twist', 'bend-pick', 'push-bike', 'hug-open',
+                 'carry-two', 'celebrate', 'clap', 'wave-hello', 'beckon', 'chest-thump'}
 
 
 def dien_xuat(ngoac, thoai, i):
-    t = bo_dau((ngoac or '') + ' ' + thoai)
+    t_ngoac = bo_dau(ngoac or '')
+    t = t_ngoac + ' ' + bo_dau(thoai)
     face, e = 'attentive', 'n'
     for rx, f, ee in CAM:
         if re.search(rx, t):
             face, e = f, ee
             break
     # thoại tương lai/quá khứ/phủ định: không diễn hành động ngay cảnh này
+    # (ngoặc hành động của biên kịch thì vẫn diễn)
     khong_dien = bool(re.search(
-        r'ngay mai|\bmai\b|se\b|sap\b|lat nua|toi nay|hom qua|ngay xua|hoi do|luc nay|da\b|tung\b|chua\b|khong\b|dung\b|neu\b|muon\b',
+        r'ngay mai|\bmai\b|se\b|sap\b|lat nua|toi nay|hom qua|ngay xua|hoi do|da\b|tung\b|chua\b|khong\b|dung\b|neu\b|muon\b',
         bo_dau(thoai))) and not ngoac
-    gesture, motion = None, None
-    if not khong_dien:
-        for rx, g, mo in CU_CHI:
-            if re.search(rx, t):
-                gesture, motion = g, mo
+    gesture = motion = hold = fx = frame_hint = None
+    # Động từ trong ngoặc là hành động diễn ngay; động từ trong thoại chỉ diễn khi
+    # thoại ở hiện tại (không phải "lần trước anh chạy...", "mai con phụ...").
+    thoai_qua_khu = bool(re.search(
+        r'ngay mai|\bmai\b|se\b|sap\b|lat nua|toi nay|hom qua|ngay xua|hoi do|lan truoc|da\b|tung\b|chua\b|khong\b|dung\b|neu\b|muon\b',
+        bo_dau(thoai)))
+    nguon = t_ngoac
+    for rx, g, mo, hd, fxx, fr in DONG_TU:
+        if re.search(rx, nguon):
+            gesture, motion, hold, fx, frame_hint = g, mo, hd, fxx, fr
+            break
+    if not gesture and not thoai_qua_khu:
+        nguon = bo_dau(thoai)
+        for rx, g, mo, hd, fxx, fr in DONG_TU:
+            if re.search(rx, nguon):
+                gesture, motion, hold, fx, frame_hint = g, mo, hd, fxx, fr
+                break
+    if not hold and not khong_dien:
+        for rx, hd in DAO_CU:
+            if re.search(rx, t_ngoac):
+                hold = hd
                 break
     if not gesture:
         gesture = ['idea', 'here-it-is', 'chin-rub', 'dismiss'][i % 4]
         motion = ['nod-once', 'incline', 'question', 'emphasis'][i % 4]
-    # điểm nhấn cử chỉ: từ khóa trong thoại nếu có
+    # hiệu ứng theo ngữ cảnh câu, không lạm dụng: ngạc nhiên/hỏi/hét mới có
+    if not fx:
+        if face == 'surprised':
+            fx = 'exclaim'
+        elif re.search(r'thac mac|\?\s*$', t) and '?' in thoai:
+            fx = 'question'
+        elif re.search(r'xau ho|be len|ngai\b', t):
+            fx = 'sweat'
     on = None
     for w in re.findall(r'[\wÀ-ỹ]+', thoai):
         if len(w) >= 4:
             on = w
             break
-    return face, e, gesture, motion, on
+    return {'face': face, 'e': e, 'gesture': gesture, 'motion': motion, 'on': on,
+            'hold': hold, 'fx': fx, 'frame': frame_hint,
+            'chay': bool(re.search(r'\bchay\b|duoi theo|lao (toi|ra)', nguon)),
+            'het': bool(re.search(r'\bhet\b|gao|ho to', t_ngoac)) or
+                   (thoai.strip().endswith('!') and face in ('proud', 'defiant'))}
 
 
 # ---------- dựng ----------
@@ -359,9 +476,9 @@ def dung_sketch(job, out):
         for x in c['cau']:
             if x['ten'] not in thong_tin:
                 continue  # thú nuôi / người ngoài trần: không đọc tiếng người
-            face, e, gesture, motion, on = dien_xuat(x['ngoac'], x['thoai'], len(loi))
-            loi.append({'loi': x['thoai'], 'giong': thong_tin[x['ten']]['giong'], 'e': e, 'toc': 1})
-            chi_muc.append((ci, x, face, gesture, motion, on))
+            dx = dien_xuat(x['ngoac'], x['thoai'], len(loi))
+            loi.append({'loi': x['thoai'], 'giong': thong_tin[x['ten']]['giong'], 'e': dx['e'], 'toc': 1})
+            chi_muc.append((ci, x, dx))
     if not loi:
         raise RuntimeError('Kịch bản chưa có câu thoại người nào.')
     os.environ.setdefault('SO_LUOT', '1')
@@ -372,40 +489,117 @@ def dung_sketch(job, out):
         wavfile.write(os.path.join(work, 'voice', f'l{i+1}.wav'), SR,
                       (np.clip(x, -1, 1) * 32767).astype(np.int16))
 
-    # kịch bản Sketch: nhiều cảnh, mỗi cảnh nền riêng, 2 câu/shot
+    # Kịch bản Sketch: mỗi câu một shot, máy quay đổi theo câu — mở cảnh rộng có pan,
+    # thoại thường trung/cặp, hét + câu chốt cận có punch zoom, hành động rộng thì khung rộng.
     scenes = []
     theo_canh = {}
-    for i, (ci, x, face, gesture, motion, on) in enumerate(chi_muc):
-        theo_canh.setdefault(ci, []).append((i, x, face, gesture, motion, on))
+    for i, (ci, x, dx) in enumerate(chi_muc):
+        theo_canh.setdefault(ci, []).append((i, x, dx))
+    tong_cau = len(chi_muc)
     for ci, c in enumerate(canh):
         ds = theo_canh.get(ci) or []
         if not ds:
             continue
         co_mat = [t for t in c['co'] if t in thong_tin]
-        for _, x, *_ in ds:
+        for _, x, _ in ds:
             if x['ten'] not in co_mat:
                 co_mat.append(x['ten'])
         cast = [thong_tin[t]['id'] for t in co_mat[:6]]
-        thoai_canh = ' '.join(x['thoai'] for _, x, *_ in ds) + ' ' + ' '.join(c['tieng'])
-        set_name, light, weather, things = boi_canh(c['noi'], thoai_canh)
+        marks = {cid: 960 * (k + 1) / (len(cast) + 1) for k, cid in enumerate(cast)}
+        thoai_canh = ' '.join(x['thoai'] + ' ' + x['ngoac'] for _, x, _ in ds) + ' ' + ' '.join(c['tieng'])
+        set_name, light, weather = boi_canh(c['noi'], thoai_canh, job.get('the_loai_test') or '')
+        things = thu_trong_canh(thoai_canh, c['tieng'], set_name, list(marks.values()))
+        tieng_t = bo_dau(' '.join(c['tieng']))
         shots = []
-        for s in range(0, len(ds), 2):
-            lines = []
-            for i, x, face, gesture, motion, on in ds[s:s + 2]:
-                who = thong_tin[x['ten']]['id']
-                khac = [y for y in cast if y != who]
-                line = {'who': who, 'say': x['thoai'], 'audio': f'voice/l{i+1}.wav',
-                        'face': face, 'gesture': {'name': gesture, **({'on': on} if on else {})},
-                        'motion': {'name': motion, **({'on': on} if on else {})},
-                        'reactions': {y: PHAN_UNG[(i + k) % len(PHAN_UNG)] for k, y in enumerate(khac[:3])}}
-                if khac:
-                    line['to'] = khac[0]
-                lines.append(line)
-            frame = 'wide' if len(cast) >= 4 else 'group' if len(cast) == 3 else 'medium'
-            if s > 0 and len(cast) <= 2:
-                frame = 'group'
-            shots.append({'frame': frame, 'on': cast, 'lines': lines,
-                          'zoom': 1.05 if s == 0 else 1.08})
+        dang_cam, vi_tri = {}, dict(marks)
+        for s_idx, (i, x, dx) in enumerate(ds):
+            who = thong_tin[x['ten']]['id']
+            khac = [y for y in cast if y != who]
+            # người nghe gần nhất làm cặp khung + hướng nhìn
+            nghe = min(khac, key=lambda y: abs(marks[y] - marks[who])) if khac else None
+            line = {'who': who, 'say': x['thoai'], 'audio': f'voice/l{i+1}.wav',
+                    'face': dx['face'],
+                    'gesture': {'name': dx['gesture'],
+                                **({'at': 0.2} if dx['gesture'] in HANH_DONG_DAI else {'on': dx['on']} if dx['on'] else {})},
+                    'motion': {'name': dx['motion'], 'strength': 'bold' if dx['het'] else 'normal', 'at': 0.25}}
+            if nghe:
+                line['to'] = nghe
+            # phản ứng người nghe theo ngữ cảnh câu, không quay vòng máy móc
+            phan_ung = ('chuckle' if dx['face'] == 'laugh' else
+                        'surprise' if dx['face'] == 'surprised' else
+                        'small-surprise' if dx['het'] else PHAN_UNG[(i) % len(PHAN_UNG)])
+            line['reactions'] = {y: phan_ung if k == 0 else PHAN_UNG[(i + k) % len(PHAN_UNG)]
+                                 for k, y in enumerate(khac[:3])}
+            # đạo cụ vào tay đúng câu, hết câu cầm thì bỏ xuống
+            if dx['hold'] != dang_cam.get(who):
+                line['hold'] = dx['hold'] or 'none'
+                dang_cam[who] = dx['hold']
+            la_chot = (i == tong_cau - 1 and tong_cau >= 3)
+            # --- cỡ khung theo câu ---
+            if s_idx == 0:
+                frame = 'wide' if len(cast) >= 3 else 'group' if len(cast) == 2 else 'medium'
+            elif la_chot or dx['het']:
+                frame = 'close'
+            elif dx['frame'] in ('wide', 'group'):
+                frame = dx['frame'] if len(cast) >= 2 else 'medium'
+            elif dx['face'] == 'surprised':
+                frame = 'medium'
+            elif len(cast) >= 4:
+                frame = 'group' if s_idx % 3 else 'medium'
+            elif len(cast) == 3:
+                frame = 'medium' if s_idx % 2 else 'group'
+            elif len(cast) == 2:
+                frame = 'medium' if s_idx % 2 else 'group'
+            else:
+                frame = 'medium'
+            on = cast if frame == 'wide' else [who, nghe] if frame == 'group' and nghe else [who]
+            shot = {'frame': frame, 'on': on, 'lines': [line]}
+            # --- máy quay chuyển nhẹ: pan mở cảnh, zoom đẩy chậm, punch câu chốt/hét ---
+            if s_idx == 0 and frame in ('wide', 'group'):
+                shot['pan'] = {'dx': 38 if ci % 2 == 0 else -38}
+                shot['zoom'] = 1.045
+            elif frame == 'close':
+                shot['punch'] = {'at': 0.25, 'scale': 1.16 if la_chot else 1.12, 'duration': 0.32}
+            elif frame == 'medium':
+                shot['zoom'] = 1.06
+            elif frame == 'group' and s_idx % 2:
+                shot['pan'] = {'dx': -26 if s_idx % 4 == 1 else 26}
+                shot['zoom'] = 1.03
+            # --- hiệu ứng đúng ngữ cảnh ---
+            fx = []
+            if dx['fx']:
+                fx.append({'kind': dx['fx'], 'who': who, 'at': 0.35, 'dur': 1.25})
+            if la_chot:
+                fx.append({'kind': 'flash', 'who': who, 'at': 0.3, 'dur': 1.1})
+            if re.search(r'chuong.*(keu|leng keng)|leng keng|het keu', bo_dau(x['thoai'] + ' ' + x['ngoac'])):
+                fx.append({'kind': 'bell', 'who': who, 'at': 0.3, 'dur': 2.2})
+            if re.search(r'co le roi|roi xuong|do vo|nga\b', bo_dau(x['thoai'] + ' ' + x['ngoac'] + ' ' + ' '.join(c['tieng']))):
+                fx.append({'kind': 'dust', 'who': who, 'at': 0.3, 'dur': 1.1})
+            if fx:
+                shot['fx'] = fx[:2]
+            # --- chạy thật: đi ngang khung có vệt tốc độ + khói bụi ---
+            if dx['chay'] and len(cast) >= 2:
+                dich = vi_tri[who] + (150 if vi_tri[who] < 480 else -150)
+                dich = max(150, min(810, dich))
+                if abs(dich - vi_tri[who]) >= 90:
+                    line['walk'] = {'to': round(dich), 'seconds': 1.15}
+                    vi_tri[who] = dich
+                    shot['frame'] = 'wide' if len(cast) >= 3 else 'group'
+                    shot['on'] = cast if shot['frame'] == 'wide' else [who, nghe]
+                    shot.setdefault('fx', []).append({'kind': 'dust', 'who': who, 'at': 0.25, 'dur': 1.2})
+            # người nghe diễn xong thì mặt dịu lại, không giữ mặt ngạc nhiên/gian qua nhiều shot
+            shot.setdefault('acting', []).extend(
+                {'who': y, 'at': 2.3, 'face': 'serene' if k % 2 else 'attentive'}
+                for k, y in enumerate(khac[:3]))
+            # ai vừa chạy lệch vị trí thì shot sau đi về chỗ cũ trong lúc người kia nói
+            ve_cho = [{'who': cid, 'walk': {'to': round(marks[cid]), 'seconds': 1.0}}
+                      for cid in cast if cid != who and abs(vi_tri[cid] - marks[cid]) >= 90
+                      and not dx['chay']]
+            if ve_cho:
+                shot.setdefault('acting', []).extend(ve_cho)
+                for v in ve_cho:
+                    vi_tri[v['who']] = marks[v['who']]
+            shots.append(shot)
         scene = {'set': set_name, 'cast': cast, 'shots': shots}
         if light:
             scene['light'] = light

@@ -232,6 +232,21 @@ export const bodies = {
   shakeN:{ elbow:[-80, 80], wrist:[-116, 62], hand:'loose', far:{ elbow:[58, 74], wrist:[52, 126], hand:'loose' } },  shakeF:{ elbow:[-58, 74], wrist:[-52, 126], hand:'loose', far:{ elbow:[80, 80], wrist:[116, 62], hand:'loose' } },
   bumpN:{ elbow:[-80, 66], wrist:[-116, 40], hand:'fist', far:{ elbow:[58, 74], wrist:[52, 126], hand:'loose' } },    bumpF:{ elbow:[-58, 74], wrist:[-52, 126], hand:'loose', far:{ elbow:[80, 66], wrist:[116, 40], hand:'fist' } },
   giveN:{ elbow:[-80, 72], wrist:[-114, 48], hand:'open', far:{ elbow:[58, 74], wrist:[52, 126], hand:'loose' } },    giveF:{ elbow:[-58, 74], wrist:[-52, 126], hand:'loose', far:{ elbow:[80, 72], wrist:[114, 48], hand:'open' } },
+  // Scripted everyday actions: bending to pick something up, sweeping, twisting a wrench,
+  // hugging, pushing a bike, carrying with both hands, beckoning, thumping the chest.
+  bend:{ elbow:[-70, 96], wrist:[-64, 168], hand:'loose', far:{ elbow:[64, 98], wrist:[52, 160], hand:'loose' }, tilt:7 },
+  bend2:{ elbow:[-72, 92], wrist:[-88, 150], hand:'loose', far:{ elbow:[62, 96], wrist:[44, 156], hand:'loose' }, tilt:5 },
+  sweep1:{ elbow:[-78, 92], wrist:[-104, 158], hand:'loose', far:{ elbow:[52, 96], wrist:[-38, 138], hand:'loose' }, tilt:4 },
+  sweep2:{ elbow:[-66, 98], wrist:[-58, 170], hand:'loose', far:{ elbow:[66, 92], wrist:[6, 146], hand:'loose' }, tilt:4 },
+  wrench1:{ elbow:[-72, 88], wrist:[-102, 116], hand:'loose', far:{ elbow:[70, 90], wrist:[-52, 128], hand:'loose' }, tilt:3 },
+  wrench2:{ elbow:[-70, 84], wrist:[-96, 96], hand:'loose', far:{ elbow:[72, 86], wrist:[-46, 110], hand:'loose' }, tilt:3 },
+  hug:{ elbow:[-92, 70], wrist:[-126, 58], hand:'open', far:{ elbow:[92, 70], wrist:[126, 58], hand:'open' } },
+  push:{ elbow:[-76, 80], wrist:[-118, 82], hand:'loose', far:{ elbow:[64, 84], wrist:[-84, 96], hand:'loose' } },
+  carry2:{ elbow:[-76, 94], wrist:[-52, 62], hand:'loose', far:{ elbow:[76, 94], wrist:[52, 62], hand:'loose' } },
+  beckon1:{ elbow:[-84, 66], wrist:[-110, 22], hand:'open' },
+  beckon2:{ elbow:[-82, 70], wrist:[-98, 36], hand:'open' },
+  chest:{ elbow:[-84, 92], wrist:[-24, 66], hand:'fist' },
+  celebrate:{ elbow:[-94, 44], wrist:[-118, -34], hand:'open', far:{ elbow:[94, 44], wrist:[118, -34], hand:'open' } },
 };
 export const props = {
   phone:`<rect x="-7" y="-31" width="14" height="25" rx="3" fill="#2f3238"/><rect x="-5" y="-28" width="10" height="17" rx="1.5" fill="#a9d6cf"/>`,
@@ -279,7 +294,7 @@ export const props = {
   box:`<path fill="#c9a37a" stroke="#9c7a54" stroke-width="1.5" d="M-21 -36H21V-6H-21Z"/><path fill="#b58f66" stroke="#9c7a54" stroke-width="1.5" d="M-21 -36L-15 -43H27L21 -36Z"/><rect x="-4" y="-36" width="8" height="13" fill="#e9dcc3"/>`,
   umbrella:`<path fill="none" stroke="#5c4433" stroke-width="2.6" stroke-linecap="round" d="M0 -4V-58"/><path fill="#d9644a" stroke="#a8452f" stroke-width="1.5" d="M-34 -52Q0 -92 34 -52Q25 -59 17 -52Q8.5 -59 0 -52Q-8.5 -59 -17 -52Q-25 -59 -34 -52Z"/>`,
   cane:`<path fill="none" stroke="#7a5236" stroke-width="4" stroke-linecap="round" d="M-10 -4Q-10 -14 -2 -14Q4 -14 4 -22V-128"/>`,
-  broom:`<path stroke="#b89a72" stroke-width="3.4" stroke-linecap="round" d="M0 -62V40"/><path fill="#d9b25a" stroke="#a98636" stroke-width="1.5" d="M-9 40H9L14 66H-14Z"/><path stroke="#a98636" stroke-width="1.2" d="M-5 46L-7 66M0 46V66M5 46L7 66"/>`,
+  broom:`<path stroke="#a98a68" stroke-width="5" stroke-linecap="round" d="M6 -96L-14 52"/><path fill="#d9b25a" stroke="#a98636" stroke-width="1.8" d="M-30 50H4L16 96H-46Z"/><path stroke="#a98636" stroke-width="1.6" d="M-22 58L-30 94M-12 58L-14 95M-2 58L2 94"/>`,
   balloon:`<path fill="none" stroke="#8c9197" stroke-width="1.4" d="M0 -6Q5 -24 0 -40"/><ellipse cx="0" cy="-58" rx="15" ry="18.5" fill="#e0563f" stroke="#b03d2a" stroke-width="1.5"/><path fill="#b03d2a" d="M-3 -39H3L0 -43Z"/><ellipse cx="-5" cy="-65" rx="3.4" ry="5.5" fill="#fff" opacity=".4"/>`,
   wrench:`<path fill="#aab1b5" stroke="#7d858a" stroke-width="1.5" stroke-linejoin="round" d="M-3.4 -4V-28Q-11 -32 -9 -41L-3 -36H3L9 -41Q11 -32 3.4 -28V-4Z"/>`,
   hammer:`<rect x="-2.6" y="-34" width="5.2" height="32" rx="2" fill="#b89a72" stroke="#8e7758" stroke-width="1.3"/><path fill="#6f757c" stroke="#4b4f57" stroke-width="1.5" d="M-13 -44H9Q14 -40 9 -34H-13Z"/>`,
@@ -318,6 +333,14 @@ export const props = {
   battery:`<rect x="-10" y="-40" width="20" height="34" rx="4" fill="#d8dde0" stroke="#9aa6b0" stroke-width="1.5"/><rect x="-5" y="-44" width="10" height="5" rx="1.5" fill="#9aa6b0"/><rect x="-6" y="-22" width="12" height="12" rx="2" fill="#5fc48a"/><rect x="-6" y="-35" width="12" height="11" rx="2" fill="#5fc48a" opacity=".35"/>`,
   chip:`<rect x="-11" y="-30" width="22" height="22" rx="3" fill="#3a5a4c" stroke="#2a4438" stroke-width="1.3"/><rect x="-5" y="-24" width="10" height="10" rx="1.5" fill="#cdd2d5"/><path stroke="#c9a84a" stroke-width="1.6" d="M-15 -25H-11M-15 -19H-11M-15 -13H-11M11 -25H15M11 -19H15M11 -13H15"/>`,
   parcel:`<rect x="-16" y="-38" width="32" height="30" rx="3" fill="#e7ecef" stroke="#b3bbc0" stroke-width="1.5"/><rect x="-16" y="-26" width="32" height="5" fill="#7fd6de"/><circle cx="9" cy="-33" r="2" fill="#7fd6de"/>`,
+  // Everyday village props (thb 2027-01-02): a pebble, a pot, a towel, a bike bell, a basket, a bowl, a baked sweet potato.
+  stone:`<ellipse cx="0" cy="-16" rx="13" ry="10" fill="#9aa3a9" stroke="#7d858a" stroke-width="1.5"/><ellipse cx="-4" cy="-20" rx="5" ry="3.4" fill="#c3cbd0"/>`,
+  pot:`<g transform="scale(1.45)"><path fill="#5d5d63" stroke="#3f3f45" stroke-width="1.6" d="M-26 -38H26L20 -4H-20Z"/><ellipse cx="0" cy="-38" rx="26" ry="6" fill="#8c9197"/><path fill="none" stroke="#3f3f45" stroke-width="3.4" stroke-linecap="round" d="M-26 -32Q-38 -24 -26 -14M26 -32Q38 -24 26 -14"/><path fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".8" d="M-10 -48Q-14 -58 -8 -66M8 -48Q4 -58 10 -66"/></g>`,
+  towel:`<path fill="#8fb6c9" stroke="#6f96a9" stroke-width="1.8" d="M-30 -40Q0 -52 30 -40L24 22Q0 10 -24 22Z"/><path stroke="#6f96a9" stroke-width="2.4" d="M-27 -24Q0 -36 27 -24M-25 -6Q0 -18 25 -6"/>`,
+  bell:`<path fill="#e8c87a" stroke="#b98d3f" stroke-width="1.6" d="M-16 -6Q-16 -34 0 -38Q16 -34 16 -6Z"/><rect x="-19" y="-8" width="38" height="7" rx="3" fill="#b98d3f"/><circle cx="0" cy="6" r="5" fill="#8a6a2a"/><circle cx="0" cy="-42" r="4.6" fill="#b98d3f"/>`,
+  basket:`<path fill="#c9a876" stroke="#a98a68" stroke-width="1.6" d="M-28 -34H28L20 8H-20Z"/><path stroke="#a98a68" stroke-width="2" d="M-24 -20H24M-21 -6H21M-10 -34L-6 8M10 -34L6 8"/><path fill="none" stroke="#8a6a4a" stroke-width="3.4" d="M-24 -34Q0 -62 24 -34"/><ellipse cx="-10" cy="-36" rx="11" ry="7" fill="#8fbc79"/><ellipse cx="10" cy="-36" rx="11" ry="7" fill="#d96a4a"/>`,
+  bowl:`<path fill="#f6f2e6" stroke="#bdb5a4" stroke-width="1.6" d="M-24 -30H24Q18 -2 0 -2Q-18 -2 -24 -30Z"/><ellipse cx="0" cy="-30" rx="24" ry="5.6" fill="#d9e6d2"/><path fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".85" d="M-8 -40Q-12 -50 -6 -58M8 -40Q4 -50 10 -58"/>`,
+  khoai:`<ellipse cx="0" cy="-24" rx="19" ry="27" fill="#c98a5a" stroke="#a96f42" stroke-width="1.8" transform="rotate(18)"/><ellipse cx="-6" cy="-34" rx="7" ry="11" fill="#e0aa76" transform="rotate(18)"/><path fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".85" d="M-6 -48Q-10 -58 -4 -66M8 -46Q4 -56 10 -64"/>`,
 };
 // Things carried with the arm down rather than held up at the chest.
 export const hanging = new Set(['briefcase', 'bag', 'suitcase', 'cane', 'cable']);
@@ -1563,6 +1586,60 @@ function actorAt(kits, actor, at, cut, clock, actors) {
   return `<clipPath id="${box}"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10"/></clipPath><g clip-path="url(#${box})">${drawn}</g>`;
 }
 
+
+// Comic effects a shot can ask for (thb 2027-01-02): cut.fx = [{ kind, at, dur, who, x, y }].
+// `at`/`dur` are seconds inside the shot; `who` anchors the effect on that person's head
+// (or feet for dust/speed), x/y place it in room units. Kinds: flash, hearts, stars, sweat,
+// question, exclaim, dust, speed, bell, sparkle. Each fades in and out inside its window.
+function fxLayer(cut, setup, seconds) {
+  if (!cut.fx?.length) return '';
+  let out = '';
+  for (const fx of cut.fx) {
+    const u = (seconds - (fx.at ?? 0)) / (fx.dur ?? 1);
+    if (u < 0 || u > 1) continue;
+    const fade = Math.min(1, u * 6, (1 - u) * 4 + .15), actor = setup.actors.find(a => a.id === fx.who);
+    const hx = fx.x ?? actor?.x ?? W / 2, hy = fx.y ?? (actor ? actor.y - 118 * actor.k : 170);
+    const fy = actor ? actor.y + 262 * actor.k : 486;
+    const star = (x, y, r, fill) => `<path fill="${fill}" opacity="${fade}" d="M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}Z"/>`;
+    if (fx.kind === 'flash') {
+      const rays = [...Array(12)].map((_, i) => { const a = i * Math.PI / 6 + u * .5, r1 = 90 + u * 60, r2 = r1 + 70 + (i % 2) * 46;
+        return `M${hx + Math.cos(a) * r1} ${hy + Math.sin(a) * r1 * .72}L${hx + Math.cos(a) * r2} ${hy + Math.sin(a) * r2 * .72}`; }).join('');
+      out += `<circle cx="${hx}" cy="${hy}" r="${120 + u * 130}" fill="#fff3c4" opacity="${(.34 * fade).toFixed(2)}"/>` +
+        `<path fill="none" stroke="#f4c95a" stroke-width="6" stroke-linecap="round" opacity="${(.8 * fade).toFixed(2)}" d="${rays}"/>`;
+    } else if (fx.kind === 'hearts' || fx.kind === 'stars') {
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.05 + 0.5 + u * 1.4, r = 88 + Math.sin(u * Math.PI) * 30 + (i % 2) * 18;
+        const x = hx + Math.cos(a) * r, y = hy - 16 + Math.sin(a) * r * .62 - u * 26;
+        out += fx.kind === 'stars' ? star(x, y, 10 + (i % 3) * 3.4, i % 2 ? '#f4c95a' : '#f0a030')
+          : `<path fill="#e8799a" opacity="${fade}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${.68 + (i % 3) * .16})" d="M0 8Q-14 -6 -7 -15Q0 -20 0 -11Q0 -20 7 -15Q14 -6 0 8Z"/>`;
+      }
+    } else if (fx.kind === 'sweat') {
+      for (let i = 0; i < 4; i++) { const x = hx + (i - 1.5) * 34, y = hy - 34 + ((u * 1.6 + i * .27) % 1) * 58;
+        out += `<path fill="#8fc3d6" opacity="${fade}" d="M${x} ${y}q9 14 0 20q-9-6 0-20Z"/>`; }
+    } else if (fx.kind === 'question' || fx.kind === 'exclaim') {
+      const pop = 1 + Math.sin(Math.min(1, u * 3) * Math.PI) * .3;
+      out += `<g transform="translate(${hx + 74} ${hy - 52 - u * 12}) scale(${pop.toFixed(2)})"><circle r="27" fill="#ffffff" stroke="#d9cfc0" stroke-width="2.4" opacity="${fade}"/>` +
+        `<text y="13" text-anchor="middle" font-family="system-ui, Helvetica, Arial, sans-serif" font-size="38" font-weight="800" fill="${fx.kind === 'question' ? '#3f6fa3' : '#c9433a'}" opacity="${fade}">${fx.kind === 'question' ? '?' : '!'}</text></g>`;
+    } else if (fx.kind === 'dust') {
+      for (let i = 0; i < 7; i++) { const x = hx + (i - 3) * 30 - u * 44, y = fy - 8 - Math.sin(u * Math.PI + i) * 16;
+        out += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(17 + u * 20).toFixed(1)}" ry="${(10 + u * 9).toFixed(1)}" fill="#d9cbb2" opacity="${(.55 * fade).toFixed(2)}"/>`; }
+    } else if (fx.kind === 'speed') {
+      const lines = [...Array(7)].map((_, i) => { const y = hy + 40 + i * 34, x = hx - 90 - ((u * 320 + i * 67) % 190);
+        return `M${x} ${y}h${64 + (i % 3) * 30}`; }).join('');
+      out += `<path fill="none" stroke="#b9cdd6" stroke-width="6" stroke-linecap="round" opacity="${(.75 * fade).toFixed(2)}" d="${lines}"/>`;
+    } else if (fx.kind === 'bell') {
+      const shake = Math.sin(seconds * 26) * 9 * fade;
+      out += `<g transform="translate(${hx + 92} ${hy - 26}) rotate(${shake.toFixed(1)})"><path fill="#e8c87a" stroke="#b98d3f" stroke-width="2" d="M-21 -6Q-21 -44 0 -50Q21 -44 21 -6Z"/><rect x="-25" y="-9" width="50" height="9" rx="4" fill="#b98d3f"/><circle cx="0" cy="8" r="6.4" fill="#8a6a2a"/></g>` +
+        `<path fill="none" stroke="#e8a13a" stroke-width="4.4" stroke-linecap="round" opacity="${fade}" d="M${hx + 46} ${hy - 70}q-15 20 0 42M${hx + 138} ${hy - 70}q15 20 0 42M${hx + 26} ${hy - 82}q-21 28 0 58M${hx + 158} ${hy - 82}q21 28 0 58"/>` +
+        `<text x="${hx + 150}" y="${hy - 92 - u * 18}" font-family="system-ui, Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#c9744a" opacity="${fade}">♪</text>`;
+    } else if (fx.kind === 'sparkle') {
+      for (let i = 0; i < 8; i++) { const a = i * .79 + u * 2, r = 46 + (i % 3) * 22;
+        out += star(hx + Math.cos(a) * r, hy + Math.sin(a) * r * .7, 9 + (i % 2) * 5, '#f7d98a'); }
+    }
+  }
+  return out;
+}
+
 // Build a scene once, then ask it for any frame. The same code runs in Node and in the Studio page.
 export function createScene({ timeline, acting = {}, kits, asset = name => name }) {
   const partners = { ch001:'ch002', ch002:'ch001', ch003:'ch002' };
@@ -1617,7 +1694,7 @@ export function createScene({ timeline, acting = {}, kits, asset = name => name 
     // Keep idle movement with its shot. An earlier trim must not re-time every later blink or breath.
     // Vary the phase across shots while speech and captions stay on the scene clock.
     const phase = ((Number(cut.id?.match(/\d+$/)?.[0]) || 1)-1)*37 % 211;
-    return { cut, phase, staged, actors:[...actors].sort((a, b) => a.y-b.y || a.order-b.order), camera, back:room.back+placed.back, placedBack:placed.back, front:room.front+placed.front, overlay };
+    return { cut, phase, staged, actors:[...actors].sort((a, b) => a.y-b.y || a.order-b.order), camera, room, back:room.back+placed.back, placedBack:placed.back, front:room.front+placed.front, overlay };
   });
   return { frames:timeline.frames, cuts:setups.length,
     cutAt(clock) { return setups.find(item => clock >= item.cut.from && clock < item.cut.to)?.cut; },
@@ -1635,15 +1712,23 @@ export function createScene({ timeline, acting = {}, kits, asset = name => name 
           back = (dissolve < 1 && was ? placeSet(asset(was), W, H) : '')+placeSet(asset(now.backdrop), W, H, dissolve < 1 ? ` opacity="${dissolve.toFixed(3)}"` : '')+setup.placedBack; }
       }
       const hit = cut.punches.findLastIndex(punch => seconds >= punch.at), punch = cut.punches[hit];
+      const progress = smooth(at/Math.max(1, cut.to-cut.from-1));
       const zoom = punch ? mix(cut.punches[hit-1]?.scale ?? 1, punch.scale, punch.duration ? smooth((seconds-punch.at)/punch.duration) : 1) :
-        cut.move?.type === 'zoom' ? mix(1, cut.move.scale, smooth(at/Math.max(1, cut.to-cut.from-1))) : 1;
+        (cut.move?.type === 'zoom' || cut.move?.type === 'panzoom') ? mix(1, cut.move.scale ?? 1, progress) : 1;
+      // A slow pan across the room while the shot plays (dx/dy in room units, eased).
+      const panX = cut.move?.type === 'panzoom' ? (cut.move.dx ?? 0) * progress : 0;
+      const panY = cut.move?.type === 'panzoom' ? (cut.move.dy ?? 0) * progress : 0;
       const figures = setup.actors.map(actor => actorAt(kits, actor, at, cut, at+setup.phase,setup.actors)).join('');
       // `ending` fades out to black over the last 13 frames; `credits` (2026-12-11) also fades in from black over the first 13.
       const fade = cut.angle === 'ending' ? smooth((clock-cut.to+14)/13) : cut.angle === 'credits' ? Math.max(smooth((clock-cut.to+14)/13), 1-smooth((clock-cut.from)/13)) : 0;
       // The room, then the light that falls on the room, then the cast and whatever stands in front of them.
-      const view = `<g transform="scale(${W/setup.camera[2]}) translate(${-setup.camera[0]} ${-setup.camera[1]})">`, behind = washBehind(cut.light, W, H);
+      // Things are redrawn every frame so the animals act; the room itself stays put.
+      const placedNow = dress(cut.things, clock / FPS);
+      const backNow = setup.staged ? back : setup.room.back + placedNow.back;
+      const frontNow = setup.room.front + placedNow.front;
+      const view = `<g transform="scale(${W/setup.camera[2]}) translate(${-setup.camera[0] + panX} ${-setup.camera[1] + panY})">`, behind = washBehind(cut.light, W, H);
       return ground+`<g transform="translate(${W/2} 170) scale(${zoom}) translate(${-W/2} -170)">${view}`+
-        (behind ? `${back}</g>${behind}${view}` : back)+`${figures}${setup.front}</g>${setup.overlay}</g>`+wash(cut.light, cut.weather, at+setup.phase, W, H)+(fade > 0 ? `<rect width="${W}" height="${H}" fill="#151917" opacity="${fade}"/>` : '')+
+        (behind ? `${backNow}</g>${behind}${view}` : backNow)+`${figures}${frontNow}${fxLayer(cut, setup, seconds)}</g>${setup.overlay}</g>`+wash(cut.light, cut.weather, at+setup.phase, W, H, cut.set)+(fade > 0 ? `<rect width="${W}" height="${H}" fill="#151917" opacity="${fade}"/>` : '')+
         (setup.staged ? noteBadges(cut, seconds, W, H) : '');
     } };
 }
